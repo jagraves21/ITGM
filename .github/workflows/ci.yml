@@ -4,14 +4,73 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  changes:
+    # Decides which jobs to run from the files the push or pull request changed.
+    # Every job runs when this workflow changes, when the run is started by hand,
+    # or when there is no earlier commit to compare against.
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      lint: ${{ steps.filter.outputs.lint }}
+      python: ${{ steps.filter.outputs.python }}
+      cpp: ${{ steps.filter.outputs.cpp }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: filter
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          all() {
+            echo "Running every job: $1"
+            printf 'lint=true\npython=true\ncpp=true\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          if [ "$EVENT" = pull_request ]; then
+            range="$PR_BASE...$PR_HEAD"
+          elif [ "$EVENT" = push ] && [ -n "$PUSH_BEFORE" ] \
+            && [ "$PUSH_BEFORE" != 0000000000000000000000000000000000000000 ] \
+            && git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
+            range="$PUSH_BEFORE..$PUSH_AFTER"
+          else
+            all "no earlier commit to compare against ($EVENT)"
+          fi
+          files=$(git diff --name-only "$range")
+          echo "Changed files in $range:"
+          echo "$files"
+          if grep -qE '^\.github/workflows/' <<< "$files"; then
+            all "the workflows changed"
+          fi
+          match() {
+            if grep -qE "$1" <<< "$files"; then echo true; else echo false; fi
+          }
+          {
+            # ruff checks Python files and the Python examples in Markdown;
+            # clang-format checks the C++ sources.
+            echo "lint=$(match '\.(py|pyi|md|cpp|hpp|h)$|^pyproject\.toml$')"
+            # pytest also checks the docs and the shared test vectors.
+            echo "python=$(match '^(src|tests|cpp|bindings|docs)/|^(setup\.py|pyproject\.toml|VERSION)$')"
+            # ctest reads the shared test vectors and VERSION.
+            echo "cpp=$(match '^(cpp|tests/vectors)/|^VERSION$')"
+          } | tee -a "$GITHUB_OUTPUT"
+
   lint:
     name: Lint and format
+    needs: changes
+    if: needs.changes.outputs.lint == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -31,6 +90,8 @@ jobs:
     # Installs with the C++ extension required, then runs the tests against
     # both backends (the backend fixture covers "cpp" and "python").
     name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    needs: changes
+    if: needs.changes.outputs.python == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -56,6 +117,8 @@ jobs:
   pure-python:
     # Installs without the extension, as a user without a compiler would.
     name: Pure-Python fallback
+    needs: changes
+    if: needs.changes.outputs.python == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -77,6 +140,8 @@ jobs:
 
   cpp:
     name: C++ library on ${{ matrix.os }}
+    needs: changes
+    if: needs.changes.outputs.cpp == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
