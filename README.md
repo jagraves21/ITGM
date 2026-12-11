@@ -157,6 +157,52 @@ Matrix ranks use the lexicographic order of the set of positions of the 1s, as
 in the dissertation. `is_isomorphic(g, h)` and `canonical_graph(g)` reuse the
 canonical form.
 
+### Worked examples from the thesis
+
+The worked examples of Chapters 3 and 6 of the dissertation are tests in
+`tests/itgm/codes/`, corrected as follows:
+
+- The count code sends k as γ(k − n + 1), the library default, everywhere. The
+  thesis used γ(k + 1) in Chapter 3 and γ(k) in Chapter 6. Γ_{m,n} then needs a 1
+  in every column, which every incidence matrix has.
+- The canonical form is the smallest incidence matrix (`"lexmin"`). The library's
+  faster default, `"refined"`, gives codewords of the same length.
+- An unlabeled graph viewed as multi-labeled costs 3 more bits (γ(1) for each
+  labeled part), not 0; viewed as labeled it costs 0.
+
+The mixed graph of Chapter 6, with undirected edges ab, bc, cd and arcs (a, d),
+(c, a), (d, b):
+
+```python
+from itgm import DirectedEdge, Graph, UndirectedEdge
+from itgm.codes import CodeConfig, encode, length
+
+a, b, c, d = range(4)
+g = Graph(4, [
+	UndirectedEdge({a, b}), UndirectedEdge({b, c}), UndirectedEdge({c, d}),
+	DirectedEdge(a, d), DirectedEdge(c, a), DirectedEdge(d, b),
+])
+str(encode(g, config=CodeConfig(canonical_form="lexmin")))
+# γ(4) γ(4) γ(4)  Γ(I⁺) = γ(4) 011101001011010010101  Γ(I⁻) = γ(1) 00100011
+length(g)  # 50
+```
+
+Each example's codeword, with Γ in brackets (count code, then rank):
+
+| Example | Codeword | Bits |
+| --- | --- | --- |
+| Simple graph | `00100 00100 [00100 1100101010]` | 25 |
+| Directed graph | `00100 00100 [1 10111111] [1 00100001]` | 28 |
+| Mixed graph | `00100 00100 00100 [00100 011101001011010010101] [1 00100011]` | 50 |
+| Hypergraph | `00110 00101 [00110 100010010100101110000]` | 36 |
+| Multigraph | `00100 00101 [00101 10111111101111]` | 29 |
+| Labeled mixed graph | mixed graph, then `1001 100` | 57 |
+| Labeled simple graph | simple graph, then `0110 100` | 32 |
+| Chapter 3 Γ example | `00100 011 [010 011100000]` | 20 |
+
+`CodeConfig(GammaK(), "lexmin")` reproduces the codewords as the thesis prints
+them.
+
 ## Installation
 
 ITGM is installed directly from GitHub:
@@ -235,7 +281,7 @@ Layout and conventions:
 | 1 | Graph Data Structures | Done |
 | 2 | File Formats (Graphs and Label Maps) and Converters, Including NetworkX | Done |
 | 3 | Codes: Coding Primitives, Incidence-Matrix Codes, Canonical Form, Encoder and Decoder | Done |
-| 4 | Errata A: Worked Examples from Chapters 3 and 6 | Planned |
+| 4 | Errata A: Worked Examples from Chapters 3 and 6 | Done |
 | 5 | Python Command-Line Tools: Convert, Encode, Decode, Codeword Lengths | Planned |
 | 6 | C++ Port of Phases 1–5 (Library and Command-Line Tools) | Planned |
 | 7 | Python Bindings for the C++ Library | Planned |
