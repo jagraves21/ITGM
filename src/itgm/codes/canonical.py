@@ -5,9 +5,9 @@ Two are provided, chosen with ``CodeConfig.canonical_form``:
 
 ``"refined"`` (the default)
     An individualization-refinement search in the style of nauty. Vertices and
-    edges are coloured by colour refinement on the incidence structure; when the
-    vertex colours are not all distinct, each vertex of the first non-singleton
-    colour class is tried in turn, and the search recurses. Every leaf gives an
+    edges are colored by color refinement on the incidence structure; when the
+    vertex colors are not all distinct, each vertex of the first non-singleton
+    color class is tried in turn, and the search recurses. Every leaf gives an
     ordered graph, and the leaf with the smallest certificate wins. Automorphisms
     found along the way prune the search. Fast on most graphs, exponential only
     on rare hard cases.

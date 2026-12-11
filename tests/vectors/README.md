@@ -1,4 +1,4 @@
-# Test vectors
+# Test Vectors
 
 JSON files in this folder hold expected results (for example, graphs and their
 codewords) shared by the Python tests (`tests/`) and the C++ tests

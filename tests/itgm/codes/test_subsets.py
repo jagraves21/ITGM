@@ -73,7 +73,7 @@ def test_ceil_lg_binomial_small_exact():
 	[(2048, 1), (4096, 1), (1025, 1), (2000, 2), (5000, 3), (3000, 1500)],
 )
 def test_ceil_lg_binomial_large_exact(n, k):
-	# Includes exact powers of two (C(2048, 1), C(4096, 1)) and their neighbours.
+	# Includes exact powers of two (C(2048, 1), C(4096, 1)) and their neighbors.
 	assert ceil_lg_binomial(n, k) == (math.comb(n, k) - 1).bit_length()
 
 
