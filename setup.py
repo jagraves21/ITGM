@@ -1,0 +1,93 @@
+"""Build script for the optional C++ extension ``itgm._core``.
+
+All package metadata lives in ``pyproject.toml``. This file only describes the
+C++ extension and makes it optional:
+
+* If the extension compiles, ``itgm`` uses the C++ backend.
+* If it fails to compile (no compiler, missing headers, ...), installation
+  still succeeds and ``itgm`` falls back to its pure-Python backend.
+
+Environment variables (read at build time):
+
+* ``ITGM_FORCE_PURE=1``  -- do not try to build the extension at all.
+* ``ITGM_REQUIRE_CPP=1`` -- make a failed extension build an installation error.
+"""
+
+import os
+import sys
+from pathlib import Path
+
+from setuptools import setup
+from setuptools.command.build_ext import build_ext
+
+ROOT = Path(__file__).parent.resolve()
+
+
+def _env_flag(name: str) -> bool:
+	return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+FORCE_PURE = _env_flag("ITGM_FORCE_PURE")
+REQUIRE_CPP = _env_flag("ITGM_REQUIRE_CPP")
+
+if FORCE_PURE and REQUIRE_CPP:
+	sys.exit("ITGM_FORCE_PURE and ITGM_REQUIRE_CPP cannot both be set.")
+
+
+class OptionalBuildExt(build_ext):
+	"""``build_ext`` that turns any failure into a warning unless C++ is required."""
+
+	def run(self):
+		try:
+			super().run()
+		except Exception as exc:  # noqa: BLE001 - any failure means "fall back"
+			self._fallback(exc)
+
+	def build_extension(self, ext):
+		try:
+			super().build_extension(ext)
+		except Exception as exc:  # noqa: BLE001
+			self._fallback(exc)
+
+	def _fallback(self, exc: Exception) -> None:
+		if REQUIRE_CPP:
+			raise exc
+		bar = "*" * 72
+		print(
+			f"\n{bar}\n"
+			"WARNING: the itgm C++ extension could not be built:\n"
+			f"    {type(exc).__name__}: {exc}\n"
+			"itgm will be installed with its pure-Python backend, which is slower.\n"
+			"Set ITGM_REQUIRE_CPP=1 to turn this warning into an error.\n"
+			f"{bar}\n",
+			file=sys.stderr,
+		)
+
+
+def _extensions():
+	if FORCE_PURE:
+		return []
+	try:
+		from pybind11.setup_helpers import Pybind11Extension
+	except ImportError as exc:
+		if REQUIRE_CPP:
+			raise
+		print(f"WARNING: pybind11 unavailable ({exc}); building pure Python only.")
+		return []
+
+	version = (ROOT / "VERSION").read_text().strip()
+	cpp_sources = sorted(
+		p.relative_to(ROOT).as_posix() for p in (ROOT / "cpp" / "src").rglob("*.cpp")
+	)
+	return [
+		Pybind11Extension(
+			"itgm._core",
+			sources=["bindings/itgm_core.cpp", *cpp_sources],
+			include_dirs=["cpp/include"],
+			define_macros=[("ITGM_VERSION_RAW", version)],
+			cxx_std=17,
+		)
+	]
+
+
+setup(ext_modules=_extensions(), cmdclass={"build_ext": OptionalBuildExt})

@@ -1,2 +1,123 @@
-# ITGM
-Information-Theoretic Graph Mining — discovering graph structure through compression and encoding.
+# ITGM: Information-Theoretic Graph Mining
+
+ITGM is a library and set of tools for mining graphs with the Minimum Description Length (MDL) principle. It implements prefix-free codes for a whole hierarchy of graph types, from simple graphs to multi-labeled mixed multi-hypergraphs. It then uses them to find the substructure that best compresses a graph dataset.
+
+> **Status:** early development. Nothing is usable yet; see [Roadmap](#roadmap) for progress.
+
+## Graph Types
+
+ITGM supports a general graph model that combines several independent graph properties. Graphs may vary along the following dimensions:
+
+- **Labeling:** Graphs may be unlabeled, labeled (one label per vertex or edge), or multi-labeled (a set of labels per vertex or edge).
+- **Directionality:** Graphs may be undirected, directed, or mixed (containing both directed and undirected edges).
+- **Edge Arity:** Edges may join exactly two vertices (graphs) or any non-empty set of vertices (hypergraphs).
+- **Edge Multiplicity:** Graphs may be simple (at most one edge per set of endpoints) or multi (parallel edges allowed).
+- **Self-Loops:** Graphs may allow or forbid self-loops (edges connecting a vertex to itself). In a hypergraph, a self-loop is simply a hyperedge containing a single vertex.
+
+These properties are independent and can be combined to describe a wide range of graph types. ITGM's general graph type is a **multi-labeled mixed multi-hypergraph**, which accommodates all of these features. Other graph types are represented as validated restrictions of this general type.
+
+## Features (Planned)
+
+- One general graph type, a multi-labeled mixed multi-hypergraph, with every other graph type as a validated restriction of it.
+- Concrete codewords: encode a graph to a bit string and decode it back.
+- Exact (integer) and theoretical (real-valued) codeword lengths for fast scoring.
+- Lossless compression of a graph by instances of a pattern, and the MDL score $L(H) + L(D|H)$.
+- An MDL-based subgraph miner with step-by-step control and user hooks between iterations.
+- Converters to and from common graph formats and networkx.
+- A C++ backend with Python bindings, plus a pure-Python fallback.
+
+A key property of the codes is that viewing a graph as a more general type changes its codeword length by at most a constant. The best pattern under MDL is therefore the same whichever graph type the data is viewed as.
+
+## Installation
+
+ITGM is installed directly from GitHub:
+
+```bash
+pip install git+https://github.com/jagraves21/ITGM.git
+```
+
+During installation pip tries to compile the C++ extension (C++17: GCC 8+, Clang 7+ or
+Visual Studio 2019+). If that fails, ITGM installs anyway and uses its pure-Python
+backend, which is slower.
+
+```python
+import itgm
+print(itgm.backend)  # "cpp" or "python"
+```
+
+| Environment variable | Effect |
+| --- | --- |
+| `ITGM_FORCE_PURE=1` | Skip the C++ extension and use the pure-Python backend (no warning). |
+| `ITGM_REQUIRE_CPP=1` | Fail instead of falling back if the C++ extension cannot be built or loaded. |
+
+Requires Python 3.11 or later.
+
+## Development
+
+```bash
+git clone https://github.com/jagraves21/ITGM.git
+cd ITGM
+pip install -e ".[dev]"  # editable install + pytest, hypothesis, ruff, clang-format
+pytest                   # fast tests, run against both backends
+pytest -m slow           # only the expensive tests
+```
+
+The C++ library can also be built and tested on its own with CMake:
+
+```bash
+cmake -S cpp -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+Layout and conventions:
+
+| Path | Contents |
+| --- | --- |
+| `src/itgm/` | Python package; `src/itgm/_pure/` is the pure-Python backend |
+| `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources) |
+| `bindings/` | pybind11 module `itgm._core` exposing the C++ library to Python |
+| `tests/` | pytest tests, mirroring `src/` (`foo.py` is tested by `test_foo.py`) |
+| `cpp/tests/` | C++ tests (doctest), mirroring `cpp/src/` |
+| `tests/vectors/` | JSON test vectors shared by the Python and C++ tests |
+| `benchmarks/` | timing scripts, not run by pytest |
+
+- Indentation uses tabs and lines are at most 88 columns (a tab counts as 4), in
+  Python and C++. Run `ruff format .`, `ruff check .` and `clang-format -i` on C++
+  files before committing; CI checks all three.
+- Every folder under `tests/` has an `__init__.py`.
+- New functionality is written in pure Python first, then ported to C++, then bound
+  to Python; both backends must pass the same tests.
+
+## Roadmap
+
+| Phase | Description | Status |
+| --- | --- | --- |
+| 0 | Setup: Build System, Compile-or-Fallback, Test Harness | Done |
+| 1 | Graph Data Structures | Planned |
+| 2 | File Formats (Graphs and Label Maps) and Converters, Including NetworkX | Planned |
+| 3 | Codes: Coding Primitives, Incidence-Matrix Codes, Canonical Form, Encoder and Decoder | Planned |
+| 4 | Errata A: Worked Examples from Chapters 3 and 6 | Planned |
+| 5 | Python Command-Line Tools: Convert, Encode, Decode, Codeword Lengths | Planned |
+| 6 | C++ Port of Phases 1–5 (Library and Command-Line Tools) | Planned |
+| 7 | Python Bindings for the C++ Library | Planned |
+| 8 | Lossless Compression, Decompression and L(D\|H) | Planned |
+| 9 | Disjoint Instance Selection | Planned |
+| 10 | Errata B: Worked Examples from Chapter 7 | Planned |
+| 11 | Python Tools for Compression and Scoring | Planned |
+| 12 | C++ Port of Phases 8–11 | Planned |
+| 13 | Python Bindings for Phase 12 | Planned |
+| 14 | Base MDL Miner (Level-Wise Search with Hooks) | Planned |
+| 15 | Miner C++ Port and Bindings | Planned |
+| 16 | Miner Extensions: Hooks, DFS, Beam Search, Branch and Bound | Planned |
+| 17 | Instance Finding for Given Patterns and Seeded Mining | Planned |
+| 18 | Transaction Setting (Collections of Graphs) | Planned |
+| 19 | SUBDUE Codes and Errata C | To Be Planned |
+
+## Background
+
+ITGM is based on the dissertation *Novel Encodings for use with the Minimum Description Length Principle for Subgraph Mining* by Jeffrey A. Graves (Tennessee Technological University, 2022). It builds on the MDL heuristic used in the SUBDUE graph mining system and replaces SUBDUE's adjacency-matrix encoding with incidence-matrix codes that are well-defined, prefix-free and cheap to measure.
+
+## License
+
+ITGM is distributed under the [MIT License](LICENSE).
