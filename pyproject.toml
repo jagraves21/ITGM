@@ -18,6 +18,14 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Information Analysis",
 ]
 
+[project.scripts]
+itgm = "itgm.cli:main"
+itgm-convert = "itgm.cli.convert:main"
+itgm-info = "itgm.cli.info:main"
+itgm-encode = "itgm.cli.encode:main"
+itgm-length = "itgm.cli.length:main"
+itgm-decode = "itgm.cli.decode:main"
+
 [project.optional-dependencies]
 networkx = ["networkx>=3.2"]
 test = ["pytest>=8", "hypothesis>=6", "networkx>=3.2"]

@@ -20,6 +20,7 @@ These properties are independent and can be combined to describe a wide range of
 
 - [Graph types](docs/graph-types.md): the general graph, the seven flags that restrict it, and the example graphs used throughout.
 - [How graphs are encoded](docs/encoding.md): the integer, subset and matrix codes, the graph code, codeword lengths and the canonical forms, with the example graphs' codewords.
+- [Using ITGM](docs/usage.md): getting, measuring and decoding codewords and converting files, in Python and with the `itgm` command-line tools.
 
 ## Features (Planned)
 
@@ -159,6 +160,21 @@ the best pattern under MDL does not depend on the view.
 
 `is_isomorphic(g, h)` and `canonical_graph(g)` reuse the canonical form.
 
+### Command-Line Tools
+
+Installing ITGM also installs the `itgm` command, with the subcommands `convert`,
+`info`, `encode`, `length` and `decode`; each is also installed alone as
+`itgm-convert`, `itgm-info` and so on. Flags such as `--mixed` and `--multi`
+choose the graph type, and `--integer-code`, `--count-code` and `--canonical`
+choose the code settings. See [Using ITGM](docs/usage.md) for examples.
+
+```bash
+itgm encode docs/examples/path.itgm         # 0110001100011000110110010
+itgm length docs/examples/path.itgm         # exact 25, theoretical 24.852
+itgm decode 0110001100011000110110010 --alphabets 0,0,0 -o path.itgm
+itgm convert graph.g graph.itgm             # SUBDUE to ITGM, with graph.labels
+```
+
 ## Installation
 
 ITGM is installed directly from GitHub:
@@ -210,6 +226,7 @@ Layout and conventions:
 | `src/itgm/graphs/` | graph data structures: edges, `Graph`, `GraphBuilder`, `GraphType`, labels, `Dataset` |
 | `src/itgm/io/` | file formats and converters: `.itgm`, `.labels`, networkx, SUBDUE, gSpan, edge lists, TU Dortmund |
 | `src/itgm/codes/` | codes: bit I/O, Elias $\gamma$, $\delta$ and $\omega$, subsets, the matrix code $\Gamma$, graph codes, canonical forms |
+| `src/itgm/cli/` | command-line tools: `itgm` and one module per subcommand |
 | `src/itgm/_pure/` | pure-Python backend |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources) |
 | `bindings/` | pybind11 module `itgm._core` exposing the C++ library to Python |
@@ -224,8 +241,8 @@ Layout and conventions:
   Python and C++. Run `ruff format .`, `ruff check .` and `clang-format -i` on C++
   files before committing; CI checks all three.
 - Every folder under `tests/` has an `__init__.py`.
-- Code is grouped into subpackages by area (`itgm.graphs`, `itgm.io` and
-  `itgm.codes` now; later `itgm.compression`, `itgm.mining`, `itgm.cli`), never
+- Code is grouped into subpackages by area (`itgm.graphs`, `itgm.io`,
+  `itgm.codes` and `itgm.cli` now; later `itgm.compression` and `itgm.mining`), never
   flat modules in `src/itgm/`.
 - New functionality is written in pure Python first, then ported to C++, then bound
   to Python; both backends must pass the same tests.
@@ -239,7 +256,7 @@ Layout and conventions:
 | 2 | File Formats (Graphs and Label Maps) and Converters, Including NetworkX | Done |
 | 3 | Codes: Coding Primitives, Incidence-Matrix Codes, Canonical Form, Encoder and Decoder | Done |
 | 4 | Errata A: Worked Examples from Chapters 3 and 6 | Done |
-| 5 | Python Command-Line Tools: Convert, Encode, Decode, Codeword Lengths | Planned |
+| 5 | Python Command-Line Tools: Convert, Encode, Decode, Codeword Lengths | Done |
 | 6 | C++ Port of Phases 1–5 (Library and Command-Line Tools) | Planned |
 | 7 | Python Bindings for the C++ Library | Planned |
 | 8 | Lossless Compression, Decompression and $L(D \mid H)$ | Planned |
