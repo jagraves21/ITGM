@@ -178,10 +178,9 @@ from itgm import DirectedEdge, Graph, UndirectedEdge
 from itgm.codes import CodeConfig, encode, length
 
 a, b, c, d = range(4)
-g = Graph(4, [
-	UndirectedEdge({a, b}), UndirectedEdge({b, c}), UndirectedEdge({c, d}),
-	DirectedEdge(a, d), DirectedEdge(c, a), DirectedEdge(d, b),
-])
+undirected = [UndirectedEdge(s) for s in ({a, b}, {b, c}, {c, d})]
+directed = [DirectedEdge(t, h) for t, h in ((a, d), (c, a), (d, b))]
+g = Graph(4, undirected + directed)
 str(encode(g, config=CodeConfig(canonical_form="lexmin")))
 # γ(4) γ(4) γ(4)  Γ(I⁺) = γ(4) 011101001011010010101  Γ(I⁻) = γ(1) 00100011
 length(g)  # 50
