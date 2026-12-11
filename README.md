@@ -56,25 +56,25 @@ from itgm import GraphBuilder
 from itgm.codes import GraphCode
 
 b = GraphBuilder()
-b.add_vertices(4)
-for u, v in [(0, 1), (1, 2), (2, 3)]:
+b.add_vertices(6)
+for u, v in [(0, 1), (1, 2), (1, 3), (2, 3), (4, 5)]:
 	b.add_edge([u, v])
 g = b.build()
 
 code = GraphCode(g.minimal_type(), g.alphabets)
-bits = code.encode(g)  # Bits; str(bits) is "0110001100011000110110010"
+bits = code.encode(g)  # Bits; str(bits) is "0111001110011100100001000010110110111101"
 code.decode(bits)  # the graph back, in canonical order
-code.length(g)  # 25 (exact bits)
-code.length(g, theoretical=True)  # 24.85 (lg N instead of ceil(lg N))
+code.length(g)  # 40 (exact bits)
+code.length(g, theoretical=True)  # 39.84 (lg N instead of ceil(lg N))
 ```
 
 The `itgm` command does the same from the shell, and converts between graph
 formats:
 
 ```bash
-itgm encode docs/examples/path.itgm         # 0110001100011000110110010
-itgm length docs/examples/path.itgm         # exact 25, theoretical 24.852
-itgm decode 0110001100011000110110010 --alphabets 0,0,0 -o path.itgm
+itgm encode docs/examples/graph/graph.itgm  # 0111001110011100100001000010110110111101
+itgm length docs/examples/graph/graph.itgm  # exact 40, theoretical 39.841
+itgm decode 0111001110011100100001000010110110111101 --alphabets 0,0,0 -o graph.itgm
 itgm convert graph.g graph.itgm             # SUBDUE to ITGM, with graph.labels
 ```
 
@@ -141,7 +141,7 @@ Layout and conventions:
 | `cpp/tests/` | C++ tests (doctest), mirroring `cpp/src/` |
 | `tests/strategies.py` | hypothesis strategies (such as random graphs) shared by the tests |
 | `tests/vectors/` | JSON test vectors shared by the Python and C++ tests |
-| `docs/` | documentation: `guide/` for using ITGM, `theory/` for the codes, `examples/` for the example graphs |
+| `docs/` | documentation: `guide/` for using ITGM, `theory/` for the codes, `examples/` for the example graphs and their pictures |
 | `benchmarks/` | timing scripts, not run by pytest |
 
 - Indentation uses tabs and lines are at most 88 columns (a tab counts as 4), in

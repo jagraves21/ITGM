@@ -1,0 +1,60 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{../preamble}
+\begin{document}
+\begin{tikzpicture}
+	\pgfdeclarelayer{background}
+	\pgfsetlayers{background,main}
+	\tikzstyle{vertex}=[draw,circle,fill=white,minimum size=1.5em,inner sep=0pt]
+
+	\node[vertex] at (0,2) (a) {$a$};
+	\node[vertex] at (-1.732,1) (b) {$b$};
+	\node[vertex] at (1.732,1) (c) {$c$};
+	\node[vertex] at (-1.732,-1) (d) {$d$};
+	\node[vertex] at (1.732,-1) (e) {$e$};
+	\node[vertex] at (0,-2) (f) {$f$};
+
+	\begin{pgfonlayer}{background}
+		\begin{scope}[fill opacity=0.2]
+			\filldraw[fill=gray] ($(a) + (-0.353553, -0.353553)$)
+			to[out=135,in=270] ($(a) + (-0.5, 0.0)$)
+			to[out=90,in=180] ($(a) + (0.0, 0.5)$)
+			to[out=0,in=130] ($(c) + (0.353553, 0.353553)$)
+			to[out=315,in=90] ($(c) + (0.5, 0.0)$)
+			to[out=270,in=315] ($(c) + (-0.353553, -0.353553)$)
+			to[out=135,in=315] ($(c) + (-0.853553, 0.253553)$) %
+			to[out=135,in=315] ($(a) + (-0.353553, -0.353553)$);
+
+			\filldraw[fill=gray] ($(a) + (-0.553553, -0.553553)$)
+			to[out=135,in=270] ($(a) + (-0.75, 0.0)$)
+			to[out=90,in=180] ($(a) + (0.0, 0.75)$)
+			to[out=0,in=130] ($(c) + (0.553553, 0.553553)$)
+			to[out=315,in=90] ($(c) + (0.75, 0.0)$)
+			to[out=270,in=0] ($(e) + (0.0, -0.5)$)
+			to[out=180,in=315] ($(e) + (-0.353553, -0.353553)$)
+			to[out=120,in=300] ($(e) + (-1.0, 1.75)$) %
+			to[out=120,in=300] ($(a) + (-0.553553, -0.553553)$);
+
+			\filldraw[fill=gray] ($(b) + (0.0, 0.75)$)
+			to[out=0,in=90] ($(b) + (0.65, 0.0)$)
+			to[out=270,in=0] ($(b) + (0.0, -0.55)$)
+			to[out=180,in=270] ($(b) + (-0.55, 0.0)$)
+			to[out=90,in=180] ($(b) + (0.0, 0.75)$);
+
+			\filldraw[fill=gray] ($(d) + (-0.353553, -0.353553)$)
+			to[out=135,in=270] ($(d) + (-0.5, 0.0)$)
+			to[out=90,in=225] ($(d) + (-0.353553, 0.353553)$)
+			to[out=30,in=210] ($(d) + (1.75, 0.5)$)
+			to[out=30,in=210] ($(c) + (-0.353553, 0.353553)$)
+			to[out=30,in=135] ($(c) + (0.553553, 0.353553)$)
+			to[out=300,in=90] ($(c) + (0.6, 0.0)$)
+			to[out=270,in=60] ($(c) + (0.453553, -0.453553)$)
+			to[out=225,in=45] ($(c) + (-0.75, -1.5)$)
+			to[out=225,in=45] ($(f) + (0.353553, -0.353553)$)
+			to[out=225,in=0] ($(f) + (0.0, -0.5)$)
+			to[out=180,in=330] ($(f) + (-0.353553, -0.353553)$)
+			to[out=150,in=315] ($(f) + (-0.853553, 0.553553)$)
+			to[out=150,in=315] ($(d) + (-0.353553, -0.353553)$);
+		\end{scope}
+	\end{pgfonlayer}
+\end{tikzpicture}
+\end{document}

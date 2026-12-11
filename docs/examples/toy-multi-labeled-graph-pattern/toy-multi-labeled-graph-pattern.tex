@@ -1,0 +1,88 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{../preamble}
+\begin{document}
+\begin{tikzpicture}[scale=0.55, every node/.style={scale=0.9}]
+\tikzstyle{multi-labeled-vertex}=[draw,rectangle,rounded corners=1ex,inner sep=1.5pt]
+\tikzstyle{undirected}=[draw,inner sep=0pt]
+\tikzstyle{edge-label}=[fill=white,inner sep=1pt]
+
+\node[multi-labeled-vertex] (Paul) at (0,0) {
+	\begin{tabular}{ll}
+		Name: & Paul \\
+		Gender: & Male \\
+		Age: & 20s \\
+		Income: & Medium
+	\end{tabular}
+};
+\node[multi-labeled-vertex] (James) at (-2,7)  {
+	\begin{tabular}{ll}
+		Name: & James \\
+		Gender: & Male \\
+		Age: & 30s \\
+		Income: & High
+	\end{tabular}
+};
+\node[multi-labeled-vertex] (Mary) at (11,-1) {
+	\begin{tabular}{ll}
+		Name: & Mary \\
+		Gender: & Female \\
+		Age: & 30s \\
+		Income: & Low
+	\end{tabular}
+};
+\node[multi-labeled-vertex] (David) at (6.5,5.5) {
+	\begin{tabular}{ll}
+		Name: & David \\
+		Gender: & Male \\
+		Age: & 20s \\
+		Income: & Medium
+	\end{tabular}
+};
+\node[multi-labeled-vertex] (Lisa) at (9.5,10) {
+	\begin{tabular}{ll}
+		Name: & Lisa \\
+		Gender: & Female \\
+		Age: & 30s \\
+		Income: & High
+	\end{tabular}
+};
+\node[multi-labeled-vertex] (Amy) at (17,13) {
+	\begin{tabular}{ll}
+		Name: & Amy \\
+		Gender: & Female \\
+		Age: & 20s \\
+		Income: & Low
+	\end{tabular}
+};
+\node[multi-labeled-vertex] (Brian) at (16,6) {
+	\begin{tabular}{ll}
+		Name: & Brian \\
+		Gender: & Male \\
+		Age: & 20s \\
+		Income: & High
+	\end{tabular}
+};
+\node[multi-labeled-vertex] (John) at (24,9) {
+	\begin{tabular}{ll}
+		Name: & John \\
+		Gender: & Male \\
+		Age: & 20s \\
+		Income: & Medium
+	\end{tabular}
+};
+
+\path[undirected]
+(Lisa) edge node[edge-label]{Friend} (David)
+	edge node[edge-label]{Friend} (James)
+	edge node[edge-label]{Friend} (Mary)
+	edge node[edge-label]{Friend} (Amy)
+	edge node[edge-label]{Friend} (Brian)
+(James) edge node[edge-label]{Friend} (Paul)
+	edge node[edge-label]{Friend} (David)
+(Paul) edge node[edge-label]{Friend} (Mary)
+(Mary) edge node[edge-label]{Friend} (David)
+(Amy) edge node[edge-label]{Friend} (John)
+	edge node[edge-label]{Friend} (Brian)
+(John) edge node[edge-label]{Friend} (Brian);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,22 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{../preamble}
+\begin{document}
+\begin{tikzpicture}
+	\tikzstyle{vertex}=[draw,circle,minimum size=1.5em,inner sep=0pt]
+	\tikzstyle{undirected}=[draw]
+
+	\node[vertex] (a) {$a$};
+	\node[vertex] (b) [below right =2em of a] {$b$};
+	\node[vertex] (c) [below = of b] {$c$};
+	\node[vertex] (d) [right = of b] {$d$};
+	\node[vertex] (e) [below = of d] {$e$};
+	\node[vertex] (f) [right = of e] {$f$};
+
+	\path[undirected]
+	(a) edge (b)
+	(b) edge (c)
+		edge (d)
+	(c) edge (d)
+	(e) edge (f);
+\end{tikzpicture}
+\end{document}

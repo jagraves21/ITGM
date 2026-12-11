@@ -1,0 +1,22 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{../preamble}
+\begin{document}
+\begin{tikzpicture}
+	\tikzstyle{vertex}=[draw,circle,minimum size=1.5em,inner sep=0pt]
+	\tikzstyle{directed}=[draw,->,>=stealth']
+
+	\node[vertex] at (0,0) (w) {$w$};
+	\node[vertex] at (-1.5,-1.5) (x) {$x$};
+	\node[vertex] at (1.5,-1.5) (y) {$y$};
+	\node[vertex] at (0,-3) (z) {$z$};
+
+	\path[directed]
+	(w) edge[bend right] (x)
+		edge[bend left] (x)
+	(x) edge (y)
+		edge[bend left] (z)
+	(y) edge (w)
+	(z) edge[bend left] (x)
+		edge (y);
+\end{tikzpicture}
+\end{document}

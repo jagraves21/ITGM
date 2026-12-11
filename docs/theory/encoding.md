@@ -275,37 +275,38 @@ this priority:
 
 ## Worked Example
 
-The [path](graph-types.md#path-a-simple-graph) $a - b - c - d$, with
+The simple graph [`graph`](graph-types.md#graph-a-simple-graph), with
 $\iota = \delta$, $c(k, n) = k - n + 1$ and the refined canonical form. It is a
 simple graph, so
 
-$$C(G) = \delta(\lvert V \rvert)\ \delta(\lvert E \rvert + 1)\ \Gamma_{4,3}(I^{+}).$$
+$$C(G) = \delta(\lvert V \rvert)\ \delta(\lvert E \rvert + 1)\ \Gamma_{6,5}(I^{+}).$$
 
-The refined canonical form puts the vertices in the order $a, d, b, c$ and the
-edges in the order $\lbrace a,b \rbrace, \lbrace c,d \rbrace, \lbrace b,c \rbrace$,
-so
+The refined canonical form puts the vertices in the order $e, f, a, c, d, b$ and
+the edges in the order $ef, ab, cd, bc, bd$, so
 
 $$
 I^{+} =
-\begin{array}{c|ccc}
- & \lbrace a,b \rbrace & \lbrace c,d \rbrace & \lbrace b,c \rbrace \\
+\begin{array}{c|ccccc}
+ & ef & ab & cd & bc & bd \\
 \hline
-a & 1 & 0 & 0 \\
-d & 0 & 1 & 0 \\
-b & 1 & 0 & 1 \\
-c & 0 & 1 & 1
+e & 1 & 0 & 0 & 0 & 0 \\
+f & 1 & 0 & 0 & 0 & 0 \\
+a & 0 & 1 & 0 & 0 & 0 \\
+c & 0 & 0 & 1 & 1 & 0 \\
+d & 0 & 0 & 1 & 0 & 1 \\
+b & 0 & 1 & 0 & 1 & 1
 \end{array}
 $$
 
 | Part | Value | Bits |
 | --- | --- | --- |
-| $\delta(\lvert V \rvert)$ | $\delta(4)$ | `01100` |
-| $\delta(\lvert E \rvert + 1)$ | $\delta(4)$ | `01100` |
-| count in $\Gamma_{4,3}(I^{+})$ | $k = 6$ ones and $n = 3$ columns, so $\delta(6 - 3 + 1) = \delta(4)$ | `01100` |
-| ones in $\Gamma_{4,3}(I^{+})$ | cells $\lbrace 0, 4, 6, 8, 10, 11 \rbrace$ have rank $434$ of $\binom{12}{6} = 924$, sent in $\lceil \lg 924 \rceil = 10$ bits | `0110110010` |
+| $\delta(\lvert V \rvert)$ | $\delta(6)$ | `01110` |
+| $\delta(\lvert E \rvert + 1)$ | $\delta(6)$ | `01110` |
+| count in $\Gamma_{6,5}(I^{+})$ | $k = 10$ ones and $n = 5$ columns, so $\delta(10 - 5 + 1) = \delta(6)$ | `01110` |
+| ones in $\Gamma_{6,5}(I^{+})$ | cells $\lbrace 0, 5, 11, 17, 18, 22, 24, 26, 28, 29 \rbrace$ have rank $8662461$ of $\binom{30}{10} = 30045015$, sent in $\lceil \lg 30045015 \rceil = 25$ bits | `0100001000010110110111101` |
 
-The codeword is `01100 01100 01100 0110110010`, 25 bits. Its theoretical length
-is $15 + \lg 924 \approx 24.852$ bits.
+The codeword is `01110 01110 01110 0100001000010110110111101`, 40 bits. Its
+theoretical length is $15 + \lg 30045015 \approx 39.841$ bits.
 
 ## Codewords of the Example Graphs
 
@@ -316,17 +317,18 @@ canonical form, with spaces between the parts:
 <!-- codewords -->
 | Example | Codeword | Bits |
 | --- | --- | --- |
-| `path` | `01100 01100 01100 0110110010` | 25 |
-| `directed` | `01100 01100 1 10011101 1 00011110` | 28 |
-| `mixed` | `01100 01100 01100 01100 000100111001101011001 1 00011110` | 50 |
-| `hypergraph` | `01110 01101 01110 001101100001010011101` | 36 |
-| `multigraph` | `01100 01101 01101 01011100000100` | 29 |
-| `labeled-path` | `01100 01100 01100 0110100100 0011 001` | 32 |
-| `labeled-mixed` | `01100 01100 01100 01100 000100111001101011001 1 00011110 0011 010` | 57 |
-| `multi-labeled-path` | `01100 01100 01100 0110110010 0100 00 00 01 1` | 36 |
+| `graph` | `01110 01110 01110 0100001000010110110111101` | 40 |
+| `directed-graph` | `01110 01111 1 010111010110110011111 1 000000110101111010001` | 54 |
+| `mixed-graph` | `01110 01100 01111 01100 000111101111111101011000101100011111111 1 000110101101101001101` | 81 |
+| `hypergraph-encoding` | `01110 01101 01110 001101100001010011101` | 36 |
+| `multigraph` | `01100 00100000 1 010101010000001101111 1 000001110000101011010` | 57 |
+| `graph-labeling` | `00100010 001010000 001010000 000000010110111111011110011100111100010011110100010110100011110010110110001000010100011001001110000011011 00000000010101101010 001000100001000100100011000011100001000100001` | 196 |
+| `multigraph-labeling` | `01100 00100000 00100000 00010000111001011011110100 00000110 000010001001011000100` | 76 |
+| `toy-multi-labeled-graph-pattern` | `00100000 00100101 00100101 000010100001111010110011011001010010110011010100000011011110000101010111100 0101 1100101010000 1101001110010 1101101010110 1101111101111 1110001110101 1110011000100 1110011110100 1110100010110` | 207 |
 
-In `labeled-mixed`, $\Lambda_A$ takes no bits because $\lvert \Sigma_A \rvert = 1$.
-In `multi-labeled-path`, $\Lambda_V$ starts with $\delta(2)$, since the largest
-set has two labels ($b = 1$). Then, for each vertex, it sends its set size minus
-$1$ in one bit and its set's rank among the subsets of $\lbrace A, B \rbrace$ of
-that size.
+In `graph-labeling`, each edge label takes $\lceil \lg 5 \rceil = 3$ bits,
+although no edge uses $\rho$. In `toy-multi-labeled-graph-pattern`, $\Lambda_E$
+takes no bits because $\lvert \Sigma_E \rvert = 1$. Its $\Lambda_V$ starts with
+$\delta(3)$, since the largest set has four labels ($b = 2$). Then, for each
+vertex, it sends its set size minus $1$ in two bits and its set's rank among the
+4-subsets of the $15$ labels in $\lceil \lg \binom{15}{4} \rceil = 11$ bits.

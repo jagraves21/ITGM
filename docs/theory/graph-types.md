@@ -124,92 +124,100 @@ on for each property.
 
 These graphs are the running examples for the documentation.
 [How Graphs Are Encoded](encoding.md#codewords-of-the-example-graphs) gives each
-one's codeword. Each is named by a short identifier, such as `path`, and its
-vertices $a, b, c, \ldots$ are numbered $0, 1, 2, \ldots$ in that order when the
+one's codeword. Each is named by a short identifier, such as `graph`, and its
+vertices are numbered $0, 1, 2, \ldots$ in the order they are listed when the
 graph is encoded.
 
-### Path: A Simple Graph
+### `graph`: A Simple Graph
 
-The path $a - b - c - d$: $V = \lbrace a, b, c, d \rbrace$ and
-$E = \lbrace \lbrace a, b \rbrace, \lbrace b, c \rbrace, \lbrace c, d \rbrace \rbrace$.
+$V = \lbrace a, b, c, d, e, f \rbrace$ and
+$E = \lbrace ab, bc, bd, cd, ef \rbrace$, writing $uv$ for the edge
+$\lbrace u, v \rbrace$. Vertex $a$ is adjacent to $b$ but not to $c$, and the
+degrees of $a$, $b$ and $c$ are $1$, $3$ and $2$. The graph has two pieces: the
+triangle $b, c, d$ with $a$ attached, and the edge $ef$.
 
-```mermaid
-graph LR
-	a --- b --- c --- d
-```
+![The simple graph graph](../examples/graph/graph.svg)
 
-### Directed: A Directed Graph
+### `directed-graph`: A Directed Graph
 
-$A = \lbrace (a, d), (c, a), (d, b) \rbrace$ on the same four vertices.
+$V = \lbrace a, b, c, d, e, f \rbrace$ and
+$A = \lbrace (b, a), (b, c), (c, d), (d, b), (e, f), (f, e) \rbrace$. The arcs
+$(b, c)$, $(c, d)$ and $(d, b)$ form a directed cycle, and $(e, f)$ and
+$(f, e)$ join the same vertices in opposite directions, so they are not
+parallel.
 
-```mermaid
-graph LR
-	a --> d
-	c --> a
-	d --> b
-```
+![The directed graph directed-graph](../examples/directed-graph/directed-graph.svg)
 
-### Mixed: A Mixed Graph
+### `mixed-graph`: A Mixed Graph
 
-The undirected edges of the path and the arcs of the directed graph together.
+$V = \lbrace a, b, c, d, e, f \rbrace$ with undirected edges
+$E = \lbrace \lbrace a, b \rbrace, \lbrace b, c \rbrace, \lbrace c, d \rbrace \rbrace$
+and directed edges
+$A = \lbrace (a, b), (b, a), (c, b), (d, b), (e, f), (f, e) \rbrace$. The
+vertices $a$ and $b$ are joined by an undirected edge and by an arc each way;
+$e$ and $f$ are joined only by arcs.
 
-```mermaid
-graph LR
-	a --- b --- c --- d
-	a --> d
-	c --> a
-	d --> b
-```
+![The mixed graph mixed-graph](../examples/mixed-graph/mixed-graph.svg)
 
-### Hypergraph: A Hypergraph with a Loop
+### `hypergraph-encoding`: A Hypergraph with a Loop
 
 $V = \lbrace a, b, c, d, e, f \rbrace$ and
 $E = \lbrace \lbrace a, c \rbrace, \lbrace a, c, e \rbrace, \lbrace b \rbrace, \lbrace c, d, f \rbrace \rbrace$.
 Two hyperedges have three vertices, and $\lbrace b \rbrace$ is a loop.
 
-### Multigraph: A Multigraph
+![The hypergraph hypergraph-encoding](../examples/hypergraph-encoding/hypergraph-encoding.svg)
 
-The path with a second edge $\lbrace a, b \rbrace$, parallel to the first.
+### `multigraph`: A Directed Multigraph
 
-```mermaid
-graph LR
-	a --- b
-	a --- b
-	b --- c --- d
-```
+$V = \lbrace w, x, y, z \rbrace$ and the multiset of arcs
+$A = \lbrace (w, x), (w, x), (x, y), (x, z), (y, w), (z, x), (z, y) \rbrace$.
+The two arcs $(w, x)$ are parallel; $(x, z)$ and $(z, x)$ are not.
 
-### Labeled Path: A Labeled Graph
+![The directed multigraph multigraph](../examples/multigraph/multigraph.svg)
 
-The path with $\Sigma_V = \lbrace A, B \rbrace$ and $\Sigma_E = \lbrace x, y \rbrace$:
-$\varphi_V$ maps $a, b, c, d$ to $A, B, A, B$, and $\varphi_E$ maps
-$\lbrace a, b \rbrace, \lbrace b, c \rbrace, \lbrace c, d \rbrace$ to $x, y, x$.
+### `graph-labeling`: A Labeled Graph
 
-```mermaid
-graph LR
-	a["a: A"] ---|x| b["b: B"] ---|y| c["c: A"] ---|x| d["d: B"]
-```
+The Petersen graph on $V = \lbrace a, b, \ldots, j \rbrace$, with
+$E = \lbrace ab, ae, af, bc, bg, cd, ch, de, di, ej, fh, fi, gi, gj, hj \rbrace$,
+$\Sigma_V = \lbrace \alpha, \beta, \gamma \rbrace$ and
+$\Sigma_E = \lbrace \zeta, \xi, \rho, \tau, \omega \rbrace$. The vertex labeling
+$\varphi_V$ maps
 
-### Labeled Mixed: A Labeled Mixed Graph
+$$a, d, g, h \mapsto \alpha, \qquad c, i, j \mapsto \beta, \qquad b, e, f \mapsto \gamma,$$
 
-The labeled path plus the arcs of the directed graph, with
-$\Sigma_A = \lbrace z \rbrace$, so every arc is labeled $z$.
+and the edge labeling $\varphi_E$ maps
 
-```mermaid
-graph LR
-	a["a: A"] ---|x| b["b: B"] ---|y| c["c: A"] ---|x| d["d: B"]
-	a -->|z| d
-	c -->|z| a
-	d -->|z| b
-```
+$$ae, bc, di, fh \mapsto \zeta, \qquad af, bg, cd, ej \mapsto \xi, \qquad gi, hj \mapsto \tau, \qquad ab, ch, de, fi, gj \mapsto \omega.$$
 
-### Multi-Labeled Path: A Multi-Labeled Graph
+No edge is labeled $\rho$: an alphabet may hold labels that the graph does not
+use. The figure shows each vertex's label, with its name beside it.
 
-The path with $\Sigma_V = \lbrace A, B \rbrace$ and vertex label sets
-$\varphi_V(a) = \lbrace A \rbrace$, $\varphi_V(b) = \lbrace A, B \rbrace$,
-$\varphi_V(c) = \lbrace B \rbrace$ and $\varphi_V(d) = \lbrace A \rbrace$. Its
-edges are unlabeled.
+![The labeled graph graph-labeling](../examples/graph-labeling/graph-labeling.svg)
 
-```mermaid
-graph LR
-	a["a: {A}"] --- b["b: {A, B}"] --- c["c: {B}"] --- d["d: {A}"]
-```
+### `multigraph-labeling`: A Labeled Multigraph
+
+The multigraph on $V = \lbrace w, x, y, z \rbrace$ with edges
+$e_1, \ldots, e_7$ joining $wx$, $wx$, $wy$, $xy$, $xz$, $xz$ and $yz$, the
+undirected multigraph underlying `multigraph`. It has the same alphabets as
+`graph-labeling`, with
+
+$$w, z \mapsto \alpha, \qquad x \mapsto \beta, \qquad y \mapsto \gamma,$$
+
+$$e_1, e_7 \mapsto \zeta, \qquad e_3, e_6 \mapsto \xi, \qquad e_2 \mapsto \rho, \qquad e_5 \mapsto \tau, \qquad e_4 \mapsto \omega.$$
+
+Each pair of parallel edges has two different labels.
+
+![The labeled multigraph multigraph-labeling](../examples/multigraph-labeling/multigraph-labeling.svg)
+
+### `toy-multi-labeled-graph-pattern`: A Multi-Labeled Graph
+
+Eight people, in the order Paul, James, Mary, David, Lisa, Amy, Brian and John,
+with an undirected edge labeled Friend between each pair of friends. Each
+person's label set holds four labels, one for each attribute: their name,
+gender, age group and income, so
+
+$$\Sigma_V = \lbrace \text{Name: Paul}, \ldots, \text{Name: John}, \text{Gender: Male}, \text{Gender: Female}, \text{Age: 20s}, \text{Age: 30s}, \text{Income: Low}, \text{Income: Medium}, \text{Income: High} \rbrace$$
+
+has $15$ labels, and $\Sigma_E = \lbrace \text{Friend} \rbrace$ has one.
+
+![The multi-labeled graph toy-multi-labeled-graph-pattern](../examples/toy-multi-labeled-graph-pattern/toy-multi-labeled-graph-pattern.svg)

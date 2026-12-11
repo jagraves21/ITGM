@@ -88,5 +88,5 @@ def test_codewords_match_the_theory(page):
 	}
 	text = "\n".join(blocks(page, "pycon"))
 	shown |= set(re.findall(r"^'([01]+)'$", text, re.M))
-	shown.discard("0010000100001000110110010")  # the Elias gamma example
+	shown.discard("0011000110001100100001000010110110111101")  # the Elias gamma example
 	assert shown <= documented

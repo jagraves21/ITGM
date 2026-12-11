@@ -68,174 +68,71 @@ Malformed files raise `itgm.FormatError`, naming the file and line.
 ## Example Graphs
 
 The [example graphs](../theory/graph-types.md#example-graphs) are in
-`docs/examples/`, with their vertices $a, b, c, \ldots$ numbered
-$0, 1, 2, \ldots$. Labeled examples also have a `.labels` file.
+`docs/examples/`, one folder each. The folder `docs/examples/<name>/` holds the
+graph file `<name>.itgm`, the label file `<name>.labels` if the graph has label
+names, and the graph's picture, `<name>.svg`, drawn from `<name>.tex`. The
+vertices are numbered $0, 1, 2, \ldots$ in the order the theory lists them.
 
-### `path`
+| Example | Graph | Label Names |
+| --- | --- | --- |
+| [`graph`](../examples/graph/) | [A simple graph](../theory/graph-types.md#graph-a-simple-graph) |  |
+| [`directed-graph`](../examples/directed-graph/) | [A directed graph](../theory/graph-types.md#directed-graph-a-directed-graph) |  |
+| [`mixed-graph`](../examples/mixed-graph/) | [A mixed graph](../theory/graph-types.md#mixed-graph-a-mixed-graph) |  |
+| [`hypergraph-encoding`](../examples/hypergraph-encoding/) | [A hypergraph with a loop](../theory/graph-types.md#hypergraph-encoding-a-hypergraph-with-a-loop) |  |
+| [`multigraph`](../examples/multigraph/) | [A directed multigraph](../theory/graph-types.md#multigraph-a-directed-multigraph) |  |
+| [`graph-labeling`](../examples/graph-labeling/) | [A labeled graph](../theory/graph-types.md#graph-labeling-a-labeled-graph) | yes |
+| [`multigraph-labeling`](../examples/multigraph-labeling/) | [A labeled multigraph](../theory/graph-types.md#multigraph-labeling-a-labeled-multigraph) | yes |
+| [`toy-multi-labeled-graph-pattern`](../examples/toy-multi-labeled-graph-pattern/) | [A multi-labeled graph](../theory/graph-types.md#toy-multi-labeled-graph-pattern-a-multi-labeled-graph) | yes |
 
-[A simple graph](../theory/graph-types.md#path-a-simple-graph).
+`graph/graph.itgm`, the simple graph:
 
-<!-- example: path -->
-```text
-itgm graph 1
-alphabets 0 0 0
-graph 4
-u 0 1
-u 1 2
-u 2 3
-```
-
-### `directed`
-
-[A directed graph](../theory/graph-types.md#directed-a-directed-graph).
-
-<!-- example: directed -->
-```text
-itgm graph 1
-alphabets 0 0 0
-graph 4
-d 0 -> 3
-d 2 -> 0
-d 3 -> 1
-```
-
-### `mixed`
-
-[A mixed graph](../theory/graph-types.md#mixed-a-mixed-graph).
-
-<!-- example: mixed -->
-```text
-itgm graph 1
-alphabets 0 0 0
-graph 4
-u 0 1
-u 1 2
-u 2 3
-d 0 -> 3
-d 2 -> 0
-d 3 -> 1
-```
-
-### `hypergraph`
-
-[A hypergraph with a loop](../theory/graph-types.md#hypergraph-a-hypergraph-with-a-loop).
-
-<!-- example: hypergraph -->
+<!-- example: graph -->
 ```text
 itgm graph 1
 alphabets 0 0 0
 graph 6
-u 0 2
-u 0 2 4
-u 1
-u 2 3 5
-```
-
-### `multigraph`
-
-[A multigraph](../theory/graph-types.md#multigraph-a-multigraph).
-
-<!-- example: multigraph -->
-```text
-itgm graph 1
-alphabets 0 0 0
-graph 4
-u 0 1
 u 0 1
 u 1 2
+u 1 3
 u 2 3
+u 4 5
 ```
 
-### `labeled-path`
+`multigraph-labeling/multigraph-labeling.itgm`, a labeled multigraph, with its
+vertices $w, x, y, z$ numbered $0, 1, 2, 3$:
 
-[A labeled graph](../theory/graph-types.md#labeled-path-a-labeled-graph).
-
-<!-- example: labeled-path -->
+<!-- example: multigraph-labeling -->
 ```text
 itgm graph 1
-alphabets 2 2 0
+alphabets 3 5 0
 graph 4
 v 0 0
 v 1 1
-v 2 0
-v 3 1
-u 0 1 : 0
-u 1 2 : 1
-u 2 3 : 0
-```
-
-`labeled-path.labels`:
-
-```text
-itgm labels 1
-[vertex]
-0 A
-1 B
-[undirected]
-0 x
-1 y
-```
-
-### `labeled-mixed`
-
-[A labeled mixed graph](../theory/graph-types.md#labeled-mixed-a-labeled-mixed-graph).
-
-<!-- example: labeled-mixed -->
-```text
-itgm graph 1
-alphabets 2 2 1
-graph 4
-v 0 0
-v 1 1
-v 2 0
-v 3 1
-u 0 1 : 0
-u 1 2 : 1
-u 2 3 : 0
-d 0 -> 3 : 0
-d 2 -> 0 : 0
-d 3 -> 1 : 0
-```
-
-`labeled-mixed.labels`:
-
-```text
-itgm labels 1
-[vertex]
-0 A
-1 B
-[undirected]
-0 x
-1 y
-[directed]
-0 z
-```
-
-### `multi-labeled-path`
-
-[A multi-labeled graph](../theory/graph-types.md#multi-labeled-path-a-multi-labeled-graph).
-
-<!-- example: multi-labeled-path -->
-```text
-itgm graph 1
-alphabets 2 0 0
-graph 4
-v 0 0
-v 1 0 1
-v 2 1
+v 2 2
 v 3 0
-u 0 1
-u 1 2
-u 2 3
+u 0 1 : 0
+u 0 1 : 2
+u 0 2 : 1
+u 1 2 : 4
+u 1 3 : 3
+u 1 3 : 1
+u 2 3 : 0
 ```
 
-`multi-labeled-path.labels`:
+and `multigraph-labeling/multigraph-labeling.labels`:
 
 ```text
 itgm labels 1
 [vertex]
-0 A
-1 B
+0 α
+1 β
+2 γ
+[undirected]
+0 ζ
+1 ξ
+2 ρ
+3 τ
+4 ω
 ```
 
 ## Other Formats
@@ -250,16 +147,21 @@ itgm labels 1
 | GraphML, GML (through networkx) | | | `graphml`, `gml` |
 
 Readers number label names in order of first appearance and return them in the
-dataset's label maps; writers use the dataset's label maps for names.
+dataset's label maps; writers use the dataset's label maps for names. So a
+graph read back may number its labels differently:
 
 ```pycon
 >>> from itgm.io import read_subdue, write_subdue
->>> path = read_dataset(
-... 	"docs/examples/labeled-path.itgm", labels="docs/examples/labeled-path.labels"
+>>> data = read_dataset(
+... 	"docs/examples/multigraph-labeling/multigraph-labeling.itgm",
+... 	labels="docs/examples/multigraph-labeling/multigraph-labeling.labels",
 ... )
->>> write_subdue(path, "labeled-path.g")
->>> read_subdue("labeled-path.g") == path
-True
+>>> write_subdue(data, "labeled.g")
+>>> back = read_subdue("labeled.g")
+>>> data.label_maps.undirected
+LabelMap(['ζ', 'ξ', 'ρ', 'τ', 'ω'])
+>>> back.label_maps.undirected
+LabelMap(['ζ', 'ρ', 'ξ', 'ω', 'τ'])
 ```
 
 The networkx converters need

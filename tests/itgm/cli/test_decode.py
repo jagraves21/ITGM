@@ -13,25 +13,24 @@ from itgm.cli.options import type_flags
 from itgm.codes import is_isomorphic
 from itgm.io import read_dataset, read_graph, read_label_maps, write_dataset
 from tests.docs.test_docs import documented_codewords
-from tests.itgm.cli.run import EXAMPLES, example, run
+from tests.itgm.cli.run import EXAMPLES, doc_example, example, run
 from tests.strategies import graphs
 
 
-def _settings(name):
+def _settings(name, path=None):
 	"""The decode options for an example: its type flags and alphabets."""
-	info = dict(
-		line.split(None, 1) for line in run(["info", example(name)]).out.splitlines()
-	)
+	path = path or example(name)
+	info = dict(line.split(None, 1) for line in run(["info", path]).out.splitlines())
 	flags = [] if info["type"].startswith("simple") else info["type"].split()
 	return [*flags, "--alphabets", info["alphabets"]]
 
 
 @pytest.mark.parametrize(("name", "bits", "n"), documented_codewords())
 def test_documented_codewords_decode(name, bits, n):
-	r = run(["decode", bits, *_settings(name)])
+	r = run(["decode", bits, *_settings(name, doc_example(name))])
 	assert r.status == 0
 	decoded = read_graph(io.StringIO(r.out))
-	assert is_isomorphic(decoded, read_graph(example(name)))
+	assert is_isomorphic(decoded, read_graph(doc_example(name)))
 
 
 def test_path_output():

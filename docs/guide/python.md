@@ -64,18 +64,18 @@ True
 A `GraphCode` is the code for one graph type, one set of alphabet sizes and one
 `CodeConfig`: the things the sender and the receiver
 [agree on in advance](../theory/encoding.md#notation). For the
-[path](../theory/graph-types.md#path-a-simple-graph), a simple graph:
+simple graph [`graph`](../theory/graph-types.md#graph-a-simple-graph):
 
 ```pycon
 >>> from itgm.codes import GraphCode
 >>> from itgm.io import read_graph
->>> g = read_graph("docs/examples/path.itgm")
+>>> g = read_graph("docs/examples/graph/graph.itgm")
 >>> code = GraphCode(g.minimal_type(), g.alphabets)
 >>> bits = code.encode(g)
 >>> str(bits)
-'0110001100011000110110010'
+'0111001110011100100001000010110110111101'
 >>> len(bits)
-25
+40
 ```
 
 `encode` returns `Bits`; `str` gives the codeword as `0`s and `1`s. `parts`
@@ -85,9 +85,9 @@ gives the codeword split into the parts of
 ```pycon
 >>> for name, part in code.parts(g):
 ... 	print(name, part)
-vertex count 01100
-undirected edge count 01100
-I+ 011000110110010
+vertex count 01110
+undirected edge count 01110
+I+ 011100100001000010110110111101
 ```
 
 For a graph with label names, read it with its `.labels` file. The names do not
@@ -96,11 +96,12 @@ change the codeword, which sends only the integer labels:
 ```pycon
 >>> from itgm.io import read_dataset
 >>> data = read_dataset(
-... 	"docs/examples/labeled-mixed.itgm", labels="docs/examples/labeled-mixed.labels"
+... 	"docs/examples/multigraph-labeling/multigraph-labeling.itgm",
+... 	labels="docs/examples/multigraph-labeling/multigraph-labeling.labels",
 ... )
 >>> h = data[0]
 >>> str(GraphCode(h.minimal_type(), h.alphabets).encode(h))
-'011000110001100011000001001110011010110011000111100011010'
+'0110000100000001000000001000011100101101111010000000110000010001001011000100'
 ```
 
 `itgm.codes.encode(g)` is a shortcut for the code of `g`'s minimal type and
@@ -115,9 +116,9 @@ on large graphs. `length` gives the exact length in bits, or the
 
 ```pycon
 >>> code.length(g)
-25
+40
 >>> round(code.length(g, theoretical=True), 3)
-24.852
+39.841
 ```
 
 ## Choosing the Code
@@ -136,10 +137,10 @@ on large graphs. `length` gives the exact length in bits, or the
 >>> from itgm.codes import CodeConfig, EliasGamma
 >>> gamma = GraphCode(g.minimal_type(), g.alphabets, CodeConfig(integer_code=EliasGamma()))
 >>> str(gamma.encode(g))
-'0010000100001000110110010'
+'0011000110001100100001000010110110111101'
 ```
 
-The codeword changes but its length does not, since $\gamma(4)$ and $\delta(4)$
+The codeword changes but its length does not, since $\gamma(6)$ and $\delta(6)$
 both take 5 bits.
 
 ### Viewing a Graph as Another Type
@@ -153,7 +154,7 @@ then include the new labels. The length grows by a
 >>> t = GraphType(Directedness.MIXED, vertex_labeling=Labeling.MULTI)
 >>> gt = g.as_type(t)
 >>> GraphCode(t, gt.alphabets).length(gt)
-27
+42
 >>> view_offset(g.minimal_type(), t)
 2
 ```
@@ -165,9 +166,9 @@ vertices and edges in canonical order. It is isomorphic to the graph encoded:
 
 ```pycon
 >>> from itgm.codes import is_isomorphic
->>> decoded = code.decode("0110001100011000110110010")
+>>> decoded = code.decode("0111001110011100100001000010110110111101")
 >>> decoded.num_vertices, [sorted(e.vertices) for e in decoded.edges]
-(4, [[0, 2], [1, 3], [2, 3]])
+(6, [[0, 1], [2, 5], [3, 4], [3, 5], [4, 5]])
 >>> is_isomorphic(decoded, g)
 True
 ```
