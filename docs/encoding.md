@@ -190,10 +190,10 @@ a constant that depends only on the two types:
 
 | Change of Type | Extra Bits |
 | --- | --- |
-| undirected or directed to mixed | $1$, for the new edge count $\iota(1)$; plus $1$ if the new kind of edge is multi-labeled |
+| undirected or directed to mixed | $L_\iota(1) = 1$, for the codeword $\iota(1)$ that sends the new count of edges plus one (there are none, so the value is $1$); plus $1$ if the new kind of edge is multi-labeled |
 | allowing hyperedges, parallel edges or loops | $0$ |
 | unlabeled to labeled | $0$, since $U_1$ takes no bits |
-| unlabeled or labeled to multi-labeled | $1$ per part, for $\iota(b + 1) = \iota(1)$ |
+| unlabeled or labeled to multi-labeled | $L_\iota(1) = 1$ per part, for the codeword $\iota(b + 1) = \iota(1)$ |
 
 So the pattern that compresses a dataset best is the same whichever type the data
 is viewed as.
