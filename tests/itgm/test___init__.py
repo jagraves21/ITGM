@@ -11,3 +11,9 @@ def test_backend_is_known():
 
 def test_version_is_semver_like():
 	assert re.fullmatch(r"\d+\.\d+\.\d+", itgm.__version__)
+
+
+def test_public_names_are_exported():
+	for name in itgm.__all__:
+		assert hasattr(itgm, name), name
+	assert itgm.Graph.__module__ == "itgm.graph"
