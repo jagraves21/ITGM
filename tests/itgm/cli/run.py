@@ -1,0 +1,45 @@
+"""Running the command-line tools in-process, for the tests."""
+
+import contextlib
+import io
+import sys
+from collections.abc import Callable, Sequence
+from pathlib import Path
+from typing import NamedTuple
+
+from itgm.cli import main as itgm_main
+
+EXAMPLES = Path(__file__).parents[3] / "docs" / "examples"
+
+
+class Result(NamedTuple):
+	status: int
+	out: str
+	err: str
+
+
+def run(
+	argv: Sequence[str],
+	stdin: str = "",
+	main: Callable[[Sequence[str]], int] = itgm_main,
+) -> Result:
+	"""Run ``main(argv)``, with ``stdin`` as standard input; capture the output.
+
+	argparse errors (status 2) raise ``SystemExit``; it becomes the status.
+	"""
+	out, err = io.StringIO(), io.StringIO()
+	old_stdin = sys.stdin
+	sys.stdin = io.StringIO(stdin)
+	try:
+		with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+			try:
+				status = main(list(argv))
+			except SystemExit as exc:
+				status = exc.code if isinstance(exc.code, int) else 1
+	finally:
+		sys.stdin = old_stdin
+	return Result(status, out.getvalue(), err.getvalue())
+
+
+def example(name: str) -> str:
+	return str(EXAMPLES / f"{name}.itgm")

@@ -1,9 +1,9 @@
 # Graph Types
 
-This page defines the kinds of graphs that ITGM works with: graphs, self-loops,
-multigraphs, directed and mixed graphs, hypergraphs, and labeled and
-multi-labeled graphs. It ends with how ITGM describes these types and with the
-example graphs used throughout the documentation.
+This page defines the kinds of graphs that the codes describe: graphs,
+self-loops, multigraphs, directed and mixed graphs, hypergraphs, and labeled and
+multi-labeled graphs. It ends with the example graphs used throughout the
+documentation.
 
 ## Graphs
 
@@ -63,9 +63,9 @@ loops. A **multi-hypergraph** allows the same hyperedge more than once.
 
 A **directed hypergraph** has **directed hyperedges** (or **hyperarcs**)
 $(T, H)$, where the tail $T$ and the head $H$ are non-empty sets of vertices.
-A directed graph is the case $\lvert T \rvert = \lvert H \rvert = 1$. ITGM lets
-the tail and head share vertices, and calls a directed hyperedge with
-$T \cap H \neq \emptyset$ a directed loop.
+A directed graph is the case $\lvert T \rvert = \lvert H \rvert = 1$. Here the
+tail and head may share vertices, and a directed hyperedge with
+$T \cap H \neq \emptyset$ is called a directed loop.
 
 ## Labeled Graphs
 
@@ -114,81 +114,44 @@ where $E$ is a multiset of non-empty subsets of $V$, $A$ is a multiset of pairs
 $(T, H)$ of non-empty subsets of $V$, and each $\varphi$ maps to non-empty sets of
 labels. Every other type is a restriction of it.
 
-## Graph Types in ITGM
-
-ITGM stores every graph as the general type above, with vertices numbered
-$0, 1, \ldots, n - 1$ for $n \ge 1$ and labels numbered $0, 1, \ldots,
-\lvert \Sigma \rvert - 1$. A `GraphType` names a restriction with seven flags:
-
-| Flag | Values | Restricts |
-| --- | --- | --- |
-| `directedness` | undirected, directed, mixed | which kinds of edges are allowed |
-| `hyper` | `False`, `True` | edges with more than two vertices, and directed edges with more than one tail or head vertex |
-| `multi` | `False`, `True` | parallel edges (labels are ignored when comparing edges) |
-| `loops` | `False`, `True` | self-loops |
-| `vertex_labeling` | none, single, multi | the labels on each vertex |
-| `undirected_labeling` | none, single, multi | the labels on each undirected edge |
-| `directed_labeling` | none, single, multi | the labels on each directed edge |
-
-A graph's **minimal type** is the most restrictive type it fits. A graph of one
-type can be viewed as any more general type; an unlabeled part then gets one
-label, $0$, on every element.
+The types are ordered by restriction: a graph of one type is also a graph of
+every more general type, so it can be **viewed** as any of them. A graph's
+**minimal type** is the most restrictive type it belongs to: it is directed only
+if it has no undirected edges, a multigraph only if it has parallel edges, and so
+on for each property.
 
 ## Example Graphs
 
-These graphs are the running examples for the documentation. Vertices
-$a, b, c, \ldots$ are numbered $0, 1, 2, \ldots$, and each graph's file in
-[`examples/`](examples/) is shown in ITGM's `.itgm` format, described in the
-[README](../README.md#files-and-converters). Labeled examples also have a
-`.labels` file that names their labels.
+These graphs are the running examples for the documentation.
+[How Graphs Are Encoded](encoding.md#codewords-of-the-example-graphs) gives each
+one's codeword. Each is named by a short identifier, such as `path`, and its
+vertices $a, b, c, \ldots$ are numbered $0, 1, 2, \ldots$ in that order when the
+graph is encoded.
 
 ### Path: A Simple Graph
 
 The path $a - b - c - d$: $V = \lbrace a, b, c, d \rbrace$ and
 $E = \lbrace \lbrace a, b \rbrace, \lbrace b, c \rbrace, \lbrace c, d \rbrace \rbrace$.
-File: `path.itgm`.
 
 ```mermaid
 graph LR
 	a --- b --- c --- d
 ```
 
-<!-- example: path -->
-```text
-itgm graph 1
-alphabets 0 0 0
-graph 4
-u 0 1
-u 1 2
-u 2 3
-```
-
 ### Directed: A Directed Graph
 
-$A = \lbrace (a, d), (c, a), (d, b) \rbrace$ on the same four vertices. File:
-`directed.itgm`.
+$A = \lbrace (a, d), (c, a), (d, b) \rbrace$ on the same four vertices.
 
 ```mermaid
 graph LR
 	a --> d
 	c --> a
 	d --> b
-```
-
-<!-- example: directed -->
-```text
-itgm graph 1
-alphabets 0 0 0
-graph 4
-d 0 -> 3
-d 2 -> 0
-d 3 -> 1
 ```
 
 ### Mixed: A Mixed Graph
 
 The undirected edges of the path and the arcs of the directed graph together.
-File: `mixed.itgm`.
 
 ```mermaid
 graph LR
@@ -196,43 +159,17 @@ graph LR
 	a --> d
 	c --> a
 	d --> b
-```
-
-<!-- example: mixed -->
-```text
-itgm graph 1
-alphabets 0 0 0
-graph 4
-u 0 1
-u 1 2
-u 2 3
-d 0 -> 3
-d 2 -> 0
-d 3 -> 1
 ```
 
 ### Hypergraph: A Hypergraph with a Loop
 
 $V = \lbrace a, b, c, d, e, f \rbrace$ and
 $E = \lbrace \lbrace a, c \rbrace, \lbrace a, c, e \rbrace, \lbrace b \rbrace, \lbrace c, d, f \rbrace \rbrace$.
-Two hyperedges have three vertices, and $\lbrace b \rbrace$ is a loop. File:
-`hypergraph.itgm`.
-
-<!-- example: hypergraph -->
-```text
-itgm graph 1
-alphabets 0 0 0
-graph 6
-u 0 2
-u 0 2 4
-u 1
-u 2 3 5
-```
+Two hyperedges have three vertices, and $\lbrace b \rbrace$ is a loop.
 
 ### Multigraph: A Multigraph
 
-The path with a second edge $\lbrace a, b \rbrace$, parallel to the first. File:
-`multigraph.itgm`.
+The path with a second edge $\lbrace a, b \rbrace$, parallel to the first.
 
 ```mermaid
 graph LR
@@ -241,48 +178,21 @@ graph LR
 	b --- c --- d
 ```
 
-<!-- example: multigraph -->
-```text
-itgm graph 1
-alphabets 0 0 0
-graph 4
-u 0 1
-u 0 1
-u 1 2
-u 2 3
-```
-
 ### Labeled Path: A Labeled Graph
 
 The path with $\Sigma_V = \lbrace A, B \rbrace$ and $\Sigma_E = \lbrace x, y \rbrace$:
 $\varphi_V$ maps $a, b, c, d$ to $A, B, A, B$, and $\varphi_E$ maps
 $\lbrace a, b \rbrace, \lbrace b, c \rbrace, \lbrace c, d \rbrace$ to $x, y, x$.
-File: `labeled-path.itgm`.
 
 ```mermaid
 graph LR
 	a["a: A"] ---|x| b["b: B"] ---|y| c["c: A"] ---|x| d["d: B"]
 ```
 
-<!-- example: labeled-path -->
-```text
-itgm graph 1
-alphabets 2 2 0
-graph 4
-v 0 0
-v 1 1
-v 2 0
-v 3 1
-u 0 1 : 0
-u 1 2 : 1
-u 2 3 : 0
-```
-
 ### Labeled Mixed: A Labeled Mixed Graph
 
 The labeled path plus the arcs of the directed graph, with
-$\Sigma_A = \lbrace z \rbrace$, so every arc is labeled $z$. File:
-`labeled-mixed.itgm`.
+$\Sigma_A = \lbrace z \rbrace$, so every arc is labeled $z$.
 
 ```mermaid
 graph LR
@@ -292,45 +202,14 @@ graph LR
 	d -->|z| b
 ```
 
-<!-- example: labeled-mixed -->
-```text
-itgm graph 1
-alphabets 2 2 1
-graph 4
-v 0 0
-v 1 1
-v 2 0
-v 3 1
-u 0 1 : 0
-u 1 2 : 1
-u 2 3 : 0
-d 0 -> 3 : 0
-d 2 -> 0 : 0
-d 3 -> 1 : 0
-```
-
 ### Multi-Labeled Path: A Multi-Labeled Graph
 
 The path with $\Sigma_V = \lbrace A, B \rbrace$ and vertex label sets
 $\varphi_V(a) = \lbrace A \rbrace$, $\varphi_V(b) = \lbrace A, B \rbrace$,
 $\varphi_V(c) = \lbrace B \rbrace$ and $\varphi_V(d) = \lbrace A \rbrace$. Its
-edges are unlabeled. File: `multi-labeled-path.itgm`.
+edges are unlabeled.
 
 ```mermaid
 graph LR
 	a["a: {A}"] --- b["b: {A, B}"] --- c["c: {B}"] --- d["d: {A}"]
-```
-
-<!-- example: multi-labeled-path -->
-```text
-itgm graph 1
-alphabets 2 0 0
-graph 4
-v 0 0
-v 1 0 1
-v 2 1
-v 3 0
-u 0 1
-u 1 2
-u 2 3
 ```

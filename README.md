@@ -18,8 +18,20 @@ These properties are independent and can be combined to describe a wide range of
 
 ## Documentation
 
-- [Graph types](docs/graph-types.md): the general graph, the seven flags that restrict it, and the example graphs used throughout.
-- [How graphs are encoded](docs/encoding.md): the integer, subset and matrix codes, the graph code, codeword lengths and the canonical forms, with the example graphs' codewords.
+The documentation has two parts. The guide shows how to use the library and the
+tools; the theory explains the codes, for anyone interested, and is not needed to
+use them.
+
+**Guide**
+
+- [Using ITGM in Python](docs/guide/python.md): graphs, graph types, and getting, measuring and decoding codewords.
+- [Command-line tools](docs/guide/command-line.md): `itgm convert`, `info`, `encode`, `length` and `decode`.
+- [File formats](docs/guide/file-formats.md): the `.itgm` and `.labels` files, the example graphs, and the converters.
+
+**Theory**
+
+- [Graph types](docs/theory/graph-types.md): simple graphs, self-loops, multigraphs, directed and mixed graphs, hypergraphs, labels, and the example graphs.
+- [How graphs are encoded](docs/theory/encoding.md): the integer, subset and matrix codes, the graph code, codeword lengths, views and canonical forms, with the example graphs' codewords.
 
 ## Features (Planned)
 
@@ -35,102 +47,13 @@ A key property of the codes is that viewing a graph as a more general type chang
 
 ## Usage
 
-Every graph is an immutable `Graph`, built with a `GraphBuilder`. Vertices are
-$0, \ldots, n - 1$; edges are undirected vertex sets or directed (tail, head) pairs of
-vertex sets; labels are small integers, with optional names in a `LabelMap`.
-
-```python
-from itgm import Dataset, GraphBuilder, LabelMap, LabelMaps
-
-b = GraphBuilder()
-c, h1, h2 = b.add_vertex(0), b.add_vertex(1), b.add_vertex(1)
-b.add_edge([c, h1])
-b.add_edge([c, h2])
-g = b.build()
-
-g.minimal_type()  # simple, undirected, vertices single-labeled, edges unlabeled
-data = Dataset(g, LabelMaps(vertex=LabelMap(["C", "H"])))
-```
-
-### Graph Types
-
-A `GraphType` describes a restriction of the general graph with seven flags
-(directedness, hyperedges, multi-edges, loops, and a labeling of none, single or
-multi for vertices, undirected edges and directed edges). `g.validate(t)` checks
-a graph against a type, and `g.as_type(t)` views it as a more general one. See
-[Graph types](docs/graph-types.md) for the definitions.
-
-### Files and Converters
-
-`itgm.io` reads and writes graphs. The native format is a line-based text file
-(`.itgm`) holding integer labels; the names behind them live in a separate label
-map file (`.labels`).
-
-`mol.itgm`, the graph built above:
-
-```text
-itgm graph 1
-alphabets 2 0 0
-graph 3
-v 0 0
-v 1 1
-v 2 1
-u 0 1
-u 0 2
-```
-
-`mol.labels`:
-
-```text
-itgm labels 1
-[vertex]
-0 C
-1 H
-```
-
-```python
-from itgm.io import read_dataset, write_dataset
-
-write_dataset(data, "mol.itgm", labels="mol.labels")
-data = read_dataset("mol.itgm", labels="mol.labels")
-```
-
-In the graph file, `v <i> <labels...>` gives a vertex's labels,
-`u <vertices...> [: <labels...>]` is an undirected (hyper)edge and
-`d <tail...> -> <head...> [: <labels...>]` a directed one. A file starting with
-`itgm dataset 1` holds several `graph` blocks.
-
-| Format | Read | Write |
-| --- | --- | --- |
-| networkx `Graph`, `DiGraph`, `MultiGraph`, `MultiDiGraph` | `from_networkx` | `to_networkx` |
-| SUBDUE `.g` | `read_subdue` | `write_subdue` |
-| gSpan / FSG transactions | `read_gspan` | `write_gspan` |
-| Edge lists (SNAP, KONECT) | `read_edgelist` | `write_edgelist` |
-| TU Dortmund datasets (MUTAG, PROTEINS, ...) | `read_tudataset` | |
-
-The networkx converters need `pip install "itgm[networkx] @ git+https://github.com/jagraves21/ITGM.git"`.
-Formats that networkx reads, such as GraphML, GML and Pajek, go through it:
-
-```python
-import networkx as nx
-from itgm.io import from_networkx
-
-data = from_networkx(nx.read_graphml("graph.graphml"), vertex_label="type")
-```
-
-Readers number label names in order of first appearance and return them in the
-dataset's label maps. Malformed files raise `itgm.FormatError`, naming the file
-and line.
-
-### Codes
-
-`itgm.codes` gives every graph type an incidence-matrix code: concrete codewords, a decoder, and exact or theoretical codeword
-lengths. Lengths depend only on counts, so they are cheap and need no canonical
-form.
+Every graph is an immutable `Graph`, built with a `GraphBuilder`. `itgm.codes`
+gives every graph type a code: concrete codewords, a decoder, and exact or
+theoretical codeword lengths.
 
 ```python
 from itgm import GraphBuilder
-from itgm.codes import GraphCode, length
+from itgm.codes import GraphCode
 
 b = GraphBuilder()
 b.add_vertices(4)
@@ -139,25 +62,25 @@ for u, v in [(0, 1), (1, 2), (2, 3)]:
 g = b.build()
 
 code = GraphCode(g.minimal_type(), g.alphabets)
-bits = code.encode(g)  # Bits; str(bits) is the codeword
+bits = code.encode(g)  # Bits; str(bits) is "0110001100011000110110010"
 code.decode(bits)  # the graph back, in canonical order
 code.length(g)  # 25 (exact bits)
-length(g, theoretical=True)  # 24.85 (lg N instead of ceil(lg N))
+code.length(g, theoretical=True)  # 24.85 (lg N instead of ceil(lg N))
 ```
 
-[How graphs are encoded](docs/encoding.md) defines the code. Viewing a graph as
-a more general type adds a constant number of bits (`view_offset(t1, t2)`), so
-the best pattern under MDL does not depend on the view.
+The `itgm` command does the same from the shell, and converts between graph
+formats:
 
-`CodeConfig` holds the choices that can be swapped:
+```bash
+itgm encode docs/examples/path.itgm         # 0110001100011000110110010
+itgm length docs/examples/path.itgm         # exact 25, theoretical 24.852
+itgm decode 0110001100011000110110010 --alphabets 0,0,0 -o path.itgm
+itgm convert graph.g graph.itgm             # SUBDUE to ITGM, with graph.labels
+```
 
-| Setting | Options |
-| --- | --- |
-| `integer_code` (how every integer is sent: vertex and edge counts, the matrix code's count, label-set bounds) | `EliasDelta()` (default); `EliasGamma()`; `EliasOmega()` |
-| `count_code` (which integer the matrix code sends for its number of ones, $k$, with $n$ columns) | `KMinusNPlus1()` sends $k - n + 1$ (default); `K()` sends $k$; `KPlus1()` sends $k + 1$ |
-| `canonical_form` (the vertex and edge order of a codeword) | `"refined"`, a fast nauty-style search (default); `"lexmin"`, the smallest incidence matrix, practical only on small graphs |
-
-`is_isomorphic(g, h)` and `canonical_graph(g)` reuse the canonical form.
+See [Using ITGM in Python](docs/guide/python.md),
+[Command-line tools](docs/guide/command-line.md) and
+[File formats](docs/guide/file-formats.md) for more.
 
 ## Installation
 
@@ -210,22 +133,23 @@ Layout and conventions:
 | `src/itgm/graphs/` | graph data structures: edges, `Graph`, `GraphBuilder`, `GraphType`, labels, `Dataset` |
 | `src/itgm/io/` | file formats and converters: `.itgm`, `.labels`, networkx, SUBDUE, gSpan, edge lists, TU Dortmund |
 | `src/itgm/codes/` | codes: bit I/O, Elias $\gamma$, $\delta$ and $\omega$, subsets, the matrix code $\Gamma$, graph codes, canonical forms |
+| `src/itgm/cli/` | command-line tools: `itgm` and one module per subcommand |
 | `src/itgm/_pure/` | pure-Python backend |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources) |
 | `bindings/` | pybind11 module `itgm._core` exposing the C++ library to Python |
-| `tests/` | pytest tests, mirroring `src/` (`foo.py` is tested by `test_foo.py`); `tests/docs/` checks the documents |
+| `tests/` | pytest tests, mirroring `src/` (`foo.py` is tested by `test_foo.py`); `tests/docs/` checks the documents and runs the guide's examples |
 | `cpp/tests/` | C++ tests (doctest), mirroring `cpp/src/` |
 | `tests/strategies.py` | hypothesis strategies (such as random graphs) shared by the tests |
 | `tests/vectors/` | JSON test vectors shared by the Python and C++ tests |
-| `docs/` | documentation; `docs/examples/` holds the example graphs |
+| `docs/` | documentation: `guide/` for using ITGM, `theory/` for the codes, `examples/` for the example graphs |
 | `benchmarks/` | timing scripts, not run by pytest |
 
 - Indentation uses tabs and lines are at most 88 columns (a tab counts as 4), in
   Python and C++. Run `ruff format .`, `ruff check .` and `clang-format -i` on C++
   files before committing; CI checks all three.
 - Every folder under `tests/` has an `__init__.py`.
-- Code is grouped into subpackages by area (`itgm.graphs`, `itgm.io` and
-  `itgm.codes` now; later `itgm.compression`, `itgm.mining`, `itgm.cli`), never
+- Code is grouped into subpackages by area (`itgm.graphs`, `itgm.io`,
+  `itgm.codes` and `itgm.cli` now; later `itgm.compression` and `itgm.mining`), never
   flat modules in `src/itgm/`.
 - New functionality is written in pure Python first, then ported to C++, then bound
   to Python; both backends must pass the same tests.
@@ -239,7 +163,7 @@ Layout and conventions:
 | 2 | File Formats (Graphs and Label Maps) and Converters, Including NetworkX | Done |
 | 3 | Codes: Coding Primitives, Incidence-Matrix Codes, Canonical Form, Encoder and Decoder | Done |
 | 4 | Errata A: Worked Examples from Chapters 3 and 6 | Done |
-| 5 | Python Command-Line Tools: Convert, Encode, Decode, Codeword Lengths | Planned |
+| 5 | Python Command-Line Tools: Convert, Encode, Decode, Codeword Lengths | Done |
 | 6 | C++ Port of Phases 1–5 (Library and Command-Line Tools) | Planned |
 | 7 | Python Bindings for the C++ Library | Planned |
 | 8 | Lossless Compression, Decompression and $L(D \mid H)$ | Planned |
