@@ -177,7 +177,7 @@ import itgm
 print(itgm.backend)  # "cpp" or "python"
 ```
 
-| Environment variable | Effect |
+| Environment Variable | Effect |
 | --- | --- |
 | `ITGM_FORCE_PURE=1` | Skip the C++ extension and use the pure-Python backend (no warning). |
 | `ITGM_REQUIRE_CPP=1` | Fail instead of falling back if the C++ extension cannot be built or loaded. |

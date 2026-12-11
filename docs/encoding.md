@@ -1,41 +1,42 @@
 # How Graphs Are Encoded
 
-ITGM gives every [graph type](graph-types.md) a prefix-free binary code. A graph's
-**codeword** is built from its incidence matrices, which also give the code its
-name: the *incidence-matrix code*. Before any codeword is sent, the sender and
-the receiver agree on three things:
+This page defines the **incidence-matrix code**, a prefix-free binary code for
+every [graph type](graph-types.md). A graph's codeword is built from a few
+counts, its incidence matrices and its labels, using standard codes for integers
+and subsets. The last section describes how ITGM exposes the code.
 
-- the **graph type**;
-- the **alphabet sizes** $\lvert \Sigma_V \rvert$, $\lvert \Sigma_E \rvert$ and
+## Notation
+
+Logarithms are base 2, written $\lg x = \log_2 x$. A graph has vertices $V$,
+undirected edges $E$, directed edges $A$, and label alphabets $\Sigma_V$,
+$\Sigma_E$ and $\Sigma_A$, as in [Graph Types](graph-types.md). Codewords are
+concatenated left to right, and $\epsilon$ is the empty codeword.
+
+Before any codeword is sent, the sender and the receiver agree on:
+
+- the graph type;
+- the alphabet sizes $\lvert \Sigma_V \rvert$, $\lvert \Sigma_E \rvert$ and
   $\lvert \Sigma_A \rvert$;
-- the **configuration** (`CodeConfig`): the integer code, the count code and the
-  canonical form described below.
+- an integer code $\iota$, a count function $c$ and a canonical form, all defined
+  below.
 
-A codeword's length depends only on a few counts. So lengths, which is all that
-mining needs, are cheap to compute. Concrete codewords also need a canonical
-order of the vertices and edges, which is the expensive part.
+## Codes for Integers
 
-This page defines the code from the bottom up, then works through the example
-graphs. Logarithms are base 2: $\lg x = \log_2 x$.
+Integers with no upper bound known in advance, such as the numbers of vertices
+and edges, are sent with a universal code for the positive integers. Three are
+used, all from P. Elias,
+["Universal codeword sets and representations of the integers"](https://doi.org/10.1109/TIT.1975.1055349),
+*IEEE Transactions on Information Theory* 21(2), 1975. The paper is behind the IEEE
+paywall; the Wikipedia articles linked in the table describe each code in full:
 
-## Building Blocks
+| Code | Length $L(n)$ in Bits | Construction |
+| --- | --- | --- |
+| Elias $\delta$ | $\lfloor \lg n \rfloor + 2 \lfloor \lg(\lfloor \lg n \rfloor + 1) \rfloor + 1$ | [Elias delta coding](https://en.wikipedia.org/wiki/Elias_delta_coding) |
+| Elias $\gamma$ | $2 \lfloor \lg n \rfloor + 1$ | [Elias gamma coding](https://en.wikipedia.org/wiki/Elias_gamma_coding) |
+| Elias $\omega$ | $L(1) = 1$ and $L(n) = \lfloor \lg n \rfloor + 1 + L(\lfloor \lg n \rfloor)$ | [Elias omega coding](https://en.wikipedia.org/wiki/Elias_omega_coding) |
 
-### Integer Codes
-
-Integers with no upper bound known in advance, such as the numbers of vertices,
-edges and ones, are sent with a universal code for the positive integers. Three
-are supported:
-
-| Code | `CodeConfig(integer_code=…)` | Length $L(n)$ in bits | Definition |
-| --- | --- | --- | --- |
-| Elias $\delta$ (default) | `EliasDelta()` | $\lfloor \lg n \rfloor + 2 \lfloor \lg(\lfloor \lg n \rfloor + 1) \rfloor + 1$ | [Elias delta coding](https://en.wikipedia.org/wiki/Elias_delta_coding) |
-| Elias $\gamma$ | `EliasGamma()` | $2 \lfloor \lg n \rfloor + 1$ | [Elias gamma coding](https://en.wikipedia.org/wiki/Elias_gamma_coding) |
-| Elias $\omega$ | `EliasOmega()` | $L(1) = 1$ and $L(n) = \lfloor \lg n \rfloor + 1 + L(\lfloor \lg n \rfloor)$ | [Elias omega coding](https://en.wikipedia.org/wiki/Elias_omega_coding) |
-
-All three come from P. Elias, "Universal codeword sets and representations of the
-integers", *IEEE Transactions on Information Theory* 21(2), 1975.
-
-Lengths in bits for some values of $n$:
+Below, $\iota$ stands for whichever of the three is chosen, and $L_\iota(n)$ for
+its length. Lengths in bits for some values of $n$:
 
 | $n$ | $1$ | $2$ | $4$ | $16$ | $32$ | $100$ | $10^3$ | $10^6$ | $10^9$ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -53,47 +54,53 @@ are large, so $\delta$ costs patterns almost nothing and saves bits on the data.
 $\omega$ is asymptotically shortest, but it is longer than $\delta$ for every
 number up to far beyond any graph's size.
 
-All three codes send $1$ as a single bit. This keeps the cost of viewing a graph
-as a more general type the same under each (see [Views](#views)).
+All three codes send $1$ as a single bit, which the [views](#views) below rely
+on.
 
-### Fixed-Length Code
+## Fixed-Length Code
 
-A value from $\lbrace 0, \ldots, s - 1 \rbrace$, where $s$ is known, is sent in
-binary in $\lceil \lg s \rceil$ bits, padded with leading zeros. When $s = 1$ it
-takes no bits.
+The fixed-length code $U_s$ sends a value $x \in \lbrace 0, \ldots, s - 1 \rbrace$,
+where $s$ is known, as $x$ in binary in $\lceil \lg s \rceil$ bits, padded with
+leading zeros. $U_1$ takes no bits.
 
-### Subset Code
+## Subset Code
 
-A $k$-element subset of $\lbrace 0, \ldots, N - 1 \rbrace$, where $N$ and $k$ are
-known, is sent as its **rank**: its position, counting from $0$, in the list of
-all such subsets in lexicographic order. Each subset is written as its elements
-in increasing order, and these sequences are compared element by element. The
-rank takes $\lceil \lg \binom{N}{k} \rceil$ bits. For example, the 2-subsets of
-$\lbrace 0, 1, 2, 3 \rbrace$ in order are $\lbrace 0,1 \rbrace$,
-$\lbrace 0,2 \rbrace$, $\lbrace 0,3 \rbrace$, $\lbrace 1,2 \rbrace$,
-$\lbrace 1,3 \rbrace$ and $\lbrace 2,3 \rbrace$, so $\lbrace 1,3 \rbrace$ has
-rank $4$. Ranking and unranking are standard; see D. L. Kreher and D. R. Stinson,
-*Combinatorial Algorithms: Generation, Enumeration, and Search*, CRC Press, 1999,
-section 2.3.
+The subset code $U_{N,k}$ sends a $k$-element subset $S$ of
+$\lbrace 0, \ldots, N - 1 \rbrace$, where $N$ and $k$ are known, as its **rank**:
+its position, counting from $0$, in the list of all $k$-element subsets in
+lexicographic order. Each subset is written as its elements in increasing order,
+and these sequences are compared element by element. The rank is sent with
+$U_{\binom{N}{k}}$, in $\lceil \lg \binom{N}{k} \rceil$ bits.
 
-### Matrix Code
+For example, the 2-subsets of $\lbrace 0, 1, 2, 3 \rbrace$ in order are
+$\lbrace 0,1 \rbrace$, $\lbrace 0,2 \rbrace$, $\lbrace 0,3 \rbrace$,
+$\lbrace 1,2 \rbrace$, $\lbrace 1,3 \rbrace$ and $\lbrace 2,3 \rbrace$, so
+$\lbrace 1,3 \rbrace$ has rank $4$. Ranking and unranking are standard; see D. L.
+Kreher and D. R. Stinson, *Combinatorial Algorithms: Generation, Enumeration, and
+Search*, CRC Press, 1999, section 2.3
+([publisher's page](https://www.routledge.com/Combinatorial-Algorithms-Generation-Enumeration-and-Search/Kreher-Stinson/p/book/9780849339882),
+[authors' companion site](https://pages.mtu.edu/~kreher/cages/PREF/PREF.html)). The
+Wikipedia article on the
+[combinatorial number system](https://en.wikipedia.org/wiki/Combinatorial_number_system)
+describes the closely related colexicographic ranking for free.
 
-The matrix code $\Gamma_{m,n}$ sends a $0/1$ matrix with $m$ rows and $n$
+## Matrix Code
+
+The matrix code $\Gamma_{m,n}$ sends a $0/1$ matrix $X$ with $m$ rows and $n$
 columns, where $m$ and $n$ are known. Number the cells row by row, so the cell in
-row $r$ and column $c$ is cell $rn + c$. Let $k$ be the number of ones.
-$\Gamma_{m,n}$ sends:
+row $r$ and column $c$ is cell $rn + c$, and let $P$ be the set of cells holding
+a one, with $k = \lvert P \rvert$. Then
 
-1. a positive integer that gives $k$, chosen by the **count code** and written
-   with the integer code;
-2. the set of the ones' cell numbers, with the subset code ($N = mn$).
+$$\Gamma_{m,n}(X) = \iota\big(c(k, n)\big)\ U_{mn,k}(P),$$
 
-A matrix with no columns sends nothing. The count codes are:
+and $\Gamma_{m,0}(X) = \epsilon$. The **count function** $c$ turns $k$ into a
+positive integer, and the receiver inverts it. There are three choices:
 
-| Count code | `CodeConfig(count_code=…)` | Integer sent | Works when |
-| --- | --- | --- | --- |
-| $k - n + 1$ (default) | `KMinusNPlus1()` | $k - n + 1$ | every column has a one |
-| $k$ | `K()` | $k$ | $k \ge 1$ |
-| $k + 1$ | `KPlus1()` | $k + 1$ | always |
+| Count Function | $c(k, n)$ | Requires |
+| --- | --- | --- |
+| $k - n + 1$ (default) | $k - n + 1$ | a one in every column, so $k \ge n$ |
+| $k$ | $k$ | $k \ge 1$ |
+| $k + 1$ | $k + 1$ | nothing |
 
 **Why $k - n + 1$ is the default.** Every column of an incidence matrix has a one,
 since every edge has at least one vertex. So $k \ge n$, and the first $n$ ones
@@ -103,89 +110,99 @@ directed graph without hyperedges it is $1$, a single bit.
 
 ## Incidence Matrices
 
-The canonical form (below) orders the vertices and the edges, with every
-undirected edge before every directed edge. Rows are vertices and columns are
-edges, in that order. A graph has two matrices:
+Fix an order $v_1, \ldots, v_{\lvert V \rvert}$ of the vertices and an order
+$e_1, \ldots, e_{\lvert E \rvert + \lvert A \rvert}$ of the edges in which every
+undirected edge comes before every directed edge. (The canonical form below
+chooses these orders.) The graph has two incidence matrices, with rows for
+vertices and columns for edges:
 
-- $I^{+}$ has a column for every edge. An undirected edge's column has a one in
-  the row of each of its vertices. A directed edge's column has a one in the row
-  of each **head** vertex.
-- $I^{-}$ has a column for every directed edge only, with a one in the row of
-  each **tail** vertex.
+- $I^{+}$ has a column for every edge. $I^{+}_{ij} = 1$ when $e_j$ is undirected
+  and $v_i \in e_j$, or $e_j = (T, H)$ is directed and $v_i \in H$.
+- $I^{-}$ has a column for every directed edge $e_j = (T, H)$, with
+  $I^{-}_{ij} = 1$ when $v_i \in T$.
 
-## Labels
+## Label Codes
 
-Labels are sent in the canonical order: first every vertex's labels, then every
-undirected edge's, then every directed edge's. How a part's labels are sent
-depends on its labeling, with $s$ the size of its alphabet:
+Each part of the graph (vertices, undirected edges, directed edges) is labeled in
+one of three ways, and its labels are sent in the order of the incidence
+matrices' rows or columns. With $s$ the size of the part's alphabet and
+$x_1, x_2, \ldots$ its elements in order, the part's label code is:
 
-- **None:** nothing.
-- **Single:** each element's label with the fixed-length code, in
-  $\lceil \lg s \rceil$ bits. An alphabet of one label takes no bits.
-- **Multi:** let $M$ be the size of the part's largest label set ($M = 1$ if the
-  part has no elements) and $b = \lceil \lg M \rceil$. Send $b + 1$ with the
-  integer code. Then, for each element with label set $S$, send
-  $\lvert S \rvert - 1$ in $b$ bits, then $S$ with the subset code ($N = s$,
-  $k = \lvert S \rvert$).
+- **Unlabeled:** $\epsilon$.
+- **Labeled:** $U_s(\varphi(x_1))\ U_s(\varphi(x_2)) \cdots$. When $s = 1$ this
+  takes no bits.
+- **Multi-labeled:** let $M = \max_i \lvert \varphi(x_i) \rvert$ (or $M = 1$ if
+  the part has no elements) and $b = \lceil \lg M \rceil$. The code is
+  $\iota(b + 1)$ followed, for each element $x_i$ in order, by
+  $U_{2^b}(\lvert \varphi(x_i) \rvert - 1)$ and then
+  $U_{s,k}(\varphi(x_i))$ with $k = \lvert \varphi(x_i) \rvert$.
 
 ## The Graph Code
 
-A graph's codeword is, in order:
+The codeword of a graph $G$, with its vertices and edges in canonical order, is
 
-| Part | Sent when the directedness is |
+$$C(G) = \iota(\lvert V \rvert)\ [\iota(\lvert E \rvert + 1)]\ [\iota(\lvert A \rvert + 1)]\ \Gamma_{\lvert V \rvert, \lvert E \rvert + \lvert A \rvert}(I^{+})\ [\Gamma_{\lvert V \rvert, \lvert A \rvert}(I^{-})]\ [\Lambda_V]\ [\Lambda_E]\ [\Lambda_A],$$
+
+where $\Lambda_V$, $\Lambda_E$ and $\Lambda_A$ are the label codes of the three
+parts, and each bracketed part is present only when the type has it:
+
+| Part | Present When |
 | --- | --- |
-| $\lvert V \rvert$, with the integer code | any |
-| $\lvert E \rvert + 1$, with the integer code | undirected or mixed |
-| $\lvert A \rvert + 1$, with the integer code | directed or mixed |
-| $\Gamma_{\lvert V \rvert, \lvert E \rvert + \lvert A \rvert}(I^{+})$ | any |
-| $\Gamma_{\lvert V \rvert, \lvert A \rvert}(I^{-})$ | directed or mixed |
-| vertex labels | any, unless vertices are unlabeled |
-| undirected edge labels | undirected or mixed, unless unlabeled |
-| directed edge labels | directed or mixed, unless unlabeled |
+| $\iota(\lvert E \rvert + 1)$ | the type allows undirected edges |
+| $\iota(\lvert A \rvert + 1)$ and $\Gamma(I^{-})$ | the type allows directed edges |
+| $\Lambda_V$ | vertices are labeled or multi-labeled |
+| $\Lambda_E$ | the type allows undirected edges, and they are labeled or multi-labeled |
+| $\Lambda_A$ | the type allows directed edges, and they are labeled or multi-labeled |
 
-The `hyper`, `multi` and `loops` flags change nothing in the codeword. They only
-restrict which graphs are valid.
+Whether a type allows hyperedges, parallel edges or loops changes nothing in the
+codeword; it only restricts which graphs are valid.
 
 **Decoding** reads the parts in the same order. The counts give the matrices'
 sizes, and the matrices give each edge's vertices: an undirected edge's vertex
 set is its $I^{+}$ column, and a directed edge's head and tail are its $I^{+}$
-and $I^{-}$ columns. The decoder rejects a codeword that runs out early, leaves
-bits over, or describes a graph that is not of the agreed type. The code is
-prefix-free, so codewords can be concatenated and still decoded one after
-another.
+and $I^{-}$ columns. A codeword that runs out early, leaves bits over, or
+describes a graph outside the agreed type is invalid. Every part is prefix-free,
+so the whole code is, and codewords can be concatenated and still decoded one
+after another.
 
-### Codeword Lengths
+## Codeword Lengths
 
-The **exact length** is the number of bits in the codeword. It depends only on
-$\lvert V \rvert$, $\lvert E \rvert$, $\lvert A \rvert$, the number of ones in
-each matrix and the sizes of the label sets, so it needs no canonical form.
+Let $k^{+}$ and $k^{-}$ be the numbers of ones in $I^{+}$ and $I^{-}$, and let
+$n^{+} = \lvert E \rvert + \lvert A \rvert$ and $n^{-} = \lvert A \rvert$ be
+their numbers of columns. The length of $C(G)$ is
 
-The **theoretical length** replaces each $\lceil \lg x \rceil$ in the
-fixed-length, subset and matrix codes with $\lg x$. Integer codes and the $b$-bit
-set sizes keep their exact lengths. Theoretical lengths are real numbers and are
-smoother to optimize.
+$$L(G) = L_\iota(\lvert V \rvert) + [L_\iota(\lvert E \rvert + 1)] + [L_\iota(\lvert A \rvert + 1)] + L_\Gamma(n^{+}, k^{+}) + [L_\Gamma(n^{-}, k^{-})] + [L(\Lambda_V)] + [L(\Lambda_E)] + [L(\Lambda_A)],$$
 
-### Views
+where $L_\Gamma(n, k) = L_\iota(c(k, n)) + \lceil \lg \binom{\lvert V \rvert n}{k} \rceil$
+when $n > 0$, and $L_\Gamma(0, k) = 0$. It depends only on counts and label set
+sizes, not on the order of the vertices and edges, so it needs no canonical
+form.
 
-Viewing a graph as a more general type changes its codeword length by a constant
-that depends only on the two types:
+The **theoretical length** replaces each $\lceil \lg x \rceil$ from a
+fixed-length or subset code with $\lg x$. The integer codes and the $b$-bit set
+sizes keep their exact lengths.
 
-| Change of type | Extra bits |
+## Views
+
+A graph of one type is also a graph of any more general type (an unlabeled part
+gets one label from an alphabet of size $1$). Its codeword length then changes by
+a constant that depends only on the two types:
+
+| Change of Type | Extra Bits |
 | --- | --- |
-| undirected or directed to mixed | $1$ (the new edge count is $1$), plus $1$ if the new kind of edge is multi-labeled |
+| undirected or directed to mixed | $1$, for the new edge count $\iota(1)$; plus $1$ if the new kind of edge is multi-labeled |
 | allowing hyperedges, parallel edges or loops | $0$ |
-| unlabeled to single-labeled | $0$ (an alphabet of one label) |
-| unlabeled or single-labeled to multi-labeled | $1$ per part (the integer $b + 1 = 1$) |
+| unlabeled to labeled | $0$, since $U_1$ takes no bits |
+| unlabeled or labeled to multi-labeled | $1$ per part, for $\iota(b + 1) = \iota(1)$ |
 
 So the pattern that compresses a dataset best is the same whichever type the data
 is viewed as.
 
 ## Canonical Forms
 
-Isomorphic graphs must get the same codeword, so the encoder first puts the
-vertices and edges in a canonical order. Two canonical forms are available,
-chosen with `CodeConfig(canonical_form=…)`. They give codewords of the same
-length.
+Isomorphic graphs must get the same codeword, so the vertices and edges are put
+in a **canonical order** first. Two canonical forms are defined. They give
+codewords of the same length.
 
 Both use these definitions:
 
@@ -198,11 +215,12 @@ Both use these definitions:
 - Tuples and sequences compare **lexicographically**: element by element, with a
   proper prefix before any longer sequence.
 
-### Refined (Default)
+### Refined Canonical Form (Default)
 
-`"refined"` is an individualization-refinement search, in the style of nauty
-(B. D. McKay and A. Piperno, "Practical graph isomorphism, II", *Journal of
-Symbolic Computation* 60, 2014). It is fast on almost all graphs.
+An individualization-refinement search, in the style of nauty (B. D. McKay and A.
+Piperno, ["Practical graph isomorphism, II"](https://doi.org/10.1016/j.jsc.2013.09.003),
+*Journal of Symbolic Computation* 60, 2014; free copy on
+[arXiv](https://arxiv.org/abs/1301.1493)). It is fast on almost all graphs.
 
 **Colorings.** A coloring gives every vertex and every edge a color, a
 non-negative integer. To **rank** a list of keys, give each element the position
@@ -222,15 +240,14 @@ round's coloring.
 **target cell** is the set of vertices sharing the smallest color that two or
 more vertices share. If there is none, every vertex has its own color and the
 node is a leaf. Otherwise the node has a child for each vertex $w$ of the target
-cell: give $w$ the color $2c$ and every other vertex and edge the color
-$2c + 1$, where $c$ is its current color; then rank and refine.
+cell: give $w$ the color $2c$ and every other vertex and edge the color $2c + 1$,
+where $c$ is its current color; then rank and refine.
 
 **Leaf certificate.** At a leaf, the vertex order sorts the vertices by color,
-and $\operatorname{row}(v)$ is the position of $v$ in it. The column of an edge
-$e$ is the pair ($0$ if $e$ is undirected or $1$ if directed, the sorted list of
-pairs $(\operatorname{row}(v), \text{relation})$ over the vertices $v$ of $e$).
-The edge order sorts the edges by (column, label key). The certificate is the
-triple:
+and $\mathrm{row}(v)$ is the position of $v$ in it. The column of an edge $e$ is
+the pair ($0$ if $e$ is undirected or $1$ if directed, the sorted list of pairs
+$(\mathrm{row}(v), \text{relation})$ over the vertices $v$ of $e$). The edge
+order sorts the edges by (column, label key). The certificate is the triple:
 
 1. the columns, in edge order;
 2. the vertex label keys, in vertex order;
@@ -238,18 +255,18 @@ triple:
 
 The canonical order is the vertex and edge order of the leaf with the smallest
 certificate. Leaves with equal certificates give the same codeword, so any of
-them will do. An implementation may skip subtrees that an automorphism maps onto
-subtrees already searched, as ITGM's does; this does not change the result.
+them will do. A search may skip subtrees that an automorphism maps onto subtrees
+already searched; this does not change the result.
 
-### Lexmin
+### Lexmin Canonical Form
 
-`"lexmin"` is the order that gives the smallest incidence matrix. It is easy to
-state but expensive to find, so use it only on small graphs. Write the incidence
-matrix with a cell for every vertex and edge, holding $-1$ when the vertex is only
-in the edge's tail, $0$ when it is not in the edge, $+1$ when it is in an
-undirected edge or only in a directed edge's head, and $\pm 1$ when it is in both
-the tail and the head, ordered $-1 < 0 < +1 < \pm 1$. The canonical order
-minimizes, in this priority:
+The order that gives the smallest incidence matrix. It is easy to state but
+expensive to find, so it suits only small graphs. Write the incidence matrix with
+a cell for every vertex and edge, holding $-1$ when the vertex is only in the
+edge's tail, $0$ when it is not in the edge, $+1$ when it is in an undirected
+edge or only in a directed edge's head, and $\pm 1$ when it is in both the tail
+and the head, ordered $-1 < 0 < +1 < \pm 1$. The canonical order minimizes, in
+this priority:
 
 1. the matrix's cells, read row by row;
 2. the sequence of vertex label keys;
@@ -258,10 +275,11 @@ minimizes, in this priority:
 
 ## Worked Example
 
-The [path](graph-types.md#path-a-simple-graph) $a - b - c - d$ under the default
-configuration ($\delta$, $k - n + 1$, refined). It is a simple graph, so its
-codeword is $\lvert V \rvert$, $\lvert E \rvert + 1$, then
-$\Gamma_{4,3}(I^{+})$.
+The [path](graph-types.md#path-a-simple-graph) $a - b - c - d$, with
+$\iota = \delta$, $c(k, n) = k - n + 1$ and the refined canonical form. It is a
+simple graph, so
+
+$$C(G) = \delta(\lvert V \rvert)\ \delta(\lvert E \rvert + 1)\ \Gamma_{4,3}(I^{+}).$$
 
 The refined canonical form puts the vertices in the order $a, d, b, c$ and the
 edges in the order $\lbrace a,b \rbrace, \lbrace c,d \rbrace, \lbrace b,c \rbrace$,
@@ -281,10 +299,10 @@ $$
 
 | Part | Value | Bits |
 | --- | --- | --- |
-| $\lvert V \rvert$ | $\delta(4)$ | `01100` |
-| $\lvert E \rvert + 1$ | $\delta(4)$ | `01100` |
-| $I^{+}$ count | $k = 6$ ones and $n = 3$ columns, so $\delta(6 - 3 + 1) = \delta(4)$ | `01100` |
-| $I^{+}$ ones | cells $\lbrace 0, 4, 6, 8, 10, 11 \rbrace$ have rank $434$ of $\binom{12}{6} = 924$, sent in $\lceil \lg 924 \rceil = 10$ bits | `0110110010` |
+| $\delta(\lvert V \rvert)$ | $\delta(4)$ | `01100` |
+| $\delta(\lvert E \rvert + 1)$ | $\delta(4)$ | `01100` |
+| count in $\Gamma_{4,3}(I^{+})$ | $k = 6$ ones and $n = 3$ columns, so $\delta(6 - 3 + 1) = \delta(4)$ | `01100` |
+| ones in $\Gamma_{4,3}(I^{+})$ | cells $\lbrace 0, 4, 6, 8, 10, 11 \rbrace$ have rank $434$ of $\binom{12}{6} = 924$, sent in $\lceil \lg 924 \rceil = 10$ bits | `0110110010` |
 
 The codeword is `01100 01100 01100 0110110010`, 25 bits. Its theoretical length
 is $15 + \lg 924 \approx 24.852$ bits.
@@ -292,7 +310,8 @@ is $15 + \lg 924 \approx 24.852$ bits.
 ## Codewords of the Example Graphs
 
 Each example graph from [Graph Types](graph-types.md#example-graphs) in its
-minimal type, under the default configuration, with spaces between the parts:
+minimal type, with $\iota = \delta$, $c(k, n) = k - n + 1$ and the refined
+canonical form, with spaces between the parts:
 
 <!-- codewords -->
 | Example | Codeword | Bits |
@@ -306,8 +325,26 @@ minimal type, under the default configuration, with spaces between the parts:
 | `labeled-mixed` | `01100 01100 01100 01100 000100111001101011001 1 00011110 0011 010` | 57 |
 | `multi-labeled-path` | `01100 01100 01100 0110110010 0100 00 00 01 1` | 36 |
 
-In `labeled-mixed` the directed edges' labels take no bits, because
-$\lvert \Sigma_A \rvert = 1$. In `multi-labeled-path` the label part starts with
-$\delta(2)$, since the largest set has two labels ($b = 1$). Then, for each
-vertex, it sends its set size minus $1$ in one bit and its set's rank among the
-subsets of $\lbrace A, B \rbrace$ of that size.
+In `labeled-mixed`, $\Lambda_A$ takes no bits because $\lvert \Sigma_A \rvert = 1$.
+In `multi-labeled-path`, $\Lambda_V$ starts with $\delta(2)$, since the largest
+set has two labels ($b = 1$). Then, for each vertex, it sends its set size minus
+$1$ in one bit and its set's rank among the subsets of $\lbrace A, B \rbrace$ of
+that size.
+
+## The Code in ITGM
+
+`itgm.codes.GraphCode(graph_type, alphabets, config)` implements $C$ for one
+graph type and set of alphabet sizes, with `encode`, `decode` and `length` (pass
+`theoretical=True` for the theoretical length). The choices above are fields of
+`CodeConfig`:
+
+| Choice | `CodeConfig` Field | Options |
+| --- | --- | --- |
+| integer code $\iota$ | `integer_code` | `EliasDelta()` (default), `EliasGamma()`, `EliasOmega()` |
+| count function $c$ | `count_code` | `KMinusNPlus1()` (default), `K()`, `KPlus1()` |
+| canonical form | `canonical_form` | `"refined"` (default), `"lexmin"` |
+
+The graph type is a `GraphType` (see
+[Graph Types in ITGM](graph-types.md#graph-types-in-itgm)), and `view_offset(t1, t2)`
+gives the extra bits of a view. ITGM's refined search skips subtrees using the
+automorphisms it finds.
