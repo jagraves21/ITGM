@@ -99,7 +99,9 @@ Layout and conventions:
 
 | Path | Contents |
 | --- | --- |
-| `src/itgm/` | Python package; `src/itgm/_pure/` is the pure-Python backend |
+| `src/itgm/` | Python package: one subpackage per area, re-exported from `itgm` |
+| `src/itgm/graphs/` | graph data structures: edges, `Graph`, `GraphBuilder`, `GraphType`, labels, `Dataset` |
+| `src/itgm/_pure/` | pure-Python backend |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources) |
 | `bindings/` | pybind11 module `itgm._core` exposing the C++ library to Python |
 | `tests/` | pytest tests, mirroring `src/` (`foo.py` is tested by `test_foo.py`) |
@@ -112,6 +114,9 @@ Layout and conventions:
   Python and C++. Run `ruff format .`, `ruff check .` and `clang-format -i` on C++
   files before committing; CI checks all three.
 - Every folder under `tests/` has an `__init__.py`.
+- Code is grouped into subpackages by area (`itgm.graphs` now; later `itgm.io`,
+  `itgm.codes`, `itgm.compression`, `itgm.mining`, `itgm.cli`), never flat
+  modules in `src/itgm/`.
 - New functionality is written in pure Python first, then ported to C++, then bound
   to Python; both backends must pass the same tests.
 

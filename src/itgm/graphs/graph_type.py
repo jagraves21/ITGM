@@ -12,7 +12,7 @@ import enum
 from dataclasses import dataclass, fields
 
 from itgm.errors import GraphError
-from itgm.labels import Part
+from itgm.graphs.labels import Part
 
 
 class Directedness(enum.Enum):

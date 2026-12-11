@@ -1,4 +1,4 @@
-"""Tests for src/itgm/graph_type.py."""
+"""Tests for src/itgm/graphs/graph_type.py."""
 
 from dataclasses import replace
 
@@ -7,8 +7,8 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from itgm.errors import GraphError
-from itgm.graph_type import Directedness, GraphType, Labeling
-from itgm.labels import Part
+from itgm.graphs.graph_type import Directedness, GraphType, Labeling
+from itgm.graphs.labels import Part
 
 D = Directedness
 L = Labeling

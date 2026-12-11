@@ -6,4 +6,4 @@ class GraphError(ValueError):
 
 
 class GraphTypeError(GraphError):
-	"""A graph does not satisfy a required :class:`~itgm.graph_type.GraphType`."""
+	"""A graph breaks a required :class:`~itgm.graphs.graph_type.GraphType`."""

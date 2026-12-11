@@ -1,154 +1,33 @@
 """The general graph: a multi-labeled mixed multi-hypergraph.
 
 * Vertices are ``0 .. n-1`` with ``n >= 1``.
-* An :class:`UndirectedEdge` joins a non-empty set of vertices. A
-  :class:`DirectedEdge` goes from a non-empty tail set to a non-empty head set;
-  the two sets may overlap.
-* Edges are kept in insertion order and referred to by index, which is how
-  parallel edges are told apart.
+* Edges (:mod:`itgm.graphs.edges`) are kept in insertion order and referred to
+  by index, which is how parallel edges are told apart.
 * Every vertex and edge has a (possibly empty) set of integer labels. Within one
   part (vertices, undirected edges, directed edges) every element is unlabeled,
   or every element is labeled.
 
-A :class:`Graph` is immutable and hashable. Use :class:`GraphBuilder` to build
-or change one.
+A :class:`Graph` is immutable and hashable. Use
+:class:`~itgm.graphs.builder.GraphBuilder` to build or change one.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from functools import cached_property
 
 from itgm.errors import GraphError, GraphTypeError
-from itgm.graph_type import Directedness, GraphType, Labeling
-from itgm.labels import Alphabets, Part
-
-LabelSpec = int | Iterable[int] | None
-"""Labels as accepted from callers: ``None`` (no labels), one int, or ints."""
-
-VertexSpec = int | Iterable[int]
-"""Vertices as accepted from callers: one int, or ints."""
-
-
-def _is_int(value: object) -> bool:
-	return isinstance(value, int) and not isinstance(value, bool)
-
-
-def _int_set(spec: VertexSpec | LabelSpec, what: str) -> frozenset[int]:
-	"""Normalize ``spec`` to a frozenset of non-negative ints."""
-	if spec is None:
-		return frozenset()
-	if _is_int(spec):
-		items: Iterable[object] = (spec,)
-	elif isinstance(spec, (str, bytes)):
-		raise GraphError(f"{what} must be ints, got {spec!r}")
-	else:
-		try:
-			items = tuple(spec)  # type: ignore[arg-type]
-		except TypeError:
-			raise GraphError(f"{what} must be an int or ints, got {spec!r}") from None
-	for item in items:
-		if not _is_int(item) or item < 0:  # type: ignore[operator]
-			raise GraphError(f"{what} must be ints >= 0, got {item!r}")
-	return frozenset(items)  # type: ignore[arg-type]
-
-
-def _vertex_set(spec: VertexSpec, what: str) -> frozenset[int]:
-	vertices = _int_set(spec, what)
-	if not vertices:
-		raise GraphError(f"{what} must not be empty")
-	return vertices
-
-
-@dataclass(frozen=True, slots=True, init=False)
-class UndirectedEdge:
-	"""An undirected (hyper)edge on a non-empty set of vertices."""
-
-	vertices: frozenset[int]
-	labels: frozenset[int]
-
-	def __init__(self, vertices: VertexSpec, labels: LabelSpec = None) -> None:
-		object.__setattr__(self, "vertices", _vertex_set(vertices, "edge vertices"))
-		object.__setattr__(self, "labels", _int_set(labels, "edge labels"))
-
-	@property
-	def part(self) -> Part:
-		return Part.UNDIRECTED
-
-	@property
-	def is_loop(self) -> bool:
-		"""Whether the edge has a single vertex."""
-		return len(self.vertices) == 1
-
-	@property
-	def is_hyper(self) -> bool:
-		"""Whether the edge has more than two vertices."""
-		return len(self.vertices) > 2
-
-	def all_vertices(self) -> frozenset[int]:
-		return self.vertices
-
-	def endpoint_key(self) -> tuple:
-		"""A sortable key of the edge's kind and vertex sets, ignoring labels."""
-		return (0, tuple(sorted(self.vertices)), ())
-
-	def sort_key(self) -> tuple:
-		"""A sortable key of the whole edge, labels included."""
-		return (*self.endpoint_key(), tuple(sorted(self.labels)))
-
-	def __repr__(self) -> str:
-		labels = f", labels={set(sorted(self.labels))}" if self.labels else ""
-		return f"UndirectedEdge({set(sorted(self.vertices))}{labels})"
-
-
-@dataclass(frozen=True, slots=True, init=False)
-class DirectedEdge:
-	"""A directed (hyper)edge from a non-empty tail set to a non-empty head set."""
-
-	tail: frozenset[int]
-	head: frozenset[int]
-	labels: frozenset[int]
-
-	def __init__(
-		self, tail: VertexSpec, head: VertexSpec, labels: LabelSpec = None
-	) -> None:
-		object.__setattr__(self, "tail", _vertex_set(tail, "edge tail"))
-		object.__setattr__(self, "head", _vertex_set(head, "edge head"))
-		object.__setattr__(self, "labels", _int_set(labels, "edge labels"))
-
-	@property
-	def part(self) -> Part:
-		return Part.DIRECTED
-
-	@property
-	def is_loop(self) -> bool:
-		"""Whether the tail and head sets intersect."""
-		return not self.tail.isdisjoint(self.head)
-
-	@property
-	def is_hyper(self) -> bool:
-		"""Whether the tail or the head has more than one vertex."""
-		return len(self.tail) > 1 or len(self.head) > 1
-
-	def all_vertices(self) -> frozenset[int]:
-		return self.tail | self.head
-
-	def endpoint_key(self) -> tuple:
-		"""A sortable key of the edge's kind and vertex sets, ignoring labels."""
-		return (1, tuple(sorted(self.tail)), tuple(sorted(self.head)))
-
-	def sort_key(self) -> tuple:
-		"""A sortable key of the whole edge, labels included."""
-		return (*self.endpoint_key(), tuple(sorted(self.labels)))
-
-	def __repr__(self) -> str:
-		labels = f", labels={set(sorted(self.labels))}" if self.labels else ""
-		tail, head = set(sorted(self.tail)), set(sorted(self.head))
-		return f"DirectedEdge({tail}, {head}{labels})"
-
-
-Edge = UndirectedEdge | DirectedEdge
+from itgm.graphs.edges import (
+	DirectedEdge,
+	Edge,
+	LabelSpec,
+	UndirectedEdge,
+	_int_set,
+	_is_int,
+)
+from itgm.graphs.graph_type import Directedness, GraphType, Labeling
+from itgm.graphs.labels import Alphabets, Part
 
 
 class Graph:
@@ -440,114 +319,3 @@ class Graph:
 			for p in Part
 		}
 		return Graph(self._n, edges, vlabels, Alphabets(**sizes))
-
-
-class GraphBuilder:
-	"""A mutable workspace for building or changing a :class:`Graph`.
-
-	Changes happen in place; :meth:`build` makes one immutable copy at the end.
-	"""
-
-	def __init__(self, alphabets: Alphabets | None = None) -> None:
-		self._alphabets: Alphabets | None = None
-		self.alphabets = alphabets
-		self._vertex_labels: list[frozenset[int]] = []
-		self._edges: list[Edge] = []
-
-	@classmethod
-	def from_graph(cls, g: Graph) -> GraphBuilder:
-		"""Start from a copy of ``g``, keeping its alphabets.
-
-		Set :attr:`alphabets` to ``None`` (or larger sizes) before adding labels
-		outside them.
-		"""
-		b = cls(g.alphabets)
-		b._vertex_labels = list(g.vertex_labels)
-		b._edges = list(g.edges)
-		return b
-
-	@property
-	def alphabets(self) -> Alphabets | None:
-		"""The alphabets :meth:`build` uses; ``None`` infers them from the labels."""
-		return self._alphabets
-
-	@alphabets.setter
-	def alphabets(self, value: Alphabets | None) -> None:
-		if value is not None and not isinstance(value, Alphabets):
-			raise GraphError(f"alphabets must be an Alphabets or None, got {value!r}")
-		self._alphabets = value
-
-	@property
-	def num_vertices(self) -> int:
-		return len(self._vertex_labels)
-
-	@property
-	def num_edges(self) -> int:
-		return len(self._edges)
-
-	def _check_vertices(self, vertices: frozenset[int]) -> None:
-		bad = [v for v in vertices if v >= len(self._vertex_labels)]
-		if bad:
-			raise GraphError(
-				f"vertex {min(bad)} does not exist; "
-				f"there are {len(self._vertex_labels)} vertices"
-			)
-
-	def _check_edge(self, e: int) -> None:
-		if not _is_int(e) or not 0 <= e < len(self._edges):
-			raise GraphError(f"no edge {e!r}; there are {len(self._edges)} edges")
-
-	def add_vertex(self, labels: LabelSpec = None) -> int:
-		"""Add a vertex and return its index."""
-		self._vertex_labels.append(_int_set(labels, "vertex labels"))
-		return len(self._vertex_labels) - 1
-
-	def add_vertices(self, count: int, labels: LabelSpec = None) -> range:
-		"""Add ``count`` vertices, all with the same labels; return their indices."""
-		if not _is_int(count) or count < 0:
-			raise GraphError(f"count must be an int >= 0, got {count!r}")
-		start = len(self._vertex_labels)
-		self._vertex_labels.extend([_int_set(labels, "vertex labels")] * count)
-		return range(start, start + count)
-
-	def add_edge(self, vertices: VertexSpec, labels: LabelSpec = None) -> int:
-		"""Add an undirected edge on ``vertices`` and return its index."""
-		e = UndirectedEdge(vertices, labels)
-		self._check_vertices(e.vertices)
-		self._edges.append(e)
-		return len(self._edges) - 1
-
-	def add_arc(
-		self, tail: VertexSpec, head: VertexSpec, labels: LabelSpec = None
-	) -> int:
-		"""Add a directed edge from ``tail`` to ``head`` and return its index."""
-		e = DirectedEdge(tail, head, labels)
-		self._check_vertices(e.all_vertices())
-		self._edges.append(e)
-		return len(self._edges) - 1
-
-	def set_vertex_labels(self, v: int, labels: LabelSpec) -> None:
-		"""Replace the labels of vertex ``v``."""
-		if not _is_int(v) or not 0 <= v < len(self._vertex_labels):
-			raise GraphError(f"no vertex {v!r}")
-		self._vertex_labels[v] = _int_set(labels, "vertex labels")
-
-	def set_edge_labels(self, e: int, labels: LabelSpec) -> None:
-		"""Replace the labels of edge ``e``."""
-		self._check_edge(e)
-		old = self._edges[e]
-		if isinstance(old, UndirectedEdge):
-			self._edges[e] = UndirectedEdge(old.vertices, labels)
-		else:
-			self._edges[e] = DirectedEdge(old.tail, old.head, labels)
-
-	def remove_edge(self, e: int) -> None:
-		"""Remove edge ``e``; later edges move down by one index."""
-		self._check_edge(e)
-		del self._edges[e]
-
-	def build(self) -> Graph:
-		"""Return the graph built so far, validated."""
-		return Graph(
-			len(self._vertex_labels), self._edges, self._vertex_labels, self._alphabets
-		)

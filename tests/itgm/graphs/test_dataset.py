@@ -1,12 +1,12 @@
-"""Tests for src/itgm/dataset.py."""
+"""Tests for src/itgm/graphs/dataset.py."""
 
 import pytest
 
-from itgm.dataset import Dataset
 from itgm.errors import GraphError, GraphTypeError
-from itgm.graph import DirectedEdge, Graph, UndirectedEdge
-from itgm.graph_type import Directedness, GraphType, Labeling
-from itgm.labels import Alphabets, LabelMap, LabelMaps
+from itgm.graphs.dataset import Dataset
+from itgm.graphs.graph import DirectedEdge, Graph, UndirectedEdge
+from itgm.graphs.graph_type import Directedness, GraphType, Labeling
+from itgm.graphs.labels import Alphabets, LabelMap, LabelMaps
 
 A = Alphabets(2, 1, 1)
 

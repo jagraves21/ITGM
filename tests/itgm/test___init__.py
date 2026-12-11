@@ -16,4 +16,4 @@ def test_version_is_semver_like():
 def test_public_names_are_exported():
 	for name in itgm.__all__:
 		assert hasattr(itgm, name), name
-	assert itgm.Graph.__module__ == "itgm.graph"
+	assert itgm.Graph.__module__ == "itgm.graphs.graph"

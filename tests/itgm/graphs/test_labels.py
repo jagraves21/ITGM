@@ -1,9 +1,9 @@
-"""Tests for src/itgm/labels.py."""
+"""Tests for src/itgm/graphs/labels.py."""
 
 import pytest
 
 from itgm.errors import GraphError
-from itgm.labels import Alphabets, LabelMap, LabelMaps, Part
+from itgm.graphs.labels import Alphabets, LabelMap, LabelMaps, Part
 
 
 class TestAlphabets:

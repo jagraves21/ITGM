@@ -7,15 +7,15 @@ from dataclasses import replace
 from functools import reduce
 
 from itgm.errors import GraphError
-from itgm.graph import Graph
-from itgm.graph_type import Directedness, GraphType
-from itgm.labels import Alphabets, LabelMaps, Part
+from itgm.graphs.graph import Graph
+from itgm.graphs.graph_type import Directedness, GraphType
+from itgm.graphs.labels import Alphabets, LabelMaps, Part
 
 
 class Dataset:
 	"""An immutable dataset of one graph or a list of graphs.
 
-	Every graph must have the same :class:`~itgm.labels.Alphabets`. The dataset
+	Every graph must have the same :class:`~itgm.graphs.labels.Alphabets`. The dataset
 	holds one optional label map per part; each must be at least as long as its
 	alphabet.
 	"""
