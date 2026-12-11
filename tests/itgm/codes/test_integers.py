@@ -8,10 +8,20 @@ from hypothesis import strategies as st
 
 from itgm.codes.bits import BitReader, BitWriter
 from itgm.codes.integers import (
+	INTEGER_CODES,
+	EliasDelta,
+	EliasGamma,
+	EliasOmega,
 	ceil_lg,
+	delta_decode,
+	delta_encode,
+	delta_length,
 	gamma_decode,
 	gamma_encode,
 	gamma_length,
+	omega_decode,
+	omega_encode,
+	omega_length,
 	quasi_uniform_decode,
 	quasi_uniform_encode,
 	quasi_uniform_length,
@@ -104,3 +114,77 @@ class TestQuasiUniform:
 		quasi_uniform_encode(w, n)
 		assert len(w) == quasi_uniform_length(n)
 		assert quasi_uniform_decode(BitReader(w.bits())) == n
+
+
+class TestDelta:
+	def test_examples(self):
+		# gamma(floor(lg n) + 1), then n without its leading 1.
+		assert bits_of(delta_encode, 1) == "1"
+		assert bits_of(delta_encode, 2) == "0100"
+		assert bits_of(delta_encode, 9) == "00100" + "001"
+		assert bits_of(delta_encode, 32) == "00110" + "00000"
+
+	@given(st.integers(1, 1 << 80))
+	def test_round_trip_and_length(self, n):
+		bits = bits_of(delta_encode, n)
+		assert len(bits) == delta_length(n)
+		b = math.floor(math.log2(n)) if n < 1 << 50 else n.bit_length() - 1
+		assert delta_length(n) == b + 2 * (b + 1).bit_length() - 1
+		assert delta_decode(BitReader(bits)) == n
+
+	def test_never_more_than_one_bit_over_gamma(self):
+		for n in range(1, 1 << 12):
+			diff = delta_length(n) - gamma_length(n)
+			assert diff <= 1
+			assert (diff == 1) == (n in (2, 3) or 8 <= n <= 15)
+			assert (diff < 0) == (n >= 32)
+
+	def test_rejects_zero(self):
+		with pytest.raises(CodeError):
+			delta_encode(BitWriter(), 0)
+
+
+class TestOmega:
+	def test_examples(self):
+		# Groups of n's binary length - 1, recursively, then n, then a final 0.
+		assert bits_of(omega_encode, 1) == "0"
+		assert bits_of(omega_encode, 2) == "10" + "0"
+		assert bits_of(omega_encode, 9) == "11" + "1001" + "0"
+		assert bits_of(omega_encode, 16) == "10" + "100" + "10000" + "0"
+
+	@given(st.integers(1, 1 << 80))
+	def test_round_trip_and_length(self, n):
+		bits = bits_of(omega_encode, n)
+		assert len(bits) == omega_length(n)
+		assert omega_decode(BitReader(bits)) == n
+
+	def test_rejects_zero(self):
+		with pytest.raises(CodeError):
+			omega_encode(BitWriter(), 0)
+
+	def test_truncated(self):
+		with pytest.raises(DecodeError):
+			omega_decode(BitReader("11"))
+
+
+class TestIntegerCodes:
+	@pytest.mark.parametrize("code", INTEGER_CODES, ids=lambda c: c.name)
+	def test_concatenated_round_trip(self, code):
+		values = [*range(1, 300), 1 << 40, (1 << 70) + 3]
+		w = BitWriter()
+		for v in values:
+			code.encode(w, v)
+		assert len(w.bits()) == sum(code.length(v) for v in values)
+		r = BitReader(w.bits())
+		assert [code.decode(r) for _ in values] == values
+		assert r.at_end()
+
+	@pytest.mark.parametrize("code", INTEGER_CODES, ids=lambda c: c.name)
+	def test_one_is_one_bit(self, code):
+		# The view offsets between graph types rely on this.
+		assert code.length(1) == 1
+
+	def test_names_and_equality(self):
+		assert [c.name for c in INTEGER_CODES] == ["delta", "gamma", "omega"]
+		assert EliasDelta() == EliasDelta() and EliasDelta() != EliasGamma()
+		assert hash(EliasOmega()) == hash(EliasOmega())

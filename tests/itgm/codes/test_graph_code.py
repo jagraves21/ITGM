@@ -22,16 +22,25 @@ from itgm.codes.bits import BitReader, Bits, BitWriter
 from itgm.codes.canonical import CANONICAL_FORMS, canonical_graph, relabel
 from itgm.codes.config import CodeConfig
 from itgm.codes.graph_code import GraphCode, decode, encode, length, view_offset
-from itgm.codes.matrix import COUNT_CODES, GammaK
+from itgm.codes.integers import INTEGER_CODES, EliasGamma
+from itgm.codes.matrix import COUNT_CODES, K
 from itgm.codes.subsets import rank_subset
 from itgm.errors import CodeError, DecodeError, GraphTypeError
 from tests.itgm.codes import thesis
 from tests.strategies import graphs
 
-CONFIGS = [CodeConfig(c, form) for c in COUNT_CODES for form in CANONICAL_FORMS]
-config_ids = [f"{c.count_code.name}-{c.canonical_form}" for c in CONFIGS]
-LEXMIN_GAMMA_K = CodeConfig(GammaK(), "lexmin")
-LEXMIN = CodeConfig(canonical_form="lexmin")
+CONFIGS = [
+	CodeConfig(c, form, i)
+	for c in COUNT_CODES
+	for form in CANONICAL_FORMS
+	for i in INTEGER_CODES
+]
+config_ids = [
+	f"{c.count_code.name}-{c.canonical_form}-{c.integer_code.name}" for c in CONFIGS
+]
+# The thesis's code as corrected in Errata A, and as printed (k sent as is).
+LEXMIN = CodeConfig(canonical_form="lexmin", integer_code=EliasGamma())
+LEXMIN_GAMMA_K = CodeConfig(K(), "lexmin", EliasGamma())
 D, L = Directedness, Labeling
 
 
@@ -231,7 +240,10 @@ def type_from_json(data) -> GraphType:
 
 def test_shared_vectors(vectors_dir):
 	data = load_vectors(vectors_dir)
-	by_name = {f"{c.count_code.name} {c.canonical_form}": c for c in CONFIGS}
+	by_name = {
+		f"{c.integer_code.name} {c.count_code.name} {c.canonical_form}": c
+		for c in CONFIGS
+	}
 	assert data["examples"]
 	for ex in data["examples"]:
 		g = graph_from_json(ex["graph"])
@@ -367,14 +379,18 @@ def test_decode_errors():
 	with pytest.raises(DecodeError):
 		code.decode(bits + "0")  # leftover bits
 	# One vertex, one edge, k = 1: rank among C(1, 1) = 1 has no bits. An I+ with
-	# no 1s is impossible with GammaKMinusNPlus1, so use gamma(k+1) and k = 0.
-	from itgm.codes.matrix import GammaKPlus1
+	# no 1s is impossible with KMinusNPlus1, so use k + 1 and k = 0, in gamma.
+	from itgm.codes.matrix import KPlus1
 
-	code = GraphCode(GraphType(loops=True), Alphabets(), CodeConfig(GammaKPlus1()))
+	code = GraphCode(
+		GraphType(loops=True),
+		Alphabets(),
+		CodeConfig(KPlus1(), integer_code=EliasGamma()),
+	)
 	with pytest.raises(DecodeError, match="empty"):
 		code.decode("1" + "010" + "1")  # |V| = 1, |E| = 1, k = 0
 	# A hyperedge in a non-hyper type: |V| = 3, |E| = 1, k = 3.
-	code = GraphCode(GraphType(), Alphabets())
+	code = GraphCode(GraphType(), Alphabets(), CodeConfig(integer_code=EliasGamma()))
 	with pytest.raises(DecodeError, match="invalid"):
 		code.decode("011" + "010" + "011")
 
@@ -385,6 +401,15 @@ def test_decode_function():
 	assert decode(encode(g), t, g.alphabets) == canonical_graph(g)
 	bits = encode(g, config=LEXMIN_GAMMA_K)
 	# The decoder does not depend on the canonical form.
-	assert decode(bits, t, g.alphabets, CodeConfig(GammaK())) == canonical_graph(
-		g, "lexmin"
-	)
+	assert decode(
+		bits, t, g.alphabets, CodeConfig(K(), integer_code=EliasGamma())
+	) == canonical_graph(g, "lexmin")
+
+
+def test_default_integer_code_is_delta():
+	# A path on 100 vertices: delta sends |V|, |E| + 1 and k - n + 1 in fewer bits.
+	b = 100
+	g = Graph(b, [UndirectedEdge({i, i + 1}) for i in range(b - 1)])
+	gamma = CodeConfig(integer_code=EliasGamma())
+	saved = 3 * ((2 * 6 + 1) - (6 + 2 * 2 + 1))  # gamma vs delta, 64 .. 127
+	assert length(g) == length(g, config=gamma) - saved
