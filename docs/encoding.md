@@ -204,28 +204,28 @@ Both use these definitions:
 (B. D. McKay and A. Piperno, "Practical graph isomorphism, II", *Journal of
 Symbolic Computation* 60, 2014). It is fast on almost all graphs.
 
-**Colourings.** A colouring gives every vertex and every edge a colour, a
+**Colorings.** A coloring gives every vertex and every edge a color, a
 non-negative integer. To **rank** a list of keys, give each element the position
 of its key in the sorted list of distinct keys.
 
-**Initial colouring.** Rank these keys: for a vertex, $(0, \text{label key})$;
+**Initial coloring.** Rank these keys: for a vertex, $(0, \text{label key})$;
 for an undirected edge, $(1, \text{label key})$; for a directed edge,
 $(2, \text{label key})$.
 
 **Refinement.** Repeat: give each vertex or edge $x$ the signature consisting of
-its colour and the sorted list of pairs $(\text{relation}, \text{colour of } y)$
-over every $y$ incident to $x$, and rank the signatures to get the new colouring.
-Stop when a round does not increase the number of distinct colours, and keep that
-round's colouring.
+its color and the sorted list of pairs $(\text{relation}, \text{color of } y)$
+over every $y$ incident to $x$, and rank the signatures to get the new coloring.
+Stop when a round does not increase the number of distinct colors, and keep that
+round's coloring.
 
-**Search tree.** The root is the refined initial colouring. At a node, the
-**target cell** is the set of vertices sharing the smallest colour that two or
-more vertices share. If there is none, every vertex has its own colour and the
+**Search tree.** The root is the refined initial coloring. At a node, the
+**target cell** is the set of vertices sharing the smallest color that two or
+more vertices share. If there is none, every vertex has its own color and the
 node is a leaf. Otherwise the node has a child for each vertex $w$ of the target
-cell: give $w$ the colour $2c$ and every other vertex and edge the colour
-$2c + 1$, where $c$ is its current colour; then rank and refine.
+cell: give $w$ the color $2c$ and every other vertex and edge the color
+$2c + 1$, where $c$ is its current color; then rank and refine.
 
-**Leaf certificate.** At a leaf, the vertex order sorts the vertices by colour,
+**Leaf certificate.** At a leaf, the vertex order sorts the vertices by color,
 and $\operatorname{row}(v)$ is the position of $v$ in it. The column of an edge
 $e$ is the pair ($0$ if $e$ is undirected or $1$ if directed, the sorted list of
 pairs $(\operatorname{row}(v), \text{relation})$ over the vertices $v$ of $e$).

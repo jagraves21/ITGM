@@ -119,20 +119,20 @@ def doc_refined_certificate(g: Graph) -> tuple:
 		incident[v].append((n + e, r))
 		incident[n + e].append((v, r))
 
-	def refine(colours: list[int]) -> list[int]:
-		count = len(set(colours))
+	def refine(colors: list[int]) -> list[int]:
+		count = len(set(colors))
 		while True:
 			sigs = [
-				(colours[x], sorted((r, colours[y]) for y, r in incident[x]))
+				(colors[x], sorted((r, colors[y]) for y, r in incident[x]))
 				for x in range(n + m)
 			]
-			colours = rank([(c, tuple(s)) for c, s in sigs])
-			if len(set(colours)) == count:
-				return colours
-			count = len(set(colours))
+			colors = rank([(c, tuple(s)) for c, s in sigs])
+			if len(set(colors)) == count:
+				return colors
+			count = len(set(colors))
 
-	def certificate(colours: list[int]) -> tuple:
-		vorder = sorted(range(n), key=lambda v: colours[v])
+	def certificate(colors: list[int]) -> tuple:
+		vorder = sorted(range(n), key=lambda v: colors[v])
 		row = {v: i for i, v in enumerate(vorder)}
 		kind = [0 if isinstance(e, UndirectedEdge) else 1 for e in g.edges]
 		column = [
@@ -148,17 +148,17 @@ def doc_refined_certificate(g: Graph) -> tuple:
 			tuple(label_key(g.edges[e].labels) for e in eorder),
 		)
 
-	def search(colours: list[int]) -> tuple:
+	def search(colors: list[int]) -> tuple:
 		shared = sorted(
-			{colours[v] for v in range(n) if colours[:n].count(colours[v]) > 1}
+			{colors[v] for v in range(n) if colors[:n].count(colors[v]) > 1}
 		)
 		if not shared:
-			return certificate(colours)
-		cell = [v for v in range(n) if colours[v] == shared[0]]
+			return certificate(colors)
+		cell = [v for v in range(n) if colors[v] == shared[0]]
 		best = None
 		for w in cell:
-			child = [2 * c + 1 for c in colours]
-			child[w] = 2 * colours[w]
+			child = [2 * c + 1 for c in colors]
+			child[w] = 2 * colors[w]
 			cert = search(refine(rank(child)))
 			best = cert if best is None or cert < best else best
 		return best
