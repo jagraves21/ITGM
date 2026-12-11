@@ -26,7 +26,7 @@ These properties are independent and can be combined to describe a wide range of
 - One general graph type, a multi-labeled mixed multi-hypergraph, with every other graph type as a validated restriction of it.
 - Concrete codewords: encode a graph to a bit string and decode it back.
 - Exact (integer) and theoretical (real-valued) codeword lengths for fast scoring.
-- Lossless compression of a graph by instances of a pattern, and the MDL score $L(H) + L(D|H)$.
+- Lossless compression of a graph by instances of a pattern, and the MDL score $L(H) + L(D \mid H)$.
 - An MDL-based subgraph miner with step-by-step control and user hooks between iterations.
 - Converters to and from common graph formats and networkx.
 - A C++ backend with Python bindings, plus a pure-Python fallback.
@@ -36,7 +36,7 @@ A key property of the codes is that viewing a graph as a more general type chang
 ## Usage
 
 Every graph is an immutable `Graph`, built with a `GraphBuilder`. Vertices are
-`0 .. n-1`; edges are undirected vertex sets or directed (tail, head) pairs of
+$0, \ldots, n - 1$; edges are undirected vertex sets or directed (tail, head) pairs of
 vertex sets; labels are small integers, with optional names in a `LabelMap`.
 
 ```python
@@ -52,7 +52,7 @@ g.minimal_type()  # simple, undirected, vertices single-labeled, edges unlabeled
 data = Dataset(g, LabelMaps(vertex=LabelMap(["C", "H"])))
 ```
 
-### Graph types
+### Graph Types
 
 A `GraphType` describes a restriction of the general graph with seven flags
 (directedness, hyperedges, multi-edges, loops, and a labeling of none, single or
@@ -60,7 +60,7 @@ multi for vertices, undirected edges and directed edges). `g.validate(t)` checks
 a graph against a type, and `g.as_type(t)` views it as a more general one. See
 [Graph types](docs/graph-types.md) for the definitions.
 
-### Files and converters
+### Files and Converters
 
 `itgm.io` reads and writes graphs. The native format is a line-based text file
 (`.itgm`) holding integer labels; the names behind them live in a separate label
@@ -153,8 +153,8 @@ the best pattern under MDL does not depend on the view.
 
 | Setting | Options |
 | --- | --- |
-| `integer_code` (how every integer is sent: vertex and edge counts, Γ's count, label-set bounds) | `EliasDelta()` (default); `EliasGamma()`; `EliasOmega()` |
-| `count_code` (which integer Γ sends for the number of 1s, k) | `KMinusNPlus1()` sends k − n + 1 (default); `K()` sends k; `KPlus1()` sends k + 1 |
+| `integer_code` (how every integer is sent: vertex and edge counts, the matrix code's count, label-set bounds) | `EliasDelta()` (default); `EliasGamma()`; `EliasOmega()` |
+| `count_code` (which integer the matrix code sends for its number of ones, $k$, with $n$ columns) | `KMinusNPlus1()` sends $k - n + 1$ (default); `K()` sends $k$; `KPlus1()` sends $k + 1$ |
 | `canonical_form` (the vertex and edge order of a codeword) | `"refined"`, a fast nauty-style search (default); `"lexmin"`, the smallest incidence matrix, practical only on small graphs |
 
 `is_isomorphic(g, h)` and `canonical_graph(g)` reuse the canonical form.
@@ -209,7 +209,7 @@ Layout and conventions:
 | `src/itgm/` | Python package: one subpackage per area, re-exported from `itgm` |
 | `src/itgm/graphs/` | graph data structures: edges, `Graph`, `GraphBuilder`, `GraphType`, labels, `Dataset` |
 | `src/itgm/io/` | file formats and converters: `.itgm`, `.labels`, networkx, SUBDUE, gSpan, edge lists, TU Dortmund |
-| `src/itgm/codes/` | codes: bit I/O, Elias γ, δ and ω, subsets, the matrix code Γ, graph codes, canonical forms |
+| `src/itgm/codes/` | codes: bit I/O, Elias $\gamma$, $\delta$ and $\omega$, subsets, the matrix code $\Gamma$, graph codes, canonical forms |
 | `src/itgm/_pure/` | pure-Python backend |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources) |
 | `bindings/` | pybind11 module `itgm._core` exposing the C++ library to Python |
@@ -242,7 +242,7 @@ Layout and conventions:
 | 5 | Python Command-Line Tools: Convert, Encode, Decode, Codeword Lengths | Planned |
 | 6 | C++ Port of Phases 1–5 (Library and Command-Line Tools) | Planned |
 | 7 | Python Bindings for the C++ Library | Planned |
-| 8 | Lossless Compression, Decompression and L(D\|H) | Planned |
+| 8 | Lossless Compression, Decompression and $L(D \mid H)$ | Planned |
 | 9 | Disjoint Instance Selection | Planned |
 | 10 | Errata B: Worked Examples from Chapter 7 | Planned |
 | 11 | Python Tools for Compression and Scoring | Planned |
