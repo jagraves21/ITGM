@@ -134,10 +134,10 @@ for u, v in [(0, 1), (1, 2), (2, 3)]:
 g = b.build()
 
 code = GraphCode(g.minimal_type(), g.alphabets)
-bits = code.encode(g)            # Bits; str(bits) is the codeword
-code.decode(bits)                # the graph back, in canonical order
-code.length(g)                   # 25 (exact bits)
-length(g, theoretical=True)      # 24.85 (lg N instead of ceil(lg N))
+bits = code.encode(g)  # Bits; str(bits) is the codeword
+code.decode(bits)  # the graph back, in canonical order
+code.length(g)  # 25 (exact bits)
+length(g, theoretical=True)  # 24.85 (lg N instead of ceil(lg N))
 ```
 
 The codeword of a graph of type `t` is
