@@ -77,28 +77,95 @@ def test_thesis_canonical_matrices_and_ranks(name):
 		assert rank(minus) == minus_rank
 
 
-def test_thesis_mixed_codeword_with_gamma_k():
-	# Reproduces the thesis's mixed graph codeword exactly (it uses gamma(k)).
-	g = thesis.mixed()
-	bits = encode(g, config=LEXMIN_GAMMA_K)
-	assert bits == Bits.from_str(
-		"00100 00100 00100 0001001 011101001011010010101 011 00100011"
-	)
+# Every Chapter 6 codeword as corrected in Errata A: k is sent as gamma(k - n + 1),
+# the library default, and the canonical form is the smallest incidence matrix
+# ("lexmin"). Each Gamma is the count code, then the rank.
+THESIS_CODEWORDS = {
+	"simple": "00100 00100 [00100 1100101010]",
+	"directed": "00100 00100 [1 10111111] [1 00100001]",
+	"mixed": "00100 00100 00100 [00100 011101001011010010101] [1 00100011]",
+	"hypergraph": "00110 00101 [00110 100010010100101110000]",
+	"multigraph": "00100 00101 [00101 10111111101111]",
+	"labeled_mixed": (
+		"00100 00100 00100 [00100 011101001011010010101] [1 00100011] 1001 100"
+	),
+	"labeled_simple": "00100 00100 [00100 1100101010] 0110 100",
+}
 
-
-def test_thesis_labeled_mixed_codeword_with_gamma_k():
-	g = thesis.labeled_mixed()
-	bits = encode(g, config=LEXMIN_GAMMA_K)
-	assert bits == Bits.from_str(
+# The codewords as printed, which send k as gamma(k). They reproduce exactly, apart
+# from errata 6.1 (the simple graphs print gamma(9) for k = 6).
+PRINTED_CODEWORDS = {
+	"directed": "00100 00100 011 10111111 011 00100001",
+	"mixed": "00100 00100 00100 0001001 011101001011010010101 011 00100011",
+	"hypergraph": "00110 00101 0001001 100010010100101110000",
+	"multigraph": "00100 00101 0001000 10111111101111",
+	"labeled_mixed": (
 		"00100 00100 00100 0001001 011101001011010010101 011 00100011 1001 100"
+	),
+}
+
+
+def _bits(s: str) -> Bits:
+	return Bits.from_str(s.replace("[", "").replace("]", ""))
+
+
+@pytest.mark.parametrize("name", THESIS_CODEWORDS)
+def test_corrected_thesis_codewords(name):
+	g = thesis.EXAMPLES[name]()
+	expected = _bits(THESIS_CODEWORDS[name])
+	code = GraphCode(g.minimal_type(), g.alphabets, LEXMIN)
+	assert code.encode(g) == expected
+	assert code.length(g) == len(expected)
+	assert code.decode(expected) == canonical_graph(g, "lexmin")
+
+
+@pytest.mark.parametrize("name", PRINTED_CODEWORDS)
+def test_printed_thesis_codewords_with_gamma_k(name):
+	g = thesis.EXAMPLES[name]()
+	assert encode(g, config=LEXMIN_GAMMA_K) == _bits(PRINTED_CODEWORDS[name])
+
+
+def test_thesis_directed_viewed_as_mixed():
+	# gamma(|E|+1) = gamma(1) = 1 is inserted after gamma(|V|): one more bit.
+	g = thesis.directed()
+	mixed = replace(g.minimal_type(), directedness=D.MIXED)
+	assert encode(g, mixed, LEXMIN) == _bits("00100 1 00100 [1 10111111] [1 00100001]")
+
+
+def test_thesis_observations():
+	# The five view offsets listed at the end of Chapter 6, on the mixed example.
+	t = thesis.mixed().minimal_type()
+	assert view_offset(replace(t, directedness=D.UNDIRECTED), t) == 1
+	assert view_offset(replace(t, directedness=D.DIRECTED), t) == 1
+	assert view_offset(t, replace(t, multi=True)) == 0
+	labeled = replace(
+		t,
+		vertex_labeling=L.SINGLE,
+		undirected_labeling=L.SINGLE,
+		directed_labeling=L.SINGLE,
 	)
+	multi = replace(
+		t,
+		vertex_labeling=L.MULTI,
+		undirected_labeling=L.MULTI,
+		directed_labeling=L.MULTI,
+	)
+	assert view_offset(t, labeled) == 0
+	assert view_offset(labeled, multi) == 3
+	# Errata 6.16: unlabeled to multi-labeled is 3 bits too, not 0, because
+	# gamma(1) is still sent for each labeled part.
+	assert view_offset(t, multi) == 3
+	g = thesis.mixed()
+	assert length(g.as_type(multi), multi) == length(g) + 3
 
 
-def test_thesis_labeled_simple_codeword_with_gamma_k():
-	# Errata 6.1: k = 6 is gamma(6) = 00110 (the thesis prints gamma(9)).
-	g = thesis.labeled_simple()
-	bits = encode(g, config=LEXMIN_GAMMA_K)
-	assert bits == Bits.from_str("00100 00100 00110 1100101010 0110 100")
+def test_thesis_multi_labels_of_an_empty_part():
+	# Errata 6.15: max |phi| over a part with no edges is 1, so the part is gamma(1).
+	g = Graph(2, [], [frozenset({0, 1}), frozenset({1})], Alphabets(2, 1, 1))
+	t = replace(GraphType.general(), hyper=False, multi=False, loops=False)
+	parts = dict(GraphCode(t, g.alphabets).parts(g.as_type(t)))
+	assert str(parts["undirected labels"]) == "1"
+	assert str(parts["directed labels"]) == "1"
 
 
 def test_thesis_simple_default_and_view_as_mixed():

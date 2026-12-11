@@ -35,6 +35,15 @@ def test_thesis_gamma_example():
 	assert sized_matrix_decode(BitReader(w.bits()), GammaKPlus1()) == (m, n, pos)
 
 
+def test_corrected_thesis_gamma_example():
+	# Errata 3.5: k is sent as gamma(k - n + 1) = gamma(2), which needs a 1 in
+	# every column, as this matrix and every incidence matrix have.
+	m, n, pos = positions_of(A)
+	w = BitWriter()
+	sized_matrix_encode(w, pos, m, n, GammaKMinusNPlus1())
+	assert str(w.bits()) == "00100" + "011" + "010" + "011100000"
+
+
 @pytest.mark.parametrize(
 	("code", "value"),
 	[(GammaK(), 4), (GammaKPlus1(), 5), (GammaKMinusNPlus1(), 2)],
