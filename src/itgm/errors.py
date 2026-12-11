@@ -7,3 +7,7 @@ class GraphError(ValueError):
 
 class GraphTypeError(GraphError):
 	"""A graph breaks a required :class:`~itgm.graphs.graph_type.GraphType`."""
+
+
+class FormatError(GraphError):
+	"""A file or other input in a graph or label-map format is malformed."""
