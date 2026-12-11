@@ -42,6 +42,7 @@ backend, which is slower.
 
 ```python
 import itgm
+
 print(itgm.backend)  # "cpp" or "python"
 ```
 
