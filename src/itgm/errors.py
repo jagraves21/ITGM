@@ -11,3 +11,11 @@ class GraphTypeError(GraphError):
 
 class FormatError(GraphError):
 	"""A file or other input in a graph or label-map format is malformed."""
+
+
+class CodeError(ValueError):
+	"""A value cannot be encoded, or a code is used outside its domain."""
+
+
+class DecodeError(CodeError):
+	"""A bit string is not a valid codeword (truncated, out of range, or invalid)."""
