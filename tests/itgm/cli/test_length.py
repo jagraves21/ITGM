@@ -5,7 +5,7 @@ import pytest
 from itgm import Dataset
 from itgm.io import read_dataset, write_dataset
 from tests.docs.test_docs import documented_codewords
-from tests.itgm.cli.run import example, run
+from tests.itgm.cli.run import doc_example, example, run
 
 
 def test_path():
@@ -16,7 +16,7 @@ def test_path():
 
 @pytest.mark.parametrize(("name", "bits", "n"), documented_codewords())
 def test_exact_matches_the_documented_codewords(name, bits, n):
-	assert run(["length", example(name), "--exact"]).out == f"{n}\n"
+	assert run(["length", doc_example(name), "--exact"]).out == f"{n}\n"
 
 
 def test_theoretical_and_precision():

@@ -1,0 +1,39 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{../preamble}
+\begin{document}
+% Each vertex shows its label; its name is in gray beside it.
+\begin{tikzpicture}
+	\tikzstyle{vertex}=[draw,circle,minimum size=1.5em,inner sep=0pt]
+	\tikzstyle{undirected}=[draw,circle,font=\scriptsize,inner sep=0pt,every node/.style={fill=white}]
+	\tikzstyle{vertex name}=[gray,font=\scriptsize,inner sep=1pt]
+
+	\node[vertex,label={[vertex name]90:$a$}] at (0,2) (a) {$\alpha$};
+	\node[vertex,label={[vertex name]18:$b$}] at (1.90,0.618) (b) {$\gamma$};
+	\node[vertex,label={[vertex name]-54:$c$}] at (1.18,-1.62) (c) {$\beta$};
+	\node[vertex,label={[vertex name]-126:$d$}] at (-1.18,-1.62) (d) {$\alpha$};
+	\node[vertex,label={[vertex name]162:$e$}] at (-1.90,0.618) (e) {$\gamma$};
+
+	\node[vertex,label={[vertex name]135:$f$}] at (0,1) (f) {$\gamma$};
+	\node[vertex,label={[vertex name]63:$g$}] at (0.951,0.309) (g) {$\alpha$};
+	\node[vertex,label={[vertex name]-9:$h$}] at (0.588,-0.809) (h) {$\alpha$};
+	\node[vertex,label={[vertex name]-81:$i$}] at (-0.588,-0.809) (i) {$\beta$};
+	\node[vertex,label={[vertex name]-153:$j$}] at (-0.951,0.309) (j) {$\beta$};
+
+	\path[undirected]
+	(a) edge node {$\omega$} (b)
+		edge node {$\zeta$} (e)
+		edge node {$\xi$} (f)
+	(b) edge node {$\zeta$} (c)
+		edge node {$\xi$} (g)
+	(c) edge node {$\xi$} (d)
+		edge node {$\omega$} (h)
+	(d) edge node {$\omega$} (e)
+		edge node {$\zeta$} (i)
+	(e) edge node {$\xi$} (j)
+	(f) edge node {$\zeta$} (h)
+		edge node {$\omega$} (i)
+	(g) edge node {$\tau$} (i)
+		edge node {$\omega$} (j)
+	(h) edge node {$\tau$} (j);
+\end{tikzpicture}
+\end{document}

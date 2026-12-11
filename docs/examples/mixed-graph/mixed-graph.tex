@@ -1,0 +1,29 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{../preamble}
+\begin{document}
+\begin{tikzpicture}
+	\tikzstyle{vertex}=[draw,circle,minimum size=1.5em,inner sep=0pt]
+	\tikzstyle{undirected}=[draw]
+	\tikzstyle{directed}=[draw,->,>=stealth']
+
+	\node[vertex] (a) {$a$};
+	\node[vertex] (b) [below right =2em of a] {$b$};
+	\node[vertex] (c) [below = of b] {$c$};
+	\node[vertex] (d) [right = of b] {$d$};
+	\node[vertex] (e) [below = of d] {$e$};
+	\node[vertex] (f) [right = of e] {$f$};
+
+	\path[undirected]
+	(a) edge (b)
+	(b) edge (c)
+	(c) edge (d);
+
+	\path[directed]
+	(a) edge[bend left] (b)
+	(b) edge[bend left] (a)
+	(c) edge[bend left] (b)
+	(d) edge (b)
+	(e) edge[bend left] (f)
+	(f) edge[bend left] (e);
+\end{tikzpicture}
+\end{document}

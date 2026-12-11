@@ -9,7 +9,10 @@ from typing import NamedTuple
 
 from itgm.cli import main as itgm_main
 
-EXAMPLES = Path(__file__).parents[3] / "docs" / "examples"
+# Small graphs for the command-line tests, kept apart from the documentation's
+# example graphs so that those can change freely.
+EXAMPLES = Path(__file__).parent / "examples"
+DOC_EXAMPLES = Path(__file__).parents[3] / "docs" / "examples"
 
 
 class Result(NamedTuple):
@@ -43,3 +46,8 @@ def run(
 
 def example(name: str) -> str:
 	return str(EXAMPLES / f"{name}.itgm")
+
+
+def doc_example(name: str) -> str:
+	"""The graph file of one of the documentation's example graphs."""
+	return str(DOC_EXAMPLES / name / f"{name}.itgm")

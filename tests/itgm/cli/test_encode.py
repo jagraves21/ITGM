@@ -6,12 +6,12 @@ from itgm import Alphabets, Dataset, Directedness, GraphType, Labeling
 from itgm.codes import CodeConfig, EliasGamma, GraphCode, KPlus1, encode
 from itgm.io import read_dataset, read_graph, write_dataset
 from tests.docs.test_docs import documented_codewords
-from tests.itgm.cli.run import example, run
+from tests.itgm.cli.run import doc_example, example, run
 
 
 @pytest.mark.parametrize(("name", "bits", "n"), documented_codewords())
 def test_documented_codewords(name, bits, n):
-	r = run(["encode", example(name)])
+	r = run(["encode", doc_example(name)])
 	assert r.status == 0
 	assert r.out == bits.replace(" ", "") + "\n"
 

@@ -2,8 +2,9 @@
 
 The canonical forms are re-implemented here straight from docs/theory/encoding.md,
 without pruning, and checked against the library, so the document stays exact
-enough to reimplement from. Also checks that the example files match their
-listings in docs/guide/file-formats.md.
+enough to reimplement from. Also checks that every example folder is complete,
+listed and pictured, and that its files match the listings in
+docs/guide/file-formats.md.
 """
 
 import itertools
@@ -15,7 +16,7 @@ from hypothesis import given
 
 from itgm import DirectedEdge, Graph, UndirectedEdge
 from itgm.codes import GraphCode, canonical_order
-from itgm.io import read_graph
+from itgm.io import read_dataset, read_graph
 from tests.strategies import graphs
 
 DOCS = Path(__file__).parents[2] / "docs"
@@ -26,26 +27,69 @@ def doc(name: str) -> str:
 	return (DOCS / name).read_text(encoding="utf-8")
 
 
+# -- examples: one folder per example graph --------------------------------------------
+
+
+def example_names() -> set[str]:
+	return {p.parent.name for p in EXAMPLES.glob("*/*.itgm")}
+
+
+def example_file(name: str, suffix: str = ".itgm") -> Path:
+	return EXAMPLES / name / f"{name}{suffix}"
+
+
+def test_every_example_folder_is_complete():
+	"""Each folder holds <name>.itgm, its figure <name>.tex and the rendered SVG."""
+	folders = {p.name for p in EXAMPLES.iterdir() if p.is_dir()}
+	assert folders == example_names()
+	for name in folders:
+		for suffix in (".itgm", ".tex", ".svg"):
+			assert example_file(name, suffix).is_file(), (name, suffix)
+		assert {p.name for p in (EXAMPLES / name).glob("*.tex")} == {f"{name}.tex"}
+
+
+def test_example_files_read():
+	for name in example_names():
+		labels = example_file(name, ".labels")
+		if labels.exists():
+			read_dataset(example_file(name), labels=labels)
+		else:
+			read_graph(example_file(name))
+
+
+def test_every_example_is_in_the_examples_readme():
+	readme = (EXAMPLES / "README.md").read_text(encoding="utf-8")
+	listed = set(re.findall(r"^## \[`([\w-]+)`\]", readme, re.M))
+	assert listed == example_names()
+
+
+def test_every_example_is_pictured_in_the_theory():
+	text = doc("theory/graph-types.md")
+	shown = set(re.findall(r"\(\.\./examples/([\w-]+)/\1\.svg\)", text))
+	assert shown == example_names()
+
+
 # -- guide/file-formats.md: the example files ------------------------------------------
 
 
 def documented_examples() -> dict[str, str]:
-	"""The ``.itgm`` text shown for each example in file-formats.md."""
+	"""The ``.itgm`` text shown for some examples in file-formats.md."""
 	pattern = r"<!-- example: ([\w-]+) -->\n```text\n(.*?)```"
 	return dict(re.findall(pattern, doc("guide/file-formats.md"), re.DOTALL))
 
 
-def test_every_example_is_shown_and_matches_its_file():
+def test_shown_examples_match_their_files():
 	shown = documented_examples()
-	files = {p.stem for p in EXAMPLES.glob("*.itgm")}
-	assert set(shown) == files
+	assert shown
 	for name, text in shown.items():
-		assert (EXAMPLES / f"{name}.itgm").read_text(encoding="utf-8") == text
+		assert example_file(name).read_text(encoding="utf-8") == text
 
 
-def test_example_files_read():
-	for path in EXAMPLES.glob("*.itgm"):
-		read_graph(path)
+def test_every_example_is_listed_in_the_guide():
+	listed = re.findall(
+		r"^\| \[`([\w-]+)`\]\(\.\./examples/\1/\)", doc("guide/file-formats.md"), re.M
+	)
+	assert sorted(listed) == sorted(example_names())
 
 
 # -- theory/encoding.md: codewords -----------------------------------------------------
@@ -59,14 +103,14 @@ def documented_codewords() -> list[tuple[str, str, int]]:
 
 def test_codeword_table_covers_every_example():
 	names = [name for name, _, _ in documented_codewords()]
-	assert sorted(names) == sorted(p.stem for p in EXAMPLES.glob("*.itgm"))
+	assert sorted(names) == sorted(example_names())
 
 
 @pytest.mark.parametrize(
 	("name", "bits", "n"), documented_codewords(), ids=lambda x: str(x)[:20]
 )
 def test_documented_codewords(name, bits, n):
-	g = read_graph(EXAMPLES / f"{name}.itgm")
+	g = read_graph(example_file(name))
 	code = GraphCode(g.minimal_type(), g.alphabets)
 	bits = bits.replace(" ", "")
 	assert str(code.encode(g)) == bits
@@ -74,11 +118,12 @@ def test_documented_codewords(name, bits, n):
 
 
 def test_worked_example():
-	g = read_graph(EXAMPLES / "path.itgm")
-	assert canonical_order(g) == ((0, 3, 1, 2), (0, 2, 1))
+	g = read_graph(example_file("graph"))
+	# Vertices e, f, a, c, d, b; edges ef, ab, cd, bc, bd.
+	assert canonical_order(g) == ((4, 5, 0, 2, 3, 1), (4, 0, 3, 1, 2))
 	assert GraphCode(g.minimal_type(), g.alphabets).length(
 		g, theoretical=True
-	) == pytest.approx(24.852, abs=1e-3)
+	) == pytest.approx(39.841, abs=1e-3)
 
 
 # -- theory/encoding.md: canonical forms, as documented --------------------------------

@@ -27,34 +27,32 @@ success, 1 for a bad file, graph or codeword, and 2 for a bad command line.
 graph's minimal type and alphabets:
 
 ```console
-$ itgm encode docs/examples/path.itgm
-0110001100011000110110010
+$ itgm encode docs/examples/graph/graph.itgm
+0111001110011100100001000010110110111101
 ```
 
 `--parts` prints each part of the codeword on its own line, named as in
 [The Graph Code](../theory/encoding.md#the-graph-code). The matrix code's part,
-`I+`, holds both the count `01100` and the rank of the ones `0110110010`.
+`I+`, holds both the count `01110` and the rank of the ones
+`0100001000010110110111101`.
 
 ```console
-$ itgm encode docs/examples/path.itgm --parts
-vertex count           01100
-undirected edge count  01100
-I+                     011000110110010
+$ itgm encode docs/examples/graph/graph.itgm --parts
+vertex count           01110
+undirected edge count  01110
+I+                     011100100001000010110110111101
 ```
 
-A part can be empty: here the directed labels take no bits, since that alphabet
-has one label.
+A part can be empty: here the undirected edge labels take no bits, since that
+alphabet has one label.
 
 ```console
-$ itgm encode docs/examples/labeled-mixed.itgm --parts
-vertex count           01100
-undirected edge count  01100
-directed edge count    01100
-I+                     01100000100111001101011001
-I-                     100011110
-vertex labels          0011
-undirected labels      010
-directed labels
+$ itgm encode docs/examples/toy-multi-labeled-graph-pattern/toy-multi-labeled-graph-pattern.itgm --parts
+vertex count           00100000
+undirected edge count  00100101
+I+                     00100101000010100001111010110011011001010010110011010100000011011110000101010111100
+vertex labels          010111001010100001101001110010110110101011011011111011111110001110101111001100010011100111101001110100010110
+undirected labels
 ```
 
 ## Codeword Lengths
@@ -64,9 +62,9 @@ directed labels
 the codeword, so it is fast even on large graphs:
 
 ```console
-$ itgm length docs/examples/path.itgm
-exact        25
-theoretical  24.852
+$ itgm length docs/examples/graph/graph.itgm
+exact        40
+theoretical  39.841
 ```
 
 `--exact` or `--theoretical` prints only that number, and `--precision N` sets
@@ -100,21 +98,21 @@ the graph as a more general type; in `decode` they start from a simple graph.
 `itgm info` prints the flags of a file's minimal type, and its alphabets:
 
 ```console
-$ itgm info docs/examples/labeled-mixed.itgm
+$ itgm info docs/examples/multigraph-labeling/multigraph-labeling.itgm
 graphs     1
 vertices   4
-edges      3 undirected, 3 directed
-alphabets  2,2,1
-type       --mixed --vertex-labels single --undirected-labels single --directed-labels single
+edges      7 undirected, 0 directed
+alphabets  3,5,0
+type       --multi --vertex-labels single --undirected-labels single
 ```
 
 Viewing a graph as a more general type adds a
-[constant number of bits](../theory/encoding.md#views). Viewing the path as mixed
+[constant number of bits](../theory/encoding.md#views). Viewing `graph` as mixed
 adds one bit, and giving it multi-labeled vertices adds one more:
 
 ```console
-$ itgm length docs/examples/path.itgm --mixed --vertex-labels multi --exact
-27
+$ itgm length docs/examples/graph/graph.itgm --mixed --vertex-labels multi --exact
+42
 ```
 
 `--alphabets V,U,D` sets the vertex, undirected edge and directed edge alphabet
@@ -128,35 +126,38 @@ sizes, as in the `alphabets` line of a [`.itgm` file](file-formats.md#graph-file
 | `--count-code` | `k-n+1` (default), `k`, `k+1` | [Matrix Code](../theory/encoding.md#matrix-code) |
 | `--canonical` (`encode` only) | `refined` (default), `lexmin` | [Canonical Forms](../theory/encoding.md#canonical-forms) |
 
-With Elias $\gamma$ the path's codeword changes, but not its length, since
-$\gamma(4)$ and $\delta(4)$ both take 5 bits:
+With Elias $\gamma$ the codeword of `graph` changes, but not its length, since
+$\gamma(6)$ and $\delta(6)$ both take 5 bits:
 
 ```console
-$ itgm encode docs/examples/path.itgm --integer-code gamma
-0010000100001000110110010
-$ itgm length docs/examples/path.itgm --integer-code gamma --exact
-25
+$ itgm encode docs/examples/graph/graph.itgm --integer-code gamma
+0011000110001100100001000010110110111101
+$ itgm length docs/examples/graph/graph.itgm --integer-code gamma --exact
+40
 ```
 
 ## Decoding a Codeword
 
 `itgm decode` needs the type flags and `--alphabets` that the codeword was
-encoded with, and the same code settings. The path is simple, with empty
-alphabets:
+encoded with, and the same code settings. The simple graph `graph` has
+empty alphabets:
 
 ```console
-$ itgm decode 0110001100011000110110010 --alphabets 0,0,0
+$ itgm decode 0111001110011100100001000010110110111101 --alphabets 0,0,0
 itgm graph 1
 alphabets 0 0 0
-graph 4
-u 0 2
-u 1 3
-u 2 3
+graph 6
+u 0 1
+u 2 5
+u 3 4
+u 3 5
+u 4 5
 ```
 
-The decoded graph is the path with its vertices in canonical order ($a, d, b, c$,
-as in the [Worked Example](../theory/encoding.md#worked-example)). Spaces in a
-codeword are ignored. Codewords can also come from a file, one per line, with
+The decoded graph is `graph` with its vertices in canonical order
+($e, f, a, c, d, b$, as in the
+[Worked Example](../theory/encoding.md#worked-example)). Spaces in a codeword
+are ignored. Codewords can also come from a file, one per line, with
 `--input FILE`, or from standard input; several codewords give a file with
 several graphs.
 
@@ -164,18 +165,19 @@ several graphs.
 `--labels FILE` gives them label names:
 
 ```console
-$ itgm decode 011000110001100011000001001110011010110011000111100011010 --mixed --vertex-labels single --undirected-labels single --directed-labels single --alphabets 2,2,1 --labels docs/examples/labeled-mixed.labels -o decoded.g
+$ itgm decode 0110000100000001000000001000011100101101111010000000110000010001001011000100 --multi --vertex-labels single --undirected-labels single --alphabets 3,5,0 --labels docs/examples/multigraph-labeling/multigraph-labeling.labels -o decoded.g
 $ itgm convert decoded.g - --to subdue
-v 1 A
-v 2 A
-v 3 B
-v 4 B
-u 1 3 x
-u 1 4 y
-u 2 4 x
-d 1 2 z
-d 2 3 z
-d 3 4 z
+v 1 α
+v 2 α
+v 3 β
+v 4 γ
+u 1 3 ζ
+u 1 3 ρ
+u 1 4 ξ
+u 2 3 ξ
+u 2 3 τ
+u 2 4 ζ
+u 3 4 ω
 ```
 
 ## Converting Files
@@ -196,20 +198,24 @@ another one.
 | `graphml`, `gml` (need networkx) | `.graphml`, `.gml` | `--vertex-label KEY`, `--edge-label KEY` |
 
 ```console
-$ itgm convert docs/examples/labeled-path.itgm labeled-path.g
-$ itgm convert labeled-path.g - --to subdue
-v 1 A
-v 2 B
-v 3 A
-v 4 B
-u 1 2 x
-u 2 3 y
-u 3 4 x
-$ itgm convert labeled-path.g copy.itgm
+$ itgm convert docs/examples/multigraph-labeling/multigraph-labeling.itgm labeled.g
+$ itgm convert labeled.g - --to subdue
+v 1 α
+v 2 β
+v 3 γ
+v 4 α
+u 1 2 ζ
+u 1 2 ρ
+u 1 3 ξ
+u 2 3 ω
+u 2 4 τ
+u 2 4 ξ
+u 3 4 ζ
+$ itgm convert labeled.g copy.itgm
 $ itgm info copy.itgm
 graphs     1
 vertices   4
-edges      3 undirected, 0 directed
-alphabets  2,2,0
-type       --vertex-labels single --undirected-labels single
+edges      7 undirected, 0 directed
+alphabets  3,5,0
+type       --multi --vertex-labels single --undirected-labels single
 ```

@@ -1,0 +1,19 @@
+itgm labels 1
+[vertex]
+0 Name: Paul
+1 Name: James
+2 Name: Mary
+3 Name: David
+4 Name: Lisa
+5 Name: Amy
+6 Name: Brian
+7 Name: John
+8 Gender: Male
+9 Gender: Female
+10 Age: 20s
+11 Age: 30s
+12 Income: Low
+13 Income: Medium
+14 Income: High
+[undirected]
+0 Friend

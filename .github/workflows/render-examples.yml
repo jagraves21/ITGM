@@ -1,0 +1,62 @@
+name: Render example figures
+
+# Draws each example graph's picture, docs/examples/<name>/<name>.svg, from its
+# TikZ source, docs/examples/<name>/<name>.tex, and commits the SVGs to the
+# branch that was pushed. CI then runs on the new commit.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - "docs/examples/*/*.tex"
+      - "docs/examples/preamble.tex"
+      - "docs/examples/render.sh"
+      - ".github/workflows/render-examples.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: render-examples-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write # push the rendered SVGs
+  actions: write # start CI on the commit that adds them
+
+jobs:
+  render:
+    name: Render example figures
+    # The same Ubuntu release, and so the same TeX Live, as the one the
+    # committed SVGs were drawn with, so unchanged figures give unchanged files.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install TeX Live and dvisvgm
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-pictures texlive-fonts-recommended dvisvgm
+      - name: Render
+        run: docs/examples/render.sh
+      - name: Commit the SVGs
+        id: commit
+        shell: bash
+        run: |
+          git add 'docs/examples/*/*.svg'
+          if git diff --cached --quiet; then
+            echo "The SVGs are up to date."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Render the example figures"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+      - name: Run CI on the new commit
+        # A push made with the workflow's own token starts no workflows, so CI
+        # is started by hand on the branch, which now ends with that commit.
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref "${GITHUB_REF_NAME}"
