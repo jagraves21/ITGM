@@ -47,10 +47,74 @@ g.minimal_type()  # simple, undirected, vertices single-labeled, edges unlabeled
 data = Dataset(g, LabelMaps(vertex=LabelMap(["C", "H"])))
 ```
 
+### Graph types
+
 A `GraphType` describes a restriction of the general graph with seven flags
 (directedness, hyperedges, multi-edges, loops, and a labeling of none, single or
 multi for vertices, undirected edges and directed edges). `g.validate(t)` checks
 a graph against a type, and `g.as_type(t)` views it as a more general one.
+
+### Files and converters
+
+`itgm.io` reads and writes graphs. The native format is a line-based text file
+(`.itgm`) holding integer labels; the names behind them live in a separate label
+map file (`.labels`).
+
+`mol.itgm`, the graph built above:
+
+```text
+itgm graph 1
+alphabets 2 0 0
+graph 3
+v 0 0
+v 1 1
+v 2 1
+u 0 1
+u 0 2
+```
+
+`mol.labels`:
+
+```text
+itgm labels 1
+[vertex]
+0 C
+1 H
+```
+
+```python
+from itgm.io import read_dataset, write_dataset
+
+write_dataset(data, "mol.itgm", labels="mol.labels")
+data = read_dataset("mol.itgm", labels="mol.labels")
+```
+
+In the graph file, `v <i> <labels...>` gives a vertex's labels,
+`u <vertices...> [: <labels...>]` is an undirected (hyper)edge and
+`d <tail...> -> <head...> [: <labels...>]` a directed one. A file starting with
+`itgm dataset 1` holds several `graph` blocks.
+
+| Format | Read | Write |
+| --- | --- | --- |
+| networkx `Graph`, `DiGraph`, `MultiGraph`, `MultiDiGraph` | `from_networkx` | `to_networkx` |
+| SUBDUE `.g` | `read_subdue` | `write_subdue` |
+| gSpan / FSG transactions | `read_gspan` | `write_gspan` |
+| Edge lists (SNAP, KONECT) | `read_edgelist` | `write_edgelist` |
+| TU Dortmund datasets (MUTAG, PROTEINS, ...) | `read_tudataset` | |
+
+The networkx converters need `pip install "itgm[networkx] @ git+https://github.com/jagraves21/ITGM.git"`.
+Formats that networkx reads, such as GraphML, GML and Pajek, go through it:
+
+```python
+import networkx as nx
+from itgm.io import from_networkx
+
+data = from_networkx(nx.read_graphml("graph.graphml"), vertex_label="type")
+```
+
+Readers number label names in order of first appearance and return them in the
+dataset's label maps. Malformed files raise `itgm.FormatError`, naming the file
+and line.
 
 ## Installation
 
@@ -82,7 +146,7 @@ Requires Python 3.11 or later.
 ```bash
 git clone https://github.com/jagraves21/ITGM.git
 cd ITGM
-pip install -e ".[dev]"  # editable install + pytest, hypothesis, ruff, clang-format
+pip install -e ".[dev]"  # editable install + pytest, hypothesis, networkx, ruff, clang-format
 pytest                   # fast tests, run against both backends
 pytest -m slow           # only the expensive tests
 ```
@@ -101,6 +165,7 @@ Layout and conventions:
 | --- | --- |
 | `src/itgm/` | Python package: one subpackage per area, re-exported from `itgm` |
 | `src/itgm/graphs/` | graph data structures: edges, `Graph`, `GraphBuilder`, `GraphType`, labels, `Dataset` |
+| `src/itgm/io/` | file formats and converters: `.itgm`, `.labels`, networkx, SUBDUE, gSpan, edge lists, TU Dortmund |
 | `src/itgm/_pure/` | pure-Python backend |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources) |
 | `bindings/` | pybind11 module `itgm._core` exposing the C++ library to Python |
@@ -126,7 +191,7 @@ Layout and conventions:
 | --- | --- | --- |
 | 0 | Setup: Build System, Compile-or-Fallback, Test Harness | Done |
 | 1 | Graph Data Structures | Done |
-| 2 | File Formats (Graphs and Label Maps) and Converters, Including NetworkX | Planned |
+| 2 | File Formats (Graphs and Label Maps) and Converters, Including NetworkX | Done |
 | 3 | Codes: Coding Primitives, Incidence-Matrix Codes, Canonical Form, Encoder and Decoder | Planned |
 | 4 | Errata A: Worked Examples from Chapters 3 and 6 | Planned |
 | 5 | Python Command-Line Tools: Convert, Encode, Decode, Codeword Lengths | Planned |

@@ -7,7 +7,7 @@ fallback. See :mod:`itgm._backend` for how it is chosen.
 
 from itgm import _backend
 from itgm._version import __version__
-from itgm.errors import GraphError, GraphTypeError
+from itgm.errors import FormatError, GraphError, GraphTypeError
 from itgm.graphs import (
 	Alphabets,
 	Dataset,
@@ -32,6 +32,7 @@ __all__ = [
 	"DirectedEdge",
 	"Directedness",
 	"Edge",
+	"FormatError",
 	"Graph",
 	"GraphBuilder",
 	"GraphError",
