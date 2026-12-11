@@ -116,6 +116,47 @@ Readers number label names in order of first appearance and return them in the
 dataset's label maps. Malformed files raise `itgm.FormatError`, naming the file
 and line.
 
+### Codes
+
+`itgm.codes` gives every graph type the incidence-matrix code from the
+dissertation: concrete codewords, a decoder, and exact or theoretical codeword
+lengths. Lengths depend only on counts, so they are cheap and need no canonical
+form.
+
+```python
+from itgm import GraphBuilder
+from itgm.codes import GraphCode, length
+
+b = GraphBuilder()
+b.add_vertices(4)
+for u, v in [(0, 1), (1, 2), (2, 3)]:
+	b.add_edge([u, v])
+g = b.build()
+
+code = GraphCode(g.minimal_type(), g.alphabets)
+bits = code.encode(g)            # Bits; str(bits) is the codeword
+code.decode(bits)                # the graph back, in canonical order
+code.length(g)                   # 25 (exact bits)
+length(g, theoretical=True)      # 24.85 (lg N instead of ceil(lg N))
+```
+
+The codeword of a graph of type `t` is
+`γ(|V|) [γ(|E|+1)] [γ(|A|+1)] Γ(I⁺) [Γ(I⁻)] [labels]`, with the bracketed
+parts present according to `t`'s directedness and labelings. Viewing a graph as
+a more general type adds a constant number of bits (`view_offset(t1, t2)`), so
+the best pattern under MDL does not depend on the view.
+
+`CodeConfig` holds the choices that can be swapped:
+
+| Setting | Options |
+| --- | --- |
+| `count_code` (how Γ sends the number of 1s, k) | `GammaKMinusNPlus1()` sends γ(k − n + 1) (default); `GammaK()` sends γ(k); `GammaKPlus1()` sends γ(k + 1) |
+| `canonical_form` (the vertex and edge order of a codeword) | `"refined"`, a fast nauty-style search (default); `"lexmin"`, the dissertation's smallest incidence matrix, which reproduces its examples but is only practical on small graphs |
+
+Matrix ranks use the lexicographic order of the set of positions of the 1s, as
+in the dissertation. `is_isomorphic(g, h)` and `canonical_graph(g)` reuse the
+canonical form.
+
 ## Installation
 
 ITGM is installed directly from GitHub:
@@ -166,6 +207,7 @@ Layout and conventions:
 | `src/itgm/` | Python package: one subpackage per area, re-exported from `itgm` |
 | `src/itgm/graphs/` | graph data structures: edges, `Graph`, `GraphBuilder`, `GraphType`, labels, `Dataset` |
 | `src/itgm/io/` | file formats and converters: `.itgm`, `.labels`, networkx, SUBDUE, gSpan, edge lists, TU Dortmund |
+| `src/itgm/codes/` | codes: bit I/O, Elias γ, subsets, the matrix code Γ, graph codes, canonical forms |
 | `src/itgm/_pure/` | pure-Python backend |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources) |
 | `bindings/` | pybind11 module `itgm._core` exposing the C++ library to Python |
@@ -179,9 +221,9 @@ Layout and conventions:
   Python and C++. Run `ruff format .`, `ruff check .` and `clang-format -i` on C++
   files before committing; CI checks all three.
 - Every folder under `tests/` has an `__init__.py`.
-- Code is grouped into subpackages by area (`itgm.graphs` now; later `itgm.io`,
-  `itgm.codes`, `itgm.compression`, `itgm.mining`, `itgm.cli`), never flat
-  modules in `src/itgm/`.
+- Code is grouped into subpackages by area (`itgm.graphs`, `itgm.io` and
+  `itgm.codes` now; later `itgm.compression`, `itgm.mining`, `itgm.cli`), never
+  flat modules in `src/itgm/`.
 - New functionality is written in pure Python first, then ported to C++, then bound
   to Python; both backends must pass the same tests.
 
@@ -192,7 +234,7 @@ Layout and conventions:
 | 0 | Setup: Build System, Compile-or-Fallback, Test Harness | Done |
 | 1 | Graph Data Structures | Done |
 | 2 | File Formats (Graphs and Label Maps) and Converters, Including NetworkX | Done |
-| 3 | Codes: Coding Primitives, Incidence-Matrix Codes, Canonical Form, Encoder and Decoder | Planned |
+| 3 | Codes: Coding Primitives, Incidence-Matrix Codes, Canonical Form, Encoder and Decoder | Done |
 | 4 | Errata A: Worked Examples from Chapters 3 and 6 | Planned |
 | 5 | Python Command-Line Tools: Convert, Encode, Decode, Codeword Lengths | Planned |
 | 6 | C++ Port of Phases 1–5 (Library and Command-Line Tools) | Planned |

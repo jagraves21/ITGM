@@ -1,0 +1,683 @@
+{
+	"description": "Chapter 6 worked examples of the thesis (vertices a, b, c, ... are 0, 1, 2, ...) and their codewords under each count code and canonical form.",
+	"examples": [
+		{
+			"name": "simple",
+			"graph": {
+				"num_vertices": 4,
+				"vertex_labels": [
+					[],
+					[],
+					[],
+					[]
+				],
+				"edges": [
+					{
+						"vertices": [
+							0,
+							1
+						],
+						"labels": []
+					},
+					{
+						"vertices": [
+							1,
+							2
+						],
+						"labels": []
+					},
+					{
+						"vertices": [
+							2,
+							3
+						],
+						"labels": []
+					}
+				],
+				"alphabets": [
+					0,
+					0,
+					0
+				]
+			},
+			"type": {
+				"directedness": "UNDIRECTED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "NONE",
+				"undirected_labeling": "NONE",
+				"directed_labeling": "NONE"
+			},
+			"codewords": {
+				"gamma(k-n+1) refined": {
+					"bits": "0010000100001000110110010",
+					"length": 25,
+					"theoretical": 24.851749041
+				},
+				"gamma(k-n+1) lexmin": {
+					"bits": "0010000100001001100101010",
+					"length": 25,
+					"theoretical": 24.851749041
+				},
+				"gamma(k) refined": {
+					"bits": "0010000100001100110110010",
+					"length": 25,
+					"theoretical": 24.851749041
+				},
+				"gamma(k) lexmin": {
+					"bits": "0010000100001101100101010",
+					"length": 25,
+					"theoretical": 24.851749041
+				},
+				"gamma(k+1) refined": {
+					"bits": "0010000100001110110110010",
+					"length": 25,
+					"theoretical": 24.851749041
+				},
+				"gamma(k+1) lexmin": {
+					"bits": "0010000100001111100101010",
+					"length": 25,
+					"theoretical": 24.851749041
+				}
+			}
+		},
+		{
+			"name": "directed",
+			"graph": {
+				"num_vertices": 4,
+				"vertex_labels": [
+					[],
+					[],
+					[],
+					[]
+				],
+				"edges": [
+					{
+						"tail": [
+							0
+						],
+						"head": [
+							3
+						],
+						"labels": []
+					},
+					{
+						"tail": [
+							2
+						],
+						"head": [
+							0
+						],
+						"labels": []
+					},
+					{
+						"tail": [
+							3
+						],
+						"head": [
+							1
+						],
+						"labels": []
+					}
+				],
+				"alphabets": [
+					0,
+					0,
+					0
+				]
+			},
+			"type": {
+				"directedness": "DIRECTED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "NONE",
+				"undirected_labeling": "NONE",
+				"directed_labeling": "NONE"
+			},
+			"codewords": {
+				"gamma(k-n+1) refined": {
+					"bits": "0010000100110011101100011110",
+					"length": 28,
+					"theoretical": 27.562719427
+				},
+				"gamma(k-n+1) lexmin": {
+					"bits": "0010000100110111111100100001",
+					"length": 28,
+					"theoretical": 27.562719427
+				},
+				"gamma(k) refined": {
+					"bits": "00100001000111001110101100011110",
+					"length": 32,
+					"theoretical": 31.562719427
+				},
+				"gamma(k) lexmin": {
+					"bits": "00100001000111011111101100100001",
+					"length": 32,
+					"theoretical": 31.562719427
+				},
+				"gamma(k+1) refined": {
+					"bits": "001000010000100100111010010000011110",
+					"length": 36,
+					"theoretical": 35.562719427
+				},
+				"gamma(k+1) lexmin": {
+					"bits": "001000010000100101111110010000100001",
+					"length": 36,
+					"theoretical": 35.562719427
+				}
+			}
+		},
+		{
+			"name": "mixed",
+			"graph": {
+				"num_vertices": 4,
+				"vertex_labels": [
+					[],
+					[],
+					[],
+					[]
+				],
+				"edges": [
+					{
+						"vertices": [
+							0,
+							1
+						],
+						"labels": []
+					},
+					{
+						"vertices": [
+							1,
+							2
+						],
+						"labels": []
+					},
+					{
+						"vertices": [
+							2,
+							3
+						],
+						"labels": []
+					},
+					{
+						"tail": [
+							0
+						],
+						"head": [
+							3
+						],
+						"labels": []
+					},
+					{
+						"tail": [
+							2
+						],
+						"head": [
+							0
+						],
+						"labels": []
+					},
+					{
+						"tail": [
+							3
+						],
+						"head": [
+							1
+						],
+						"labels": []
+					}
+				],
+				"alphabets": [
+					0,
+					0,
+					0
+				]
+			},
+			"type": {
+				"directedness": "MIXED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "NONE",
+				"undirected_labeling": "NONE",
+				"directed_labeling": "NONE"
+			},
+			"codewords": {
+				"gamma(k-n+1) refined": {
+					"bits": "00100001000010000100000100111001101011001100011110",
+					"length": 50,
+					"theoretical": 49.099743643
+				},
+				"gamma(k-n+1) lexmin": {
+					"bits": "00100001000010000100011101001011010010101100100011",
+					"length": 50,
+					"theoretical": 49.099743643
+				},
+				"gamma(k) refined": {
+					"bits": "001000010000100000100100010011100110101100101100011110",
+					"length": 54,
+					"theoretical": 53.099743643
+				},
+				"gamma(k) lexmin": {
+					"bits": "001000010000100000100101110100101101001010101100100011",
+					"length": 54,
+					"theoretical": 53.099743643
+				},
+				"gamma(k+1) refined": {
+					"bits": "00100001000010000010100001001110011010110010010000011110",
+					"length": 56,
+					"theoretical": 55.099743643
+				},
+				"gamma(k+1) lexmin": {
+					"bits": "00100001000010000010100111010010110100101010010000100011",
+					"length": 56,
+					"theoretical": 55.099743643
+				}
+			}
+		},
+		{
+			"name": "hypergraph",
+			"graph": {
+				"num_vertices": 6,
+				"vertex_labels": [
+					[],
+					[],
+					[],
+					[],
+					[],
+					[]
+				],
+				"edges": [
+					{
+						"vertices": [
+							0,
+							2
+						],
+						"labels": []
+					},
+					{
+						"vertices": [
+							0,
+							2,
+							4
+						],
+						"labels": []
+					},
+					{
+						"vertices": [
+							1
+						],
+						"labels": []
+					},
+					{
+						"vertices": [
+							2,
+							3,
+							5
+						],
+						"labels": []
+					}
+				],
+				"alphabets": [
+					0,
+					0,
+					0
+				]
+			},
+			"type": {
+				"directedness": "UNDIRECTED",
+				"hyper": true,
+				"multi": false,
+				"loops": true,
+				"vertex_labeling": "NONE",
+				"undirected_labeling": "NONE",
+				"directed_labeling": "NONE"
+			},
+			"codewords": {
+				"gamma(k-n+1) refined": {
+					"bits": "001100010100110001101100001010011101",
+					"length": 36,
+					"theoretical": 35.318383929
+				},
+				"gamma(k-n+1) lexmin": {
+					"bits": "001100010100110100010010100101110000",
+					"length": 36,
+					"theoretical": 35.318383929
+				},
+				"gamma(k) refined": {
+					"bits": "00110001010001001001101100001010011101",
+					"length": 38,
+					"theoretical": 37.318383929
+				},
+				"gamma(k) lexmin": {
+					"bits": "00110001010001001100010010100101110000",
+					"length": 38,
+					"theoretical": 37.318383929
+				},
+				"gamma(k+1) refined": {
+					"bits": "00110001010001010001101100001010011101",
+					"length": 38,
+					"theoretical": 37.318383929
+				},
+				"gamma(k+1) lexmin": {
+					"bits": "00110001010001010100010010100101110000",
+					"length": 38,
+					"theoretical": 37.318383929
+				}
+			}
+		},
+		{
+			"name": "multigraph",
+			"graph": {
+				"num_vertices": 4,
+				"vertex_labels": [
+					[],
+					[],
+					[],
+					[]
+				],
+				"edges": [
+					{
+						"vertices": [
+							0,
+							1
+						],
+						"labels": []
+					},
+					{
+						"vertices": [
+							0,
+							1
+						],
+						"labels": []
+					},
+					{
+						"vertices": [
+							1,
+							2
+						],
+						"labels": []
+					},
+					{
+						"vertices": [
+							2,
+							3
+						],
+						"labels": []
+					}
+				],
+				"alphabets": [
+					0,
+					0,
+					0
+				]
+			},
+			"type": {
+				"directedness": "UNDIRECTED",
+				"hyper": false,
+				"multi": true,
+				"loops": false,
+				"vertex_labeling": "NONE",
+				"undirected_labeling": "NONE",
+				"directed_labeling": "NONE"
+			},
+			"codewords": {
+				"gamma(k-n+1) refined": {
+					"bits": "00100001010010101011100000100",
+					"length": 29,
+					"theoretical": 28.651724433
+				},
+				"gamma(k-n+1) lexmin": {
+					"bits": "00100001010010110111111101111",
+					"length": 29,
+					"theoretical": 28.651724433
+				},
+				"gamma(k) refined": {
+					"bits": "0010000101000100001011100000100",
+					"length": 31,
+					"theoretical": 30.651724433
+				},
+				"gamma(k) lexmin": {
+					"bits": "0010000101000100010111111101111",
+					"length": 31,
+					"theoretical": 30.651724433
+				},
+				"gamma(k+1) refined": {
+					"bits": "0010000101000100101011100000100",
+					"length": 31,
+					"theoretical": 30.651724433
+				},
+				"gamma(k+1) lexmin": {
+					"bits": "0010000101000100110111111101111",
+					"length": 31,
+					"theoretical": 30.651724433
+				}
+			}
+		},
+		{
+			"name": "labeled_mixed",
+			"graph": {
+				"num_vertices": 4,
+				"vertex_labels": [
+					[
+						0
+					],
+					[
+						1
+					],
+					[
+						0
+					],
+					[
+						1
+					]
+				],
+				"edges": [
+					{
+						"vertices": [
+							0,
+							1
+						],
+						"labels": [
+							0
+						]
+					},
+					{
+						"vertices": [
+							1,
+							2
+						],
+						"labels": [
+							1
+						]
+					},
+					{
+						"vertices": [
+							2,
+							3
+						],
+						"labels": [
+							0
+						]
+					},
+					{
+						"tail": [
+							0
+						],
+						"head": [
+							3
+						],
+						"labels": [
+							0
+						]
+					},
+					{
+						"tail": [
+							2
+						],
+						"head": [
+							0
+						],
+						"labels": [
+							0
+						]
+					},
+					{
+						"tail": [
+							3
+						],
+						"head": [
+							1
+						],
+						"labels": [
+							0
+						]
+					}
+				],
+				"alphabets": [
+					2,
+					2,
+					1
+				]
+			},
+			"type": {
+				"directedness": "MIXED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "SINGLE",
+				"directed_labeling": "SINGLE"
+			},
+			"codewords": {
+				"gamma(k-n+1) refined": {
+					"bits": "001000010000100001000001001110011010110011000111100011010",
+					"length": 57,
+					"theoretical": 56.099743643
+				},
+				"gamma(k-n+1) lexmin": {
+					"bits": "001000010000100001000111010010110100101011001000111001100",
+					"length": 57,
+					"theoretical": 56.099743643
+				},
+				"gamma(k) refined": {
+					"bits": "0010000100001000001001000100111001101011001011000111100011010",
+					"length": 61,
+					"theoretical": 60.099743643
+				},
+				"gamma(k) lexmin": {
+					"bits": "0010000100001000001001011101001011010010101011001000111001100",
+					"length": 61,
+					"theoretical": 60.099743643
+				},
+				"gamma(k+1) refined": {
+					"bits": "001000010000100000101000010011100110101100100100000111100011010",
+					"length": 63,
+					"theoretical": 62.099743643
+				},
+				"gamma(k+1) lexmin": {
+					"bits": "001000010000100000101001110100101101001010100100001000111001100",
+					"length": 63,
+					"theoretical": 62.099743643
+				}
+			}
+		},
+		{
+			"name": "labeled_simple",
+			"graph": {
+				"num_vertices": 4,
+				"vertex_labels": [
+					[
+						0
+					],
+					[
+						1
+					],
+					[
+						0
+					],
+					[
+						1
+					]
+				],
+				"edges": [
+					{
+						"vertices": [
+							0,
+							1
+						],
+						"labels": [
+							0
+						]
+					},
+					{
+						"vertices": [
+							1,
+							2
+						],
+						"labels": [
+							1
+						]
+					},
+					{
+						"vertices": [
+							2,
+							3
+						],
+						"labels": [
+							0
+						]
+					}
+				],
+				"alphabets": [
+					2,
+					2,
+					0
+				]
+			},
+			"type": {
+				"directedness": "UNDIRECTED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "SINGLE",
+				"directed_labeling": "NONE"
+			},
+			"codewords": {
+				"gamma(k-n+1) refined": {
+					"bits": "00100001000010001101001000011001",
+					"length": 32,
+					"theoretical": 31.851749041
+				},
+				"gamma(k-n+1) lexmin": {
+					"bits": "00100001000010011001010100110100",
+					"length": 32,
+					"theoretical": 31.851749041
+				},
+				"gamma(k) refined": {
+					"bits": "00100001000011001101001000011001",
+					"length": 32,
+					"theoretical": 31.851749041
+				},
+				"gamma(k) lexmin": {
+					"bits": "00100001000011011001010100110100",
+					"length": 32,
+					"theoretical": 31.851749041
+				},
+				"gamma(k+1) refined": {
+					"bits": "00100001000011101101001000011001",
+					"length": 32,
+					"theoretical": 31.851749041
+				},
+				"gamma(k+1) lexmin": {
+					"bits": "00100001000011111001010100110100",
+					"length": 32,
+					"theoretical": 31.851749041
+				}
+			}
+		}
+	]
+}
