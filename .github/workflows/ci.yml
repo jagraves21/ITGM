@@ -89,10 +89,9 @@ jobs:
   python:
     # Installs with the C++ extension required, then runs the tests against
     # both backends (the backend fixture covers "cpp" and "python").
-    # Matrix jobs gate their steps rather than the job: a skipped matrix job
-    # never expands, so its required checks would wait forever.
     name: Python ${{ matrix.python }} on ${{ matrix.os }}
     needs: changes
+    if: needs.changes.outputs.python == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -100,22 +99,17 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python: ["3.11", "3.13"]
     steps:
-      - if: needs.changes.outputs.python == 'true'
-        uses: actions/checkout@v7
-      - if: needs.changes.outputs.python == 'true'
-        uses: actions/setup-python@v7
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
-      - if: needs.changes.outputs.python == 'true'
-        name: Install (C++ extension required)
+      - name: Install (C++ extension required)
         run: pip install ".[test]"
         env:
           ITGM_REQUIRE_CPP: "1"
-      - if: needs.changes.outputs.python == 'true'
-        name: Check backend
+      - name: Check backend
         run: python -c "import itgm; assert itgm.backend == 'cpp', itgm.backend"
-      - if: needs.changes.outputs.python == 'true'
-        name: Tests
+      - name: Tests
         run: pytest
         env:
           ITGM_REQUIRE_CPP: "1"
@@ -145,23 +139,47 @@ jobs:
           ITGM_FORCE_PURE: "1"
 
   cpp:
-    # Gates its steps, not the job, for the same reason as the Python matrix.
     name: C++ library on ${{ matrix.os }}
     needs: changes
+    if: needs.changes.outputs.cpp == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
-      - if: needs.changes.outputs.cpp == 'true'
-        uses: actions/checkout@v7
-      - if: needs.changes.outputs.cpp == 'true'
-        name: Configure
+      - uses: actions/checkout@v7
+      - name: Configure
         run: cmake -S cpp -B build -DCMAKE_BUILD_TYPE=Release
-      - if: needs.changes.outputs.cpp == 'true'
-        name: Build
+      - name: Build
         run: cmake --build build --config Release
-      - if: needs.changes.outputs.cpp == 'true'
-        name: Test
+      - name: Test
         run: ctest --test-dir build --build-config Release --output-on-failure
+
+  result:
+    # The one check the main ruleset requires. A skipped matrix job never
+    # expands its per-OS names, so those cannot be required directly. This job
+    # passes when every other job passed or was skipped.
+    name: CI result
+    needs: [changes, lint, python, pure-python, cpp]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check job results
+        shell: bash
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          bad=$(echo "$RESULTS" | jq -r '
+            to_entries[]
+            | select(.value.result != "success" and .value.result != "skipped")
+            | .key')
+          if [ -n "$bad" ]; then
+            echo "Failed or cancelled: $bad"
+            exit 1
+          fi
+          if [ "$(echo "$RESULTS" | jq -r .changes.result)" != success ]; then
+            echo "The changes job did not succeed"
+            exit 1
+          fi
