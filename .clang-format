@@ -1,0 +1,29 @@
+# C++ formatting for itgm. Matches the Python style: tabs for indentation,
+# lines limited to 88 columns (a tab counts as 4 columns).
+BasedOnStyle: LLVM
+UseTab: ForIndentation
+IndentWidth: 4
+TabWidth: 4
+ContinuationIndentWidth: 4
+ColumnLimit: 88
+AccessModifierOffset: -4
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AlwaysBreakTemplateDeclarations: Yes
+BreakBeforeBraces: Attach
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<doctest/'
+    Priority: 1
+  - Regex: '^<pybind11/'
+    Priority: 1
+  - Regex: '^<'
+    Priority: 2
+  - Regex: '^"itgm/'
+    Priority: 3
+  - Regex: '.*'
+    Priority: 4
+NamespaceIndentation: None
+PointerAlignment: Left
+SortIncludes: CaseSensitive
