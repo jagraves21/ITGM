@@ -28,6 +28,30 @@ These properties are independent and can be combined to describe a wide range of
 
 A key property of the codes is that viewing a graph as a more general type changes its codeword length by at most a constant. The best pattern under MDL is therefore the same whichever graph type the data is viewed as.
 
+## Usage
+
+Every graph is an immutable `Graph`, built with a `GraphBuilder`. Vertices are
+`0 .. n-1`; edges are undirected vertex sets or directed (tail, head) pairs of
+vertex sets; labels are small integers, with optional names in a `LabelMap`.
+
+```python
+from itgm import Dataset, GraphBuilder, LabelMap, LabelMaps
+
+b = GraphBuilder()
+c, h1, h2 = b.add_vertex(0), b.add_vertex(1), b.add_vertex(1)
+b.add_edge([c, h1])
+b.add_edge([c, h2])
+g = b.build()
+
+g.minimal_type()  # simple, undirected, vertices single-labeled, edges unlabeled
+data = Dataset(g, LabelMaps(vertex=LabelMap(["C", "H"])))
+```
+
+A `GraphType` describes a restriction of the general graph with seven flags
+(directedness, hyperedges, multi-edges, loops, and a labeling of none, single or
+multi for vertices, undirected edges and directed edges). `g.validate(t)` checks
+a graph against a type, and `g.as_type(t)` views it as a more general one.
+
 ## Installation
 
 ITGM is installed directly from GitHub:
@@ -75,11 +99,14 @@ Layout and conventions:
 
 | Path | Contents |
 | --- | --- |
-| `src/itgm/` | Python package; `src/itgm/_pure/` is the pure-Python backend |
+| `src/itgm/` | Python package: one subpackage per area, re-exported from `itgm` |
+| `src/itgm/graphs/` | graph data structures: edges, `Graph`, `GraphBuilder`, `GraphType`, labels, `Dataset` |
+| `src/itgm/_pure/` | pure-Python backend |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources) |
 | `bindings/` | pybind11 module `itgm._core` exposing the C++ library to Python |
 | `tests/` | pytest tests, mirroring `src/` (`foo.py` is tested by `test_foo.py`) |
 | `cpp/tests/` | C++ tests (doctest), mirroring `cpp/src/` |
+| `tests/strategies.py` | hypothesis strategies (such as random graphs) shared by the tests |
 | `tests/vectors/` | JSON test vectors shared by the Python and C++ tests |
 | `benchmarks/` | timing scripts, not run by pytest |
 
@@ -87,6 +114,9 @@ Layout and conventions:
   Python and C++. Run `ruff format .`, `ruff check .` and `clang-format -i` on C++
   files before committing; CI checks all three.
 - Every folder under `tests/` has an `__init__.py`.
+- Code is grouped into subpackages by area (`itgm.graphs` now; later `itgm.io`,
+  `itgm.codes`, `itgm.compression`, `itgm.mining`, `itgm.cli`), never flat
+  modules in `src/itgm/`.
 - New functionality is written in pure Python first, then ported to C++, then bound
   to Python; both backends must pass the same tests.
 
@@ -95,7 +125,7 @@ Layout and conventions:
 | Phase | Description | Status |
 | --- | --- | --- |
 | 0 | Setup: Build System, Compile-or-Fallback, Test Harness | Done |
-| 1 | Graph Data Structures | Planned |
+| 1 | Graph Data Structures | Done |
 | 2 | File Formats (Graphs and Label Maps) and Converters, Including NetworkX | Planned |
 | 3 | Codes: Coding Primitives, Incidence-Matrix Codes, Canonical Form, Encoder and Decoder | Planned |
 | 4 | Errata A: Worked Examples from Chapters 3 and 6 | Planned |
