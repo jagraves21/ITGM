@@ -16,6 +16,11 @@ ITGM supports a general graph model that combines several independent graph prop
 
 These properties are independent and can be combined to describe a wide range of graph types. ITGM's general graph type is a **multi-labeled mixed multi-hypergraph**, which accommodates all of these features. Other graph types are represented as validated restrictions of this general type.
 
+## Documentation
+
+- [Graph types](docs/graph-types.md): the general graph, the seven flags that restrict it, and the example graphs used throughout.
+- [How graphs are encoded](docs/encoding.md): the integer, subset and matrix codes, the graph code, codeword lengths and the canonical forms, with the example graphs' codewords.
+
 ## Features (Planned)
 
 - One general graph type, a multi-labeled mixed multi-hypergraph, with every other graph type as a validated restriction of it.
@@ -52,7 +57,8 @@ data = Dataset(g, LabelMaps(vertex=LabelMap(["C", "H"])))
 A `GraphType` describes a restriction of the general graph with seven flags
 (directedness, hyperedges, multi-edges, loops, and a labeling of none, single or
 multi for vertices, undirected edges and directed edges). `g.validate(t)` checks
-a graph against a type, and `g.as_type(t)` views it as a more general one.
+a graph against a type, and `g.as_type(t)` views it as a more general one. See
+[Graph types](docs/graph-types.md) for the definitions.
 
 ### Files and converters
 
@@ -118,8 +124,7 @@ and line.
 
 ### Codes
 
-`itgm.codes` gives every graph type the incidence-matrix code from the
-dissertation: concrete codewords, a decoder, and exact or theoretical codeword
+`itgm.codes` gives every graph type an incidence-matrix code: concrete codewords, a decoder, and exact or theoretical codeword
 lengths. Lengths depend only on counts, so they are cheap and need no canonical
 form.
 
@@ -140,10 +145,7 @@ code.length(g)  # 25 (exact bits)
 length(g, theoretical=True)  # 24.85 (lg N instead of ceil(lg N))
 ```
 
-The codeword of a graph of type `t` is
-`δ(|V|) [δ(|E|+1)] [δ(|A|+1)] Γ(I⁺) [Γ(I⁻)] [labels]`, with the bracketed
-parts present according to `t`'s directedness and labelings. Integers are sent
-in Elias δ by default; the dissertation uses Elias γ. Viewing a graph as
+[How graphs are encoded](docs/encoding.md) defines the code. Viewing a graph as
 a more general type adds a constant number of bits (`view_offset(t1, t2)`), so
 the best pattern under MDL does not depend on the view.
 
@@ -151,68 +153,11 @@ the best pattern under MDL does not depend on the view.
 
 | Setting | Options |
 | --- | --- |
-| `integer_code` (how every integer is sent: vertex and edge counts, Γ's count, label-set bounds) | `EliasDelta()` (default); `EliasGamma()`, as in the dissertation; `EliasOmega()` |
+| `integer_code` (how every integer is sent: vertex and edge counts, Γ's count, label-set bounds) | `EliasDelta()` (default); `EliasGamma()`; `EliasOmega()` |
 | `count_code` (which integer Γ sends for the number of 1s, k) | `KMinusNPlus1()` sends k − n + 1 (default); `K()` sends k; `KPlus1()` sends k + 1 |
-| `canonical_form` (the vertex and edge order of a codeword) | `"refined"`, a fast nauty-style search (default); `"lexmin"`, the dissertation's smallest incidence matrix, which reproduces its examples but is only practical on small graphs |
+| `canonical_form` (the vertex and edge order of a codeword) | `"refined"`, a fast nauty-style search (default); `"lexmin"`, the smallest incidence matrix, practical only on small graphs |
 
-Elias δ takes ⌊lg n⌋ + 2⌊lg(⌊lg n⌋ + 1)⌋ + 1 bits, close to the ideal lg n,
-where γ takes 2⌊lg n⌋ + 1. It is at most one bit longer than γ (for n = 2, 3
-and 8 to 15) and shorter from n = 32 on, so it costs small patterns almost
-nothing and saves bits on large data. ω is shorter than δ only for numbers far
-beyond any graph's size. All three send 1 in one bit, so the view offsets are
-the same under each.
-
-Matrix ranks use the lexicographic order of the set of positions of the 1s, as
-in the dissertation. `is_isomorphic(g, h)` and `canonical_graph(g)` reuse the
-canonical form.
-
-### Worked examples from the thesis
-
-The worked examples of Chapters 3 and 6 of the dissertation are tests in
-`tests/itgm/codes/`, corrected as follows:
-
-- The count code sends k as γ(k − n + 1) everywhere. The thesis used γ(k + 1)
-  in Chapter 3 and γ(k) in Chapter 6. Γ_{m,n} then needs a 1 in every column,
-  which every incidence matrix has.
-- The canonical form is the smallest incidence matrix (`"lexmin"`). The library's
-  faster default, `"refined"`, gives codewords of the same length.
-- An unlabeled graph viewed as multi-labeled costs 3 more bits (γ(1) for each
-  labeled part), not 0; viewed as labeled it costs 0.
-
-The mixed graph of Chapter 6, with undirected edges ab, bc, cd and arcs (a, d),
-(c, a), (d, b):
-
-```python
-from itgm import DirectedEdge, Graph, UndirectedEdge
-from itgm.codes import CodeConfig, EliasGamma, encode, length
-
-a, b, c, d = range(4)
-undirected = [UndirectedEdge(s) for s in ({a, b}, {b, c}, {c, d})]
-directed = [DirectedEdge(t, h) for t, h in ((a, d), (c, a), (d, b))]
-g = Graph(4, undirected + directed)
-thesis = CodeConfig(canonical_form="lexmin", integer_code=EliasGamma())
-str(encode(g, config=thesis))
-# γ(4) γ(4) γ(4)  Γ(I⁺) = γ(4) 011101001011010010101  Γ(I⁻) = γ(1) 00100011
-length(g, config=thesis)  # 50
-length(g)  # 50 with Elias δ too: every integer here is 1 or 4
-```
-
-Each example's codeword under the corrected thesis code (Elias γ, `"lexmin"`),
-with Γ in brackets (count, then rank):
-
-| Example | Codeword | Bits |
-| --- | --- | --- |
-| Simple graph | `00100 00100 [00100 1100101010]` | 25 |
-| Directed graph | `00100 00100 [1 10111111] [1 00100001]` | 28 |
-| Mixed graph | `00100 00100 00100 [00100 011101001011010010101] [1 00100011]` | 50 |
-| Hypergraph | `00110 00101 [00110 100010010100101110000]` | 36 |
-| Multigraph | `00100 00101 [00101 10111111101111]` | 29 |
-| Labeled mixed graph | mixed graph, then `1001 100` | 57 |
-| Labeled simple graph | simple graph, then `0110 100` | 32 |
-| Chapter 3 Γ example | `00100 011 [010 011100000]` | 20 |
-
-`CodeConfig(K(), "lexmin", EliasGamma())` reproduces the codewords as the thesis
-prints them.
+`is_isomorphic(g, h)` and `canonical_graph(g)` reuse the canonical form.
 
 ## Installation
 
@@ -268,10 +213,11 @@ Layout and conventions:
 | `src/itgm/_pure/` | pure-Python backend |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources) |
 | `bindings/` | pybind11 module `itgm._core` exposing the C++ library to Python |
-| `tests/` | pytest tests, mirroring `src/` (`foo.py` is tested by `test_foo.py`) |
+| `tests/` | pytest tests, mirroring `src/` (`foo.py` is tested by `test_foo.py`); `tests/docs/` checks the documents |
 | `cpp/tests/` | C++ tests (doctest), mirroring `cpp/src/` |
 | `tests/strategies.py` | hypothesis strategies (such as random graphs) shared by the tests |
 | `tests/vectors/` | JSON test vectors shared by the Python and C++ tests |
+| `docs/` | documentation; `docs/examples/` holds the example graphs |
 | `benchmarks/` | timing scripts, not run by pytest |
 
 - Indentation uses tabs and lines are at most 88 columns (a tab counts as 4), in

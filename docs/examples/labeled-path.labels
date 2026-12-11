@@ -1,0 +1,7 @@
+itgm labels 1
+[vertex]
+0 A
+1 B
+[undirected]
+0 x
+1 y
