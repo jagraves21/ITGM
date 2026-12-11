@@ -1,8 +1,9 @@
-"""Tests for docs/: the examples, the codewords and the canonical forms they state.
+"""Tests for docs/theory/: the codewords and the canonical forms they state.
 
-The canonical forms are re-implemented here straight from docs/encoding.md, without
-pruning, and checked against the library, so the document stays exact enough to
-reimplement from.
+The canonical forms are re-implemented here straight from docs/theory/encoding.md,
+without pruning, and checked against the library, so the document stays exact
+enough to reimplement from. Also checks that the example files match their
+listings in docs/guide/file-formats.md.
 """
 
 import itertools
@@ -25,13 +26,13 @@ def doc(name: str) -> str:
 	return (DOCS / name).read_text(encoding="utf-8")
 
 
-# -- graph-types.md -----------------------------------------------------------------
+# -- guide/file-formats.md: the example files ------------------------------------------
 
 
 def documented_examples() -> dict[str, str]:
-	"""The ``.itgm`` text shown for each example in graph-types.md."""
+	"""The ``.itgm`` text shown for each example in file-formats.md."""
 	pattern = r"<!-- example: ([\w-]+) -->\n```text\n(.*?)```"
-	return dict(re.findall(pattern, doc("graph-types.md"), re.DOTALL))
+	return dict(re.findall(pattern, doc("guide/file-formats.md"), re.DOTALL))
 
 
 def test_every_example_is_shown_and_matches_its_file():
@@ -47,11 +48,11 @@ def test_example_files_read():
 		read_graph(path)
 
 
-# -- encoding.md: codewords ----------------------------------------------------------
+# -- theory/encoding.md: codewords -----------------------------------------------------
 
 
 def documented_codewords() -> list[tuple[str, str, int]]:
-	table = doc("encoding.md").split("<!-- codewords -->", 1)[1]
+	table = doc("theory/encoding.md").split("<!-- codewords -->", 1)[1]
 	rows = re.findall(r"^\| `([\w-]+)` \| `([01 ]+)` \| (\d+) \|$", table, re.M)
 	return [(name, bits, int(n)) for name, bits, n in rows]
 
@@ -80,7 +81,7 @@ def test_worked_example():
 	) == pytest.approx(24.852, abs=1e-3)
 
 
-# -- encoding.md: canonical forms, as documented --------------------------------------
+# -- theory/encoding.md: canonical forms, as documented --------------------------------
 
 
 def relations(g: Graph) -> dict[tuple[int, int], int]:

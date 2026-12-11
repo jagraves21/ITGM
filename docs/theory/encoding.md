@@ -3,7 +3,7 @@
 This page defines the **incidence-matrix code**, a prefix-free binary code for
 every [graph type](graph-types.md). A graph's codeword is built from a few
 counts, its incidence matrices and its labels, using standard codes for integers
-and subsets. The last section describes how ITGM exposes the code.
+and subsets.
 
 ## Notation
 
@@ -330,21 +330,3 @@ In `multi-labeled-path`, $\Lambda_V$ starts with $\delta(2)$, since the largest
 set has two labels ($b = 1$). Then, for each vertex, it sends its set size minus
 $1$ in one bit and its set's rank among the subsets of $\lbrace A, B \rbrace$ of
 that size.
-
-## The Code in ITGM
-
-`itgm.codes.GraphCode(graph_type, alphabets, config)` implements $C$ for one
-graph type and set of alphabet sizes, with `encode`, `decode` and `length` (pass
-`theoretical=True` for the theoretical length). The choices above are fields of
-`CodeConfig`:
-
-| Choice | `CodeConfig` Field | Options |
-| --- | --- | --- |
-| integer code $\iota$ | `integer_code` | `EliasDelta()` (default), `EliasGamma()`, `EliasOmega()` |
-| count function $c$ | `count_code` | `KMinusNPlus1()` (default), `K()`, `KPlus1()` |
-| canonical form | `canonical_form` | `"refined"` (default), `"lexmin"` |
-
-The graph type is a `GraphType` (see
-[Graph Types in ITGM](graph-types.md#graph-types-in-itgm)), and `view_offset(t1, t2)`
-gives the extra bits of a view. ITGM's refined search skips subtrees using the
-automorphisms it finds.

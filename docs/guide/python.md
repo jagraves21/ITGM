@@ -1,0 +1,189 @@
+# Using ITGM in Python
+
+This page shows the `itgm` library: building graphs, describing their types,
+and getting, measuring and decoding codewords. The examples use the
+[example graphs](../theory/graph-types.md#example-graphs), whose files are in
+`docs/examples/` (see [File Formats](file-formats.md#example-graphs)); run them
+from the repository's root folder. [Theory](../theory/) explains the codes
+themselves, but nothing here needs it.
+
+## Graphs
+
+Every graph is an immutable `Graph`, built with a `GraphBuilder`. Vertices are
+$0, 1, \ldots, n - 1$; an undirected edge is a set of vertices, and a directed
+edge is a pair (tail, head) of vertex sets. Labels are small integers
+$0, 1, 2, \ldots$, one alphabet each for vertices, undirected edges and directed
+edges, and a `LabelMap` can give them names.
+
+```pycon
+>>> from itgm import Dataset, GraphBuilder, LabelMap, LabelMaps
+>>> b = GraphBuilder()
+>>> c, h1, h2 = b.add_vertex(0), b.add_vertex(1), b.add_vertex(1)
+>>> b.add_edge([c, h1]), b.add_edge([c, h2])  # edge numbers
+(0, 1)
+>>> mol = b.build()
+>>> mol.num_vertices, len(mol.edges)
+(3, 2)
+>>> data = Dataset(mol, LabelMaps(vertex=LabelMap(["C", "H"])))
+```
+
+A `Dataset` holds one graph or a list of graphs that share alphabets, together
+with their label maps. The readers in `itgm.io` return datasets; see
+[File Formats](file-formats.md).
+
+## Graph Types
+
+A `GraphType` describes a [graph type](../theory/graph-types.md) with seven
+flags. The defaults give a simple graph.
+
+| Field | Values | Allows |
+| --- | --- | --- |
+| `directedness` | `Directedness.UNDIRECTED`, `DIRECTED`, `MIXED` | undirected edges, directed edges, or both |
+| `hyper` | `False`, `True` | [hyperedges](../theory/graph-types.md#hypergraphs) |
+| `multi` | `False`, `True` | [parallel edges](../theory/graph-types.md#multigraphs) (labels are ignored when comparing edges) |
+| `loops` | `False`, `True` | [self-loops](../theory/graph-types.md#self-loops) |
+| `vertex_labeling` | `Labeling.NONE`, `SINGLE`, `MULTI` | no labels, one label, or a set of labels on each vertex |
+| `undirected_labeling` | `Labeling.NONE`, `SINGLE`, `MULTI` | the same, for undirected edges |
+| `directed_labeling` | `Labeling.NONE`, `SINGLE`, `MULTI` | the same, for directed edges |
+
+`GraphType.simple()` and `GraphType.general()` give the two ends. A graph's
+`minimal_type()` is the most restrictive type it fits, `validate(t)` checks it
+against a type, and `as_type(t)` views it as a more general type; an unlabeled
+part then gets the label $0$ on every element.
+
+```pycon
+>>> from itgm import Directedness, GraphType, Labeling
+>>> mol.minimal_type() == GraphType(vertex_labeling=Labeling.SINGLE)
+True
+>>> mol.minimal_type() <= GraphType.general()
+True
+```
+
+## Getting a Codeword
+
+A `GraphCode` is the code for one graph type, one set of alphabet sizes and one
+`CodeConfig`: the things the sender and the receiver
+[agree on in advance](../theory/encoding.md#notation). For the
+[path](../theory/graph-types.md#path-a-simple-graph), a simple graph:
+
+```pycon
+>>> from itgm.codes import GraphCode
+>>> from itgm.io import read_graph
+>>> g = read_graph("docs/examples/path.itgm")
+>>> code = GraphCode(g.minimal_type(), g.alphabets)
+>>> bits = code.encode(g)
+>>> str(bits)
+'0110001100011000110110010'
+>>> len(bits)
+25
+```
+
+`encode` returns `Bits`; `str` gives the codeword as `0`s and `1`s. `parts`
+gives the codeword split into the parts of
+[the graph code](../theory/encoding.md#the-graph-code):
+
+```pycon
+>>> for name, part in code.parts(g):
+... 	print(name, part)
+vertex count 01100
+undirected edge count 01100
+I+ 011000110110010
+```
+
+For a graph with label names, read it with its `.labels` file. The names do not
+change the codeword, which sends only the integer labels:
+
+```pycon
+>>> from itgm.io import read_dataset
+>>> data = read_dataset(
+... 	"docs/examples/labeled-mixed.itgm", labels="docs/examples/labeled-mixed.labels"
+... )
+>>> h = data[0]
+>>> str(GraphCode(h.minimal_type(), h.alphabets).encode(h))
+'011000110001100011000001001110011010110011000111100011010'
+```
+
+`itgm.codes.encode(g)` is a shortcut for the code of `g`'s minimal type and
+alphabets.
+
+## Codeword Lengths
+
+Lengths depend only on counts, so they need no canonical form and are fast even
+on large graphs. `length` gives the exact length in bits, or the
+[theoretical length](../theory/encoding.md#codeword-lengths) with
+`theoretical=True`:
+
+```pycon
+>>> code.length(g)
+25
+>>> round(code.length(g, theoretical=True), 3)
+24.852
+```
+
+## Choosing the Code
+
+### Code Settings
+
+`CodeConfig` holds the choices that can be swapped:
+
+| Field | Options | Theory |
+| --- | --- | --- |
+| `integer_code` | `EliasDelta()` (default), `EliasGamma()`, `EliasOmega()` | [Codes for Integers](../theory/encoding.md#codes-for-integers) |
+| `count_code` | `KMinusNPlus1()` (default), `K()`, `KPlus1()` | [Matrix Code](../theory/encoding.md#matrix-code) |
+| `canonical_form` | `"refined"` (default), `"lexmin"` (small graphs only) | [Canonical Forms](../theory/encoding.md#canonical-forms) |
+
+```pycon
+>>> from itgm.codes import CodeConfig, EliasGamma
+>>> gamma = GraphCode(g.minimal_type(), g.alphabets, CodeConfig(integer_code=EliasGamma()))
+>>> str(gamma.encode(g))
+'0010000100001000110110010'
+```
+
+The codeword changes but its length does not, since $\gamma(4)$ and $\delta(4)$
+both take 5 bits.
+
+### Viewing a Graph as Another Type
+
+To encode a graph as a more general type, view it with `as_type`; its alphabets
+then include the new labels. The length grows by a
+[constant](../theory/encoding.md#views) that `view_offset` gives:
+
+```pycon
+>>> from itgm.codes import view_offset
+>>> t = GraphType(Directedness.MIXED, vertex_labeling=Labeling.MULTI)
+>>> gt = g.as_type(t)
+>>> GraphCode(t, gt.alphabets).length(gt)
+27
+>>> view_offset(g.minimal_type(), t)
+2
+```
+
+## Decoding a Codeword
+
+`decode` takes the codeword as `Bits` or a string, and returns the graph with its
+vertices and edges in canonical order. It is isomorphic to the graph encoded:
+
+```pycon
+>>> from itgm.codes import is_isomorphic
+>>> decoded = code.decode("0110001100011000110110010")
+>>> decoded.num_vertices, [sorted(e.vertices) for e in decoded.edges]
+(4, [[0, 2], [1, 3], [2, 3]])
+>>> is_isomorphic(decoded, g)
+True
+```
+
+A codeword that runs out early, has bits left over, or describes a graph
+outside the code's type raises `itgm.errors.DecodeError`. To save a decoded graph
+with label names, put it in a `Dataset` with the label maps:
+
+```pycon
+>>> from itgm.io import write_dataset
+>>> code = GraphCode(h.minimal_type(), h.alphabets)
+>>> decoded = code.decode(code.encode(h))
+>>> write_dataset(
+... 	Dataset(decoded, data.label_maps), "decoded.itgm", labels="decoded.labels"
+... )
+```
+
+`is_isomorphic(g, h)` and `canonical_graph(g)` reuse the canonical form outside
+the code.
