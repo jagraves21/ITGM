@@ -14,12 +14,7 @@ from dataclasses import dataclass, field
 
 from itgm.codes.bits import BitReader, BitWriter
 from itgm.codes.config import CodeConfig
-from itgm.codes.integers import (
-	ceil_lg,
-	gamma_decode,
-	gamma_encode,
-	gamma_length,
-)
+from itgm.codes.integers import ceil_lg
 from itgm.codes.matrix import matrix_decode, matrix_encode, matrix_length
 from itgm.codes.subsets import (
 	ceil_lg_binomial,
@@ -122,48 +117,48 @@ class _Context:
 
 
 class VertexCount(Component):
-	"""``gamma(|V|)``."""
+	"""``|V|``, in the configured integer code."""
 
 	name = "vertex count"
 
 	def encode(self, writer, g, code):
-		gamma_encode(writer, g.num_vertices)
+		code.config.integer_code.encode(writer, g.num_vertices)
 
 	def decode(self, reader, state, code):
-		state.num_vertices = gamma_decode(reader)
+		state.num_vertices = code.config.integer_code.decode(reader)
 
 	def length(self, stats, code, theoretical):
-		return gamma_length(stats.num_vertices)
+		return code.config.integer_code.length(stats.num_vertices)
 
 
 class UndirectedCount(Component):
-	"""``gamma(|E| + 1)``."""
+	"""``|E| + 1``, in the configured integer code."""
 
 	name = "undirected edge count"
 
 	def encode(self, writer, g, code):
-		gamma_encode(writer, len(g.undirected_edges()) + 1)
+		code.config.integer_code.encode(writer, len(g.undirected_edges()) + 1)
 
 	def decode(self, reader, state, code):
-		state.num_undirected = gamma_decode(reader) - 1
+		state.num_undirected = code.config.integer_code.decode(reader) - 1
 
 	def length(self, stats, code, theoretical):
-		return gamma_length(stats.num_undirected + 1)
+		return code.config.integer_code.length(stats.num_undirected + 1)
 
 
 class DirectedCount(Component):
-	"""``gamma(|A| + 1)``."""
+	"""``|A| + 1``, in the configured integer code."""
 
 	name = "directed edge count"
 
 	def encode(self, writer, g, code):
-		gamma_encode(writer, len(g.directed_edges()) + 1)
+		code.config.integer_code.encode(writer, len(g.directed_edges()) + 1)
 
 	def decode(self, reader, state, code):
-		state.num_directed = gamma_decode(reader) - 1
+		state.num_directed = code.config.integer_code.decode(reader) - 1
 
 	def length(self, stats, code, theoretical):
-		return gamma_length(stats.num_directed + 1)
+		return code.config.integer_code.length(stats.num_directed + 1)
 
 
 # -- incidence matrices -----------------------------------------------------------
@@ -180,12 +175,23 @@ class PlusMatrix(Component):
 		for j, edge in enumerate(g.edges):
 			members = edge.vertices if isinstance(edge, UndirectedEdge) else edge.head
 			positions.extend(v * cols + j for v in members)
-		matrix_encode(writer, positions, g.num_vertices, cols, code.config.count_code)
+		matrix_encode(
+			writer,
+			positions,
+			g.num_vertices,
+			cols,
+			code.config.count_code,
+			code.config.integer_code,
+		)
 
 	def decode(self, reader, state, code):
 		cols = state.num_undirected + state.num_directed
 		state.plus = matrix_decode(
-			reader, state.num_vertices, cols, code.config.count_code
+			reader,
+			state.num_vertices,
+			cols,
+			code.config.count_code,
+			code.config.integer_code,
 		)
 
 	def length(self, stats, code, theoretical):
@@ -196,6 +202,7 @@ class PlusMatrix(Component):
 			stats.ones_plus,
 			code.config.count_code,
 			theoretical,
+			code.config.integer_code,
 		)
 
 
@@ -208,11 +215,22 @@ class MinusMatrix(Component):
 		directed = [g.edges[e] for e in g.directed_edges()]
 		cols = len(directed)
 		positions = [v * cols + j for j, edge in enumerate(directed) for v in edge.tail]
-		matrix_encode(writer, positions, g.num_vertices, cols, code.config.count_code)
+		matrix_encode(
+			writer,
+			positions,
+			g.num_vertices,
+			cols,
+			code.config.count_code,
+			code.config.integer_code,
+		)
 
 	def decode(self, reader, state, code):
 		state.minus = matrix_decode(
-			reader, state.num_vertices, state.num_directed, code.config.count_code
+			reader,
+			state.num_vertices,
+			state.num_directed,
+			code.config.count_code,
+			code.config.integer_code,
 		)
 
 	def length(self, stats, code, theoretical):
@@ -222,6 +240,7 @@ class MinusMatrix(Component):
 			stats.ones_minus,
 			code.config.count_code,
 			theoretical,
+			code.config.integer_code,
 		)
 
 
@@ -282,9 +301,9 @@ class SingleLabels(Component):
 class MultiLabels(Component):
 	"""A non-empty label set per element.
 
-	Sends ``gamma(m + 1)`` with ``m = ceil(lg max |set|)`` (``max`` is 1 for a
-	part with no elements), then for each element ``|set| - 1`` in ``m`` bits and
-	the set in ``U_[S]^|set|``.
+	Sends ``m + 1`` in the integer code, with ``m = ceil(lg max |set|)``
+	(``max`` is 1 for a part with no elements), then for each element ``|set| -
+	1`` in ``m`` bits and the set in ``U_[S]^|set|``.
 	"""
 
 	def __init__(self, part: Part) -> None:
@@ -295,7 +314,7 @@ class MultiLabels(Component):
 		size = code.alphabets.size(self.part)
 		sets = _label_sets(g, self.part)
 		m = ceil_lg(max((len(s) for s in sets), default=1))
-		gamma_encode(writer, m + 1)
+		code.config.integer_code.encode(writer, m + 1)
 		for labels in sets:
 			if not labels:
 				raise CodeError(f"a {self.part.value} label set is empty")
@@ -309,7 +328,7 @@ class MultiLabels(Component):
 
 	def decode(self, reader, state, code):
 		size = code.alphabets.size(self.part)
-		m = gamma_decode(reader) - 1
+		m = code.config.integer_code.decode(reader) - 1
 		sets = []
 		for _ in range(_decoded_count(state, self.part)):
 			k = reader.read(m) + 1
@@ -333,7 +352,7 @@ class MultiLabels(Component):
 				f"of size {size}"
 			)
 		m = ceil_lg(largest)
-		total: int | float = gamma_length(m + 1)
+		total: int | float = code.config.integer_code.length(m + 1)
 		for k, count in pairs:
 			rank = lg_binomial(size, k) if theoretical else ceil_lg_binomial(size, k)
 			total += count * (m + rank)

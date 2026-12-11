@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 from itgm import DirectedEdge, Graph, UndirectedEdge
-from itgm.codes import COUNT_CODES, CodeConfig, GraphCode
+from itgm.codes import COUNT_CODES, INTEGER_CODES, CodeConfig, GraphCode
 from itgm.codes.canonical import CANONICAL_FORMS
 from tests.itgm.codes import thesis
 
@@ -43,14 +43,15 @@ def main() -> None:
 		g = make()
 		t = g.minimal_type()
 		codewords = {}
-		for cc in COUNT_CODES:
-			for form in CANONICAL_FORMS:
-				code = GraphCode(t, g.alphabets, CodeConfig(cc, form))
-				codewords[f"{cc.name} {form}"] = {
-					"bits": str(code.encode(g)),
-					"length": code.length(g),
-					"theoretical": round(code.length(g, theoretical=True), 9),
-				}
+		for ic in INTEGER_CODES:
+			for cc in COUNT_CODES:
+				for form in CANONICAL_FORMS:
+					code = GraphCode(t, g.alphabets, CodeConfig(cc, form, ic))
+					codewords[f"{ic.name} {cc.name} {form}"] = {
+						"bits": str(code.encode(g)),
+						"length": code.length(g),
+						"theoretical": round(code.length(g, theoretical=True), 9),
+					}
 		examples.append(
 			{
 				"name": name,
@@ -70,8 +71,8 @@ def main() -> None:
 	data = {
 		"description": (
 			"Chapter 6 worked examples of the thesis (vertices a, b, c, ... are "
-			"0, 1, 2, ...) and their codewords under each count code and canonical "
-			"form."
+			"0, 1, 2, ...) and their codewords under each integer code, count code and "
+			"canonical form."
 		),
 		"examples": examples,
 	}

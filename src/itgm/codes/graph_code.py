@@ -4,9 +4,11 @@ A :class:`GraphCode` is fixed by a :class:`~itgm.graphs.graph_type.GraphType`,
 the three alphabet sizes and a :class:`~itgm.codes.config.CodeConfig`, which the
 sender and receiver agree on in advance. Its codeword is::
 
-    gamma(|V|) [gamma(|E|+1)] [gamma(|A|+1)] Gamma(I+) [Gamma(I-)] [labels...]
+    |V| [|E|+1] [|A|+1] Gamma(I+) [Gamma(I-)] [labels...]
 
-where the bracketed parts depend on the type's directedness and labelings. The
+where the integers are written in the configured integer code (Elias delta by
+default, gamma in the thesis) and the bracketed parts depend on the type's
+directedness and labelings. The
 hyper, multi and loops flags only restrict which graphs are valid.
 """
 

@@ -5,11 +5,12 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from itgm.codes.bits import BitReader, BitWriter
+from itgm.codes.integers import EliasGamma
 from itgm.codes.matrix import (
 	COUNT_CODES,
-	GammaK,
-	GammaKMinusNPlus1,
-	GammaKPlus1,
+	K,
+	KMinusNPlus1,
+	KPlus1,
 	matrix_decode,
 	matrix_encode,
 	matrix_length,
@@ -21,6 +22,9 @@ from itgm.codes.matrix import (
 from itgm.codes.subsets import rank_subset
 from itgm.errors import CodeError, DecodeError
 
+# The thesis sends integers in Elias gamma.
+GAMMA = EliasGamma()
+
 # The matrix of the thesis's Ch 3 Gamma example.
 A = [[0, 1, 0], [1, 0, 0], [0, 0, 1], [0, 1, 0]]
 
@@ -29,10 +33,14 @@ def test_thesis_gamma_example():
 	m, n, pos = positions_of(A)
 	assert (m, n) == (4, 3) and rank_subset(pos, 12) == 224
 	w = BitWriter()
-	sized_matrix_encode(w, pos, m, n, GammaKPlus1())
+	sized_matrix_encode(w, pos, m, n, KPlus1(), GAMMA)
 	# gamma(4) gamma(3) gamma(4+1) then rank 224 in 9 bits.
 	assert str(w.bits()) == "00100" + "011" + "00101" + "011100000"
-	assert sized_matrix_decode(BitReader(w.bits()), GammaKPlus1()) == (m, n, pos)
+	assert sized_matrix_decode(BitReader(w.bits()), KPlus1(), GAMMA) == (
+		m,
+		n,
+		pos,
+	)
 
 
 def test_corrected_thesis_gamma_example():
@@ -40,13 +48,13 @@ def test_corrected_thesis_gamma_example():
 	# every column, as this matrix and every incidence matrix have.
 	m, n, pos = positions_of(A)
 	w = BitWriter()
-	sized_matrix_encode(w, pos, m, n, GammaKMinusNPlus1())
+	sized_matrix_encode(w, pos, m, n, KMinusNPlus1(), GAMMA)
 	assert str(w.bits()) == "00100" + "011" + "010" + "011100000"
 
 
 @pytest.mark.parametrize(
 	("code", "value"),
-	[(GammaK(), 4), (GammaKPlus1(), 5), (GammaKMinusNPlus1(), 2)],
+	[(K(), 4), (KPlus1(), 5), (KMinusNPlus1(), 2)],
 )
 def test_count_values(code, value):
 	assert code.value(4, 4, 3) == value
@@ -55,14 +63,14 @@ def test_count_values(code, value):
 
 def test_count_code_domains():
 	with pytest.raises(CodeError):
-		GammaK().value(0, 2, 2)
+		K().value(0, 2, 2)
 	with pytest.raises(CodeError):
-		GammaKMinusNPlus1().value(2, 4, 3)
-	assert GammaKPlus1().value(0, 2, 2) == 1
+		KMinusNPlus1().value(2, 4, 3)
+	assert KPlus1().value(0, 2, 2) == 1
 
 
 def test_count_codes_are_equal_by_type():
-	assert GammaK() == GammaK() and GammaK() != GammaKPlus1()
+	assert K() == K() and K() != KPlus1()
 
 
 def test_zero_columns_emits_nothing():
@@ -72,7 +80,7 @@ def test_zero_columns_emits_nothing():
 		assert len(w) == 0 and matrix_length(4, 0, 0, code) == 0
 		assert matrix_decode(BitReader(""), 4, 0, code) == ()
 	with pytest.raises(CodeError):
-		matrix_encode(BitWriter(), [0], 4, 0, GammaK())
+		matrix_encode(BitWriter(), [0], 4, 0, K())
 
 
 @st.composite
@@ -103,22 +111,22 @@ def test_round_trip_and_length(code, mats):
 
 def test_sized_length():
 	m, n, pos = positions_of(A)
-	assert sized_matrix_length(m, n, len(pos), GammaKPlus1()) == 22
+	assert sized_matrix_length(m, n, len(pos), KPlus1(), integer_code=GAMMA) == 22
 
 
 def test_decode_errors():
 	# k = 13 ones cannot fit a 4 x 3 matrix.
 	w = BitWriter()
-	GammaK().encode(w, 13, 4, 3)
+	K().encode(w, 13, 4, 3, GAMMA)
 	with pytest.raises(DecodeError):
-		matrix_decode(BitReader(w.bits()), 4, 3, GammaK())
+		matrix_decode(BitReader(w.bits()), 4, 3, K(), GAMMA)
 	# k = 1 in a 2 x 1 matrix: C(2, 1) = 2, rank needs 1 bit; fine. Use a rank
 	# out of range instead: k = 1 in a 3 x 1 matrix, 2 bits, rank 3.
 	w = BitWriter()
-	GammaK().encode(w, 1, 3, 1)
+	K().encode(w, 1, 3, 1, GAMMA)
 	w.write(3, 2)
 	with pytest.raises(DecodeError):
-		matrix_decode(BitReader(w.bits()), 3, 1, GammaK())
+		matrix_decode(BitReader(w.bits()), 3, 1, K(), GAMMA)
 
 
 def test_positions_of_rejects_ragged():

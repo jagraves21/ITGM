@@ -1,14 +1,21 @@
-"""Codes for integers: Elias gamma, the fixed-length code U_n, and the
-quasi-uniform integer code of the thesis's Chapter 3.
+"""Codes for integers: Elias gamma, delta and omega, the fixed-length code U_n,
+and the quasi-uniform integer code of the thesis's Chapter 3.
 
 Every code has an ``*_encode(writer, ...)``, a ``*_decode(reader, ...)`` and a
 ``*_length(...)`` function. Theoretical lengths replace a uniform code's
-``ceil(lg n)`` with ``lg n``; Elias gamma lengths are always integers.
+``ceil(lg n)`` with ``lg n``; Elias code lengths are always integers.
+
+The graph codes send their integers with a configurable :class:`IntegerCode`:
+:class:`EliasGamma`, :class:`EliasDelta` (the default) or :class:`EliasOmega`.
+All three send 1 as the single bit ``1`` (gamma, delta) or ``0`` (omega), so
+the view offsets between graph types are the same under each.
 """
 
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
+from typing import ClassVar
 
 from itgm.codes.bits import BitReader, BitWriter
 from itgm.errors import CodeError, DecodeError
@@ -46,6 +53,145 @@ def gamma_decode(reader: BitReader) -> int:
 	"""Read one Elias gamma codeword."""
 	zeros = reader.count_zeros()
 	return (1 << zeros) | reader.read(zeros)
+
+
+# -- Elias delta ------------------------------------------------------------------
+
+
+def delta_length(n: int) -> int:
+	"""Length of the Elias delta codeword of ``n >= 1``.
+
+	``floor(lg n) + 2 floor(lg(floor(lg n) + 1)) + 1``.
+	"""
+	_check_int("delta argument", n, 1)
+	b = n.bit_length()
+	return gamma_length(b) + b - 1
+
+
+def delta_encode(writer: BitWriter, n: int) -> None:
+	"""Write ``gamma(floor(lg n) + 1)``, then ``n`` in binary without its leading 1."""
+	_check_int("delta argument", n, 1)
+	b = n.bit_length()
+	gamma_encode(writer, b)
+	writer.write(n - (1 << (b - 1)), b - 1)
+
+
+def delta_decode(reader: BitReader) -> int:
+	"""Read one Elias delta codeword."""
+	b = gamma_decode(reader)
+	return (1 << (b - 1)) | reader.read(b - 1)
+
+
+# -- Elias omega ------------------------------------------------------------------
+
+
+def _omega_groups(n: int) -> list[int]:
+	"""The values written by omega, outermost first (each in binary)."""
+	groups = []
+	while n > 1:
+		groups.append(n)
+		n = n.bit_length() - 1
+	groups.reverse()
+	return groups
+
+
+def omega_length(n: int) -> int:
+	"""Length of the Elias omega codeword of ``n >= 1``."""
+	_check_int("omega argument", n, 1)
+	return sum(v.bit_length() for v in _omega_groups(n)) + 1
+
+
+def omega_encode(writer: BitWriter, n: int) -> None:
+	"""Write ``n`` in binary, preceded by its length - 1 written the same way.
+
+	The recursion stops at 1, and a final ``0`` ends the codeword.
+	"""
+	_check_int("omega argument", n, 1)
+	for v in _omega_groups(n):
+		writer.write(v, v.bit_length())
+	writer.write_bit(0)
+
+
+def omega_decode(reader: BitReader) -> int:
+	"""Read one Elias omega codeword."""
+	n = 1
+	while reader.read_bit():
+		n = (1 << n) | reader.read(n)
+	return n
+
+
+# -- integer codes for the graph codes ---------------------------------------------
+
+
+class IntegerCode:
+	"""A prefix-free code for the integers ``n >= 1``."""
+
+	name: ClassVar[str]
+
+	def encode(self, writer: BitWriter, n: int) -> None:
+		raise NotImplementedError
+
+	def decode(self, reader: BitReader) -> int:
+		raise NotImplementedError
+
+	def length(self, n: int) -> int:
+		raise NotImplementedError
+
+
+@dataclass(frozen=True)
+class EliasGamma(IntegerCode):
+	"""Elias gamma, ``2 floor(lg n) + 1`` bits; the code the thesis uses."""
+
+	name: ClassVar[str] = "gamma"
+
+	def encode(self, writer: BitWriter, n: int) -> None:
+		gamma_encode(writer, n)
+
+	def decode(self, reader: BitReader) -> int:
+		return gamma_decode(reader)
+
+	def length(self, n: int) -> int:
+		return gamma_length(n)
+
+
+@dataclass(frozen=True)
+class EliasDelta(IntegerCode):
+	"""Elias delta, about ``lg n + 2 lg lg n`` bits; the default.
+
+	It is at most one bit longer than gamma (for n = 2, 3 and 8 .. 15), the same
+	for n = 1, 4 .. 7 and 16 .. 31, and shorter from 32 on.
+	"""
+
+	name: ClassVar[str] = "delta"
+
+	def encode(self, writer: BitWriter, n: int) -> None:
+		delta_encode(writer, n)
+
+	def decode(self, reader: BitReader) -> int:
+		return delta_decode(reader)
+
+	def length(self, n: int) -> int:
+		return delta_length(n)
+
+
+@dataclass(frozen=True)
+class EliasOmega(IntegerCode):
+	"""Elias omega, about ``lg n + lg lg n + ...`` bits."""
+
+	name: ClassVar[str] = "omega"
+
+	def encode(self, writer: BitWriter, n: int) -> None:
+		omega_encode(writer, n)
+
+	def decode(self, reader: BitReader) -> int:
+		return omega_decode(reader)
+
+	def length(self, n: int) -> int:
+		return omega_length(n)
+
+
+#: All integer codes, for tests and tools.
+INTEGER_CODES: tuple[IntegerCode, ...] = (EliasDelta(), EliasGamma(), EliasOmega())
 
 
 # -- fixed-length code U_n --------------------------------------------------------

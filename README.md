@@ -141,8 +141,9 @@ length(g, theoretical=True)  # 24.85 (lg N instead of ceil(lg N))
 ```
 
 The codeword of a graph of type `t` is
-`γ(|V|) [γ(|E|+1)] [γ(|A|+1)] Γ(I⁺) [Γ(I⁻)] [labels]`, with the bracketed
-parts present according to `t`'s directedness and labelings. Viewing a graph as
+`δ(|V|) [δ(|E|+1)] [δ(|A|+1)] Γ(I⁺) [Γ(I⁻)] [labels]`, with the bracketed
+parts present according to `t`'s directedness and labelings. Integers are sent
+in Elias δ by default; the dissertation uses Elias γ. Viewing a graph as
 a more general type adds a constant number of bits (`view_offset(t1, t2)`), so
 the best pattern under MDL does not depend on the view.
 
@@ -150,8 +151,16 @@ the best pattern under MDL does not depend on the view.
 
 | Setting | Options |
 | --- | --- |
-| `count_code` (how Γ sends the number of 1s, k) | `GammaKMinusNPlus1()` sends γ(k − n + 1) (default); `GammaK()` sends γ(k); `GammaKPlus1()` sends γ(k + 1) |
+| `integer_code` (how every integer is sent: vertex and edge counts, Γ's count, label-set bounds) | `EliasDelta()` (default); `EliasGamma()`, as in the dissertation; `EliasOmega()` |
+| `count_code` (which integer Γ sends for the number of 1s, k) | `KMinusNPlus1()` sends k − n + 1 (default); `K()` sends k; `KPlus1()` sends k + 1 |
 | `canonical_form` (the vertex and edge order of a codeword) | `"refined"`, a fast nauty-style search (default); `"lexmin"`, the dissertation's smallest incidence matrix, which reproduces its examples but is only practical on small graphs |
+
+Elias δ takes ⌊lg n⌋ + 2⌊lg(⌊lg n⌋ + 1)⌋ + 1 bits, close to the ideal lg n,
+where γ takes 2⌊lg n⌋ + 1. It is at most one bit longer than γ (for n = 2, 3
+and 8 to 15) and shorter from n = 32 on, so it costs small patterns almost
+nothing and saves bits on large data. ω is shorter than δ only for numbers far
+beyond any graph's size. All three send 1 in one bit, so the view offsets are
+the same under each.
 
 Matrix ranks use the lexicographic order of the set of positions of the 1s, as
 in the dissertation. `is_isomorphic(g, h)` and `canonical_graph(g)` reuse the
@@ -162,9 +171,9 @@ canonical form.
 The worked examples of Chapters 3 and 6 of the dissertation are tests in
 `tests/itgm/codes/`, corrected as follows:
 
-- The count code sends k as γ(k − n + 1), the library default, everywhere. The
-  thesis used γ(k + 1) in Chapter 3 and γ(k) in Chapter 6. Γ_{m,n} then needs a 1
-  in every column, which every incidence matrix has.
+- The count code sends k as γ(k − n + 1) everywhere. The thesis used γ(k + 1)
+  in Chapter 3 and γ(k) in Chapter 6. Γ_{m,n} then needs a 1 in every column,
+  which every incidence matrix has.
 - The canonical form is the smallest incidence matrix (`"lexmin"`). The library's
   faster default, `"refined"`, gives codewords of the same length.
 - An unlabeled graph viewed as multi-labeled costs 3 more bits (γ(1) for each
@@ -175,18 +184,21 @@ The mixed graph of Chapter 6, with undirected edges ab, bc, cd and arcs (a, d),
 
 ```python
 from itgm import DirectedEdge, Graph, UndirectedEdge
-from itgm.codes import CodeConfig, encode, length
+from itgm.codes import CodeConfig, EliasGamma, encode, length
 
 a, b, c, d = range(4)
 undirected = [UndirectedEdge(s) for s in ({a, b}, {b, c}, {c, d})]
 directed = [DirectedEdge(t, h) for t, h in ((a, d), (c, a), (d, b))]
 g = Graph(4, undirected + directed)
-str(encode(g, config=CodeConfig(canonical_form="lexmin")))
+thesis = CodeConfig(canonical_form="lexmin", integer_code=EliasGamma())
+str(encode(g, config=thesis))
 # γ(4) γ(4) γ(4)  Γ(I⁺) = γ(4) 011101001011010010101  Γ(I⁻) = γ(1) 00100011
-length(g)  # 50
+length(g, config=thesis)  # 50
+length(g)  # 50 with Elias δ too: every integer here is 1 or 4
 ```
 
-Each example's codeword, with Γ in brackets (count code, then rank):
+Each example's codeword under the corrected thesis code (Elias γ, `"lexmin"`),
+with Γ in brackets (count, then rank):
 
 | Example | Codeword | Bits |
 | --- | --- | --- |
@@ -199,8 +211,8 @@ Each example's codeword, with Γ in brackets (count code, then rank):
 | Labeled simple graph | simple graph, then `0110 100` | 32 |
 | Chapter 3 Γ example | `00100 011 [010 011100000]` | 20 |
 
-`CodeConfig(GammaK(), "lexmin")` reproduces the codewords as the thesis prints
-them.
+`CodeConfig(K(), "lexmin", EliasGamma())` reproduces the codewords as the thesis
+prints them.
 
 ## Installation
 
@@ -252,7 +264,7 @@ Layout and conventions:
 | `src/itgm/` | Python package: one subpackage per area, re-exported from `itgm` |
 | `src/itgm/graphs/` | graph data structures: edges, `Graph`, `GraphBuilder`, `GraphType`, labels, `Dataset` |
 | `src/itgm/io/` | file formats and converters: `.itgm`, `.labels`, networkx, SUBDUE, gSpan, edge lists, TU Dortmund |
-| `src/itgm/codes/` | codes: bit I/O, Elias γ, subsets, the matrix code Γ, graph codes, canonical forms |
+| `src/itgm/codes/` | codes: bit I/O, Elias γ, δ and ω, subsets, the matrix code Γ, graph codes, canonical forms |
 | `src/itgm/_pure/` | pure-Python backend |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources) |
 | `bindings/` | pybind11 module `itgm._core` exposing the C++ library to Python |
