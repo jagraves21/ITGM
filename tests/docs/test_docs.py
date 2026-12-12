@@ -150,70 +150,123 @@ def label_key(labels) -> tuple:
 	return (len(labels), tuple(sorted(labels)))
 
 
-def rank(keys: list) -> list[int]:
-	distinct = sorted(set(keys))
-	return [distinct.index(k) for k in keys]
-
-
 def doc_refined_certificate(g: Graph) -> tuple:
-	"""The smallest leaf certificate, by searching the whole tree as documented."""
+	"""The certificate of the refined form, searching every tree as documented."""
 	n, m = g.num_vertices, len(g.edges)
 	rel = relations(g)
-	# Items 0 .. n-1 are vertices, n .. n+m-1 are edges.
-	incident = [[] for _ in range(n + m)]
-	for (v, e), r in rel.items():
-		incident[v].append((n + e, r))
-		incident[n + e].append((v, r))
+	kind = [0 if isinstance(e, UndirectedEdge) else 1 for e in g.edges]
 
-	def refine(colors: list[int]) -> list[int]:
-		count = len(set(colors))
-		while True:
-			sigs = [
-				(colors[x], sorted((r, colors[y]) for y, r in incident[x]))
-				for x in range(n + m)
-			]
-			colors = rank([(c, tuple(s)) for c, s in sigs])
-			if len(set(colors)) == count:
-				return colors
-			count = len(set(colors))
+	# Components: vertices joined through shared edges.
+	comp = list(range(n))
+	for _ in range(n):
+		for e in range(m):
+			members = [v for (v, f) in rel if f == e]
+			low = min(comp[v] for v in members)
+			for v in members:
+				comp[v] = low
 
-	def certificate(colors: list[int]) -> tuple:
-		vorder = sorted(range(n), key=lambda v: colors[v])
+	def certificate(vorder: list[int], edges: list[int]) -> tuple:
 		row = {v: i for i, v in enumerate(vorder)}
-		kind = [0 if isinstance(e, UndirectedEdge) else 1 for e in g.edges]
-		column = [
-			(kind[e], tuple(sorted((row[v], r) for (v, f), r in rel.items() if f == e)))
-			for e in range(m)
-		]
-		eorder = sorted(
-			range(m), key=lambda e: (column[e], label_key(g.edges[e].labels))
-		)
+		column = {
+			e: (
+				kind[e],
+				tuple(sorted((row[v], r) for (v, f), r in rel.items() if f == e)),
+			)
+			for e in edges
+		}
+		eorder = sorted(edges, key=lambda e: (column[e], label_key(g.edges[e].labels)))
 		return (
 			tuple(column[e] for e in eorder),
 			tuple(label_key(g.vertex_labels[v]) for v in vorder),
 			tuple(label_key(g.edges[e].labels) for e in eorder),
 		)
 
-	def search(colors: list[int]) -> tuple:
-		shared = sorted(
-			{colors[v] for v in range(n) if colors[:n].count(colors[v]) > 1}
-		)
-		if not shared:
-			return certificate(colors)
-		cell = [v for v in range(n) if colors[v] == shared[0]]
-		best = None
-		for w in cell:
-			child = [2 * c + 1 for c in colors]
-			child[w] = 2 * colors[w]
-			cert = search(refine(rank(child)))
-			best = cert if best is None or cert < best else best
-		return best
+	def component_search(vertices: list[int], edges: list[int]) -> tuple:
+		"""(certificate, vertex order) of the best leaf of one component."""
+		# Nodes: ("v", vertex) and ("e", edge).
+		related = {("v", v): [] for v in vertices} | {("e", e): [] for e in edges}
+		for (v, e), r in rel.items():
+			if e in edges:
+				related[("v", v)].append((("e", e), r))
+				related[("e", e)].append((("v", v), r))
 
-	keys = [(0, label_key(s)) for s in g.vertex_labels] + [
-		(1 if isinstance(e, UndirectedEdge) else 2, label_key(e.labels))
-		for e in g.edges
-	]
-	return search(refine(rank(keys)))
+		def key(x):
+			if x[0] == "v":
+				return (0, label_key(g.vertex_labels[x[1]]))
+			return (1 + kind[x[1]], label_key(g.edges[x[1]].labels))
+
+		def refine(cells: list[list], queue: list[int]) -> list[list]:
+			# Cells are lists of nodes; a cell is named by its position.
+			cells = [list(c) for c in cells]
+			waiting = list(queue)
+			while waiting:
+				s = waiting.pop(0)
+				start = 0
+				splitter = None
+				for c in cells:
+					if start == s:
+						splitter = c
+					start += len(c)
+				counts = {}
+				for x in related:
+					found = [r for y, r in related[x] if y in splitter]
+					counts[x] = (found.count(3), found.count(2), found.count(0))
+				new_cells = []
+				start = 0
+				for c in cells:
+					keys = sorted({counts[x] for x in c})
+					parts = [[x for x in c if counts[x] == k] for k in keys]
+					starts = []
+					pos = start
+					for part in parts:
+						starts.append(pos)
+						pos += len(part)
+					if len(parts) > 1:
+						if start in waiting:
+							waiting += starts[1:]
+						else:
+							sizes = [len(part) for part in parts]
+							largest = starts[sizes.index(max(sizes))]
+							waiting += [t for t in starts if t != largest]
+					new_cells += parts
+					start += len(c)
+				cells = new_cells
+			return cells
+
+		keys = sorted({key(x) for x in related})
+		cells = [[x for x in related if key(x) == k] for k in keys]
+		starts = []
+		pos = 0
+		for c in cells:
+			starts.append(pos)
+			pos += len(c)
+
+		def search(cells: list[list]) -> tuple:
+			target = next((c for c in cells if c[0][0] == "v" and len(c) > 1), None)
+			if target is None:
+				vorder = [c[0][1] for c in cells if c[0][0] == "v"]
+				return (certificate(vorder, edges), vorder)
+			i = cells.index(target)
+			start = sum(len(c) for c in cells[:i])
+			best = None
+			for w in target:
+				rest = [x for x in target if x != w]
+				child = cells[:i] + [[w], rest] + cells[i + 1 :]
+				found = search(refine(child, [start]))
+				if best is None or found[0] < best[0]:
+					best = found
+			return best
+
+		return search(refine(cells, starts))
+
+	results = []
+	for c in sorted(set(comp)):
+		vs = [v for v in range(n) if comp[v] == c]
+		es = [e for e in range(m) if comp[next(v for (v, f) in rel if f == e)] == c]
+		results.append(component_search(vs, es))
+	results.sort(key=lambda r: r[0])
+	vorder = [v for _cert, vs in results for v in vs]
+	return certificate(vorder, list(range(m)))
 
 
 def certificate_of_order(g: Graph, vorder, eorder) -> tuple:

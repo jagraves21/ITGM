@@ -1,8 +1,12 @@
 """Pure-Python backend for itgm.
 
-Every public function here has a C++ counterpart with the same name and
-signature in the ``itgm._core`` extension module.
+Every function here has a C++ counterpart with the same name, signature and
+result in :mod:`itgm._cpp`, which calls the compiled ``itgm._core``. The public
+API (:mod:`itgm.codes` and the rest) calls the active backend's functions,
+:func:`itgm._backend.active`; arguments are checked before they get here.
 """
+
+from __future__ import annotations
 
 from itgm._version import __version__
 
@@ -10,3 +14,57 @@ from itgm._version import __version__
 def version() -> str:
 	"""Return the version of the backend."""
 	return __version__
+
+
+# -- canonical forms --------------------------------------------------------------
+
+
+def canonical_order(g, form: str) -> tuple[tuple[int, ...], tuple[int, ...]]:
+	"""The canonical ``(vertex order, edge order)`` of ``g``."""
+	from itgm.codes import canonical
+
+	return canonical._canonical_order(g, form)
+
+
+def is_isomorphic(g, h) -> bool:
+	"""Whether ``g`` and ``h`` are isomorphic, labels included."""
+	from itgm.codes import canonical
+
+	return canonical._refined(g)[0] == canonical._refined(h)[0]
+
+
+# -- graph codes ------------------------------------------------------------------
+
+
+def code_parts(code, g) -> list:
+	"""The named pieces of ``g``'s codeword under ``code`` (``g`` already checked)."""
+	return code._parts(g)
+
+
+def code_decode_from(code, reader):
+	"""Read one codeword of ``code`` from ``reader`` and return its graph."""
+	return code._decode_from(reader)
+
+
+def code_length(code, g, theoretical: bool) -> int | float:
+	"""The codeword length of ``g`` under ``code`` (``g`` already checked)."""
+	from itgm.codes.components import GraphStats
+
+	return code.length_of(GraphStats.of(g), theoretical)
+
+
+# -- subsets ----------------------------------------------------------------------
+
+
+def rank_subset(items: list[int], n: int) -> int:
+	"""The lexicographic rank of a sorted, checked subset of ``0 .. n-1``."""
+	from itgm.codes import subsets
+
+	return subsets._rank_subset(items, n)
+
+
+def unrank_subset(rank: int, n: int, k: int) -> tuple[int, ...]:
+	"""The ``k``-subset with the given (checked) rank, sorted."""
+	from itgm.codes import subsets
+
+	return subsets._unrank_subset(rank, n, k)

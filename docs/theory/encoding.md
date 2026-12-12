@@ -222,41 +222,68 @@ Piperno, ["Practical graph isomorphism, II"](https://doi.org/10.1016/j.jsc.2013.
 *Journal of Symbolic Computation* 60, 2014; free copy on
 [arXiv](https://arxiv.org/abs/1301.1493)). It is fast on almost all graphs.
 
-**Colorings.** A coloring gives every vertex and every edge a color, a
-non-negative integer. To **rank** a list of keys, give each element the position
-of its key in the sorted list of distinct keys.
+**Components.** The graph is split into its connected components: two vertices
+are in the same component when a chain of edges joins them, and a vertex in no
+edge is a component of its own. Each component gets its own search, below, which
+gives it a vertex order and a certificate. The components are put in order of
+their certificates, smallest first, and the vertex order of the graph lists
+their vertex orders one after another. The edge order and the graph's
+certificate then come from this vertex order as at a leaf (below). Components
+with equal certificates are isomorphic, so their order among themselves does not
+change the codeword.
 
-**Initial coloring.** Rank these keys: for a vertex, $(0, \text{label key})$;
-for an undirected edge, $(1, \text{label key})$; for a directed edge,
-$(2, \text{label key})$.
+**Ordered partitions.** Within a component, the vertices and the edges are its
+**nodes**. An ordered partition is a sequence of **cells**: non-empty sets of
+nodes that together hold every node once. A cell is named by its **position**,
+the number of nodes in the cells before it.
 
-**Refinement.** Repeat: give each vertex or edge $x$ the signature consisting of
-its color and the sorted list of pairs $(\text{relation}, \text{color of } y)$
-over every $y$ incident to $x$, and rank the signatures to get the new coloring.
-Stop when a round does not increase the number of distinct colors, and keep that
-round's coloring.
+**Initial partition.** Give each node a key: for a vertex,
+$(0, \text{label key})$; for an undirected edge, $(1, \text{label key})$; for a
+directed edge, $(2, \text{label key})$. The cells are the groups of nodes with
+equal keys, in increasing order of key.
 
-**Search tree.** The root is the refined initial coloring. At a node, the
-**target cell** is the set of vertices sharing the smallest color that two or
-more vertices share. If there is none, every vertex has its own color and the
-node is a leaf. Otherwise the node has a child for each vertex $w$ of the target
-cell: give $w$ the color $2c$ and every other vertex and edge the color $2c + 1$,
-where $c$ is its current color; then rank and refine.
+**Refinement.** Refinement takes a partition and a queue of cells waiting to be
+used as **splitters**. While the queue is not empty, take the cell at its front,
+$S$. For every node $x$, count the members of $S$ related to $x$ with relation
+$3$, with relation $2$ and with relation $0$; the triple of these counts is $x$'s
+**count key**. Then go through the cells in order. A cell whose members do not
+all have the same count key is replaced, in place, by its **fragments**: the
+groups of its members with equal count keys, in increasing order of count key.
+If the cell was waiting in the queue, its first fragment keeps its place there
+(it has the same position) and the other fragments join the back of the queue,
+in order. Otherwise every fragment except the largest (the first largest, on a
+tie) joins the back of the queue, in order. Refinement ends when the queue is
+empty.
 
-**Leaf certificate.** At a leaf, the vertex order sorts the vertices by color,
-and $\mathrm{row}(v)$ is the position of $v$ in it. The column of an edge $e$ is
-the pair ($0$ if $e$ is undirected or $1$ if directed, the sorted list of pairs
-$(\mathrm{row}(v), \text{relation})$ over the vertices $v$ of $e$). The edge
-order sorts the edges by (column, label key). The certificate is the triple:
+**Search tree.** The root is the initial partition, refined with every cell in
+the queue, in order. At a node, the **target cell** is the first cell of
+vertices with two or more members. If there is none, every vertex has a cell of
+its own and the node is a leaf. Otherwise the node has a child for each vertex
+$w$ of the target cell: take $w$ out of the target cell into a new cell of its
+own, just before the rest of the target cell, and refine with only $w$'s cell
+in the queue.
+
+**Leaf certificate.** At a leaf, the vertex order lists the vertices in the
+order of their cells, and $\mathrm{row}(v)$ is the position of $v$ in it. The
+column of an edge $e$ is the pair ($0$ if $e$ is undirected or $1$ if directed,
+the sorted list of pairs $(\mathrm{row}(v), \text{relation})$ over the vertices
+$v$ of $e$). The edge order sorts the edges by (column, label key). The
+certificate is the triple:
 
 1. the columns, in edge order;
 2. the vertex label keys, in vertex order;
 3. the edge label keys, in edge order.
 
-The canonical order is the vertex and edge order of the leaf with the smallest
+A component's vertex order is the one of the leaf with the smallest
 certificate. Leaves with equal certificates give the same codeword, so any of
 them will do. A search may skip subtrees that an automorphism maps onto subtrees
-already searched; this does not change the result.
+already searched, and the children of vertices that are in exactly the same
+edges as a vertex already tried; this does not change the result.
+
+Refining with splitters, as nauty does, costs time in proportion to the edges
+next to the cells that split rather than to the whole graph, and searching each
+component on its own keeps a graph with many small, alike components from
+multiplying the work.
 
 ### Lexmin Canonical Form
 
@@ -318,11 +345,11 @@ canonical form, with spaces between the parts:
 | Example | Codeword | Bits |
 | --- | --- | --- |
 | `graph` | `01110 01110 01110 0100001000010110110111101` | 40 |
-| `directed-graph` | `01110 01111 1 010111010110110011111 1 000000110101111010001` | 54 |
-| `mixed-graph` | `01110 01100 01111 01100 000111101111111101011000101100011111111 1 000110101101101001101` | 81 |
+| `directed-graph` | `01110 01111 1 001110100101010010100 1 000110111000000100000` | 54 |
+| `mixed-graph` | `01110 01100 01111 01100 001000000111101011110011001001001110101 1 000110101111101100110` | 81 |
 | `hypergraph-encoding` | `01110 01101 01110 001101100001010011101` | 36 |
-| `multigraph` | `01100 00100000 1 010101010000001101111 1 000001110000101011010` | 57 |
-| `graph-labeling` | `00100010 001010000 001010000 000000010110111111011110011100111100010011110100010110100011110010110110001000010100011001001110000011011 00000000010101101010 001000100001000100100011000011100001000100001` | 196 |
+| `multigraph` | `01100 00100000 1 010101010001010100101 1 000001110000101101101` | 57 |
+| `graph-labeling` | `00100010 001010000 001010000 000000010110111111011110011100111100010011110100010111000011010001111100011011011100011111101000001010011 00000000010101101010 000001100001000100011100001011100000100001000` | 196 |
 | `multigraph-labeling` | `01100 00100000 00100000 00010000111001011011110100 00000110 000010001001011000100` | 76 |
 | `toy-multi-labeled-graph-pattern` | `00100000 00100101 00100101 000010100001111010110011011001010010110011010100000011011110000101010111100 0101 1100101010000 1101001110010 1101101010110 1101111101111 1110001110101 1110011000100 1110011110100 1110100010110` | 207 |
 

@@ -114,7 +114,8 @@ struct Partition {
 // n .. n+E-1 the edges.
 class Refined {
 public:
-	Refined(std::vector<LabelKey> vkey, std::vector<int> kind, std::vector<LabelKey> ekey,
+	Refined(std::vector<LabelKey> vkey, std::vector<int> kind,
+	        std::vector<LabelKey> ekey,
 	        std::vector<std::vector<std::pair<int, int>>> columns)
 	    : n_(static_cast<int>(vkey.size())), vkey_(std::move(vkey)),
 	      kind_(std::move(kind)), ekey_(std::move(ekey)), columns_(std::move(columns)) {
@@ -147,7 +148,8 @@ public:
 		p.lab.resize(size);
 		std::iota(p.lab.begin(), p.lab.end(), 0);
 		std::stable_sort(p.lab.begin(), p.lab.end(), [&](int a, int b) {
-			return keys[static_cast<std::size_t>(a)] < keys[static_cast<std::size_t>(b)];
+			return keys[static_cast<std::size_t>(a)] <
+			       keys[static_cast<std::size_t>(b)];
 		});
 		p.cell.assign(size, 0);
 		p.end.assign(size, 0);
@@ -307,12 +309,12 @@ private:
 public:
 	// The certificate of the order with vertex v in row row[v]; the edge order
 	// goes to eorder when it is not null.
-	static Cert certificate(const std::vector<int>& row, const std::vector<int>& vorder,
-	                        const std::vector<LabelKey>& vkey,
-	                        const std::vector<int>& kind,
-	                        const std::vector<LabelKey>& ekey,
-	                        const std::vector<std::vector<std::pair<int, int>>>& columns,
-	                        std::vector<int>* eorder) {
+	static Cert
+	certificate(const std::vector<int>& row, const std::vector<int>& vorder,
+	            const std::vector<LabelKey>& vkey, const std::vector<int>& kind,
+	            const std::vector<LabelKey>& ekey,
+	            const std::vector<std::vector<std::pair<int, int>>>& columns,
+	            std::vector<int>* eorder) {
 		const std::size_t num_edges = columns.size();
 		std::vector<std::vector<std::pair<int, int>>> col(num_edges);
 		for (std::size_t e = 0; e < num_edges; ++e) {

@@ -4,13 +4,15 @@ Any canonical form gives a valid code, and codeword lengths never depend on it.
 Two are provided, chosen with ``CodeConfig.canonical_form``:
 
 ``"refined"`` (the default)
-    An individualization-refinement search in the style of nauty. Vertices and
-    edges are colored by color refinement on the incidence structure; when the
-    vertex colors are not all distinct, each vertex of the first non-singleton
-    color class is tried in turn, and the search recurses. Every leaf gives an
-    ordered graph, and the leaf with the smallest certificate wins. Automorphisms
-    found along the way prune the search. Fast on most graphs, exponential only
-    on rare hard cases.
+    An individualization-refinement search in the style of nauty, run on each
+    connected component. Vertices and edges start in cells by their labels and
+    are split by counting neighbors in splitter cells until the partition is
+    equitable; while a cell of vertices has more than one member, each of them
+    is tried in turn as a cell of its own, and the search recurses. Every leaf
+    gives an ordered component, and the leaf with the smallest certificate wins.
+    Automorphisms found along the way prune the search. The components are
+    then ordered by their certificates. Fast on almost all graphs, exponential
+    only on rare hard cases. ``docs/theory/encoding.md`` states it exactly.
 
 ``"lexmin"``
     The thesis's canonical form: the order that minimizes, in this priority,
@@ -40,6 +42,7 @@ A label set compares by size, then by its sorted labels.
 
 from __future__ import annotations
 
+from itgm import _backend
 from itgm.errors import CodeError
 from itgm.graphs.edges import DirectedEdge, UndirectedEdge
 from itgm.graphs.graph import Graph
@@ -323,7 +326,6 @@ class _Refined:
 		stack: list[list] = []
 
 		def enter(part, prefix) -> None:
-			poll()
 			target = self._target(part[0], part[2])
 			if target is None:
 				self._leaf(part[0])
@@ -364,10 +366,6 @@ class _Refined:
 			enter((lab, cell, end), [*prefix, w])
 		assert self.best is not None
 		return self.best
-
-
-def poll() -> None:
-	"""Called at every node of the refined search; a hook for interruption."""
 
 
 def _refined(g: Graph) -> tuple[tuple, tuple[int, ...], tuple[int, ...]]:
@@ -439,6 +437,13 @@ def refined_order(g: Graph) -> Order:
 	return vorder, eorder
 
 
+def _canonical_order(g: Graph, form: str) -> Order:
+	"""The pure-Python :func:`canonical_order`."""
+	if form == "refined":
+		return refined_order(g)
+	return lexmin_order(g)
+
+
 def canonical_order(g: Graph, form: str = "refined") -> Order:
 	"""The canonical ``(vertex order, edge order)`` of ``g``.
 
@@ -446,13 +451,11 @@ def canonical_order(g: Graph, form: str = "refined") -> Order:
 	in column ``j``; undirected edges come first. ``form`` is ``"refined"`` or
 	``"lexmin"`` (see the module docstring).
 	"""
-	if form == "refined":
-		return refined_order(g)
-	if form == "lexmin":
-		return lexmin_order(g)
-	raise CodeError(
-		f"unknown canonical form {form!r}; expected one of {CANONICAL_FORMS}"
-	)
+	if form not in CANONICAL_FORMS:
+		raise CodeError(
+			f"unknown canonical form {form!r}; expected one of {CANONICAL_FORMS}"
+		)
+	return _backend.active().canonical_order(g, form)
 
 
 def relabel(g: Graph, vertex_order, edge_order) -> Graph:
@@ -491,4 +494,4 @@ def is_isomorphic(g: Graph, h: Graph) -> bool:
 		or len(g.undirected_edges()) != len(h.undirected_edges())
 	):
 		return False
-	return _refined(g)[0] == _refined(h)[0]
+	return _backend.active().is_isomorphic(g, h)

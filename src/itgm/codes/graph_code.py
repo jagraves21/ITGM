@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from itgm import _backend
 from itgm.codes.bits import BitReader, Bits, BitWriter
 from itgm.codes.canonical import canonical_graph
 from itgm.codes.components import (
@@ -113,6 +114,10 @@ class GraphCode:
 	def parts(self, g: Graph) -> list[tuple[str, Bits]]:
 		"""The codeword of ``g`` split into named pieces, in order."""
 		self.check(g)
+		return _backend.active().code_parts(self, g)
+
+	def _parts(self, g: Graph) -> list[tuple[str, Bits]]:
+		"""The pure-Python :meth:`parts`, for a checked ``g``."""
 		c = canonical_graph(g, self.config.canonical_form)
 		ctx = self._context
 		out = []
@@ -137,6 +142,10 @@ class GraphCode:
 
 	def decode_from(self, reader: BitReader) -> Graph:
 		"""Read one codeword from ``reader`` and return its graph."""
+		return _backend.active().code_decode_from(self, reader)
+
+	def _decode_from(self, reader: BitReader) -> Graph:
+		"""The pure-Python :meth:`decode_from`."""
 		state = DecodeState()
 		ctx = self._context
 		for comp in self.components:
@@ -202,7 +211,7 @@ class GraphCode:
 	def length(self, g: Graph, theoretical: bool = False) -> int | float:
 		"""The codeword length of ``g``: an int, or a float if ``theoretical``."""
 		self.check(g)
-		return self.length_of(GraphStats.of(g), theoretical)
+		return _backend.active().code_length(self, g, theoretical)
 
 
 def _label_sets(g: Graph, part: Part) -> list[frozenset[int]]:

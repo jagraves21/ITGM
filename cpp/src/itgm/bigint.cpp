@@ -114,7 +114,8 @@ std::uint64_t BigUint::bit_length() const {
 	if (limbs_.empty()) {
 		return 0;
 	}
-	return 64 * (limbs_.size() - 1) + static_cast<std::uint64_t>(bit_width(limbs_.back()));
+	return 64 * (limbs_.size() - 1) +
+	       static_cast<std::uint64_t>(bit_width(limbs_.back()));
 }
 
 std::uint64_t BigUint::to_u64() const {
@@ -397,7 +398,8 @@ namespace {
 constexpr std::size_t karatsuba_threshold = 24;
 
 // out[0 .. na+nb) += a * b, schoolbook; out has room for the carries.
-void mul_school(const Limb* a, std::size_t na, const Limb* b, std::size_t nb, Limb* out) {
+void mul_school(const Limb* a, std::size_t na, const Limb* b, std::size_t nb,
+                Limb* out) {
 	for (std::size_t i = 0; i < na; ++i) {
 		const Limb ai = a[i];
 		if (ai == 0) {
@@ -514,7 +516,8 @@ Limbs mul_limbs(const Limb* a, std::size_t na, const Limb* b, std::size_t nb) {
 
 // a * b mod 2^(64 n).
 Limbs mul_low(const Limbs& a, const Limbs& b, std::size_t n) {
-	Limbs out = mul_limbs(a.data(), std::min(a.size(), n), b.data(), std::min(b.size(), n));
+	Limbs out =
+	    mul_limbs(a.data(), std::min(a.size(), n), b.data(), std::min(b.size(), n));
 	out.resize(n, 0);
 	return out;
 }
