@@ -94,7 +94,10 @@ inline void check_reader(const std::string& reader) {
 		CAPTURE(c.at("options").dump());
 		const itgm::Dataset d = read_case(c);
 		CHECK(d == dataset_of(c.at("dataset")));
-		for (const auto& [writer, expected] : c.at("writes").items()) {
+		for (const auto& item : c.at("writes").items()) {
+			// CAPTURE cannot capture structured bindings in C++17.
+			const std::string writer = item.key();
+			const auto& expected = item.value();
 			CAPTURE(writer);
 			if (expected.contains("text")) {
 				CHECK(write_with(writer, d) == expected.at("text").get<std::string>());

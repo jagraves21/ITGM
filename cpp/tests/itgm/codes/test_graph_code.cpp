@@ -44,7 +44,10 @@ TEST_CASE("the thesis examples match the shared vectors") {
 		CAPTURE(ex.at("name").get<std::string>());
 		Graph g = itgm_test::graph_of(ex.at("graph"));
 		GraphType t = itgm_test::type_of(ex.at("type"));
-		for (const auto& [name, expected] : ex.at("codewords").items()) {
+		for (const auto& item : ex.at("codewords").items()) {
+			// CAPTURE cannot capture structured bindings in C++17.
+			const std::string name = item.key();
+			const auto& expected = item.value();
 			CAPTURE(name);
 			check_codeword(GraphCode(t, g.alphabets(), itgm_test::config_of(name)), g,
 			               expected);
@@ -60,7 +63,10 @@ TEST_CASE("the random graphs match the shared vectors") {
 		Graph g = itgm_test::graph_of(c.at("graph"));
 		GraphType t = itgm_test::type_of(c.at("minimal_type"));
 		Graph h = g.as_type(t);
-		for (const auto& [name, expected] : c.at("codewords").items()) {
+		for (const auto& item : c.at("codewords").items()) {
+			// CAPTURE cannot capture structured bindings in C++17.
+			const std::string name = item.key();
+			const auto& expected = item.value();
 			CAPTURE(name);
 			GraphCode code(t, itgm_test::code_alphabets(g, t),
 			               itgm_test::config_of(name));
