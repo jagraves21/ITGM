@@ -2,13 +2,17 @@
 
 itgm ships two interchangeable backends with the same API:
 
-* ``"cpp"``    -- the compiled extension module ``itgm._core``.
+* ``"cpp"``    -- ``itgm._cpp``, which calls the compiled extension module
+  ``itgm._core``.
 * ``"python"`` -- the pure-Python package ``itgm._pure``.
 
 The C++ backend is used when it was built and can be imported. Otherwise the
 pure-Python backend is used and a one-time warning is issued. Setting the
 environment variable ``ITGM_FORCE_PURE=1`` selects the pure-Python backend
 without a warning; ``ITGM_REQUIRE_CPP=1`` makes a missing C++ backend an error.
+
+Importing :mod:`itgm` chooses the backend once; the public API then calls the
+functions of :func:`active`.
 """
 
 from __future__ import annotations
@@ -20,7 +24,9 @@ from types import ModuleType
 
 BACKENDS = ("cpp", "python")
 
-_MODULES = {"cpp": "itgm._core", "python": "itgm._pure"}
+_MODULES = {"cpp": "itgm._cpp", "python": "itgm._pure"}
+
+_active: ModuleType | None = None
 
 
 def _env_flag(name: str) -> bool:
@@ -72,3 +78,17 @@ def select() -> tuple[str, ModuleType]:
 			stacklevel=3,
 		)
 		return "python", load("python")
+
+
+def activate(module: ModuleType) -> None:
+	"""Make ``module`` the backend that the public API calls."""
+	global _active
+	_active = module
+
+
+def active() -> ModuleType:
+	"""The backend module that the public API calls (chosen on first use)."""
+	if _active is None:
+		activate(select()[1])
+	assert _active is not None
+	return _active

@@ -25,6 +25,7 @@ from itgm.graphs import (
 )
 
 backend, _impl = _backend.select()
+_backend.activate(_impl)
 
 __all__ = [
 	"Alphabets",

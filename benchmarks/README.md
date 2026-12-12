@@ -26,35 +26,49 @@ average degrees 2 and 8.
 
 ```bash
 python benchmarks/make_graphs.py
-python benchmarks/bench_codes.py --out python.csv
+ITGM_FORCE_PURE=1 python benchmarks/bench_codes.py --out python.csv
+python benchmarks/bench_codes.py --out python-cpp.csv           # the C++ backend
 build/benchmarks/itgm-bench-codes benchmarks/graphs > cpp.csv   # after building cpp/
-python benchmarks/bench_codes.py --summary python.csv cpp.csv
+python benchmarks/bench_codes.py --summary python.csv python-cpp.csv cpp.csv
 ```
 
-Both runners time five operations on each graph, under its minimal type and the
+The runners time five operations on each graph, under its minimal type and the
 default code settings: `length` (the exact codeword length), `theoretical` (the
 theoretical length), `canonical` (the refined canonical form), `encode` and
 `decode`. Each time is the median of `--repeat` runs (default 5); an operation
 whose first run takes longer than `--max-seconds` (default 10) is timed once.
-`--max-vertices N` skips the larger graphs. Run the Python script with
-`ITGM_FORCE_PURE=1` to be sure it times the pure-Python code.
+`--max-vertices N` skips the larger graphs.
+
+The Python script times the Python API on whichever backend is active: its rows
+are labeled `python` on the pure-Python backend (`ITGM_FORCE_PURE=1`) and
+`python+cpp` on the C++ backend. Each of its runs starts from a fresh graph, so
+the `python+cpp` times include copying the graph to C++. The C++ runner's rows
+are labeled `cpp`.
 
 The CSV columns are `backend, operation, family, vertices, edges, seconds`.
 `--summary` prints one Markdown table per operation with the time of each
-backend and the C++ speed-up.
+backend and its speed-up over pure Python.
 
 ## What to Expect
 
-From the first run (December 2026, one Linux machine): the C++ library is about
-5 to 30 times faster than Python on lengths, 5 to 18 times faster on the canonical
-form, and 3 to 14 times faster on encoding and decoding graphs with up to a few
-hundred edges. On graphs with thousands of edges, encoding and decoding spend
-nearly all their time ranking and unranking one large subset (the 1s of the
-incidence matrix) with big integers, and the C++ code is only 1 to 5 times faster
-there: Python's integers have fast multiplication, and ours multiplies only by
-machine words.
+From a run in December 2026 on one Linux machine, on the graphs with 1,000
+vertices:
 
-The refined canonical form is slow on sparse graphs with many small, alike
-components (average degree 2 with 1,000 vertices: up to 16 seconds in C++ and
-many minutes in Python), since its search explores each of them. Encoding, which
-needs the canonical form, is slow there too; lengths and decoding are not.
+| Operation | Python API on C++ vs pure Python | C++ library vs pure Python |
+| --- | --- | --- |
+| canonical form | 2 to 24 times faster | 8 to 29 times faster |
+| encode | 2 to 15 times faster | 2 to 15 times faster |
+| decode | 11 to 28 times faster | 11 to 28 times faster |
+| length | the same (see below) | 4 to 30 times faster |
+
+Through Python, copying a graph to C++ takes longer than one codeword length, so
+the first length of a graph is found in Python; from the second length of the
+same graph on, the C++ copy is made and kept, and a length takes tens of
+microseconds instead of milliseconds. Each timed run here starts from a fresh
+graph, so it shows the first-call cost.
+
+The refined canonical form takes at most about 0.03 seconds through Python on
+these graphs (0.4 seconds in pure Python). On graphs with thousands of edges,
+encoding and decoding spend nearly all their time ranking and unranking one
+large subset (the 1s of the incidence matrix) with big integers: about 3 to 5
+seconds in C++ for 4,000 edges, and 8 seconds to 2 minutes in pure Python.

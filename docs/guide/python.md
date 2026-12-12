@@ -188,3 +188,17 @@ with label names, put it in a `Dataset` with the label maps:
 
 `is_isomorphic(g, h)` and `canonical_graph(g)` reuse the canonical form outside
 the code.
+
+## Backends
+
+When the C++ extension was built (see the
+[README](../../README.md#installation)), `itgm.backend` is `"cpp"` and the
+expensive work runs in the C++ library: the canonical form and
+`is_isomorphic`, encoding, decoding, codeword lengths, and the ranks of
+subsets. Everything else, and the whole API, stays the same Python; results,
+codewords and error messages are identical on both backends.
+
+A graph is copied to C++ the first time it is used and the copy is kept with
+the graph, so later calls on the same graph skip that step. Long C++
+computations release Python's global interpreter lock, so threads can run them
+in parallel, and Ctrl-C stops them.

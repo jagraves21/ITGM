@@ -3,7 +3,9 @@
 // Python's codes use unbounded ints for subset ranks and binomials C(n, k). This
 // is the C++ counterpart: only the operations those codes need (addition,
 // subtraction, comparison, multiplication and division by a machine word, bit
-// length, and reading and writing a fixed number of bits).
+// length, and reading and writing a fixed number of bits), plus multiplication of
+// two big numbers (Karatsuba) and exact division by a big number (Hensel), which
+// let the subset codes jump over long runs of binomial steps at once.
 #pragma once
 
 #include <cstdint>
@@ -29,7 +31,7 @@ public:
 	std::uint64_t bit_length() const;
 	// Whether the value fits in 64 bits, and the value if so.
 	bool fits_u64() const {
-		return limbs_.size() <= 2;
+		return limbs_.size() <= 1;
 	}
 	std::uint64_t to_u64() const;
 	// The value as a double (rounded toward zero beyond 64 significant bits).
@@ -55,6 +57,13 @@ public:
 	// (as when stepping a binomial coefficient). One pass, no hardware division,
 	// when both fit in 32 bits. Throws CodeError for a zero divisor.
 	BigUint& mul_div_exact(std::uint64_t factor, std::uint64_t divisor);
+	// The same with big numbers: *this = *this * factor / divisor, exact.
+	BigUint& mul_div_exact(const BigUint& factor, const BigUint& divisor);
+	BigUint& operator>>=(std::uint64_t bits);
+
+	// The product lo * (lo + 1) * ... * (hi - 1); 1 when lo >= hi.
+	static BigUint product_range(std::uint64_t lo, std::uint64_t hi);
+	friend BigUint operator*(const BigUint& a, const BigUint& b);
 
 	friend BigUint operator+(BigUint a, const BigUint& b) {
 		return a += b;
@@ -91,9 +100,8 @@ public:
 
 private:
 	void trim();
-	void mul_u32(std::uint32_t factor);
 
-	std::vector<std::uint32_t> limbs_; // least significant first, no leading zeros
+	std::vector<std::uint64_t> limbs_; // least significant first, no leading zeros
 };
 
 } // namespace itgm

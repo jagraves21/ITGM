@@ -171,6 +171,8 @@ def subsets() -> dict:
 	pairs = [(0, 0), (1, 0), (1, 1), (5, 2), (10, 4), (52, 5), (64, 32), (100, 50)]
 	pairs += [(1000, 500), (1024, 1), (1024, 512), (1025, 1), (2048, 1), (4096, 2)]
 	pairs += [(5000, 37), (100000, 3), (1 << 20, 1), (1 << 20, 2), (3000, 1500)]
+	# Large enough for the C++ code's jumps over runs of binomial steps.
+	pairs += [(100000, 700), (6000000, 300)]
 	binomials = [
 		{
 			"n": n,
@@ -194,6 +196,23 @@ def subsets() -> dict:
 					"bits": bits_of(lambda w, s=subset, n=n: subset_encode(w, s, n)),
 				}
 			)
+	# Large subsets, where the C++ code jumps over runs of binomial steps: spread
+	# out, dense, and in clusters with long gaps between them.
+	clustered = sorted({*range(50, 400), *range(90000, 90300), *range(150000, 150500)})
+	for n, subset in [
+		(200000, sorted(rng.sample(range(200000), 400))),
+		(40000, sorted(rng.sample(range(40000), 2500))),
+		(100000, sorted(rng.sample(range(100000), 1000))),
+		(200000, clustered),
+	]:
+		ranks.append(
+			{
+				"n": n,
+				"subset": subset,
+				"rank": str(rank_subset(subset, n)),
+				"bits": bits_of(lambda w, s=subset, n=n: subset_encode(w, s, n)),
+			}
+		)
 	ranks.append(
 		{
 			"n": 10,

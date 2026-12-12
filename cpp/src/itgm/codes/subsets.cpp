@@ -42,7 +42,7 @@ namespace {
 
 // Applies x = x * a / b for a run of steps whose every partial result is a whole
 // number (as when stepping binomial coefficients), several steps per pass over x:
-// the factors are gathered while their products fit in 62 bits.
+// the factors are gathered while their products fit in 64 bits.
 class Steps {
 public:
 	explicit Steps(BigUint& x) : x_(x) {}
@@ -61,7 +61,7 @@ public:
 
 private:
 	static bool fits(std::uint64_t acc, std::uint64_t f) {
-		return f == 0 || acc <= (std::uint64_t{1} << 62) / f;
+		return f == 0 || acc <= ~std::uint64_t{0} / f;
 	}
 	void flush() {
 		if (num_ != 1 || den_ != 1) {
@@ -74,6 +74,71 @@ private:
 	std::uint64_t den_ = 1;
 };
 
+// Below these sizes, binomial steps go one machine word of factors at a time;
+// above them, a run of steps is one big multiplication and one exact division.
+constexpr std::uint64_t jump_steps = 48;
+constexpr std::uint64_t jump_bits = 2048;
+
+bool worth_jump(const BigUint& x, std::uint64_t steps) {
+	return steps >= jump_steps && x.bit_length() >= jump_bits;
+}
+
+// x = x * (num_lo .. num_hi-1) / (den_lo .. den_hi-1), exact.
+void jump(BigUint& x, std::uint64_t num_lo, std::uint64_t num_hi, std::uint64_t den_lo,
+          std::uint64_t den_hi) {
+	x.mul_div_exact(BigUint::product_range(num_lo, num_hi),
+	                BigUint::product_range(den_lo, den_hi));
+}
+
+// lg C(x, i) from lgamma, for x >= i.
+double lg_binomial_estimate(std::uint64_t x, std::uint64_t i) {
+	return (std::lgamma(static_cast<double>(x) + 1.0) -
+	        std::lgamma(static_cast<double>(i) + 1.0) -
+	        std::lgamma(static_cast<double>(x - i) + 1.0)) /
+	       std::log(2.0);
+}
+
+// For c = C(d, i) > r: moves c and d down to C(x, i) for the smallest x whose
+// estimated lg C(x, i) is still safely above lg r, in one jump. If the estimate
+// was wrong and C(x, i) <= r, c and d are left as they were.
+void jump_down(BigUint& c, std::uint64_t& d, std::uint64_t i, const BigUint& r) {
+	const double target = r.is_zero() ? 0.0 : r.log2();
+	const double margin = 1e-7 * std::max(1.0, target) + 1e-6;
+	auto above = [&](std::uint64_t x) {
+		return lg_binomial_estimate(x, i) > target + margin;
+	};
+	if (!above(d)) {
+		return;
+	}
+	std::uint64_t lo = i;
+	std::uint64_t hi = d;
+	while (lo < hi) {
+		const std::uint64_t mid = lo + (hi - lo) / 2;
+		if (above(mid)) {
+			hi = mid;
+		} else {
+			lo = mid + 1;
+		}
+	}
+	if (!worth_jump(c, d - hi)) {
+		return;
+	}
+	// C(d, i) -> C(hi, i) = C(d, i) * (hi+1-i .. d-i) / (hi+1 .. d), or C(hi, i)
+	// from scratch (i factors) when that is shorter.
+	BigUint next;
+	if (d - hi > i) {
+		next = BigUint(1);
+		jump(next, hi - i + 1, hi + 1, 1, i + 1);
+	} else {
+		next = c;
+		jump(next, hi + 1 - i, d + 1 - i, hi + 1, d + 1);
+	}
+	if (next > r) {
+		c = std::move(next);
+		d = hi;
+	}
+}
+
 } // namespace
 
 BigUint binomial(std::uint64_t n, std::uint64_t k) {
@@ -81,6 +146,12 @@ BigUint binomial(std::uint64_t n, std::uint64_t k) {
 		return BigUint();
 	}
 	k = std::min(k, n - k);
+	if (k >= jump_steps) {
+		// lg C(n, k) >= k lg(n / k) >= k bits, so big enough to jump.
+		BigUint r(1);
+		jump(r, n - k + 1, n + 1, 1, k + 1);
+		return r;
+	}
 	BigUint r(1);
 	{
 		Steps steps(r);
@@ -150,6 +221,9 @@ BigUint rank_subset(std::vector<std::uint64_t> subset, std::uint64_t n) {
 		}
 		if (!valid || cur.is_zero() || a - ca > i) {
 			cur = binomial(a, i);
+		} else if (worth_jump(cur, a - ca)) {
+			// C(ca, i) -> C(a, i) = C(ca, i) * (ca+1 .. a) / (ca+1-i .. a-i)
+			jump(cur, ca + 1, a + 1, ca + 1 - i, a + 1 - i);
 		} else {
 			// C(t, i) -> C(t + 1, i) for t = ca .. a-1, a few steps per pass.
 			Steps steps(cur);
@@ -191,6 +265,9 @@ std::vector<std::uint64_t> unrank_subset(const BigUint& rank, std::uint64_t n,
 			d = i - 1; // C(d, i) = 0 exactly when d < i
 			c = BigUint();
 		} else if (c > r) {
+			if (c.bit_length() >= jump_bits) {
+				jump_down(c, d, i, r);
+			}
 			// Take at once the steps C(d, i) -> C(d-1, i) that keep a floating-point
 			// estimate of C(d, i) more than a bit above r; the rest one by one.
 			const double target = r.log2() + 1.0;

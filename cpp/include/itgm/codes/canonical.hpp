@@ -5,10 +5,12 @@
 // Two are provided, chosen with CodeConfig::canonical_form:
 //
 // refined (the default)
-//     An individualization-refinement search in the style of nauty: color
-//     refinement on the incidence structure, then each vertex of the first
-//     non-singleton color class is tried in turn. The leaf with the smallest
-//     certificate wins; automorphisms found along the way prune the search.
+//     An individualization-refinement search in the style of nauty, run on each
+//     connected component: partition refinement with splitter cells on the
+//     incidence structure, then each vertex of the first vertex cell with more
+//     than one member is tried in turn. The leaf with the smallest certificate
+//     wins; automorphisms found along the way prune the search. The components
+//     are ordered by their certificates.
 //
 // lexmin
 //     The thesis's canonical form: the order that minimizes the incidence matrix

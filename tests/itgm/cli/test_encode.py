@@ -21,7 +21,7 @@ def test_parts():
 	assert r.out == (
 		"vertex count           01100\n"
 		"undirected edge count  01100\n"
-		"I+                     011000110110010\n"
+		"I+                     011000110110101\n"
 	)
 
 

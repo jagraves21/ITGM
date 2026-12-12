@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable
 
+from itgm import _backend
 from itgm.codes.bits import BitReader, BitWriter
 from itgm.codes.integers import _check_int, ceil_lg, gamma_decode, gamma_encode
 from itgm.codes.integers import gamma_length as _gamma_length
@@ -90,6 +91,11 @@ def rank_subset(subset: Iterable[int], n: int) -> int:
 	"""
 	_check_int("n", n, 0)
 	items = _sorted_subset(subset, n)
+	return _backend.active().rank_subset(items, n)
+
+
+def _rank_subset(items: list[int], n: int) -> int:
+	"""The pure-Python :func:`rank_subset`, for a sorted, checked subset."""
 	k = len(items)
 	colex = 0
 	for i, x in enumerate(reversed(items), start=1):
@@ -103,6 +109,12 @@ def unrank_subset(rank: int, n: int, k: int) -> tuple[int, ...]:
 	total = math.comb(n, k)
 	if isinstance(rank, bool) or not isinstance(rank, int) or not 0 <= rank < total:
 		raise CodeError(f"rank {rank!r} is not in 0 .. {total - 1}")
+	return _backend.active().unrank_subset(rank, n, k)
+
+
+def _unrank_subset(rank: int, n: int, k: int) -> tuple[int, ...]:
+	"""The pure-Python :func:`unrank_subset`, for checked arguments."""
+	total = math.comb(n, k)
 	r = total - 1 - rank  # colex rank of the mirrored subset
 	mirrored = []
 	d = n
