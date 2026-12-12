@@ -112,7 +112,7 @@ def format_gspan(data: Graph | Dataset, unlabeled: str = "0") -> str:
 			label = label_text(next(iter(s)), vmap) if s else unlabeled
 			lines.append(f"v {v} {label}")
 		for e in g.edges:
-			a, b = (*e.vertices, *e.vertices)[:2]
+			a, b = min(e.vertices), max(e.vertices)
 			label = label_text(next(iter(e.labels)), umap) if e.labels else unlabeled
 			lines.append(f"e {a} {b} {label}")
 	return "\n".join(lines) + "\n"

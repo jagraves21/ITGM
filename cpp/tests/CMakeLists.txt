@@ -1,14 +1,34 @@
 # C++ test suite. Test files mirror the library sources:
 #   cpp/src/itgm/<path>/<name>.cpp  ->  cpp/tests/itgm/<path>/test_<name>.cpp
-# Each test file becomes its own executable and ctest entry. Tests can read the
-# shared JSON test vectors (also used by pytest) from ITGM_TEST_VECTORS_DIR.
+#   cpp/tools/cli/<name>.cpp     ->  cpp/tests/itgm/cli/test_<name>.cpp
+# Each test file becomes its own executable and ctest entry. Tests read the
+# shared JSON test vectors (also used by pytest) from ITGM_TEST_VECTORS_DIR, with
+# nlohmann/json; only the tests use it, never the library.
+# doctest and nlohmann/json come from the system when installed (for example the
+# doctest-dev and nlohmann-json3-dev packages), and are downloaded otherwise.
 include(FetchContent)
-FetchContent_Declare(
-	doctest
-	URL https://github.com/doctest/doctest/archive/refs/tags/v2.5.3.tar.gz
-	DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-)
-FetchContent_MakeAvailable(doctest)
+find_package(doctest QUIET)
+if(NOT TARGET doctest::doctest)
+	FetchContent_Declare(
+		doctest
+		URL https://github.com/doctest/doctest/archive/refs/tags/v2.5.3.tar.gz
+		DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+	)
+	FetchContent_MakeAvailable(doctest)
+endif()
+find_package(nlohmann_json 3.11 QUIET)
+if(NOT TARGET nlohmann_json::nlohmann_json)
+	FetchContent_Declare(
+		nlohmann_json
+		URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+		DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+	)
+	set(JSON_Install OFF CACHE INTERNAL "")
+	FetchContent_MakeAvailable(nlohmann_json)
+endif()
+
+add_library(itgm_test_main STATIC main.cpp)
+target_link_libraries(itgm_test_main PUBLIC doctest::doctest)
 
 get_filename_component(ITGM_REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 
@@ -21,7 +41,11 @@ foreach(test_source IN LISTS ITGM_TEST_SOURCES)
 	string(REGEX REPLACE "\\.cpp$" "" test_name "${rel}")
 	string(REPLACE "/" "__" test_name "${test_name}")
 	add_executable(${test_name} "${test_source}")
-	target_link_libraries(${test_name} PRIVATE itgm::itgm doctest::doctest_with_main)
+	target_link_libraries(${test_name} PRIVATE
+		itgm::itgm itgm::cli itgm_test_main nlohmann_json::nlohmann_json
+	)
+	target_include_directories(${test_name} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+	itgm_warnings(${test_name})
 	target_compile_definitions(${test_name} PRIVATE
 		ITGM_REPO_ROOT="${ITGM_REPO_ROOT}"
 		ITGM_TEST_VECTORS_DIR="${ITGM_REPO_ROOT}/tests/vectors"

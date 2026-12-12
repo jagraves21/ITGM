@@ -82,7 +82,7 @@ def format_edgelist(data: Graph | Dataset) -> str:
 	lines = []
 	for e in g.edges:
 		if isinstance(e, UndirectedEdge):
-			a, b = (*e.vertices, *e.vertices)[:2]
+			a, b = min(e.vertices), max(e.vertices)
 		else:
 			(a,), (b,) = e.tail, e.head
 		line = f"{a} {b}"

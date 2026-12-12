@@ -1,0 +1,57 @@
+// itgm/codes/canonical.hpp -- canonical forms of a graph: the vertex and edge
+// order its codeword uses.
+//
+// Any canonical form gives a valid code, and codeword lengths never depend on it.
+// Two are provided, chosen with CodeConfig::canonical_form:
+//
+// refined (the default)
+//     An individualization-refinement search in the style of nauty: color
+//     refinement on the incidence structure, then each vertex of the first
+//     non-singleton color class is tried in turn. The leaf with the smallest
+//     certificate wins; automorphisms found along the way prune the search.
+//
+// lexmin
+//     The thesis's canonical form: the order that minimizes the incidence matrix
+//     (row by row, cells ordered -1 < 0 < +1 < +-1), then the vertex label sets,
+//     then the undirected and the directed edge label sets. Exponential on graphs
+//     with many vertices that look alike, so for small graphs only.
+//
+// Both follow the Python implementation step by step, so they give the same
+// codewords.
+#pragma once
+
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "itgm/graphs/graph.hpp"
+
+namespace itgm::codes {
+
+enum class CanonicalForm { refined, lexmin };
+
+inline constexpr CanonicalForm canonical_forms[] = {CanonicalForm::refined,
+                                                    CanonicalForm::lexmin};
+
+// "refined" or "lexmin".
+const char* canonical_form_name(CanonicalForm form);
+// The form named name; throws CodeError for an unknown name.
+CanonicalForm canonical_form_from_name(const std::string& name);
+
+// order.first[i] is the vertex in row i and order.second[j] the edge in column
+// j; undirected edges come first.
+using Order = std::pair<std::vector<int>, std::vector<int>>;
+
+Order refined_order(const Graph& g);
+Order lexmin_order(const Graph& g);
+Order canonical_order(const Graph& g, CanonicalForm form = CanonicalForm::refined);
+
+// g with vertex vertex_order[i] renamed i, and its edges in edge_order.
+Graph relabel(const Graph& g, const std::vector<int>& vertex_order,
+              const std::vector<int>& edge_order);
+// The canonical form of g: vertices renumbered, edges in column order.
+Graph canonical_graph(const Graph& g, CanonicalForm form = CanonicalForm::refined);
+// Whether g and h are isomorphic, labels included. Alphabet sizes are ignored.
+bool is_isomorphic(const Graph& g, const Graph& h);
+
+} // namespace itgm::codes
