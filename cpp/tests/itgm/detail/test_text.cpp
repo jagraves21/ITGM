@@ -1,6 +1,7 @@
 // Tests for cpp/src/itgm/detail/text.cpp
 #include <doctest/doctest.h>
 
+#include <ostream>
 #include <string>
 #include <vector>
 
