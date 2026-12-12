@@ -25,6 +25,7 @@ use them.
 **Guide**
 
 - [Using ITGM in Python](docs/guide/python.md): graphs, graph types, and getting, measuring and decoding codewords.
+- [Using ITGM in C++](docs/guide/cpp.md): building and installing the C++ library and tools, and using the library from C++.
 - [Command-line tools](docs/guide/command-line.md): `itgm convert`, `info`, `encode`, `length` and `decode`.
 - [File formats](docs/guide/file-formats.md): the `.itgm` and `.labels` files, the example graphs, and the converters.
 
@@ -107,6 +108,14 @@ print(itgm.backend)  # "cpp" or "python"
 
 Requires Python 3.11 or later.
 
+The C++ library and C++ versions of the command-line tools build on their own with
+CMake, without Python; see [Using ITGM in C++](docs/guide/cpp.md):
+
+```bash
+cmake -S cpp -B build && cmake --build build
+cmake --install build --prefix ~/.local
+```
+
 ## Development
 
 ```bash
@@ -120,10 +129,13 @@ pytest -m slow           # only the expensive tests
 The C++ library can also be built and tested on its own with CMake:
 
 ```bash
-cmake -S cpp -B build
+cmake -S cpp -B build -DITGM_WARNINGS_AS_ERRORS=ON
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```
+
+`python -m tests.vectors.make_vectors` rewrites the JSON test vectors that both
+test suites read, after a deliberate change to what the Python code computes.
 
 Layout and conventions:
 
@@ -135,14 +147,16 @@ Layout and conventions:
 | `src/itgm/codes/` | codes: bit I/O, Elias $\gamma$, $\delta$ and $\omega$, subsets, the matrix code $\Gamma$, graph codes, canonical forms |
 | `src/itgm/cli/` | command-line tools: `itgm` and one module per subcommand |
 | `src/itgm/_pure/` | pure-Python backend |
-| `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources) |
+| `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources), with the same areas as `src/itgm/` |
+| `cpp/tools/` | C++ command-line tools: `itgm` and `itgm-<command>` |
+| `cpp/benchmarks/` | C++ benchmark runner (see `benchmarks/`) |
 | `bindings/` | pybind11 module `itgm._core` exposing the C++ library to Python |
 | `tests/` | pytest tests, mirroring `src/` (`foo.py` is tested by `test_foo.py`); `tests/docs/` checks the documents and runs the guide's examples |
-| `cpp/tests/` | C++ tests (doctest), mirroring `cpp/src/` |
+| `cpp/tests/` | C++ tests (doctest), mirroring `cpp/src/` and `cpp/tools/`; they also build and run the C++ examples in `docs/guide/cpp/` |
 | `tests/strategies.py` | hypothesis strategies (such as random graphs) shared by the tests |
 | `tests/vectors/` | JSON test vectors shared by the Python and C++ tests |
 | `docs/` | documentation: `guide/` for using ITGM, `theory/` for the codes, `examples/` for the example graphs and their pictures |
-| `benchmarks/` | timing scripts, not run by pytest |
+| `benchmarks/` | benchmark graphs and timing scripts for both languages, not run by pytest |
 
 - Indentation uses tabs and lines are at most 88 columns (a tab counts as 4), in
   Python and C++. Run `ruff format .`, `ruff check .` and `clang-format -i` on C++
@@ -164,7 +178,7 @@ Layout and conventions:
 | 3 | Codes: Coding Primitives, Incidence-Matrix Codes, Canonical Form, Encoder and Decoder | Done |
 | 4 | Errata A: Worked Examples from Chapters 3 and 6 | Done |
 | 5 | Python Command-Line Tools: Convert, Encode, Decode, Codeword Lengths | Done |
-| 6 | C++ Port of Phases 1–5 (Library and Command-Line Tools) | Planned |
+| 6 | C++ Port of Phases 1–5 (Library and Command-Line Tools) | Done |
 | 7 | Python Bindings for the C++ Library | Planned |
 | 8 | Lossless Compression, Decompression and $L(D \mid H)$ | Planned |
 | 9 | Disjoint Instance Selection | Planned |

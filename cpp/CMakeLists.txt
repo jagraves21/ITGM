@@ -97,4 +97,25 @@ endif()
 if(ITGM_BUILD_TESTS)
 	enable_testing()
 	add_subdirectory(tests)
+	# Smoke tests of the executables themselves, run from the repository root.
+	get_filename_component(ITGM_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+	if(ITGM_BUILD_TOOLS)
+		add_test(NAME tools__itgm_info
+			COMMAND itgm_tool info docs/examples/graph/graph.itgm
+			WORKING_DIRECTORY "${ITGM_ROOT}")
+		set_tests_properties(tools__itgm_info PROPERTIES
+			PASS_REGULAR_EXPRESSION "edges      5 undirected, 0 directed")
+		add_test(NAME tools__itgm_encode
+			COMMAND itgm-encode docs/examples/graph/graph.itgm
+			WORKING_DIRECTORY "${ITGM_ROOT}")
+		set_tests_properties(tools__itgm_encode PROPERTIES
+			PASS_REGULAR_EXPRESSION "^0111001110011100100001000010110110111101")
+	endif()
+	if(ITGM_BUILD_BENCHMARKS)
+		add_test(NAME benchmarks__smoke
+			COMMAND itgm_bench_codes tests/itgm/cli/examples --repeat 1
+			WORKING_DIRECTORY "${ITGM_ROOT}")
+		set_tests_properties(benchmarks__smoke PROPERTIES
+			PASS_REGULAR_EXPRESSION "cpp,decode,")
+	endif()
 endif()

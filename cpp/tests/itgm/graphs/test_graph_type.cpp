@@ -14,7 +14,7 @@ TEST_CASE("the default type is the simple graph") {
 	    "GraphType(directedness=<Directedness.UNDIRECTED: 'undirected'>, hyper=False, "
 	    "multi=False, loops=False, vertex_labeling=<Labeling.NONE: 0>, "
 	    "undirected_labeling=<Labeling.NONE: 0>, directed_labeling=<Labeling.NONE: "
-		"0>)");
+	    "0>)");
 }
 
 TEST_CASE("the general type is above every type") {

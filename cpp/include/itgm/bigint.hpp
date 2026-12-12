@@ -51,6 +51,10 @@ public:
 	BigUint& operator/=(std::uint64_t divisor);
 	// Divides in place and returns the remainder.
 	std::uint64_t divmod(std::uint64_t divisor);
+	// *this = *this * factor / divisor, where the quotient is known to be exact
+	// (as when stepping a binomial coefficient). One pass, no hardware division,
+	// when both fit in 32 bits. Throws CodeError for a zero divisor.
+	BigUint& mul_div_exact(std::uint64_t factor, std::uint64_t divisor);
 
 	friend BigUint operator+(BigUint a, const BigUint& b) {
 		return a += b;

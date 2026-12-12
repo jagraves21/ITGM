@@ -195,7 +195,7 @@ another one.
 | `gspan` | `.gspan` | |
 | `edgelist` | `.edges`, `.tsv`, `.csv` | `--edgelist-directed` for directed edges |
 | `tu` (read only) | a folder | |
-| `graphml`, `gml` (need networkx) | `.graphml`, `.gml` | `--vertex-label KEY`, `--edge-label KEY` |
+| `graphml`, `gml` (Python tools only; need networkx) | `.graphml`, `.gml` | `--vertex-label KEY`, `--edge-label KEY` |
 
 ```console
 $ itgm convert docs/examples/multigraph-labeling/multigraph-labeling.itgm labeled.g
@@ -219,3 +219,12 @@ edges      7 undirected, 0 directed
 alphabets  3,5,0
 type       --multi --vertex-labels single --undirected-labels single
 ```
+
+## The C++ Tools
+
+Building the C++ library (see [Using ITGM in C++](cpp.md#building-and-installing))
+also builds C++ versions of the same commands, `itgm` and `itgm-<command>`, in
+the build folder. They take the same options and print the same output, byte for
+byte, as the Python tools; the examples on this page give the same results with
+either. The one difference is that the C++ tools do not read or write GraphML and
+GML, which go through networkx: convert those files with the Python tools.

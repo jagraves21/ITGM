@@ -1,6 +1,7 @@
 // Tests for cpp/src/itgm/bigint.cpp
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <string>
 
@@ -57,4 +58,39 @@ TEST_CASE("decimal parsing of large numbers") {
 
 TEST_CASE("subtracting a larger number throws") {
 	CHECK_THROWS(BigUint(1) - BigUint(2));
+}
+
+TEST_CASE("exact multiply-divide matches multiply then divide") {
+	// Step C(n, t) to C(n, t + 1) for many n and t, both ways.
+	for (std::uint64_t n : {5ULL, 64ULL, 1000ULL, 123457ULL, 4000000ULL}) {
+		BigUint a(1);
+		BigUint b(1);
+		for (std::uint64_t t = 0; t < std::min<std::uint64_t>(n, 300); ++t) {
+			a.mul_div_exact(n - t, t + 1);
+			b *= n - t;
+			b /= t + 1;
+			REQUIRE(a == b);
+		}
+	}
+	BigUint big =
+	    BigUint::from_decimal("340282366920938463463374607431768211456"); // 2^128
+	BigUint c = big;
+	c.mul_div_exact(6, 4); // even divisor, shared factor
+	CHECK(c.to_decimal() == "510423550381407695195061911147652317184");
+	c = big;
+	c.mul_div_exact(1ULL << 40, 1ULL << 36); // above 32 bits
+	CHECK(c == big * 16);
+	// Factors and divisors up to 62 bits, odd and even.
+	for (std::uint64_t f :
+	     {3ULL, (1ULL << 61) + 1, 4611686018427387847ULL, 1ULL << 50}) {
+		for (std::uint64_t d : {7ULL, 1ULL << 33, (1ULL << 62) - 57, 6ULL << 40}) {
+			BigUint x = big * d;
+			x.mul_div_exact(f, d);
+			CHECK(x == big * f);
+		}
+	}
+	c = big;
+	c.mul_div_exact(0, 7);
+	CHECK(c.is_zero());
+	CHECK_THROWS(c.mul_div_exact(1, 0));
 }

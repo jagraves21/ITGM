@@ -1,0 +1,3 @@
+3 vertices, 2 edges
+true
+0101010101010010011

@@ -28,3 +28,7 @@ compile_commands.json
 .idea/
 .DS_Store
 .coverage
+
+# Benchmarks: generated graphs and timing results
+benchmarks/graphs/
+benchmarks/results/

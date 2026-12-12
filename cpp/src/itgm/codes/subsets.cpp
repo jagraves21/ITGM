@@ -38,15 +38,55 @@ std::uint64_t ceil_lg_big(const BigUint& n) {
 
 } // namespace
 
+namespace {
+
+// Applies x = x * a / b for a run of steps whose every partial result is a whole
+// number (as when stepping binomial coefficients), several steps per pass over x:
+// the factors are gathered while their products fit in 62 bits.
+class Steps {
+public:
+	explicit Steps(BigUint& x) : x_(x) {}
+	Steps(const Steps&) = delete;
+	Steps& operator=(const Steps&) = delete;
+	~Steps() {
+		flush();
+	}
+	void add(std::uint64_t a, std::uint64_t b) {
+		if (!fits(num_, a) || !fits(den_, b)) {
+			flush();
+		}
+		num_ *= a;
+		den_ *= b;
+	}
+
+private:
+	static bool fits(std::uint64_t acc, std::uint64_t f) {
+		return f == 0 || acc <= (std::uint64_t{1} << 62) / f;
+	}
+	void flush() {
+		if (num_ != 1 || den_ != 1) {
+			x_.mul_div_exact(num_, den_);
+		}
+		num_ = den_ = 1;
+	}
+	BigUint& x_;
+	std::uint64_t num_ = 1;
+	std::uint64_t den_ = 1;
+};
+
+} // namespace
+
 BigUint binomial(std::uint64_t n, std::uint64_t k) {
 	if (k > n) {
 		return BigUint();
 	}
 	k = std::min(k, n - k);
 	BigUint r(1);
-	for (std::uint64_t t = 0; t < k; ++t) {
-		r *= n - t;
-		r /= t + 1;
+	{
+		Steps steps(r);
+		for (std::uint64_t t = 0; t < k; ++t) {
+			steps.add(n - t, t + 1);
+		}
 	}
 	return r;
 }
@@ -103,8 +143,7 @@ BigUint rank_subset(std::vector<std::uint64_t> subset, std::uint64_t n) {
 		if (valid && !cur.is_zero()) {
 			// C(ca, i-1) -> C(ca, i)
 			if (ca >= i) {
-				cur *= ca - i + 1;
-				cur /= i;
+				cur.mul_div_exact(ca - i + 1, i);
 			} else {
 				cur = BigUint();
 			}
@@ -112,9 +151,10 @@ BigUint rank_subset(std::vector<std::uint64_t> subset, std::uint64_t n) {
 		if (!valid || cur.is_zero() || a - ca > i) {
 			cur = binomial(a, i);
 		} else {
+			// C(t, i) -> C(t + 1, i) for t = ca .. a-1, a few steps per pass.
+			Steps steps(cur);
 			for (std::uint64_t t = ca; t < a; ++t) {
-				cur *= t + 1;
-				cur /= t + 1 - i;
+				steps.add(t + 1, t + 1 - i);
 			}
 		}
 		colex += cur;
@@ -141,16 +181,33 @@ std::vector<std::uint64_t> unrank_subset(const BigUint& rank, std::uint64_t n,
 	for (std::uint64_t i = k; i >= 1; --i) {
 		// C(d, i+1) -> C(d-1, i) = C(d, i+1) * (i+1) / d
 		if (have && !c.is_zero() && d > 0) {
-			c *= i + 1;
-			c /= d;
+			c.mul_div_exact(i + 1, d);
 			d -= 1;
 		} else {
 			d -= 1;
 			c = binomial(d, i);
 		}
+		if (c > r && r.is_zero()) {
+			d = i - 1; // C(d, i) = 0 exactly when d < i
+			c = BigUint();
+		} else if (c > r) {
+			// Take at once the steps C(d, i) -> C(d-1, i) that keep a floating-point
+			// estimate of C(d, i) more than a bit above r; the rest one by one.
+			const double target = r.log2() + 1.0;
+			double estimate = c.log2();
+			Steps steps(c);
+			while (d > i) {
+				estimate +=
+				    std::log2(static_cast<double>(d - i) / static_cast<double>(d));
+				if (estimate <= target) {
+					break;
+				}
+				steps.add(d - i, d);
+				d -= 1;
+			}
+		}
 		while (c > r) {
-			c *= d - i;
-			c /= d;
+			c.mul_div_exact(d - i, d);
 			d -= 1;
 		}
 		out.push_back(n - 1 - d);

@@ -1,6 +1,7 @@
 #include "itgm/codes/canonical.hpp"
 
 #include <algorithm>
+#include <cstdint>
 #include <map>
 #include <numeric>
 #include <optional>
@@ -148,22 +149,50 @@ private:
 		std::vector<int> eorder;
 	};
 
+	// Color refinement: a node's new color ranks its old color and the sorted
+	// (symbol, color) pairs of its neighbors, until the number of colors stops
+	// growing. The signatures live in one flat buffer, one 64-bit key per pair.
 	std::vector<int> refine(std::vector<int> colors) const {
+		const std::size_t size = colors.size();
+		std::vector<std::uint64_t> buf;
+		std::vector<std::size_t> start(size + 1);
+		std::vector<std::size_t> idx(size);
 		int count = count_distinct(colors);
 		while (true) {
-			std::vector<std::pair<int, std::vector<std::pair<int, int>>>> sigs;
-			sigs.reserve(colors.size());
-			for (std::size_t x = 0; x < colors.size(); ++x) {
-				std::vector<std::pair<int, int>> nb;
-				nb.reserve(adj_[x].size());
+			buf.clear();
+			for (std::size_t x = 0; x < size; ++x) {
+				start[x] = buf.size();
 				for (auto [y, rel] : adj_[x]) {
-					nb.emplace_back(rel, colors[static_cast<std::size_t>(y)]);
+					buf.push_back((static_cast<std::uint64_t>(rel) << 32) |
+					              static_cast<std::uint32_t>(
+					                  colors[static_cast<std::size_t>(y)]));
 				}
-				std::sort(nb.begin(), nb.end());
-				sigs.emplace_back(colors[x], std::move(nb));
+				std::sort(buf.begin() + static_cast<std::ptrdiff_t>(start[x]),
+				          buf.end());
 			}
-			colors = rank_keys(sigs);
-			const int new_count = count_distinct(colors);
+			start[size] = buf.size();
+			auto less = [&](std::size_t a, std::size_t b) {
+				if (colors[a] != colors[b]) {
+					return colors[a] < colors[b];
+				}
+				return std::lexicographical_compare(
+				    buf.begin() + static_cast<std::ptrdiff_t>(start[a]),
+				    buf.begin() + static_cast<std::ptrdiff_t>(start[a + 1]),
+				    buf.begin() + static_cast<std::ptrdiff_t>(start[b]),
+				    buf.begin() + static_cast<std::ptrdiff_t>(start[b + 1]));
+			};
+			std::iota(idx.begin(), idx.end(), 0);
+			std::sort(idx.begin(), idx.end(), less);
+			std::vector<int> next(size);
+			int r = -1;
+			for (std::size_t i = 0; i < size; ++i) {
+				if (i == 0 || less(idx[i - 1], idx[i])) {
+					++r;
+				}
+				next[idx[i]] = r;
+			}
+			colors = std::move(next);
+			const int new_count = r + 1;
 			if (new_count == count) {
 				return colors;
 			}
@@ -256,13 +285,20 @@ private:
 	}
 
 	void search(const std::vector<int>& colors, const std::vector<int>& prefix) {
-		std::map<int, std::vector<int>> cells;
+		// The first vertex color class (by color) with more than one vertex.
+		std::vector<int> size(colors.size());
 		for (int v = 0; v < n_; ++v) {
-			cells[colors[static_cast<std::size_t>(v)]].push_back(v);
+			++size[static_cast<std::size_t>(colors[static_cast<std::size_t>(v)])];
 		}
+		std::vector<int> members;
 		const std::vector<int>* target = nullptr;
-		for (const auto& [c, members] : cells) {
-			if (members.size() > 1) {
+		for (std::size_t c = 0; c < size.size(); ++c) {
+			if (size[c] > 1) {
+				for (int v = 0; v < n_; ++v) {
+					if (colors[static_cast<std::size_t>(v)] == static_cast<int>(c)) {
+						members.push_back(v);
+					}
+				}
 				target = &members;
 				break;
 			}

@@ -246,6 +246,99 @@ std::uint64_t BigUint::divmod(std::uint64_t divisor) {
 	return rem;
 }
 
+namespace {
+
+std::uint64_t gcd_u64(std::uint64_t a, std::uint64_t b) {
+	while (b) {
+		const std::uint64_t t = a % b;
+		a = b;
+		b = t;
+	}
+	return a;
+}
+
+// The inverse of an odd d modulo 2^32, by Newton's iteration.
+std::uint32_t inverse_mod_2_32(std::uint32_t d) {
+	std::uint32_t inv = d; // right in the low 3 bits, as d * d = 1 (mod 8)
+	for (int i = 0; i < 4; ++i) {
+		inv *= 2U - d * inv;
+	}
+	return inv;
+}
+
+} // namespace
+
+BigUint& BigUint::mul_div_exact(std::uint64_t factor, std::uint64_t divisor) {
+	if (divisor == 0) {
+		throw CodeError("BigUint division by zero");
+	}
+	const std::uint64_t g = gcd_u64(factor, divisor);
+	if (g > 1) {
+		factor /= g;
+		divisor /= g;
+	}
+	if (factor == 0 || limbs_.empty()) {
+		limbs_.clear();
+		return *this;
+	}
+	if (factor >> 63 || divisor >> 63) {
+		*this *= factor;
+		return *this /= divisor;
+	}
+	// The divisor is 2^shift * odd. Exact division by the odd part goes from the
+	// least significant limb up (Jebelean's method), as multiplication does, so
+	// both happen in one pass; the shift comes after. Products of a 32-bit limb
+	// and a 64-bit factor are split into 32-bit halves to stay in 64 bits.
+	int shift = 0;
+	while (!(divisor & 1U)) {
+		divisor >>= 1;
+		++shift;
+	}
+	const std::uint64_t f_lo = factor & 0xffffffffULL;
+	const std::uint64_t f_hi = factor >> 32;
+	const std::uint64_t d_lo = divisor & 0xffffffffULL;
+	const std::uint64_t d_hi = divisor >> 32;
+	const std::uint32_t inv = inverse_mod_2_32(static_cast<std::uint32_t>(d_lo));
+	std::uint64_t mul_carry = 0; // (product so far) >> 32, below 2^64
+	std::uint64_t borrow = 0;    // below 2^63 + 1
+	auto step = [&](std::uint32_t x) {
+		// Subtract the borrow's low half; its high half carries to the next limb.
+		const std::uint64_t b_lo = borrow & 0xffffffffULL;
+		const std::uint32_t t = x - static_cast<std::uint32_t>(b_lo);
+		const std::uint64_t under = x < b_lo ? 1 : 0;
+		const std::uint32_t q = t * inv;
+		// t = q * divisor - c * 2^32 for the c added to the next borrow.
+		const std::uint64_t qd_hi = ((q * d_lo) >> 32) + q * d_hi;
+		borrow = qd_hi + under + (borrow >> 32);
+		return q;
+	};
+	for (auto& limb : limbs_) {
+		const std::uint64_t lo = limb * f_lo;
+		const std::uint64_t s = (lo & 0xffffffffULL) + (mul_carry & 0xffffffffULL);
+		mul_carry = (lo >> 32) + limb * f_hi + (mul_carry >> 32) + (s >> 32);
+		limb = step(static_cast<std::uint32_t>(s));
+	}
+	while (mul_carry) {
+		limbs_.push_back(step(static_cast<std::uint32_t>(mul_carry)));
+		mul_carry >>= 32;
+	}
+	trim();
+	const auto whole = static_cast<std::size_t>(shift / 32);
+	const int bits = shift % 32;
+	limbs_.erase(limbs_.begin(), limbs_.begin() + static_cast<std::ptrdiff_t>(
+	                                                  std::min(whole, limbs_.size())));
+	if (bits) {
+		std::uint32_t carry = 0;
+		for (std::size_t i = limbs_.size(); i-- > 0;) {
+			const std::uint32_t limb = limbs_[i];
+			limbs_[i] = (limb >> bits) | carry;
+			carry = limb << (32 - bits);
+		}
+		trim();
+	}
+	return *this;
+}
+
 BigUint& BigUint::operator/=(std::uint64_t divisor) {
 	divmod(divisor);
 	return *this;

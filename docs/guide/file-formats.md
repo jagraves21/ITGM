@@ -137,14 +137,19 @@ itgm labels 1
 
 ## Other Formats
 
-| Format | Python Read | Python Write | `itgm convert` Name |
-| --- | --- | --- | --- |
-| [SUBDUE](https://github.com/gromgull/subdue) `.g` | `read_subdue` | `write_subdue` | `subdue` |
-| gSpan / FSG transactions | `read_gspan` | `write_gspan` | `gspan` |
-| Edge lists ([SNAP](https://snap.stanford.edu/data/), [KONECT](http://konect.cc/)) | `read_edgelist` | `write_edgelist` | `edgelist` |
-| [TU Dortmund datasets](https://chrsmrrs.github.io/datasets/) (MUTAG, PROTEINS, ...) | `read_tudataset` | | `tu` |
-| [networkx](https://networkx.org/) `Graph`, `DiGraph`, `MultiGraph`, `MultiDiGraph` | `from_networkx` | `to_networkx` | |
-| GraphML, GML (through networkx) | | | `graphml`, `gml` |
+| Format | Python Read | Python Write | C++ (`itgm::io`) | `itgm convert` Name |
+| --- | --- | --- | --- | --- |
+| [SUBDUE](https://github.com/gromgull/subdue) `.g` | `read_subdue` | `write_subdue` | the same names | `subdue` |
+| gSpan / FSG transactions | `read_gspan` | `write_gspan` | the same names | `gspan` |
+| Edge lists ([SNAP](https://snap.stanford.edu/data/), [KONECT](http://konect.cc/)) | `read_edgelist` | `write_edgelist` | the same names | `edgelist` |
+| [TU Dortmund datasets](https://chrsmrrs.github.io/datasets/) (MUTAG, PROTEINS, ...) | `read_tudataset` | | `read_tudataset` | `tu` |
+| [networkx](https://networkx.org/) `Graph`, `DiGraph`, `MultiGraph`, `MultiDiGraph` | `from_networkx` | `to_networkx` | | |
+| GraphML, GML (through networkx) | | | | `graphml`, `gml` (Python tools only) |
+
+The `.itgm` and `.labels` files are read and written in both languages
+(`read_dataset`, `write_dataset`, `read_label_maps` and so on; see
+[Using ITGM in C++](cpp.md#headers-and-names)), and the C++ functions write the
+same text as the Python ones.
 
 Readers number label names in order of first appearance and return them in the
 dataset's label maps; writers use the dataset's label maps for names. So a
