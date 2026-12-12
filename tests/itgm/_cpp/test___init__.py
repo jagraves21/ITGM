@@ -176,3 +176,27 @@ def test_the_cpp_copy_of_a_graph_is_kept():
 	g = Graph(3, [UndirectedEdge({0, 1})])
 	first = cpp._graph(g)
 	assert cpp._graph(g) is first
+
+
+@given(graphs(max_vertices=5, max_edges=6))
+def test_length_checks_match(g):
+	# Every graph against the simplest code: both backends accept it or raise the
+	# same error. The C++ copy is made first, so the C++ check runs.
+	from itgm import Alphabets
+
+	cpp._graph(g)
+	for t in (GraphType(), g.minimal_type()):
+		for alphabets in (Alphabets(), Alphabets(1, 1, 1)):
+			code = GraphCode(t, alphabets)
+			same_outcome("code_length", code, g, False)
+
+
+def test_lengths_move_to_cpp_on_the_second_call():
+	from itgm import Graph, UndirectedEdge
+
+	g = Graph(3, [UndirectedEdge({0, 1})])
+	code = GraphCode(g.minimal_type(), g.alphabets)
+	first = cpp.code_length(code, g, False)
+	assert "_core_graph" not in g.__dict__
+	assert cpp.code_length(code, g, False) == first
+	assert "_core_graph" in g.__dict__

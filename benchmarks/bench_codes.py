@@ -1,18 +1,23 @@
-"""Time the graph codes of the Python implementation on the benchmark graphs.
+"""Time the graph codes of the Python API on the benchmark graphs.
 
 Usage::
 
     python benchmarks/make_graphs.py
-    python benchmarks/bench_codes.py --out python.csv
+    ITGM_FORCE_PURE=1 python benchmarks/bench_codes.py --out python.csv
+    python benchmarks/bench_codes.py --out python-cpp.csv   # the C++ backend
     build/benchmarks/itgm-bench-codes benchmarks/graphs > cpp.csv
-    python benchmarks/bench_codes.py --summary python.csv cpp.csv
+    python benchmarks/bench_codes.py --summary python.csv python-cpp.csv cpp.csv
 
 For each graph in the folder (default ``benchmarks/graphs``) it times, under the
 graph's minimal type and the default code settings: the exact codeword length,
 the theoretical length, the canonical form, encoding, and decoding. Each time is
-the median of ``--repeat`` runs (default 5). The CSV columns are ``backend,
-operation, family, vertices, edges, seconds``; ``--summary`` turns CSV files into
-Markdown tables with the C++ speed-up.
+the median of ``--repeat`` runs (default 5). The rows are labeled ``python``
+on the pure-Python backend and ``python+cpp`` on the C++ backend; every run
+starts from a graph without its C++ copy, so the times include making it (and
+the first length of a graph is found in Python; see :mod:`itgm._cpp`). The
+CSV columns are ``backend, operation, family, vertices, edges, seconds``;
+``--summary`` turns CSV files into Markdown tables with the speed-ups over pure
+Python.
 """
 
 from __future__ import annotations
@@ -24,6 +29,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
+import itgm
 from itgm.codes import GraphCode
 from itgm.codes.canonical import canonical_graph
 from itgm.io import read_graph
@@ -34,9 +40,16 @@ from timing import COLUMNS, median, read_rows, summary  # noqa: E402
 HERE = Path(__file__).resolve().parent
 
 
-def seconds(run: Callable[[], object], repeat: int) -> float:
+BACKEND = "python" if itgm.backend == "python" else "python+cpp"
+
+
+def seconds(run: Callable[[], object], repeat: int, g=None) -> float:
 	times = []
 	for _ in range(repeat):
+		if g is not None:
+			# Start from a fresh graph each time, as a single call would.
+			g.__dict__.pop("_core_graph", None)
+			g.__dict__.pop("_core_lengths", None)
 		start = time.perf_counter()
 		run()
 		times.append(time.perf_counter() - start)
@@ -58,11 +71,11 @@ def bench_file(path: Path, repeat: int, max_seconds: float) -> list[dict]:
 	rows = []
 	for op, run in ops.items():
 		# One run first; a slow operation is timed once instead of repeat times.
-		first = seconds(run, 1)
-		t = first if first > max_seconds else seconds(run, repeat)
+		first = seconds(run, 1, g)
+		t = first if first > max_seconds else seconds(run, repeat, g)
 		rows.append(
 			{
-				"backend": "python",
+				"backend": BACKEND,
 				"operation": op,
 				"family": family,
 				"vertices": g.num_vertices,

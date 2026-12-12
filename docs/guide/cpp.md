@@ -67,6 +67,8 @@ file formats in `itgm::io`. The headers mirror the Python modules:
 | `itgm/io/label_maps.hpp` | `itgm.io` | `read_label_maps`, `write_label_maps` |
 | `itgm/io/formats.hpp` | `itgm.io` | SUBDUE, gSpan, edge lists and TU Dortmund datasets |
 | `itgm/errors.hpp` | `itgm.errors` | `GraphError`, `GraphTypeError`, `FormatError`, `CodeError`, `DecodeError`, and `FileError` for files that cannot be opened |
+| `itgm/bigint.hpp` | Python's `int` | `BigUint`, the unsigned big integer behind subset ranks |
+| `itgm/interrupt.hpp` | | `set_interrupt_check`, a hook that long computations call now and then |
 
 The differences from Python come from the language:
 
@@ -77,6 +79,10 @@ The differences from Python come from the language:
 - Vertex and label sets are sorted `std::vector<int>`s, and `GraphType`'s flags
   are fields (`t.multi = true`).
 - Error messages are the Python ones, word for word.
+- Long computations (the canonical form and the ranks of large subsets) call
+  the function given to `set_interrupt_check` every so often; it may throw to
+  stop them. The Python bindings use it for Ctrl-C. Nothing is installed by
+  default.
 
 ## Graphs and Codewords
 

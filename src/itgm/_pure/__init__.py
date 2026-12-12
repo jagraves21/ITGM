@@ -47,9 +47,10 @@ def code_decode_from(code, reader):
 
 
 def code_length(code, g, theoretical: bool) -> int | float:
-	"""The codeword length of ``g`` under ``code`` (``g`` already checked)."""
+	"""The codeword length of ``g`` under ``code``, after checking ``g``."""
 	from itgm.codes.components import GraphStats
 
+	code.check(g)
 	return code.length_of(GraphStats.of(g), theoretical)
 
 

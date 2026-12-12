@@ -11,12 +11,13 @@ C++ copy is kept on the graph (graphs are immutable).
 
 from __future__ import annotations
 
-from itgm import _core
+from itgm import _core, _pure
 from itgm.codes.bits import BitReader, Bits
 from itgm.graphs.edges import UndirectedEdge
 from itgm.graphs.graph import Graph
 
 _CACHE = "_core_graph"
+_LENGTHS = "_core_lengths"  # set once a length was found in Python
 
 
 def version() -> str:
@@ -117,7 +118,18 @@ def code_decode_from(code, reader: BitReader) -> Graph:
 
 
 def code_length(code, g: Graph, theoretical: bool) -> int | float:
-	"""The codeword length of ``g`` under ``code`` (``g`` already checked)."""
+	"""The codeword length of ``g`` under ``code``, after checking ``g``.
+
+	A length costs less than making the graph's C++ copy, so the first length of
+	a graph without one is found in Python; from the second on, the copy is made
+	and kept, and lengths take microseconds.
+	"""
+	if not isinstance(g, Graph) or (
+		_CACHE not in g.__dict__ and not g.__dict__.get(_LENGTHS)
+	):
+		if isinstance(g, Graph):
+			g.__dict__[_LENGTHS] = True
+		return _pure.code_length(code, g, theoretical)
 	return _core.code_length(_graph(g), *_code(code), theoretical)
 
 

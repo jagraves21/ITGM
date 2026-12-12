@@ -210,7 +210,6 @@ class GraphCode:
 
 	def length(self, g: Graph, theoretical: bool = False) -> int | float:
 		"""The codeword length of ``g``: an int, or a float if ``theoretical``."""
-		self.check(g)
 		return _backend.active().code_length(self, g, theoretical)
 
 

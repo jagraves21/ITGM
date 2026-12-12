@@ -93,7 +93,9 @@ pip install git+https://github.com/jagraves21/ITGM.git
 
 During installation pip tries to compile the C++ extension (C++17: GCC 8+, Clang 7+ or
 Visual Studio 2019+; on macOS, 10.15 or later). If that fails, ITGM installs anyway and uses its pure-Python
-backend, which is slower.
+backend, which is slower. With the extension, the canonical form, encoding,
+decoding and codeword lengths run in C++ behind the same Python API; see
+[Backends](docs/guide/python.md#backends).
 
 ```python
 import itgm
@@ -146,7 +148,7 @@ Layout and conventions:
 | `src/itgm/io/` | file formats and converters: `.itgm`, `.labels`, networkx, SUBDUE, gSpan, edge lists, TU Dortmund |
 | `src/itgm/codes/` | codes: bit I/O, Elias $\gamma$, $\delta$ and $\omega$, subsets, the matrix code $\Gamma$, graph codes, canonical forms |
 | `src/itgm/cli/` | command-line tools: `itgm` and one module per subcommand |
-| `src/itgm/_pure/` | pure-Python backend |
+| `src/itgm/_pure/`, `src/itgm/_cpp/` | the two backends behind the API: pure Python, and the C++ extension `itgm._core` |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources), with the same areas as `src/itgm/` |
 | `cpp/tools/` | C++ command-line tools: `itgm` and `itgm-<command>` |
 | `cpp/benchmarks/` | C++ benchmark runner (see `benchmarks/`) |
@@ -179,7 +181,7 @@ Layout and conventions:
 | 4 | Errata A: Worked Examples from Chapters 3 and 6 | Done |
 | 5 | Python Command-Line Tools: Convert, Encode, Decode, Codeword Lengths | Done |
 | 6 | C++ Port of Phases 1–5 (Library and Command-Line Tools) | Done |
-| 7 | Python Bindings for the C++ Library | Planned |
+| 7 | Python Bindings for the C++ Library | Done |
 | 8 | Lossless Compression, Decompression and $L(D \mid H)$ | Planned |
 | 9 | Disjoint Instance Selection | Planned |
 | 10 | Errata B: Worked Examples from Chapter 7 | Planned |

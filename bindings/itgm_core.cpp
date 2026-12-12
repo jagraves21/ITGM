@@ -254,6 +254,7 @@ PYBIND11_MODULE(_core, m) {
 	    [](const Graph& g, const TypeData& type, const AlphabetData& alphabets,
 		   const ConfigData& config, bool theoretical) -> py::object {
 		    const auto code = make_code(type, alphabets, config);
+		    code.check(g);
 		    const auto stats = itgm::codes::GraphStats::of(g);
 		    if (theoretical) {
 			    return py::float_(code.theoretical_length_of(stats));
@@ -262,7 +263,7 @@ PYBIND11_MODULE(_core, m) {
 	    },
 	    py::arg("graph"), py::arg("graph_type"), py::arg("alphabets"),
 	    py::arg("config"), py::arg("theoretical"),
-	    "The codeword length of g (no check that g fits the code).");
+	    "The codeword length of g, after checking that g fits the code.");
 
 	m.def(
 	    "rank_subset",
