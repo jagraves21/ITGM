@@ -1,0 +1,9 @@
+itgm labels 1
+[vertex]
+0 C
+1 N
+[undirected]
+0 single
+1 double
+[directed]
+0 arrow

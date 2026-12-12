@@ -33,6 +33,7 @@ def run(
 	out, err = io.StringIO(), io.StringIO()
 	old_stdin = sys.stdin
 	sys.stdin = io.StringIO(stdin)
+	sys.stdin.name = "<stdin>"  # type: ignore[misc]  # as the real stdin is named
 	try:
 		with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
 			try:

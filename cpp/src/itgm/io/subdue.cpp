@@ -122,7 +122,9 @@ Dataset read_subdue(std::istream& in, const std::string& name, bool e_directed,
 	std::string raw;
 	for (int number = 1; detail::read_line(in, raw); ++number) {
 		loc.line = number;
-		const auto tokens = shlex_tokens(raw + "\n", loc);
+		// Python's lines keep their newline, except a last line without one; it
+		// matters after a backslash.
+		const auto tokens = shlex_tokens(in.eof() ? raw : raw + "\n", loc);
 		if (tokens.empty()) {
 			continue;
 		}
