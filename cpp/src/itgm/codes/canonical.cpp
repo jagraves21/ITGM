@@ -10,6 +10,7 @@
 
 #include "itgm/detail/text.hpp"
 #include "itgm/errors.hpp"
+#include "itgm/interrupt.hpp"
 
 namespace itgm::codes {
 
@@ -69,29 +70,6 @@ std::vector<Cells> cells_of(const Graph& g) {
 	return rows;
 }
 
-// Python's _rank: each key's index among the sorted distinct keys.
-template <typename K>
-std::vector<int> rank_keys(const std::vector<K>& keys) {
-	std::vector<std::size_t> idx(keys.size());
-	std::iota(idx.begin(), idx.end(), 0);
-	std::sort(idx.begin(), idx.end(),
-	          [&](std::size_t a, std::size_t b) { return keys[a] < keys[b]; });
-	std::vector<int> out(keys.size());
-	int r = -1;
-	for (std::size_t i = 0; i < idx.size(); ++i) {
-		if (i == 0 || keys[idx[i - 1]] < keys[idx[i]]) {
-			++r;
-		}
-		out[idx[i]] = r;
-	}
-	return out;
-}
-
-int count_distinct(std::vector<int> colors) {
-	std::sort(colors.begin(), colors.end());
-	return static_cast<int>(std::unique(colors.begin(), colors.end()) - colors.begin());
-}
-
 // -- refined ----------------------------------------------------------------------
 
 using Adj = std::vector<std::pair<int, int>>; // (node, symbol), sorted
@@ -99,146 +77,223 @@ using Column = std::pair<int, std::vector<std::pair<int, int>>>;
 using Cert =
     std::tuple<std::vector<Column>, std::vector<LabelKey>, std::vector<LabelKey>>;
 
+// A node's count of neighbors in a splitter cell, by symbol. Keys compare as
+// (BOTH count, PLUS count, MINUS count), as Python's packed integers do.
+struct Count {
+	std::uint32_t both = 0;
+	std::uint32_t plus = 0;
+	std::uint32_t minus = 0;
+
+	void add(int symbol) {
+		if (symbol == MINUS) {
+			++minus;
+		} else if (symbol == PLUS) {
+			++plus;
+		} else {
+			++both;
+		}
+	}
+	friend bool operator<(const Count& a, const Count& b) {
+		return std::tie(a.both, a.plus, a.minus) < std::tie(b.both, b.plus, b.minus);
+	}
+	friend bool operator!=(const Count& a, const Count& b) {
+		return a < b || b < a;
+	}
+};
+
+// An ordered partition: lab lists the nodes cell by cell, cell[x] is the start of
+// x's cell and end[s] the end of the cell starting at s.
+struct Partition {
+	std::vector<int> lab;
+	std::vector<int> cell;
+	std::vector<int> end;
+};
+
+// Individualization-refinement search on one connected component; the steps
+// follow Python's _Refined one for one. Nodes 0 .. n-1 are the vertices and
+// n .. n+E-1 the edges.
 class Refined {
 public:
-	explicit Refined(const Graph& g) : g_(g), n_(g.num_vertices()) {
-		const auto rows = cells_of(g);
-		const std::size_t num_edges = g.edges().size();
-		adj_.resize(static_cast<std::size_t>(n_) + num_edges);
-		for (int v = 0; v < n_; ++v) {
-			for (auto [e, rel] : rows[static_cast<std::size_t>(v)]) {
-				adj_[static_cast<std::size_t>(v)].emplace_back(n_ + e, rel);
-				adj_[static_cast<std::size_t>(n_ + e)].emplace_back(v, rel);
+	Refined(std::vector<LabelKey> vkey, std::vector<int> kind, std::vector<LabelKey> ekey,
+	        std::vector<std::vector<std::pair<int, int>>> columns)
+	    : n_(static_cast<int>(vkey.size())), vkey_(std::move(vkey)),
+	      kind_(std::move(kind)), ekey_(std::move(ekey)), columns_(std::move(columns)) {
+		const std::size_t n = vkey_.size();
+		const std::size_t size = n + kind_.size();
+		adj_.resize(size);
+		for (std::size_t e = 0; e < columns_.size(); ++e) {
+			auto& col = columns_[e];
+			std::sort(col.begin(), col.end());
+			for (auto [v, rel] : col) {
+				adj_[static_cast<std::size_t>(v)].emplace_back(static_cast<int>(n + e),
+				                                               rel);
+				adj_[n + e].emplace_back(v, rel);
 			}
 		}
 		for (auto& a : adj_) {
 			std::sort(a.begin(), a.end());
 		}
-		for (const auto& s : g.vertex_labels()) {
-			vkey_.push_back(label_key(s));
-		}
-		for (const auto& e : g.edges()) {
-			kind_.push_back(e.is_directed() ? 1 : 0);
-			ekey_.push_back(label_key(e.labels()));
-		}
-		std::vector<std::pair<int, LabelKey>> keys;
+
+		using Key = std::pair<int, LabelKey>;
+		std::vector<Key> keys;
+		keys.reserve(size);
 		for (const auto& k : vkey_) {
 			keys.emplace_back(0, k);
 		}
-		for (std::size_t e = 0; e < num_edges; ++e) {
+		for (std::size_t e = 0; e < kind_.size(); ++e) {
 			keys.emplace_back(1 + kind_[e], ekey_[e]);
 		}
-		root_ = refine(rank_keys(keys));
+		Partition& p = root_;
+		p.lab.resize(size);
+		std::iota(p.lab.begin(), p.lab.end(), 0);
+		std::stable_sort(p.lab.begin(), p.lab.end(), [&](int a, int b) {
+			return keys[static_cast<std::size_t>(a)] < keys[static_cast<std::size_t>(b)];
+		});
+		p.cell.assign(size, 0);
+		p.end.assign(size, 0);
+		std::vector<int> queue;
+		std::size_t s = 0;
+		for (std::size_t i = 1; i <= size; ++i) {
+			if (i == size || keys[static_cast<std::size_t>(p.lab[i])] !=
+			                     keys[static_cast<std::size_t>(p.lab[s])]) {
+				for (std::size_t j = s; j < i; ++j) {
+					p.cell[static_cast<std::size_t>(p.lab[j])] = static_cast<int>(s);
+				}
+				p.end[s] = static_cast<int>(i);
+				queue.push_back(static_cast<int>(s));
+				s = i;
+			}
+		}
+		count_.assign(size, Count{});
+		touched_flag_.assign(size, 0);
+		pending_.assign(size, 0);
+		refine(p, std::move(queue));
 	}
 
-	void run() {
-		search(root_, {});
-	}
-
-	const Cert& cert() const {
-		return best_->cert;
-	}
-	Order order() const {
-		return {best_->vorder, best_->eorder};
+	// Searches the tree and returns the best leaf's certificate; the orders are in
+	// vorder() and eorder().
+	const Cert& run();
+	const std::vector<int>& vorder() const {
+		return best_->vorder;
 	}
 
 private:
 	struct Best {
 		Cert cert;
 		std::vector<int> vorder;
-		std::vector<int> eorder;
+	};
+	struct Frame {
+		Partition part;
+		std::vector<int> prefix;
+		std::vector<int> target;
+		std::size_t next = 0;
+		std::vector<int> explored;
+		std::set<Adj> twins;
+		std::vector<int> roots;
+		std::size_t roots_from = static_cast<std::size_t>(-1);
 	};
 
-	// Color refinement: a node's new color ranks its old color and the sorted
-	// (symbol, color) pairs of its neighbors, until the number of colors stops
-	// growing. The signatures live in one flat buffer, one 64-bit key per pair.
-	std::vector<int> refine(std::vector<int> colors) const {
-		const std::size_t size = colors.size();
-		std::vector<std::uint64_t> buf;
-		std::vector<std::size_t> start(size + 1);
-		std::vector<std::size_t> idx(size);
-		int count = count_distinct(colors);
-		while (true) {
-			buf.clear();
-			for (std::size_t x = 0; x < size; ++x) {
-				start[x] = buf.size();
-				for (auto [y, rel] : adj_[x]) {
-					buf.push_back((static_cast<std::uint64_t>(rel) << 32) |
-					              static_cast<std::uint32_t>(
-					                  colors[static_cast<std::size_t>(y)]));
+	// Refines p in place until it is equitable. Each splitter cell, first in,
+	// first out, splits every cell by its members' counts of neighbors in the
+	// splitter; the fragments go in order of their counts, and all of them join
+	// the queue if the split cell was waiting there, all but the first largest
+	// otherwise.
+	void refine(Partition& p, std::vector<int> queue) {
+		for (int s : queue) {
+			pending_[static_cast<std::size_t>(s)] = 1;
+		}
+		std::vector<int> touched_nodes;
+		std::vector<int> touched_cells;
+		std::vector<int> starts;
+		for (std::size_t head = 0; head < queue.size(); ++head) {
+			const int s = queue[head];
+			pending_[static_cast<std::size_t>(s)] = 0;
+			touched_nodes.clear();
+			for (int i = s; i < p.end[static_cast<std::size_t>(s)]; ++i) {
+				const int x = p.lab[static_cast<std::size_t>(i)];
+				for (auto [y, rel] : adj_[static_cast<std::size_t>(x)]) {
+					auto& flag = touched_flag_[static_cast<std::size_t>(y)];
+					if (!flag) {
+						flag = 1;
+						touched_nodes.push_back(y);
+					}
+					count_[static_cast<std::size_t>(y)].add(rel);
 				}
-				std::sort(buf.begin() + static_cast<std::ptrdiff_t>(start[x]),
-				          buf.end());
 			}
-			start[size] = buf.size();
-			auto less = [&](std::size_t a, std::size_t b) {
-				if (colors[a] != colors[b]) {
-					return colors[a] < colors[b];
+			touched_cells.clear();
+			for (int y : touched_nodes) {
+				touched_cells.push_back(p.cell[static_cast<std::size_t>(y)]);
+			}
+			std::sort(touched_cells.begin(), touched_cells.end());
+			touched_cells.erase(std::unique(touched_cells.begin(), touched_cells.end()),
+			                    touched_cells.end());
+			for (int c : touched_cells) {
+				const int e = p.end[static_cast<std::size_t>(c)];
+				auto first = p.lab.begin() + c;
+				auto last = p.lab.begin() + e;
+				const Count& k0 = count_[static_cast<std::size_t>(*first)];
+				const bool uniform = std::all_of(first, last, [&](int x) {
+					return !(count_[static_cast<std::size_t>(x)] != k0);
+				});
+				if (uniform) {
+					continue;
 				}
-				return std::lexicographical_compare(
-				    buf.begin() + static_cast<std::ptrdiff_t>(start[a]),
-				    buf.begin() + static_cast<std::ptrdiff_t>(start[a + 1]),
-				    buf.begin() + static_cast<std::ptrdiff_t>(start[b]),
-				    buf.begin() + static_cast<std::ptrdiff_t>(start[b + 1]));
-			};
-			std::iota(idx.begin(), idx.end(), 0);
-			std::sort(idx.begin(), idx.end(), less);
-			std::vector<int> next(size);
-			int r = -1;
-			for (std::size_t i = 0; i < size; ++i) {
-				if (i == 0 || less(idx[i - 1], idx[i])) {
-					++r;
+				std::stable_sort(first, last, [&](int a, int b) {
+					return count_[static_cast<std::size_t>(a)] <
+					       count_[static_cast<std::size_t>(b)];
+				});
+				starts.clear();
+				int i = c;
+				for (int j = c + 1; j <= e; ++j) {
+					if (j == e || count_[static_cast<std::size_t>(
+					                  p.lab[static_cast<std::size_t>(j)])] !=
+					                  count_[static_cast<std::size_t>(
+					                      p.lab[static_cast<std::size_t>(i)])]) {
+						for (int t = i; t < j; ++t) {
+							p.cell[static_cast<std::size_t>(
+							    p.lab[static_cast<std::size_t>(t)])] = i;
+						}
+						p.end[static_cast<std::size_t>(i)] = j;
+						starts.push_back(i);
+						i = j;
+					}
 				}
-				next[idx[i]] = r;
+				int largest = -1;
+				if (!pending_[static_cast<std::size_t>(c)]) {
+					int best = -1;
+					for (int t : starts) {
+						const int sz = p.end[static_cast<std::size_t>(t)] - t;
+						if (sz > best) {
+							best = sz;
+							largest = t;
+						}
+					}
+				} else {
+					largest = c;
+				}
+				for (int t : starts) {
+					if (t != largest) {
+						queue.push_back(t);
+						pending_[static_cast<std::size_t>(t)] = 1;
+					}
+				}
 			}
-			colors = std::move(next);
-			const int new_count = r + 1;
-			if (new_count == count) {
-				return colors;
+			for (int y : touched_nodes) {
+				touched_flag_[static_cast<std::size_t>(y)] = 0;
+				count_[static_cast<std::size_t>(y)] = Count{};
 			}
-			count = new_count;
 		}
 	}
 
-	void leaf(const std::vector<int>& colors) {
-		std::vector<int> vorder(static_cast<std::size_t>(n_));
-		std::iota(vorder.begin(), vorder.end(), 0);
-		std::stable_sort(vorder.begin(), vorder.end(), [&](int a, int b) {
-			return colors[static_cast<std::size_t>(a)] <
-			       colors[static_cast<std::size_t>(b)];
-		});
+	void leaf(const std::vector<int>& lab) {
+		std::vector<int> vorder(lab.begin(), lab.begin() + n_);
 		std::vector<int> row(static_cast<std::size_t>(n_));
 		for (std::size_t i = 0; i < vorder.size(); ++i) {
 			row[static_cast<std::size_t>(vorder[i])] = static_cast<int>(i);
 		}
-		const std::size_t num_edges = g_.edges().size();
-		std::vector<std::vector<std::pair<int, int>>> col(num_edges);
-		for (std::size_t e = 0; e < num_edges; ++e) {
-			for (auto [v, rel] : adj_[static_cast<std::size_t>(n_) + e]) {
-				col[e].emplace_back(row[static_cast<std::size_t>(v)], rel);
-			}
-			std::sort(col[e].begin(), col[e].end());
-		}
-		std::vector<int> cols(num_edges);
-		std::iota(cols.begin(), cols.end(), 0);
-		std::sort(cols.begin(), cols.end(), [&](int a, int b) {
-			const auto ua = static_cast<std::size_t>(a);
-			const auto ub = static_cast<std::size_t>(b);
-			return std::tie(kind_[ua], col[ua], ekey_[ua], a) <
-			       std::tie(kind_[ub], col[ub], ekey_[ub], b);
-		});
-		Cert cert;
-		auto& [columns, vkeys, ekeys] = cert;
-		for (int e : cols) {
-			const auto ue = static_cast<std::size_t>(e);
-			columns.emplace_back(kind_[ue], col[ue]);
-			ekeys.push_back(ekey_[ue]);
-		}
-		for (int v : vorder) {
-			vkeys.push_back(vkey_[static_cast<std::size_t>(v)]);
-		}
+		Cert cert = certificate(row, vorder, vkey_, kind_, ekey_, columns_, nullptr);
 		if (!best_ || cert < best_->cert) {
-			best_ = Best{std::move(cert), std::move(vorder), std::move(cols)};
+			best_ = Best{std::move(cert), std::move(vorder)};
 		} else if (cert == best_->cert) {
 			// vorder[i] -> best[i] is an automorphism.
 			std::vector<int> perm(static_cast<std::size_t>(n_));
@@ -249,21 +304,62 @@ private:
 		}
 	}
 
-	// Union-find roots of the orbits of the automorphisms that fix every vertex
-	// of fixed.
-	std::vector<int> orbit_roots(const std::vector<int>& fixed) const {
+public:
+	// The certificate of the order with vertex v in row row[v]; the edge order
+	// goes to eorder when it is not null.
+	static Cert certificate(const std::vector<int>& row, const std::vector<int>& vorder,
+	                        const std::vector<LabelKey>& vkey,
+	                        const std::vector<int>& kind,
+	                        const std::vector<LabelKey>& ekey,
+	                        const std::vector<std::vector<std::pair<int, int>>>& columns,
+	                        std::vector<int>* eorder) {
+		const std::size_t num_edges = columns.size();
+		std::vector<std::vector<std::pair<int, int>>> col(num_edges);
+		for (std::size_t e = 0; e < num_edges; ++e) {
+			for (auto [v, rel] : columns[e]) {
+				col[e].emplace_back(row[static_cast<std::size_t>(v)], rel);
+			}
+			std::sort(col[e].begin(), col[e].end());
+		}
+		std::vector<int> cols(num_edges);
+		std::iota(cols.begin(), cols.end(), 0);
+		std::sort(cols.begin(), cols.end(), [&](int a, int b) {
+			const auto ua = static_cast<std::size_t>(a);
+			const auto ub = static_cast<std::size_t>(b);
+			return std::tie(kind[ua], col[ua], ekey[ua], a) <
+			       std::tie(kind[ub], col[ub], ekey[ub], b);
+		});
+		Cert cert;
+		auto& [columns_out, vkeys, ekeys] = cert;
+		for (int e : cols) {
+			const auto ue = static_cast<std::size_t>(e);
+			columns_out.emplace_back(kind[ue], std::move(col[ue]));
+			ekeys.push_back(ekey[ue]);
+		}
+		for (int v : vorder) {
+			vkeys.push_back(vkey[static_cast<std::size_t>(v)]);
+		}
+		if (eorder) {
+			*eorder = std::move(cols);
+		}
+		return cert;
+	}
+
+private:
+	// The orbit roots under the automorphisms found that fix every vertex of fixed.
+	std::vector<int> orbits(const std::vector<int>& fixed) const {
 		std::vector<int> parent(static_cast<std::size_t>(n_));
 		std::iota(parent.begin(), parent.end(), 0);
 		auto find = [&](int x) {
 			while (parent[static_cast<std::size_t>(x)] != x) {
-				auto& p = parent[static_cast<std::size_t>(x)];
-				p = parent[static_cast<std::size_t>(p)];
-				x = p;
+				auto& q = parent[static_cast<std::size_t>(x)];
+				q = parent[static_cast<std::size_t>(q)];
+				x = q;
 			}
 			return x;
 		};
 		for (const auto& perm : automorphisms_) {
-			bool fixes = std::all_of(fixed.begin(), fixed.end(), [&](int v) {
+			const bool fixes = std::all_of(fixed.begin(), fixed.end(), [&](int v) {
 				return perm[static_cast<std::size_t>(v)] == v;
 			});
 			if (!fixes) {
@@ -284,77 +380,216 @@ private:
 		return roots;
 	}
 
-	void search(const std::vector<int>& colors, const std::vector<int>& prefix) {
-		// The first vertex color class (by color) with more than one vertex.
-		std::vector<int> size(colors.size());
-		for (int v = 0; v < n_; ++v) {
-			++size[static_cast<std::size_t>(colors[static_cast<std::size_t>(v)])];
-		}
-		std::vector<int> members;
-		const std::vector<int>* target = nullptr;
-		for (std::size_t c = 0; c < size.size(); ++c) {
-			if (size[c] > 1) {
-				for (int v = 0; v < n_; ++v) {
-					if (colors[static_cast<std::size_t>(v)] == static_cast<int>(c)) {
-						members.push_back(v);
-					}
-				}
-				target = &members;
-				break;
+	// The vertices of the first vertex cell with more than one member, sorted.
+	std::vector<int> target(const Partition& p) const {
+		int s = 0;
+		while (s < n_) {
+			const int e = p.end[static_cast<std::size_t>(s)];
+			if (e - s > 1) {
+				std::vector<int> out(p.lab.begin() + s, p.lab.begin() + e);
+				std::sort(out.begin(), out.end());
+				return out;
 			}
+			s = e;
 		}
-		if (!target) {
-			leaf(colors);
-			return;
-		}
-		std::vector<int> explored;
-		std::set<Adj> twins;
-		for (int w : *target) {
-			const Adj& aw = adj_[static_cast<std::size_t>(w)];
-			if (twins.count(aw)) {
-				continue;
-			}
-			if (!explored.empty()) {
-				const auto roots = orbit_roots(prefix);
-				const int rw = roots[static_cast<std::size_t>(w)];
-				bool seen = std::any_of(explored.begin(), explored.end(), [&](int v) {
-					return roots[static_cast<std::size_t>(v)] == rw;
-				});
-				if (seen) {
-					continue;
-				}
-			}
-			std::vector<int> child(colors.size());
-			for (std::size_t i = 0; i < colors.size(); ++i) {
-				child[i] = 2 * colors[i] + 1;
-			}
-			child[static_cast<std::size_t>(w)] =
-			    2 * colors[static_cast<std::size_t>(w)];
-			std::vector<int> next_prefix = prefix;
-			next_prefix.push_back(w);
-			search(refine(rank_keys(child)), next_prefix);
-			explored.push_back(w);
-			twins.insert(aw);
-		}
+		return {};
 	}
 
-	const Graph& g_;
+	// Pushes a frame for the node with partition p, or records its leaf.
+	void enter(std::vector<Frame>& stack, Partition p, std::vector<int> prefix) {
+		detail::poll_interrupt();
+		std::vector<int> t = target(p);
+		if (t.empty()) {
+			leaf(p.lab);
+			return;
+		}
+		Frame f;
+		f.part = std::move(p);
+		f.prefix = std::move(prefix);
+		f.target = std::move(t);
+		stack.push_back(std::move(f));
+	}
+
 	int n_;
-	std::vector<Adj> adj_;
-	std::vector<int> kind_;
 	std::vector<LabelKey> vkey_;
+	std::vector<int> kind_;
 	std::vector<LabelKey> ekey_;
-	std::vector<int> root_;
+	std::vector<std::vector<std::pair<int, int>>> columns_;
+	std::vector<Adj> adj_;
+	Partition root_;
+	std::vector<Count> count_;
+	std::vector<char> touched_flag_;
+	std::vector<char> pending_;
 	std::optional<Best> best_;
 	std::vector<std::vector<int>> automorphisms_;
 };
 
+const Cert& Refined::run() {
+	std::vector<Frame> stack;
+	enter(stack, root_, {});
+	while (!stack.empty()) {
+		Frame& frame = stack.back();
+		if (frame.next == frame.target.size()) {
+			stack.pop_back();
+			continue;
+		}
+		const int w = frame.target[frame.next++];
+		const Adj& aw = adj_[static_cast<std::size_t>(w)];
+		if (frame.twins.count(aw)) {
+			continue;
+		}
+		if (!frame.explored.empty()) {
+			if (frame.roots_from != automorphisms_.size()) {
+				frame.roots = orbits(frame.prefix);
+				frame.roots_from = automorphisms_.size();
+			}
+			const int rw = frame.roots[static_cast<std::size_t>(w)];
+			const bool seen =
+			    std::any_of(frame.explored.begin(), frame.explored.end(), [&](int v) {
+				    return frame.roots[static_cast<std::size_t>(v)] == rw;
+			    });
+			if (seen) {
+				continue;
+			}
+		}
+		frame.explored.push_back(w);
+		frame.twins.insert(aw);
+		Partition p = frame.part;
+		const int c = p.cell[static_cast<std::size_t>(w)];
+		const int e = p.end[static_cast<std::size_t>(c)];
+		auto it = std::find(p.lab.begin() + c, p.lab.begin() + e, w);
+		std::iter_swap(p.lab.begin() + c, it);
+		if (e > c + 1) {
+			for (int i = c + 1; i < e; ++i) {
+				p.cell[static_cast<std::size_t>(p.lab[static_cast<std::size_t>(i)])] =
+				    c + 1;
+			}
+			p.end[static_cast<std::size_t>(c + 1)] = e;
+		}
+		p.end[static_cast<std::size_t>(c)] = c + 1;
+		refine(p, {c});
+		std::vector<int> prefix = frame.prefix; // frame may move when stack grows
+		prefix.push_back(w);
+		enter(stack, std::move(p), std::move(prefix));
+	}
+	return best_->cert;
+}
+
+// The refined canonical form: its certificate and its vertex and edge orders.
+// Each connected component gets its own search; the components are ordered by
+// their certificates (ties by their smallest vertex), and the edges by their
+// columns, as at a leaf.
+Cert refined(const Graph& g, Order* order) {
+	const int n = g.num_vertices();
+	const auto rows = cells_of(g);
+	const std::size_t num_edges = g.edges().size();
+	std::vector<std::vector<std::pair<int, int>>> columns(num_edges);
+	for (int v = 0; v < n; ++v) {
+		for (auto [e, rel] : rows[static_cast<std::size_t>(v)]) {
+			columns[static_cast<std::size_t>(e)].emplace_back(v, rel);
+		}
+	}
+	std::vector<int> kind;
+	std::vector<LabelKey> ekey;
+	for (const auto& e : g.edges()) {
+		kind.push_back(e.is_directed() ? 1 : 0);
+		ekey.push_back(label_key(e.labels()));
+	}
+	std::vector<LabelKey> vkey;
+	for (const auto& s : g.vertex_labels()) {
+		vkey.push_back(label_key(s));
+	}
+
+	std::vector<int> parent(static_cast<std::size_t>(n));
+	std::iota(parent.begin(), parent.end(), 0);
+	auto find = [&](int x) {
+		while (parent[static_cast<std::size_t>(x)] != x) {
+			auto& q = parent[static_cast<std::size_t>(x)];
+			q = parent[static_cast<std::size_t>(q)];
+			x = q;
+		}
+		return x;
+	};
+	for (const auto& col : columns) {
+		const int a = find(col.front().first);
+		for (std::size_t i = 1; i < col.size(); ++i) {
+			const int b = find(col[i].first);
+			if (a != b) {
+				parent[static_cast<std::size_t>(b)] = a;
+			}
+		}
+	}
+	// Components in order of their smallest vertex.
+	std::vector<int> index(static_cast<std::size_t>(n), -1);
+	std::vector<std::pair<std::vector<int>, std::vector<int>>> members;
+	for (int v = 0; v < n; ++v) {
+		auto& i = index[static_cast<std::size_t>(find(v))];
+		if (i < 0) {
+			i = static_cast<int>(members.size());
+			members.emplace_back();
+		}
+		members[static_cast<std::size_t>(i)].first.push_back(v);
+	}
+	for (std::size_t e = 0; e < num_edges; ++e) {
+		const int i = index[static_cast<std::size_t>(find(columns[e].front().first))];
+		members[static_cast<std::size_t>(i)].second.push_back(static_cast<int>(e));
+	}
+
+	std::vector<std::pair<Cert, std::vector<int>>> comps;
+	std::vector<int> local(static_cast<std::size_t>(n));
+	for (const auto& [vs, es] : members) {
+		for (std::size_t i = 0; i < vs.size(); ++i) {
+			local[static_cast<std::size_t>(vs[i])] = static_cast<int>(i);
+		}
+		std::vector<LabelKey> cv;
+		for (int v : vs) {
+			cv.push_back(vkey[static_cast<std::size_t>(v)]);
+		}
+		std::vector<int> ck;
+		std::vector<LabelKey> ce;
+		std::vector<std::vector<std::pair<int, int>>> ccols;
+		for (int e : es) {
+			const auto ue = static_cast<std::size_t>(e);
+			ck.push_back(kind[ue]);
+			ce.push_back(ekey[ue]);
+			auto& col = ccols.emplace_back();
+			for (auto [v, rel] : columns[ue]) {
+				col.emplace_back(local[static_cast<std::size_t>(v)], rel);
+			}
+		}
+		Refined r(std::move(cv), std::move(ck), std::move(ce), std::move(ccols));
+		Cert cert = r.run();
+		std::vector<int> vorder;
+		for (int v : r.vorder()) {
+			vorder.push_back(vs[static_cast<std::size_t>(v)]);
+		}
+		comps.emplace_back(std::move(cert), std::move(vorder));
+	}
+	std::stable_sort(comps.begin(), comps.end(),
+	                 [](const auto& a, const auto& b) { return a.first < b.first; });
+
+	std::vector<int> vorder;
+	for (const auto& comp : comps) {
+		vorder.insert(vorder.end(), comp.second.begin(), comp.second.end());
+	}
+	std::vector<int> row(static_cast<std::size_t>(n));
+	for (std::size_t i = 0; i < vorder.size(); ++i) {
+		row[static_cast<std::size_t>(vorder[i])] = static_cast<int>(i);
+	}
+	std::vector<int> eorder;
+	Cert cert = Refined::certificate(row, vorder, vkey, kind, ekey, columns, &eorder);
+	if (order) {
+		*order = {std::move(vorder), std::move(eorder)};
+	}
+	return cert;
+}
+
 } // namespace
 
 Order refined_order(const Graph& g) {
-	Refined r(g);
-	r.run();
-	return r.order();
+	Order order;
+	refined(g, &order);
+	return order;
 }
 
 // -- lexmin -----------------------------------------------------------------------
@@ -552,11 +787,7 @@ bool is_isomorphic(const Graph& g, const Graph& h) {
 	    g.undirected_edges().size() != h.undirected_edges().size()) {
 		return false;
 	}
-	Refined a(g);
-	a.run();
-	Refined b(h);
-	b.run();
-	return a.cert() == b.cert();
+	return refined(g, nullptr) == refined(h, nullptr);
 }
 
 } // namespace itgm::codes

@@ -164,85 +164,132 @@ def lexmin_order(g: Graph) -> tuple[tuple[int, ...], tuple[int, ...]]:
 
 # -- refined ----------------------------------------------------------------------
 
+# A node's count of neighbors in a splitter cell, one 32-bit field per symbol, so
+# that keys compare as (BOTH count, PLUS count, MINUS count).
+_WEIGHT = {MINUS: 1, PLUS: 1 << 32, BOTH: 1 << 64}
+
 
 class _Refined:
-	"""Individualization-refinement search for the ``"refined"`` canonical form."""
+	"""Individualization-refinement search on one connected component.
 
-	def __init__(self, g: Graph) -> None:
-		self.g = g
-		n = self.n = g.num_vertices
-		rows = _cells(g)
-		# Nodes 0 .. n-1 are vertices, n .. n+E-1 are edges.
-		self.adj: list[tuple[tuple[int, int], ...]] = [
-			tuple(sorted((n + e, rel) for e, rel in rows[v].items())) for v in range(n)
-		]
-		edge_adj: list[list[tuple[int, int]]] = [[] for _ in g.edges]
-		for v in range(n):
-			for e, rel in rows[v].items():
-				edge_adj[e].append((v, rel))
-		self.adj.extend(tuple(sorted(a)) for a in edge_adj)
-		self.kind = [0 if isinstance(e, UndirectedEdge) else 1 for e in g.edges]
-		self.vkey = [label_key(s) for s in g.vertex_labels]
-		self.ekey = [label_key(e.labels) for e in g.edges]
-		keys = [(0, k) for k in self.vkey] + [
-			(1 + k, lk) for k, lk in zip(self.kind, self.ekey, strict=True)
-		]
+	Nodes ``0 .. n-1`` are the vertices and ``n .. n+E-1`` the edges. A partition
+	is an ordered list of cells kept as three arrays: ``lab`` lists the nodes cell
+	by cell, ``cell[x]`` is the start of ``x``'s cell in ``lab`` and ``end[s]`` the
+	end of the cell starting at ``s``. A node's color is the start of its cell.
+	"""
+
+	def __init__(
+		self,
+		vkey: list[tuple],
+		kind: list[int],
+		ekey: list[tuple],
+		columns: list[list[tuple[int, int]]],
+	) -> None:
+		n = self.n = len(vkey)
+		self.vkey, self.kind, self.ekey = vkey, kind, ekey
+		self.columns = [sorted(col) for col in columns]
+		size = n + len(kind)
+		adj: list[list[tuple[int, int]]] = [[] for _ in range(size)]
+		for e, col in enumerate(self.columns):
+			for v, rel in col:
+				adj[v].append((n + e, _WEIGHT[rel]))
+				adj[n + e].append((v, _WEIGHT[rel]))
+		self.adj = [tuple(sorted(a)) for a in adj]
 		self.best: tuple | None = None
-		self.automorphisms: list[tuple[int, ...]] = []
-		self.root = self._refine(self._rank(keys))
+		self.automorphisms: list[list[int]] = []
 
-	@staticmethod
-	def _rank(keys: list) -> list[int]:
-		order = {k: i for i, k in enumerate(sorted(set(keys)))}
-		return [order[k] for k in keys]
+		keys = [(0, k) for k in vkey] + [
+			(1 + k, lk) for k, lk in zip(kind, ekey, strict=True)
+		]
+		lab = sorted(range(size), key=lambda x: keys[x])
+		cell = [0] * size
+		end = [0] * size
+		queue = []
+		s = 0
+		for i in range(1, size + 1):
+			if i == size or keys[lab[i]] != keys[lab[s]]:
+				for x in lab[s:i]:
+					cell[x] = s
+				end[s] = i
+				queue.append(s)
+				s = i
+		self.root = (lab, cell, end)
+		self._refine(lab, cell, end, queue)
 
-	def _refine(self, colors: list[int]) -> list[int]:
-		count = len(set(colors))
-		while True:
-			sigs = [
-				(colors[x], tuple(sorted((rel, colors[y]) for y, rel in self.adj[x])))
-				for x in range(len(colors))
-			]
-			colors = self._rank(sigs)
-			new_count = len(set(colors))
-			if new_count == count:
-				return colors
-			count = new_count
+	def _refine(self, lab: list[int], cell: list[int], end: list[int], queue) -> None:
+		"""Refine the partition in place until it is equitable.
 
-	def _leaf(self, colors: list[int]) -> None:
+		Each splitter cell, taken first in, first out, splits every cell by its
+		members' counts of neighbors in the splitter. The fragments go in order of
+		their counts; all of them join the queue if the split cell was waiting
+		there, and all but the first largest otherwise.
+		"""
+		adj = self.adj
+		pending = set(queue)
+		head = 0
+		while head < len(queue):
+			s = queue[head]
+			head += 1
+			pending.discard(s)
+			count: dict[int, int] = {}
+			for x in lab[s : end[s]]:
+				for y, w in adj[x]:
+					count[y] = count.get(y, 0) + w
+			touched = sorted({cell[y] for y in count})
+			for c in touched:
+				e = end[c]
+				members = lab[c:e]
+				first = count.get(members[0], 0)
+				if all(count.get(x, 0) == first for x in members):
+					continue
+				members.sort(key=lambda x: count.get(x, 0))
+				lab[c:e] = members
+				starts = []
+				i = c
+				for j in range(c + 1, e + 1):
+					if j == e or count.get(members[j - c], 0) != count.get(
+						members[i - c], 0
+					):
+						for x in members[i - c : j - c]:
+							cell[x] = i
+						end[i] = j
+						starts.append(i)
+						i = j
+				if c in pending:
+					add = starts[1:]
+				else:
+					largest = max(starts, key=lambda t: (end[t] - t, -t))
+					add = [t for t in starts if t != largest]
+				queue.extend(add)
+				pending.update(add)
+
+	def _leaf(self, lab: list[int]) -> None:
 		n = self.n
-		vorder = sorted(range(n), key=lambda v: colors[v])
-		row = {v: i for i, v in enumerate(vorder)}
-		cols = sorted(
-			range(len(self.g.edges)),
-			key=lambda e: (
-				self.kind[e],
-				tuple(sorted((row[v], rel) for v, rel in self.adj[n + e])),
-				self.ekey[e],
-				e,
-			),
+		vorder = lab[:n]
+		row = [0] * n
+		for i, v in enumerate(vorder):
+			row[v] = i
+		cols = [tuple(sorted((row[v], rel) for v, rel in col)) for col in self.columns]
+		eorder = sorted(
+			range(len(cols)),
+			key=lambda e: (self.kind[e], cols[e], self.ekey[e], e),
 		)
 		cert = (
-			tuple(
-				(
-					self.kind[e],
-					tuple(sorted((row[v], rel) for v, rel in self.adj[n + e])),
-				)
-				for e in cols
-			),
+			tuple((self.kind[e], cols[e]) for e in eorder),
 			tuple(self.vkey[v] for v in vorder),
-			tuple(self.ekey[e] for e in cols),
+			tuple(self.ekey[e] for e in eorder),
 		)
 		if self.best is None or cert < self.best[0]:
-			self.best = (cert, tuple(vorder), tuple(cols))
+			self.best = (cert, vorder, eorder)
 		elif cert == self.best[0]:
 			# vorder[i] -> best[i] is an automorphism.
 			perm = [0] * n
 			for v, w in zip(vorder, self.best[1], strict=True):
 				perm[v] = w
-			self.automorphisms.append(tuple(perm))
+			self.automorphisms.append(perm)
 
-	def _orbit_root(self, fixed: tuple[int, ...]):
+	def _orbits(self, prefix: list[int]) -> list[int]:
+		"""The orbit roots under the automorphisms found that fix ``prefix``."""
 		parent = list(range(self.n))
 
 		def find(x: int) -> int:
@@ -252,51 +299,143 @@ class _Refined:
 			return x
 
 		for perm in self.automorphisms:
-			if all(perm[v] == v for v in fixed):
+			if all(perm[v] == v for v in prefix):
 				for v, w in enumerate(perm):
 					a, b = find(v), find(w)
 					if a != b:
 						parent[a] = b
-		return find
+		return [find(v) for v in range(self.n)]
 
-	def search(self, colors: list[int], prefix: tuple[int, ...]) -> None:
-		n = self.n
-		cells: dict[int, list[int]] = {}
-		for v in range(n):
-			cells.setdefault(colors[v], []).append(v)
-		target = None
-		for c in sorted(cells):
-			if len(cells[c]) > 1:
-				target = cells[c]
-				break
-		if target is None:
-			self._leaf(colors)
-			return
-		explored: list[int] = []
-		twins: set[tuple] = set()
-		for w in target:
+	def _target(self, lab: list[int], end: list[int]) -> list[int] | None:
+		"""The vertices of the first vertex cell with more than one member."""
+		s = 0
+		while s < self.n:
+			if end[s] - s > 1:
+				return sorted(lab[s : end[s]])
+			s = end[s]
+		return None
+
+	def run(self) -> tuple[tuple, list[int], list[int]]:
+		"""Search the tree; returns the best leaf's (certificate, vertex order,
+		edge order). The search keeps its own stack, so deep trees are fine."""
+		# A frame: partition, prefix, target cell, next index, explored, twins,
+		# and the orbit roots with the number of automorphisms they were built from.
+		stack: list[list] = []
+
+		def enter(part, prefix) -> None:
+			poll()
+			target = self._target(part[0], part[2])
+			if target is None:
+				self._leaf(part[0])
+			else:
+				stack.append([part, prefix, target, 0, [], set(), None, -1])
+
+		enter(self.root, [])
+		while stack:
+			frame = stack[-1]
+			part, prefix, target, i, explored, twins = frame[:6]
+			if i == len(target):
+				stack.pop()
+				continue
+			frame[3] = i + 1
+			w = target[i]
 			if self.adj[w] in twins:
 				continue
 			if explored:
-				find = self._orbit_root(prefix)
-				roots = {find(v) for v in explored}
-				if find(w) in roots:
+				if frame[7] != len(self.automorphisms):
+					frame[6] = self._orbits(prefix)
+					frame[7] = len(self.automorphisms)
+				roots = frame[6]
+				if any(roots[v] == roots[w] for v in explored):
 					continue
-			child = [2 * c + 1 for c in colors]
-			child[w] = 2 * colors[w]
-			self.search(self._refine(self._rank(child)), (*prefix, w))
 			explored.append(w)
 			twins.add(self.adj[w])
-
-	def run(self) -> tuple[tuple, tuple[int, ...], tuple[int, ...]]:
-		self.search(self.root, ())
+			lab, cell, end = part[0][:], part[1][:], part[2][:]
+			c = cell[w]
+			j = lab.index(w, c, end[c])
+			lab[c], lab[j] = lab[j], lab[c]
+			cell[w] = c
+			if end[c] > c + 1:
+				for x in lab[c + 1 : end[c]]:
+					cell[x] = c + 1
+				end[c + 1] = end[c]
+			end[c] = c + 1
+			self._refine(lab, cell, end, [c])
+			enter((lab, cell, end), [*prefix, w])
 		assert self.best is not None
 		return self.best
 
 
+def poll() -> None:
+	"""Called at every node of the refined search; a hook for interruption."""
+
+
+def _refined(g: Graph) -> tuple[tuple, tuple[int, ...], tuple[int, ...]]:
+	"""The refined canonical form: (certificate, vertex order, edge order).
+
+	Each connected component gets its own search; the components are ordered by
+	their certificates (ties by their smallest vertex), and the edges by their
+	columns, as at a leaf.
+	"""
+	n = g.num_vertices
+	rows = _cells(g)
+	columns: list[list[tuple[int, int]]] = [[] for _ in g.edges]
+	for v in range(n):
+		for e, rel in rows[v].items():
+			columns[e].append((v, rel))
+	kind = [0 if isinstance(e, UndirectedEdge) else 1 for e in g.edges]
+	vkey = [label_key(s) for s in g.vertex_labels]
+	ekey = [label_key(e.labels) for e in g.edges]
+
+	parent = list(range(n))
+
+	def find(x: int) -> int:
+		while parent[x] != x:
+			parent[x] = parent[parent[x]]
+			x = parent[x]
+		return x
+
+	for col in columns:
+		a = find(col[0][0])
+		for v, _rel in col[1:]:
+			b = find(v)
+			if a != b:
+				parent[b] = a
+	members: dict[int, tuple[list[int], list[int]]] = {}
+	for v in range(n):
+		members.setdefault(find(v), ([], []))[0].append(v)
+	for e, col in enumerate(columns):
+		members[find(col[0][0])][1].append(e)
+
+	comps = []
+	for vs, es in members.values():
+		local = {v: i for i, v in enumerate(vs)}
+		cert, vorder, _ = _Refined(
+			[vkey[v] for v in vs],
+			[kind[e] for e in es],
+			[ekey[e] for e in es],
+			[[(local[v], rel) for v, rel in columns[e]] for e in es],
+		).run()
+		comps.append((cert, [vs[v] for v in vorder]))
+	comps.sort(key=lambda c: c[0])
+
+	vorder = [v for _cert, vs in comps for v in vs]
+	row = [0] * n
+	for i, v in enumerate(vorder):
+		row[v] = i
+	cols = [tuple(sorted((row[v], rel) for v, rel in col)) for col in columns]
+	eorder = sorted(range(len(cols)), key=lambda e: (kind[e], cols[e], ekey[e], e))
+	cert = (
+		tuple((kind[e], cols[e]) for e in eorder),
+		tuple(vkey[v] for v in vorder),
+		tuple(ekey[e] for e in eorder),
+	)
+	return cert, tuple(vorder), tuple(eorder)
+
+
 def refined_order(g: Graph) -> Order:
 	"""The ``(vertex order, edge order)`` of the ``"refined"`` canonical form."""
-	_cert, vorder, eorder = _Refined(g).run()
+	_cert, vorder, eorder = _refined(g)
 	return vorder, eorder
 
 
@@ -352,4 +491,4 @@ def is_isomorphic(g: Graph, h: Graph) -> bool:
 		or len(g.undirected_edges()) != len(h.undirected_edges())
 	):
 		return False
-	return _Refined(g).run()[0] == _Refined(h).run()[0]
+	return _refined(g)[0] == _refined(h)[0]
