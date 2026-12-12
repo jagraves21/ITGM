@@ -1,6 +1,7 @@
 #include "itgm/graphs/edges.hpp"
 
 #include <algorithm>
+#include <iterator>
 
 #include "itgm/detail/text.hpp"
 #include "itgm/errors.hpp"

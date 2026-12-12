@@ -1,3 +1,8 @@
+// strerror gives the same messages as Python; MSVC would prefer strerror_s.
+#if defined(_MSC_VER) && !defined(_CRT_SECURE_NO_WARNINGS)
+#define _CRT_SECURE_NO_WARNINGS
+#endif
+
 #include "itgm/detail/io_text.hpp"
 
 #include <cerrno>
