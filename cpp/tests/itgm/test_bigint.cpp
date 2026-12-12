@@ -94,3 +94,101 @@ TEST_CASE("exact multiply-divide matches multiply then divide") {
 	CHECK(c.is_zero());
 	CHECK_THROWS(c.mul_div_exact(1, 0));
 }
+
+namespace {
+
+// A pseudo-random number of about bits bits.
+BigUint random_big(std::uint64_t& state, std::uint64_t bits) {
+	BigUint x;
+	for (std::uint64_t i = 0; i < bits; i += 32) {
+		state = state * 6364136223846793005ULL + 1442695040888963407ULL;
+		x *= std::uint64_t{1} << 32;
+		x += BigUint(state >> 32);
+	}
+	return x;
+}
+
+// a * b one 32-bit piece of b at a time, with multiplication by machine words.
+BigUint slow_product(const BigUint& a, BigUint b) {
+	BigUint out;
+	BigUint shifted = a;
+	while (!b.is_zero()) {
+		const std::uint64_t piece = b.divmod(std::uint64_t{1} << 32);
+		out += shifted * piece;
+		shifted *= std::uint64_t{1} << 32;
+	}
+	return out;
+}
+
+} // namespace
+
+TEST_CASE("multiplying big numbers matches word-by-word multiplication") {
+	std::uint64_t state = 7;
+	// Sizes on both sides of the Karatsuba threshold, balanced and not.
+	for (std::uint64_t abits : {1ULL, 64ULL, 1000ULL, 1600ULL, 5000ULL, 20000ULL}) {
+		for (std::uint64_t bbits : {1ULL, 70ULL, 1536ULL, 3000ULL, 9000ULL}) {
+			const BigUint a = random_big(state, abits);
+			const BigUint b = random_big(state, bbits);
+			CAPTURE(abits);
+			CAPTURE(bbits);
+			CHECK(a * b == slow_product(a, b));
+			CHECK(a * b == b * a);
+		}
+	}
+	CHECK((BigUint() * random_big(state, 3000)).is_zero());
+	// All-ones limbs stress the carries.
+	const BigUint ones = BigUint::from_binary(std::string(4096, '1'));
+	CHECK(ones * ones == slow_product(ones, ones));
+}
+
+TEST_CASE("exact division by big numbers") {
+	std::uint64_t state = 11;
+	for (std::uint64_t xbits : {100ULL, 3000ULL, 20000ULL}) {
+		for (std::uint64_t dbits : {65ULL, 700ULL, 2500ULL, 6000ULL}) {
+			for (std::uint64_t twos : {0ULL, 1ULL, 70ULL}) {
+				const BigUint x = random_big(state, xbits);
+				BigUint d = random_big(state, dbits);
+				for (std::uint64_t t = 0; t < twos; ++t) {
+					d *= 2;
+				}
+				const BigUint f = random_big(state, 300);
+				BigUint y = x * d;
+				y.mul_div_exact(f, d);
+				CAPTURE(xbits);
+				CAPTURE(dbits);
+				CAPTURE(twos);
+				CHECK(y == x * f);
+			}
+		}
+	}
+	BigUint z(5);
+	CHECK_THROWS(z.mul_div_exact(BigUint(3), BigUint()));
+}
+
+TEST_CASE("products of ranges") {
+	CHECK(BigUint::product_range(5, 5) == BigUint(1));
+	CHECK(BigUint::product_range(0, 4).is_zero());
+	CHECK(BigUint::product_range(1, 21).to_decimal() == "2432902008176640000"); // 20!
+	BigUint f(1);
+	for (std::uint64_t t = 1; t <= 300; ++t) {
+		f *= t;
+	}
+	CHECK(BigUint::product_range(1, 301) == f);
+	// Factors above 32 bits.
+	const std::uint64_t big = 6000000000ULL;
+	BigUint g(1);
+	for (std::uint64_t t = big; t < big + 50; ++t) {
+		g *= t;
+	}
+	CHECK(BigUint::product_range(big, big + 50) == g);
+}
+
+TEST_CASE("shifting right") {
+	BigUint p = BigUint::from_binary("1" + std::string(200, '0') + "1011");
+	p >>= 4;
+	CHECK(p == BigUint::from_binary("1" + std::string(200, '0')));
+	p >>= 136;
+	CHECK(p == BigUint(std::uint64_t{1} << 63) * 2);
+	p >>= 1000;
+	CHECK(p.is_zero());
+}
