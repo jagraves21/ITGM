@@ -1,0 +1,3 @@
+Graph(num_vertices=6, edges=[UndirectedEdge({0, 1}), UndirectedEdge({2, 5}), UndirectedEdge({3, 4}), UndirectedEdge({3, 5}), UndirectedEdge({4, 5})])
+true
+DecodeError: codeword ends inside a run of zeros

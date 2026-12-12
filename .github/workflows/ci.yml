@@ -61,10 +61,12 @@ jobs:
             # ruff checks Python files and the Python examples in Markdown;
             # clang-format checks the C++ sources.
             echo "lint=$(match '\.(py|pyi|md|cpp|hpp|h)$|^pyproject\.toml$')"
-            # pytest also checks the docs and the shared test vectors.
-            echo "python=$(match '^(src|tests|cpp|bindings|docs)/|^(setup\.py|pyproject\.toml|VERSION)$')"
-            # ctest reads the shared test vectors and VERSION.
-            echo "cpp=$(match '^(cpp|tests/vectors)/|^VERSION$')"
+            # pytest also checks the docs and the shared test vectors, and the
+            # pure-Python job runs the benchmark scripts on small graphs.
+            echo "python=$(match '^(src|tests|cpp|bindings|docs|benchmarks)/|^(setup\.py|pyproject\.toml|VERSION)$')"
+            # ctest reads the shared test vectors, the example graphs, the C++
+            # examples of the guide, and VERSION.
+            echo "cpp=$(match '^(cpp|tests/vectors|tests/itgm/cli/examples|docs)/|^VERSION$')"
           } | tee -a "$GITHUB_OUTPUT"
 
   lint:
@@ -137,8 +139,19 @@ jobs:
         run: pytest
         env:
           ITGM_FORCE_PURE: "1"
+      - name: Benchmark scripts (smallest graphs only)
+        run: |
+          python benchmarks/make_graphs.py --sizes 10 --out bench-graphs
+          python benchmarks/bench_codes.py bench-graphs --repeat 1 --out bench.csv
+          python benchmarks/bench_codes.py --summary bench.csv
+        env:
+          ITGM_FORCE_PURE: "1"
 
   cpp:
+    # Builds the library, the tools and the benchmark runner, with warnings as
+    # errors on Linux and macOS, and runs ctest: the unit tests, the shared
+    # vectors (including every command line in tests/vectors/cli), the guide's
+    # C++ examples, and smoke runs of the tools and the benchmark runner.
     name: C++ library on ${{ matrix.os }}
     needs: changes
     if: needs.changes.outputs.cpp == 'true'
@@ -150,9 +163,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Configure
-        run: cmake -S cpp -B build -DCMAKE_BUILD_TYPE=Release
+        shell: bash
+        run: >
+          cmake -S cpp -B build -DCMAKE_BUILD_TYPE=Release
+          -DITGM_WARNINGS_AS_ERRORS=${{ matrix.os == 'windows-latest' && 'OFF' || 'ON' }}
       - name: Build
-        run: cmake --build build --config Release
+        run: cmake --build build --config Release --parallel
       - name: Test
         run: ctest --test-dir build --build-config Release --output-on-failure
 

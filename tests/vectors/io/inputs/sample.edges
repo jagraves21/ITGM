@@ -1,0 +1,7 @@
+# a SNAP-style edge list
+% with two kinds of comment
+alice bob
+bob carol
+carol alice
+carol dave
+dave dave

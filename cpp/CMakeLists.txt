@@ -1,23 +1,50 @@
-# Standalone build of the itgm C++ library (and, from phase 6, its command-line
-# tools). The Python extension is built separately by setup.py from the same
-# sources; this CMake project is for C++ users and for the C++ test suite.
+# Standalone build of the itgm C++ library and its command-line tools. The Python
+# extension is built separately by setup.py from the library sources (not the
+# tools); this CMake project is for C++ users and for the C++ test suite.
 #
 #   cmake -S cpp -B build
 #   cmake --build build
 #   ctest --test-dir build --output-on-failure
+#   cmake --install build --prefix ~/.local
 cmake_minimum_required(VERSION 3.20)
 
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../VERSION" ITGM_VERSION)
 string(STRIP "${ITGM_VERSION}" ITGM_VERSION)
+
+# std::filesystem needs macOS 10.15 or later (the Python extension targets it too).
+if(NOT CMAKE_OSX_DEPLOYMENT_TARGET)
+	set(CMAKE_OSX_DEPLOYMENT_TARGET 10.15 CACHE STRING "Minimum macOS version")
+endif()
 
 project(itgm VERSION ${ITGM_VERSION} LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+	set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
 
 option(ITGM_BUILD_TESTS "Build the itgm C++ test suite" ${PROJECT_IS_TOP_LEVEL})
+option(ITGM_BUILD_TOOLS "Build the itgm command-line tools" ON)
+option(ITGM_BUILD_BENCHMARKS "Build the itgm benchmark runner" ${PROJECT_IS_TOP_LEVEL})
+option(ITGM_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 
+function(itgm_warnings target)
+	if(MSVC)
+		target_compile_options(${target} PRIVATE /W4 /permissive-)
+		if(ITGM_WARNINGS_AS_ERRORS)
+			target_compile_options(${target} PRIVATE /WX)
+		endif()
+	else()
+		target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+		if(ITGM_WARNINGS_AS_ERRORS)
+			target_compile_options(${target} PRIVATE -Werror)
+		endif()
+	endif()
+endfunction()
+
+# -- the library ------------------------------------------------------------------
 file(GLOB_RECURSE ITGM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 add_library(itgm ${ITGM_SOURCES})
 add_library(itgm::itgm ALIAS itgm)
@@ -26,13 +53,74 @@ target_include_directories(itgm PUBLIC
 	$<INSTALL_INTERFACE:include>
 )
 target_compile_definitions(itgm PUBLIC ITGM_VERSION_RAW=${ITGM_VERSION})
-if(MSVC)
-	target_compile_options(itgm PRIVATE /W4)
-else()
-	target_compile_options(itgm PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_features(itgm PUBLIC cxx_std_17)
+itgm_warnings(itgm)
+
+include(GNUInstallDirs)
+install(TARGETS itgm EXPORT itgmTargets
+	ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+	LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+)
+install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(EXPORT itgmTargets NAMESPACE itgm:: FILE itgmConfig.cmake
+	DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/itgm
+)
+
+# -- the command-line tools ---------------------------------------------------------
+# "itgm" and one "itgm-<command>" per command, as the Python package installs.
+set(ITGM_COMMANDS convert info encode length decode)
+if(ITGM_BUILD_TOOLS OR ITGM_BUILD_TESTS)
+	file(GLOB ITGM_CLI_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/cli/*.cpp")
+	add_library(itgm_cli STATIC ${ITGM_CLI_SOURCES})
+	add_library(itgm::cli ALIAS itgm_cli)
+	target_include_directories(itgm_cli PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/tools")
+	target_link_libraries(itgm_cli PUBLIC itgm::itgm)
+	itgm_warnings(itgm_cli)
+endif()
+if(ITGM_BUILD_TOOLS)
+	add_executable(itgm_tool tools/main.cpp)
+	set_target_properties(itgm_tool PROPERTIES OUTPUT_NAME itgm)
+	target_link_libraries(itgm_tool PRIVATE itgm::cli)
+	itgm_warnings(itgm_tool)
+	set(ITGM_TOOL_TARGETS itgm_tool)
+	foreach(command IN LISTS ITGM_COMMANDS)
+		add_executable(itgm-${command} tools/main.cpp)
+		target_compile_definitions(itgm-${command} PRIVATE ITGM_COMMAND="${command}")
+		target_link_libraries(itgm-${command} PRIVATE itgm::cli)
+		itgm_warnings(itgm-${command})
+		list(APPEND ITGM_TOOL_TARGETS itgm-${command})
+	endforeach()
+	install(TARGETS ${ITGM_TOOL_TARGETS} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
+# -- benchmarks -----------------------------------------------------------------------
+if(ITGM_BUILD_BENCHMARKS)
+	add_subdirectory(benchmarks)
+endif()
+
+# -- tests ----------------------------------------------------------------------------
 if(ITGM_BUILD_TESTS)
 	enable_testing()
 	add_subdirectory(tests)
+	# Smoke tests of the executables themselves, run from the repository root.
+	get_filename_component(ITGM_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+	if(ITGM_BUILD_TOOLS)
+		add_test(NAME tools__itgm_info
+			COMMAND itgm_tool info docs/examples/graph/graph.itgm
+			WORKING_DIRECTORY "${ITGM_ROOT}")
+		set_tests_properties(tools__itgm_info PROPERTIES
+			PASS_REGULAR_EXPRESSION "edges      5 undirected, 0 directed")
+		add_test(NAME tools__itgm_encode
+			COMMAND itgm-encode docs/examples/graph/graph.itgm
+			WORKING_DIRECTORY "${ITGM_ROOT}")
+		set_tests_properties(tools__itgm_encode PROPERTIES
+			PASS_REGULAR_EXPRESSION "^0111001110011100100001000010110110111101")
+	endif()
+	if(ITGM_BUILD_BENCHMARKS)
+		add_test(NAME benchmarks__smoke
+			COMMAND itgm_bench_codes tests/itgm/cli/examples --repeat 1
+			WORKING_DIRECTORY "${ITGM_ROOT}")
+		set_tests_properties(benchmarks__smoke PROPERTIES
+			PASS_REGULAR_EXPRESSION "cpp,decode,")
+	endif()
 endif()

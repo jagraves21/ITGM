@@ -163,7 +163,7 @@ def format_subdue(data: Graph | Dataset, unlabeled: str = "0") -> str:
 			lines.append(f"v {v + 1} {name(Part.VERTEX, s)}")
 		for e in g.edges:
 			if isinstance(e, UndirectedEdge):
-				a, b = (*e.vertices, *e.vertices)[:2]
+				a, b = min(e.vertices), max(e.vertices)
 				lines.append(f"u {a + 1} {b + 1} {name(e.part, e.labels)}")
 			else:
 				(a,), (b,) = e.tail, e.head

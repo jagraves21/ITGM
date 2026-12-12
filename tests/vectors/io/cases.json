@@ -1,0 +1,3091 @@
+{
+	"description": "Files in each format, the dataset each holds, and what each writer writes for that dataset (or the error it raises).",
+	"reads": [
+		{
+			"reader": "itgm",
+			"path": "docs/examples/directed-graph/directed-graph.itgm",
+			"options": {},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 6,
+						"vertex_labels": [
+							[],
+							[],
+							[],
+							[],
+							[],
+							[]
+						],
+						"edges": [
+							{
+								"tail": [
+									1
+								],
+								"head": [
+									0
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									1
+								],
+								"head": [
+									2
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									2
+								],
+								"head": [
+									3
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									3
+								],
+								"head": [
+									1
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									4
+								],
+								"head": [
+									5
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									5
+								],
+								"head": [
+									4
+								],
+								"labels": []
+							}
+						],
+						"alphabets": [
+							0,
+							0,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": null,
+					"undirected": null,
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 0 0 0\ngraph 6\nd 1 -> 0\nd 1 -> 2\nd 2 -> 3\nd 3 -> 1\nd 4 -> 5\nd 5 -> 4\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n"
+				},
+				"subdue": {
+					"text": "v 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nd 2 1 0\nd 2 3 0\nd 3 4 0\nd 4 2 0\nd 5 6 0\nd 6 5 0\n"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan graphs are undirected"
+				},
+				"edgelist": {
+					"text": "1 0\n1 2\n2 3\n3 1\n4 5\n5 4\n"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "docs/examples/graph/graph.itgm",
+			"options": {},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 6,
+						"vertex_labels": [
+							[],
+							[],
+							[],
+							[],
+							[],
+							[]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									1,
+									3
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									4,
+									5
+								],
+								"labels": []
+							}
+						],
+						"alphabets": [
+							0,
+							0,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": null,
+					"undirected": null,
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 0 0 0\ngraph 6\nu 0 1\nu 1 2\nu 1 3\nu 2 3\nu 4 5\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n"
+				},
+				"subdue": {
+					"text": "v 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nu 1 2 0\nu 2 3 0\nu 2 4 0\nu 3 4 0\nu 5 6 0\n"
+				},
+				"gspan": {
+					"text": "t # 0\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\ne 0 1 0\ne 1 2 0\ne 1 3 0\ne 2 3 0\ne 4 5 0\n"
+				},
+				"edgelist": {
+					"text": "0 1\n1 2\n1 3\n2 3\n4 5\n"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "docs/examples/graph-labeling/graph-labeling.itgm",
+			"options": {
+				"labels": "docs/examples/graph-labeling/graph-labeling.labels"
+			},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 10,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								2
+							],
+							[
+								1
+							],
+							[
+								0
+							],
+							[
+								2
+							],
+							[
+								2
+							],
+							[
+								0
+							],
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								1
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									4
+								]
+							},
+							{
+								"vertices": [
+									0,
+									4
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									0,
+									5
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									6
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									2,
+									7
+								],
+								"labels": [
+									4
+								]
+							},
+							{
+								"vertices": [
+									3,
+									4
+								],
+								"labels": [
+									4
+								]
+							},
+							{
+								"vertices": [
+									3,
+									8
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									4,
+									9
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									5,
+									7
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									5,
+									8
+								],
+								"labels": [
+									4
+								]
+							},
+							{
+								"vertices": [
+									6,
+									8
+								],
+								"labels": [
+									3
+								]
+							},
+							{
+								"vertices": [
+									6,
+									9
+								],
+								"labels": [
+									4
+								]
+							},
+							{
+								"vertices": [
+									7,
+									9
+								],
+								"labels": [
+									3
+								]
+							}
+						],
+						"alphabets": [
+							3,
+							5,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"α",
+						"β",
+						"γ"
+					],
+					"undirected": [
+						"ζ",
+						"ξ",
+						"ρ",
+						"τ",
+						"ω"
+					],
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 3 5 0\ngraph 10\nv 0 0\nv 1 2\nv 2 1\nv 3 0\nv 4 2\nv 5 2\nv 6 0\nv 7 0\nv 8 1\nv 9 1\nu 0 1 : 4\nu 0 4 : 0\nu 0 5 : 1\nu 1 2 : 0\nu 1 6 : 1\nu 2 3 : 1\nu 2 7 : 4\nu 3 4 : 4\nu 3 8 : 0\nu 4 9 : 1\nu 5 7 : 0\nu 5 8 : 4\nu 6 8 : 3\nu 6 9 : 4\nu 7 9 : 3\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 α\n1 β\n2 γ\n[undirected]\n0 ζ\n1 ξ\n2 ρ\n3 τ\n4 ω\n"
+				},
+				"subdue": {
+					"text": "v 1 α\nv 2 γ\nv 3 β\nv 4 α\nv 5 γ\nv 6 γ\nv 7 α\nv 8 α\nv 9 β\nv 10 β\nu 1 2 ω\nu 1 5 ζ\nu 1 6 ξ\nu 2 3 ζ\nu 2 7 ξ\nu 3 4 ξ\nu 3 8 ω\nu 4 5 ω\nu 4 9 ζ\nu 5 10 ξ\nu 6 8 ζ\nu 6 9 ω\nu 7 9 τ\nu 7 10 ω\nu 8 10 τ\n"
+				},
+				"gspan": {
+					"text": "t # 0\nv 0 α\nv 1 γ\nv 2 β\nv 3 α\nv 4 γ\nv 5 γ\nv 6 α\nv 7 α\nv 8 β\nv 9 β\ne 0 1 ω\ne 0 4 ζ\ne 0 5 ξ\ne 1 2 ζ\ne 1 6 ξ\ne 2 3 ξ\ne 2 7 ω\ne 3 4 ω\ne 3 8 ζ\ne 4 9 ξ\ne 5 7 ζ\ne 5 8 ω\ne 6 8 τ\ne 6 9 ω\ne 7 9 τ\n"
+				},
+				"edgelist": {
+					"error": "an edge list has no vertex labels"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "docs/examples/hypergraph-encoding/hypergraph-encoding.itgm",
+			"options": {},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 6,
+						"vertex_labels": [
+							[],
+							[],
+							[],
+							[],
+							[],
+							[]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									2
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									0,
+									2,
+									4
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									1
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									2,
+									3,
+									5
+								],
+								"labels": []
+							}
+						],
+						"alphabets": [
+							0,
+							0,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": null,
+					"undirected": null,
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 0 0 0\ngraph 6\nu 0 2\nu 0 2 4\nu 1\nu 2 3 5\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n"
+				},
+				"subdue": {
+					"error": "graph 0: SUBDUE has no hyperedges"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan has no hyperedges"
+				},
+				"edgelist": {
+					"error": "an edge list has no hyperedges"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "docs/examples/mixed-graph/mixed-graph.itgm",
+			"options": {},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 6,
+						"vertex_labels": [
+							[],
+							[],
+							[],
+							[],
+							[],
+							[]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									1
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									1
+								],
+								"head": [
+									0
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									2
+								],
+								"head": [
+									1
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									3
+								],
+								"head": [
+									1
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									4
+								],
+								"head": [
+									5
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									5
+								],
+								"head": [
+									4
+								],
+								"labels": []
+							}
+						],
+						"alphabets": [
+							0,
+							0,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": null,
+					"undirected": null,
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 0 0 0\ngraph 6\nu 0 1\nu 1 2\nu 2 3\nd 0 -> 1\nd 1 -> 0\nd 2 -> 1\nd 3 -> 1\nd 4 -> 5\nd 5 -> 4\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n"
+				},
+				"subdue": {
+					"text": "v 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nu 1 2 0\nu 2 3 0\nu 3 4 0\nd 1 2 0\nd 2 1 0\nd 3 2 0\nd 4 2 0\nd 5 6 0\nd 6 5 0\n"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan graphs are undirected"
+				},
+				"edgelist": {
+					"error": "an edge list cannot mix directed and undirected edges"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "docs/examples/multigraph/multigraph.itgm",
+			"options": {},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 4,
+						"vertex_labels": [
+							[],
+							[],
+							[],
+							[]
+						],
+						"edges": [
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									1
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									1
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									1
+								],
+								"head": [
+									2
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									1
+								],
+								"head": [
+									3
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									2
+								],
+								"head": [
+									0
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									3
+								],
+								"head": [
+									1
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									3
+								],
+								"head": [
+									2
+								],
+								"labels": []
+							}
+						],
+						"alphabets": [
+							0,
+							0,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": null,
+					"undirected": null,
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 0 0 0\ngraph 4\nd 0 -> 1\nd 0 -> 1\nd 1 -> 2\nd 1 -> 3\nd 2 -> 0\nd 3 -> 1\nd 3 -> 2\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n"
+				},
+				"subdue": {
+					"text": "v 1 0\nv 2 0\nv 3 0\nv 4 0\nd 1 2 0\nd 1 2 0\nd 2 3 0\nd 2 4 0\nd 3 1 0\nd 4 2 0\nd 4 3 0\n"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan graphs are undirected"
+				},
+				"edgelist": {
+					"text": "0 1\n0 1\n1 2\n1 3\n2 0\n3 1\n3 2\n"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "docs/examples/multigraph-labeling/multigraph-labeling.itgm",
+			"options": {
+				"labels": "docs/examples/multigraph-labeling/multigraph-labeling.labels"
+			},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 4,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								2
+							],
+							[
+								0
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									2
+								]
+							},
+							{
+								"vertices": [
+									0,
+									2
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									4
+								]
+							},
+							{
+								"vertices": [
+									1,
+									3
+								],
+								"labels": [
+									3
+								]
+							},
+							{
+								"vertices": [
+									1,
+									3
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": [
+									0
+								]
+							}
+						],
+						"alphabets": [
+							3,
+							5,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"α",
+						"β",
+						"γ"
+					],
+					"undirected": [
+						"ζ",
+						"ξ",
+						"ρ",
+						"τ",
+						"ω"
+					],
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 3 5 0\ngraph 4\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nu 0 1 : 0\nu 0 1 : 2\nu 0 2 : 1\nu 1 2 : 4\nu 1 3 : 3\nu 1 3 : 1\nu 2 3 : 0\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 α\n1 β\n2 γ\n[undirected]\n0 ζ\n1 ξ\n2 ρ\n3 τ\n4 ω\n"
+				},
+				"subdue": {
+					"text": "v 1 α\nv 2 β\nv 3 γ\nv 4 α\nu 1 2 ζ\nu 1 2 ρ\nu 1 3 ξ\nu 2 3 ω\nu 2 4 τ\nu 2 4 ξ\nu 3 4 ζ\n"
+				},
+				"gspan": {
+					"text": "t # 0\nv 0 α\nv 1 β\nv 2 γ\nv 3 α\ne 0 1 ζ\ne 0 1 ρ\ne 0 2 ξ\ne 1 2 ω\ne 1 3 τ\ne 1 3 ξ\ne 2 3 ζ\n"
+				},
+				"edgelist": {
+					"error": "an edge list has no vertex labels"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "docs/examples/toy-multi-labeled-graph-pattern/toy-multi-labeled-graph-pattern.itgm",
+			"options": {
+				"labels": "docs/examples/toy-multi-labeled-graph-pattern/toy-multi-labeled-graph-pattern.labels"
+			},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 8,
+						"vertex_labels": [
+							[
+								0,
+								8,
+								10,
+								13
+							],
+							[
+								1,
+								8,
+								11,
+								14
+							],
+							[
+								2,
+								9,
+								11,
+								12
+							],
+							[
+								3,
+								8,
+								10,
+								13
+							],
+							[
+								4,
+								9,
+								11,
+								14
+							],
+							[
+								5,
+								9,
+								10,
+								12
+							],
+							[
+								6,
+								8,
+								10,
+								14
+							],
+							[
+								7,
+								8,
+								10,
+								13
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									0,
+									2
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									3
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									4
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									2,
+									4
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									3,
+									4
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									4,
+									5
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									4,
+									6
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									5,
+									6
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									5,
+									7
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									6,
+									7
+								],
+								"labels": [
+									0
+								]
+							}
+						],
+						"alphabets": [
+							15,
+							1,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"Name: Paul",
+						"Name: James",
+						"Name: Mary",
+						"Name: David",
+						"Name: Lisa",
+						"Name: Amy",
+						"Name: Brian",
+						"Name: John",
+						"Gender: Male",
+						"Gender: Female",
+						"Age: 20s",
+						"Age: 30s",
+						"Income: Low",
+						"Income: Medium",
+						"Income: High"
+					],
+					"undirected": [
+						"Friend"
+					],
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 15 1 0\ngraph 8\nv 0 0 8 10 13\nv 1 1 8 11 14\nv 2 2 9 11 12\nv 3 3 8 10 13\nv 4 4 9 11 14\nv 5 5 9 10 12\nv 6 6 8 10 14\nv 7 7 8 10 13\nu 0 1 : 0\nu 0 2 : 0\nu 1 3 : 0\nu 1 4 : 0\nu 2 3 : 0\nu 2 4 : 0\nu 3 4 : 0\nu 4 5 : 0\nu 4 6 : 0\nu 5 6 : 0\nu 5 7 : 0\nu 6 7 : 0\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 Name: Paul\n1 Name: James\n2 Name: Mary\n3 Name: David\n4 Name: Lisa\n5 Name: Amy\n6 Name: Brian\n7 Name: John\n8 Gender: Male\n9 Gender: Female\n10 Age: 20s\n11 Age: 30s\n12 Income: Low\n13 Income: Medium\n14 Income: High\n[undirected]\n0 Friend\n"
+				},
+				"subdue": {
+					"error": "graph 0: SUBDUE has one label per element, but vertex labels are multi"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan has one label per element"
+				},
+				"edgelist": {
+					"error": "an edge list has no vertex labels"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "tests/itgm/cli/examples/directed.itgm",
+			"options": {},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 4,
+						"vertex_labels": [
+							[],
+							[],
+							[],
+							[]
+						],
+						"edges": [
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									3
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									2
+								],
+								"head": [
+									0
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									3
+								],
+								"head": [
+									1
+								],
+								"labels": []
+							}
+						],
+						"alphabets": [
+							0,
+							0,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": null,
+					"undirected": null,
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 0 0 0\ngraph 4\nd 0 -> 3\nd 2 -> 0\nd 3 -> 1\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n"
+				},
+				"subdue": {
+					"text": "v 1 0\nv 2 0\nv 3 0\nv 4 0\nd 1 4 0\nd 3 1 0\nd 4 2 0\n"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan graphs are undirected"
+				},
+				"edgelist": {
+					"text": "0 3\n2 0\n3 1\n"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "tests/itgm/cli/examples/hypergraph.itgm",
+			"options": {},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 6,
+						"vertex_labels": [
+							[],
+							[],
+							[],
+							[],
+							[],
+							[]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									2
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									0,
+									2,
+									4
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									1
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									2,
+									3,
+									5
+								],
+								"labels": []
+							}
+						],
+						"alphabets": [
+							0,
+							0,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": null,
+					"undirected": null,
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 0 0 0\ngraph 6\nu 0 2\nu 0 2 4\nu 1\nu 2 3 5\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n"
+				},
+				"subdue": {
+					"error": "graph 0: SUBDUE has no hyperedges"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan has no hyperedges"
+				},
+				"edgelist": {
+					"error": "an edge list has no hyperedges"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "tests/itgm/cli/examples/labeled-mixed.itgm",
+			"options": {
+				"labels": "tests/itgm/cli/examples/labeled-mixed.labels"
+			},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 4,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								0
+							],
+							[
+								1
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									3
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									2
+								],
+								"head": [
+									0
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									3
+								],
+								"head": [
+									1
+								],
+								"labels": [
+									0
+								]
+							}
+						],
+						"alphabets": [
+							2,
+							2,
+							1
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"A",
+						"B"
+					],
+					"undirected": [
+						"x",
+						"y"
+					],
+					"directed": [
+						"z"
+					]
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 2 2 1\ngraph 4\nv 0 0\nv 1 1\nv 2 0\nv 3 1\nu 0 1 : 0\nu 1 2 : 1\nu 2 3 : 0\nd 0 -> 3 : 0\nd 2 -> 0 : 0\nd 3 -> 1 : 0\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 A\n1 B\n[undirected]\n0 x\n1 y\n[directed]\n0 z\n"
+				},
+				"subdue": {
+					"text": "v 1 A\nv 2 B\nv 3 A\nv 4 B\nu 1 2 x\nu 2 3 y\nu 3 4 x\nd 1 4 z\nd 3 1 z\nd 4 2 z\n"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan graphs are undirected"
+				},
+				"edgelist": {
+					"error": "an edge list cannot mix directed and undirected edges"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "tests/itgm/cli/examples/labeled-path.itgm",
+			"options": {
+				"labels": "tests/itgm/cli/examples/labeled-path.labels"
+			},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 4,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								0
+							],
+							[
+								1
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": [
+									0
+								]
+							}
+						],
+						"alphabets": [
+							2,
+							2,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"A",
+						"B"
+					],
+					"undirected": [
+						"x",
+						"y"
+					],
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 2 2 0\ngraph 4\nv 0 0\nv 1 1\nv 2 0\nv 3 1\nu 0 1 : 0\nu 1 2 : 1\nu 2 3 : 0\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 A\n1 B\n[undirected]\n0 x\n1 y\n"
+				},
+				"subdue": {
+					"text": "v 1 A\nv 2 B\nv 3 A\nv 4 B\nu 1 2 x\nu 2 3 y\nu 3 4 x\n"
+				},
+				"gspan": {
+					"text": "t # 0\nv 0 A\nv 1 B\nv 2 A\nv 3 B\ne 0 1 x\ne 1 2 y\ne 2 3 x\n"
+				},
+				"edgelist": {
+					"error": "an edge list has no vertex labels"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "tests/itgm/cli/examples/mixed.itgm",
+			"options": {},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 4,
+						"vertex_labels": [
+							[],
+							[],
+							[],
+							[]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									3
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									2
+								],
+								"head": [
+									0
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									3
+								],
+								"head": [
+									1
+								],
+								"labels": []
+							}
+						],
+						"alphabets": [
+							0,
+							0,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": null,
+					"undirected": null,
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 0 0 0\ngraph 4\nu 0 1\nu 1 2\nu 2 3\nd 0 -> 3\nd 2 -> 0\nd 3 -> 1\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n"
+				},
+				"subdue": {
+					"text": "v 1 0\nv 2 0\nv 3 0\nv 4 0\nu 1 2 0\nu 2 3 0\nu 3 4 0\nd 1 4 0\nd 3 1 0\nd 4 2 0\n"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan graphs are undirected"
+				},
+				"edgelist": {
+					"error": "an edge list cannot mix directed and undirected edges"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "tests/itgm/cli/examples/multi-labeled-path.itgm",
+			"options": {
+				"labels": "tests/itgm/cli/examples/multi-labeled-path.labels"
+			},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 4,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								0,
+								1
+							],
+							[
+								1
+							],
+							[
+								0
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": []
+							}
+						],
+						"alphabets": [
+							2,
+							0,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"A",
+						"B"
+					],
+					"undirected": null,
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 2 0 0\ngraph 4\nv 0 0\nv 1 0 1\nv 2 1\nv 3 0\nu 0 1\nu 1 2\nu 2 3\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 A\n1 B\n"
+				},
+				"subdue": {
+					"error": "graph 0: SUBDUE has one label per element, but vertex labels are multi"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan has one label per element"
+				},
+				"edgelist": {
+					"error": "an edge list has no vertex labels"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "tests/itgm/cli/examples/multigraph.itgm",
+			"options": {},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 4,
+						"vertex_labels": [
+							[],
+							[],
+							[],
+							[]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": []
+							}
+						],
+						"alphabets": [
+							0,
+							0,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": null,
+					"undirected": null,
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 0 0 0\ngraph 4\nu 0 1\nu 0 1\nu 1 2\nu 2 3\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n"
+				},
+				"subdue": {
+					"text": "v 1 0\nv 2 0\nv 3 0\nv 4 0\nu 1 2 0\nu 1 2 0\nu 2 3 0\nu 3 4 0\n"
+				},
+				"gspan": {
+					"text": "t # 0\nv 0 0\nv 1 0\nv 2 0\nv 3 0\ne 0 1 0\ne 0 1 0\ne 1 2 0\ne 2 3 0\n"
+				},
+				"edgelist": {
+					"text": "0 1\n0 1\n1 2\n2 3\n"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "tests/itgm/cli/examples/path.itgm",
+			"options": {},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 4,
+						"vertex_labels": [
+							[],
+							[],
+							[],
+							[]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": []
+							}
+						],
+						"alphabets": [
+							0,
+							0,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": null,
+					"undirected": null,
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 0 0 0\ngraph 4\nu 0 1\nu 1 2\nu 2 3\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n"
+				},
+				"subdue": {
+					"text": "v 1 0\nv 2 0\nv 3 0\nv 4 0\nu 1 2 0\nu 2 3 0\nu 3 4 0\n"
+				},
+				"gspan": {
+					"text": "t # 0\nv 0 0\nv 1 0\nv 2 0\nv 3 0\ne 0 1 0\ne 1 2 0\ne 2 3 0\n"
+				},
+				"edgelist": {
+					"text": "0 1\n1 2\n2 3\n"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "tests/vectors/io/inputs/dataset.itgm",
+			"options": {
+				"labels": "tests/vectors/io/inputs/dataset.labels"
+			},
+			"dataset": {
+				"single": false,
+				"graphs": [
+					{
+						"num_vertices": 3,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								0,
+								1
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"tail": [
+									2
+								],
+								"head": [
+									0
+								],
+								"labels": [
+									0
+								]
+							}
+						],
+						"alphabets": [
+							2,
+							2,
+							1
+						]
+					},
+					{
+						"num_vertices": 1,
+						"vertex_labels": [
+							[
+								1
+							]
+						],
+						"edges": [],
+						"alphabets": [
+							2,
+							2,
+							1
+						]
+					},
+					{
+						"num_vertices": 4,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								1
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1,
+									2
+								],
+								"labels": [
+									0,
+									1
+								]
+							},
+							{
+								"tail": [
+									0,
+									1
+								],
+								"head": [
+									1,
+									3
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									3
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									0,
+									1,
+									2
+								],
+								"labels": [
+									0,
+									1
+								]
+							}
+						],
+						"alphabets": [
+							2,
+							2,
+							1
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"C",
+						"N"
+					],
+					"undirected": [
+						"single",
+						"double"
+					],
+					"directed": [
+						"arrow"
+					]
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm dataset 1\nalphabets 2 2 1\ngraph 3\nv 0 0\nv 1 1\nv 2 0 1\nu 0 1 : 0\nu 1 2 : 1\nd 2 -> 0 : 0\ngraph 1\nv 0 1\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 1\nu 0 1 2 : 0 1\nd 0 1 -> 1 3 : 0\nu 3 : 1\nu 0 1 2 : 0 1\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 C\n1 N\n[undirected]\n0 single\n1 double\n[directed]\n0 arrow\n"
+				},
+				"subdue": {
+					"error": "graph 0: SUBDUE has one label per element, but vertex labels are multi"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan graphs are undirected"
+				},
+				"edgelist": {
+					"error": "an edge list holds one graph, got 3"
+				}
+			}
+		},
+		{
+			"reader": "subdue",
+			"path": "tests/vectors/io/inputs/sample.g",
+			"options": {},
+			"dataset": {
+				"single": false,
+				"graphs": [
+					{
+						"num_vertices": 3,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								2
+							]
+						],
+						"edges": [
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									2
+								],
+								"labels": [
+									1
+								]
+							}
+						],
+						"alphabets": [
+							4,
+							2,
+							2
+						]
+					},
+					{
+						"num_vertices": 2,
+						"vertex_labels": [
+							[
+								3
+							],
+							[
+								0
+							]
+						],
+						"edges": [
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									1
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"tail": [
+									1
+								],
+								"head": [
+									1
+								],
+								"labels": [
+									1
+								]
+							}
+						],
+						"alphabets": [
+							4,
+							2,
+							2
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"C",
+						"two words",
+						"single quoted",
+						"H"
+					],
+					"undirected": [
+						"say \"hi\"",
+						"loop"
+					],
+					"directed": [
+						"bond",
+						"self"
+					]
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm dataset 1\nalphabets 4 2 2\ngraph 3\nv 0 0\nv 1 1\nv 2 2\nd 0 -> 1 : 0\nu 1 2 : 0\nu 2 : 1\ngraph 2\nv 0 3\nv 1 0\nd 0 -> 1 : 1\nd 1 -> 1 : 1\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 C\n1 two words\n2 single quoted\n3 H\n[undirected]\n0 say \"hi\"\n1 loop\n[directed]\n0 bond\n1 self\n"
+				},
+				"subdue": {
+					"text": "XP\nv 1 C\nv 2 \"two words\"\nv 3 \"single quoted\"\nd 1 2 bond\nu 2 3 \"say \\\"hi\\\"\"\nu 3 3 loop\nXP\nv 1 H\nv 2 C\nd 1 2 self\nd 2 2 self\n"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan graphs are undirected"
+				},
+				"edgelist": {
+					"error": "an edge list holds one graph, got 2"
+				}
+			}
+		},
+		{
+			"reader": "subdue",
+			"path": "tests/vectors/io/inputs/sample.g",
+			"options": {
+				"negative": true
+			},
+			"dataset": {
+				"single": false,
+				"graphs": [
+					{
+						"num_vertices": 1,
+						"vertex_labels": [
+							[
+								3
+							]
+						],
+						"edges": [],
+						"alphabets": [
+							4,
+							2,
+							2
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"C",
+						"two words",
+						"single quoted",
+						"H"
+					],
+					"undirected": [
+						"say \"hi\"",
+						"loop"
+					],
+					"directed": [
+						"bond",
+						"self"
+					]
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm dataset 1\nalphabets 4 2 2\ngraph 1\nv 0 3\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 C\n1 two words\n2 single quoted\n3 H\n[undirected]\n0 say \"hi\"\n1 loop\n[directed]\n0 bond\n1 self\n"
+				},
+				"subdue": {
+					"text": "XP\nv 1 H\n"
+				},
+				"gspan": {
+					"text": "t # 0\nv 0 H\n"
+				},
+				"edgelist": {
+					"error": "an edge list has no vertex labels"
+				}
+			}
+		},
+		{
+			"reader": "subdue",
+			"path": "tests/vectors/io/inputs/sample.g",
+			"options": {
+				"e_directed": false
+			},
+			"dataset": {
+				"single": false,
+				"graphs": [
+					{
+						"num_vertices": 3,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								2
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									2
+								],
+								"labels": [
+									2
+								]
+							}
+						],
+						"alphabets": [
+							4,
+							3,
+							1
+						]
+					},
+					{
+						"num_vertices": 2,
+						"vertex_labels": [
+							[
+								3
+							],
+							[
+								0
+							]
+						],
+						"edges": [
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									1
+								],
+								"head": [
+									1
+								],
+								"labels": [
+									0
+								]
+							}
+						],
+						"alphabets": [
+							4,
+							3,
+							1
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"C",
+						"two words",
+						"single quoted",
+						"H"
+					],
+					"undirected": [
+						"bond",
+						"say \"hi\"",
+						"loop"
+					],
+					"directed": [
+						"self"
+					]
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm dataset 1\nalphabets 4 3 1\ngraph 3\nv 0 0\nv 1 1\nv 2 2\nu 0 1 : 0\nu 1 2 : 1\nu 2 : 2\ngraph 2\nv 0 3\nv 1 0\nd 0 -> 1 : 0\nd 1 -> 1 : 0\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 C\n1 two words\n2 single quoted\n3 H\n[undirected]\n0 bond\n1 say \"hi\"\n2 loop\n[directed]\n0 self\n"
+				},
+				"subdue": {
+					"text": "XP\nv 1 C\nv 2 \"two words\"\nv 3 \"single quoted\"\nu 1 2 bond\nu 2 3 \"say \\\"hi\\\"\"\nu 3 3 loop\nXP\nv 1 H\nv 2 C\nd 1 2 self\nd 2 2 self\n"
+				},
+				"gspan": {
+					"error": "label name 'two words' is empty or contains whitespace; write a dataset without label maps to use the label integers instead"
+				},
+				"edgelist": {
+					"error": "an edge list holds one graph, got 2"
+				}
+			}
+		},
+		{
+			"reader": "subdue",
+			"path": "tests/vectors/io/inputs/single.g",
+			"options": {},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 3,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								0
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									0,
+									2
+								],
+								"labels": [
+									1
+								]
+							}
+						],
+						"alphabets": [
+							2,
+							2,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"a",
+						"b"
+					],
+					"undirected": [
+						"x",
+						"y"
+					],
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 2 2 0\ngraph 3\nv 0 0\nv 1 1\nv 2 0\nu 0 1 : 0\nu 1 2 : 0\nu 0 2 : 1\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 a\n1 b\n[undirected]\n0 x\n1 y\n"
+				},
+				"subdue": {
+					"text": "v 1 a\nv 2 b\nv 3 a\nu 1 2 x\nu 2 3 x\nu 1 3 y\n"
+				},
+				"gspan": {
+					"text": "t # 0\nv 0 a\nv 1 b\nv 2 a\ne 0 1 x\ne 1 2 x\ne 0 2 y\n"
+				},
+				"edgelist": {
+					"error": "an edge list has no vertex labels"
+				}
+			}
+		},
+		{
+			"reader": "gspan",
+			"path": "tests/vectors/io/inputs/sample.gspan",
+			"options": {},
+			"dataset": {
+				"single": false,
+				"graphs": [
+					{
+						"num_vertices": 3,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								0
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									1
+								]
+							}
+						],
+						"alphabets": [
+							2,
+							3,
+							0
+						]
+					},
+					{
+						"num_vertices": 2,
+						"vertex_labels": [
+							[
+								1
+							],
+							[
+								1
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1
+								],
+								"labels": [
+									2
+								]
+							}
+						],
+						"alphabets": [
+							2,
+							3,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"6",
+						"8"
+					],
+					"undirected": [
+						"2",
+						"1",
+						"3"
+					],
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm dataset 1\nalphabets 2 3 0\ngraph 3\nv 0 0\nv 1 1\nv 2 0\nu 0 1 : 0\nu 1 2 : 1\ngraph 2\nv 0 1\nv 1 1\nu 0 1 : 0\nu 1 : 2\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 6\n1 8\n[undirected]\n0 2\n1 1\n2 3\n"
+				},
+				"subdue": {
+					"text": "XP\nv 1 6\nv 2 8\nv 3 6\nu 1 2 2\nu 2 3 1\nXP\nv 1 8\nv 2 8\nu 1 2 2\nu 2 2 3\n"
+				},
+				"gspan": {
+					"text": "t # 0\nv 0 6\nv 1 8\nv 2 6\ne 0 1 2\ne 1 2 1\nt # 1\nv 0 8\nv 1 8\ne 0 1 2\ne 1 1 3\n"
+				},
+				"edgelist": {
+					"error": "an edge list holds one graph, got 2"
+				}
+			}
+		},
+		{
+			"reader": "edgelist",
+			"path": "tests/vectors/io/inputs/sample.edges",
+			"options": {},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 4,
+						"vertex_labels": [
+							[],
+							[],
+							[],
+							[]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									0,
+									2
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": []
+							},
+							{
+								"vertices": [
+									3
+								],
+								"labels": []
+							}
+						],
+						"alphabets": [
+							0,
+							0,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": null,
+					"undirected": null,
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 0 0 0\ngraph 4\nu 0 1\nu 1 2\nu 0 2\nu 2 3\nu 3\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n"
+				},
+				"subdue": {
+					"text": "v 1 0\nv 2 0\nv 3 0\nv 4 0\nu 1 2 0\nu 2 3 0\nu 1 3 0\nu 3 4 0\nu 4 4 0\n"
+				},
+				"gspan": {
+					"text": "t # 0\nv 0 0\nv 1 0\nv 2 0\nv 3 0\ne 0 1 0\ne 1 2 0\ne 0 2 0\ne 2 3 0\ne 3 3 0\n"
+				},
+				"edgelist": {
+					"text": "0 1\n1 2\n0 2\n2 3\n3 3\n"
+				}
+			}
+		},
+		{
+			"reader": "edgelist",
+			"path": "tests/vectors/io/inputs/sample.edges",
+			"options": {
+				"directed": true
+			},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 4,
+						"vertex_labels": [
+							[],
+							[],
+							[],
+							[]
+						],
+						"edges": [
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									1
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									1
+								],
+								"head": [
+									2
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									2
+								],
+								"head": [
+									0
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									2
+								],
+								"head": [
+									3
+								],
+								"labels": []
+							},
+							{
+								"tail": [
+									3
+								],
+								"head": [
+									3
+								],
+								"labels": []
+							}
+						],
+						"alphabets": [
+							0,
+							0,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": null,
+					"undirected": null,
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 0 0 0\ngraph 4\nd 0 -> 1\nd 1 -> 2\nd 2 -> 0\nd 2 -> 3\nd 3 -> 3\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n"
+				},
+				"subdue": {
+					"text": "v 1 0\nv 2 0\nv 3 0\nv 4 0\nd 1 2 0\nd 2 3 0\nd 3 1 0\nd 3 4 0\nd 4 4 0\n"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan graphs are undirected"
+				},
+				"edgelist": {
+					"text": "0 1\n1 2\n2 0\n2 3\n3 3\n"
+				}
+			}
+		},
+		{
+			"reader": "edgelist",
+			"path": "tests/vectors/io/inputs/labeled.csv",
+			"options": {},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 3,
+						"vertex_labels": [
+							[],
+							[],
+							[]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									0,
+									2
+								],
+								"labels": [
+									0
+								]
+							}
+						],
+						"alphabets": [
+							0,
+							2,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": null,
+					"undirected": [
+						"red",
+						"blue"
+					],
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 0 2 0\ngraph 3\nu 0 1 : 0\nu 1 2 : 1\nu 0 2 : 0\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[undirected]\n0 red\n1 blue\n"
+				},
+				"subdue": {
+					"text": "v 1 0\nv 2 0\nv 3 0\nu 1 2 red\nu 2 3 blue\nu 1 3 red\n"
+				},
+				"gspan": {
+					"text": "t # 0\nv 0 0\nv 1 0\nv 2 0\ne 0 1 red\ne 1 2 blue\ne 0 2 red\n"
+				},
+				"edgelist": {
+					"text": "0 1 red\n1 2 blue\n0 2 red\n"
+				}
+			}
+		},
+		{
+			"reader": "tu",
+			"path": "tests/vectors/io/inputs/TOY",
+			"options": {},
+			"dataset": {
+				"single": false,
+				"graphs": [
+					{
+						"num_vertices": 3,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								0
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									1
+								]
+							}
+						],
+						"alphabets": [
+							2,
+							3,
+							0
+						]
+					},
+					{
+						"num_vertices": 2,
+						"vertex_labels": [
+							[
+								1
+							],
+							[
+								1
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1
+								],
+								"labels": [
+									2
+								]
+							}
+						],
+						"alphabets": [
+							2,
+							3,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"3",
+						"1"
+					],
+					"undirected": [
+						"0",
+						"1",
+						"2"
+					],
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm dataset 1\nalphabets 2 3 0\ngraph 3\nv 0 0\nv 1 1\nv 2 0\nu 0 1 : 0\nu 1 2 : 1\ngraph 2\nv 0 1\nv 1 1\nu 0 1 : 0\nu 1 : 2\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 3\n1 1\n[undirected]\n0 0\n1 1\n2 2\n"
+				},
+				"subdue": {
+					"text": "XP\nv 1 3\nv 2 1\nv 3 3\nu 1 2 0\nu 2 3 1\nXP\nv 1 1\nv 2 1\nu 1 2 0\nu 2 2 2\n"
+				},
+				"gspan": {
+					"text": "t # 0\nv 0 3\nv 1 1\nv 2 3\ne 0 1 0\ne 1 2 1\nt # 1\nv 0 1\nv 1 1\ne 0 1 0\ne 1 1 2\n"
+				},
+				"edgelist": {
+					"error": "an edge list holds one graph, got 2"
+				}
+			}
+		}
+	],
+	"errors": [
+		{
+			"reader": "itgm",
+			"text": "",
+			"error": "<stream>: the file is empty; expected the header 'itgm graph 1'"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 2\n",
+			"error": "<stream>, line 1: unsupported format version '2'"
+		},
+		{
+			"reader": "itgm",
+			"text": "hello\n",
+			"error": "<stream>, line 1: expected the header 'itgm graph 1' or 'itgm dataset 1', got 'hello'"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\nalphabets 1 1\ngraph 1\n",
+			"error": "<stream>, line 2: 'alphabets' takes three sizes: vertex undirected directed"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\ngraph 2\nu 0 2\n",
+			"error": "<stream>, line 3: vertex 2 does not exist; the graph has 2"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\ngraph 2\nu 0 1 : 0 : 1\n",
+			"error": "<stream>, line 3: more than one ':' on a line"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\ngraph 2\nu 0 1 :\n",
+			"error": "<stream>, line 3: ':' must be followed by at least one label"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\ngraph 2\nd 0 1\n",
+			"error": "<stream>, line 3: a directed edge needs exactly one '->'"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\ngraph 2\nd 0 -> \n",
+			"error": "<stream>, line 3: the edge head is empty"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\ngraph 2\nu 0 -> 1\n",
+			"error": "<stream>, line 3: '->' in an undirected edge; use 'd' for directed"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\ngraph 2\nv 1 0\n",
+			"error": "<stream>, line 3: expected vertex 0, got 1"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\ngraph 2\nv 0 0\n",
+			"error": "<stream>, line 2: the graph has 2 vertices but only 1 'v' lines; give every vertex a line or none"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\ngraph 2\nv 0 0\nv 1\n",
+			"error": "<stream>, line 2: graph starting here: vertex labels: some elements are labeled and others are not"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\ngraph 2\ngraph 1\n",
+			"error": "<stream>, line 3: a 'graph' file holds one graph; use 'itgm dataset 1'"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\ngraph 0\n",
+			"error": "<stream>, line 2: a graph needs at least one vertex"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\ngraph x\n",
+			"error": "<stream>, line 2: the number of vertices must be an integer >= 0, got 'x'"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\nu 0 1\n",
+			"error": "<stream>, line 2: 'u' line before the first 'graph' line"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\ngraph 2\nq 0\n",
+			"error": "<stream>, line 3: unknown line type 'q'"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\n",
+			"error": "<stream>: the file has no 'graph' line"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\nalphabets 1 0 0\ngraph 1\nv 0 3\n",
+			"error": "<stream>, line 3: graph starting here: vertex label 3 is outside the alphabet of size 1"
+		},
+		{
+			"reader": "itgm",
+			"text": "itgm graph 1\ngraph 1\nalphabets 1 0 0\n",
+			"error": "<stream>, line 3: 'alphabets' must come once, before the first graph"
+		},
+		{
+			"reader": "labels",
+			"text": "",
+			"error": "<stream>: the file is empty; expected the header 'itgm labels 1'"
+		},
+		{
+			"reader": "labels",
+			"text": "itgm labels 2\n",
+			"error": "<stream>, line 1: expected the header 'itgm labels 1', got 'itgm labels 2'"
+		},
+		{
+			"reader": "labels",
+			"text": "itgm labels 1\n0 C\n",
+			"error": "<stream>, line 2: an entry must follow a section such as [vertex]"
+		},
+		{
+			"reader": "labels",
+			"text": "itgm labels 1\n[vertex]\n1 C\n",
+			"error": "<stream>, line 3: expected label 0, got 1"
+		},
+		{
+			"reader": "labels",
+			"text": "itgm labels 1\n[vertex]\n0\n",
+			"error": "<stream>, line 3: label 0 has no name"
+		},
+		{
+			"reader": "labels",
+			"text": "itgm labels 1\n[edges]\n",
+			"error": "<stream>, line 2: unknown section '[edges]'; expected one of [vertex], [undirected], [directed]"
+		},
+		{
+			"reader": "labels",
+			"text": "itgm labels 1\n[vertex\n",
+			"error": "<stream>, line 2: bad section header '[vertex'"
+		},
+		{
+			"reader": "labels",
+			"text": "itgm labels 1\n[vertex]\n[vertex]\n",
+			"error": "<stream>, line 3: section [vertex] appears twice"
+		},
+		{
+			"reader": "labels",
+			"text": "itgm labels 1\n[vertex]\n0 C\n1 C\n",
+			"error": "<stream>: duplicate label name 'C'"
+		},
+		{
+			"reader": "subdue",
+			"text": "",
+			"error": "<stream>: the file has no graphs"
+		},
+		{
+			"reader": "subdue",
+			"text": "v 1 C\nv 3 C\n",
+			"error": "<stream>, line 2: expected vertex id 2, got 3"
+		},
+		{
+			"reader": "subdue",
+			"text": "v 1 C\nu 1 2 x\n",
+			"error": "<stream>, line 2: vertex 2 has not been defined"
+		},
+		{
+			"reader": "subdue",
+			"text": "v 1 \"open\n",
+			"error": "<stream>, line 1: No closing quotation"
+		},
+		{
+			"reader": "subdue",
+			"text": "v 1 C\\",
+			"error": "<stream>, line 1: No escaped character"
+		},
+		{
+			"reader": "subdue",
+			"text": "XP x\n",
+			"error": "<stream>, line 1: 'XP' takes no arguments"
+		},
+		{
+			"reader": "subdue",
+			"text": "v 1\n",
+			"error": "<stream>, line 1: expected 'v <id> <label>'"
+		},
+		{
+			"reader": "subdue",
+			"text": "w 1 2\n",
+			"error": "<stream>, line 1: unknown line type 'w'"
+		},
+		{
+			"reader": "subdue",
+			"text": "XN\nv 1 C\n",
+			"error": "<stream>: the file has no positive examples"
+		},
+		{
+			"reader": "subdue",
+			"text": "XP\n",
+			"error": "<stream>: <stream>, example starting on line 1: the graph has no vertices"
+		},
+		{
+			"reader": "gspan",
+			"text": "v 0 1\n",
+			"error": "<stream>, line 1: 'v' line before the first 't # <id>' line"
+		},
+		{
+			"reader": "gspan",
+			"text": "t 0\n",
+			"error": "<stream>, line 1: expected 't # <id>'"
+		},
+		{
+			"reader": "gspan",
+			"text": "t # 0\nv 1 a\n",
+			"error": "<stream>, line 2: expected vertex id 0, got 1"
+		},
+		{
+			"reader": "gspan",
+			"text": "t # 0\nv 0 a\ne 0 1 b\n",
+			"error": "<stream>, line 3: vertex 1 has not been defined"
+		},
+		{
+			"reader": "gspan",
+			"text": "t # 0\nt # 1\nv 0 a\n",
+			"error": "<stream>, line 1: the graph has no vertices"
+		},
+		{
+			"reader": "gspan",
+			"text": "t # 0\nv 0 a\nt # -1\nv 0 a\n",
+			"error": "<stream>, line 4: text after the final 't # -1'"
+		},
+		{
+			"reader": "gspan",
+			"text": "t # 0\nx\n",
+			"error": "<stream>, line 2: unknown line type 'x'"
+		},
+		{
+			"reader": "edgelist",
+			"text": "",
+			"error": "<stream>: the file has no edges"
+		},
+		{
+			"reader": "edgelist",
+			"text": "# only comments\n",
+			"error": "<stream>: the file has no edges"
+		},
+		{
+			"reader": "edgelist",
+			"text": "1 2 3 4\n",
+			"error": "<stream>, line 1: expected '<a> <b>' or '<a> <b> <label>'"
+		}
+	]
+}
