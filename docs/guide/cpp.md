@@ -10,7 +10,8 @@ follows [Using ITGM in Python](python.md), which explains the ideas.
 
 ## Building and Installing
 
-The library needs a C++17 compiler (GCC 8+, Clang 7+ or Visual Studio 2019+) and
+The library needs a C++17 compiler (GCC 8+, Clang 7+ or Visual Studio 2019+; on
+macOS, 10.15 or later) and
 CMake 3.20 or later, and nothing else. From the repository's root folder:
 
 ```bash

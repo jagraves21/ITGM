@@ -11,6 +11,11 @@ cmake_minimum_required(VERSION 3.20)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../VERSION" ITGM_VERSION)
 string(STRIP "${ITGM_VERSION}" ITGM_VERSION)
 
+# std::filesystem needs macOS 10.15 or later (the Python extension targets it too).
+if(NOT CMAKE_OSX_DEPLOYMENT_TARGET)
+	set(CMAKE_OSX_DEPLOYMENT_TARGET 10.15 CACHE STRING "Minimum macOS version")
+endif()
+
 project(itgm VERSION ${ITGM_VERSION} LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)

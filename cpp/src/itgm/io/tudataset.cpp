@@ -1,4 +1,4 @@
-#include <fstream>
+#include <filesystem>
 #include <map>
 #include <optional>
 #include <tuple>
@@ -11,6 +11,7 @@ namespace itgm::io {
 
 using detail::Location;
 using detail::parse_int;
+namespace fs = std::filesystem;
 
 namespace {
 
@@ -40,72 +41,19 @@ std::vector<std::string> column(const std::string& path) {
 	return values;
 }
 
-#if defined(_WIN32)
-constexpr char sep = '\\';
-#else
-constexpr char sep = '/';
-#endif
-
-bool is_sep(char c) {
-#if defined(_WIN32)
-	return c == '/' || c == '\\';
-#else
-	return c == '/';
-#endif
-}
-
-// The folder as Python's pathlib prints it: no empty or "." parts, and the
-// platform's separator. (std::filesystem would need macOS 10.15.)
-std::string normalize(const std::string& folder) {
-	std::string root;
-	std::size_t i = 0;
-	if (!folder.empty() && is_sep(folder[0])) {
-		root = std::string(1, sep);
-		while (i < folder.size() && is_sep(folder[i])) {
-			++i;
-		}
-	}
-	std::vector<std::string> parts;
-	while (i < folder.size()) {
-		std::size_t j = i;
-		while (j < folder.size() && !is_sep(folder[j])) {
-			++j;
-		}
-		const std::string part = folder.substr(i, j - i);
-		if (!part.empty() && part != ".") {
-			parts.push_back(part);
-		}
-		i = j + 1;
-	}
-	std::string out = root;
-	for (std::size_t k = 0; k < parts.size(); ++k) {
-		if (k) {
-			out += sep;
-		}
-		out += parts[k];
-	}
-	return out.empty() ? "." : out;
-}
-
-bool file_exists(const std::string& path) {
-	return std::ifstream(path).good();
-}
-
 } // namespace
 
 Dataset read_tudataset(const std::string& folder, const std::string& name_) {
-	const std::string dir = normalize(folder);
+	const fs::path dir(folder);
 	std::string name = name_;
 	if (name.empty()) {
-		const std::size_t last = dir.find_last_of(sep);
-		name = last == std::string::npos ? dir : dir.substr(last + 1);
-		if (name == ".") {
-			name.clear();
+		name = dir.filename().string();
+		if (name.empty()) {
+			name = dir.parent_path().filename().string();
 		}
 	}
 	auto path = [&](const std::string& key) {
-		const std::string file = name + "_" + key + ".txt";
-		return dir == "." ? file : (dir.back() == sep ? dir : dir + sep) + file;
+		return (dir / (name + "_" + key + ".txt")).string();
 	};
 	detail::Assembler asm_;
 
@@ -143,7 +91,7 @@ Dataset read_tudataset(const std::string& folder, const std::string& name_) {
 	for (int n : sizes) {
 		vlabels.emplace_back(static_cast<std::size_t>(n));
 	}
-	if (file_exists(path("node_labels"))) {
+	if (fs::exists(path("node_labels"))) {
 		const auto values = column(path("node_labels"));
 		if (values.size() != num_nodes) {
 			throw Location(path("node_labels"))
@@ -187,7 +135,7 @@ Dataset read_tudataset(const std::string& folder, const std::string& name_) {
 	}
 
 	std::vector<std::optional<std::string>> elabels(pairs.size());
-	if (file_exists(path("edge_labels"))) {
+	if (fs::exists(path("edge_labels"))) {
 		const auto values = column(path("edge_labels"));
 		if (values.size() != pairs.size()) {
 			throw Location(path("edge_labels"))

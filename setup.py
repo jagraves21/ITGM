@@ -11,6 +11,9 @@ Environment variables (read at build time):
 
 * ``ITGM_FORCE_PURE=1``  -- do not try to build the extension at all.
 * ``ITGM_REQUIRE_CPP=1`` -- make a failed extension build an installation error.
+
+On macOS the extension targets macOS 10.15 or later (``std::filesystem`` needs
+it), unless ``MACOSX_DEPLOYMENT_TARGET`` already names a later version.
 """
 
 import os
@@ -32,6 +35,23 @@ REQUIRE_CPP = _env_flag("ITGM_REQUIRE_CPP")
 
 if FORCE_PURE and REQUIRE_CPP:
 	sys.exit("ITGM_FORCE_PURE and ITGM_REQUIRE_CPP cannot both be set.")
+
+MACOS_MIN = (10, 15)
+
+
+def _macos_target() -> None:
+	"""Raise MACOSX_DEPLOYMENT_TARGET to MACOS_MIN; python.org builds use 10.13."""
+	current = os.environ.get("MACOSX_DEPLOYMENT_TARGET", "")
+	try:
+		version = tuple(int(x) for x in current.split("."))
+	except ValueError:
+		version = ()
+	if version < MACOS_MIN:
+		os.environ["MACOSX_DEPLOYMENT_TARGET"] = ".".join(map(str, MACOS_MIN))
+
+
+if sys.platform == "darwin":
+	_macos_target()
 
 
 class OptionalBuildExt(build_ext):

@@ -92,7 +92,7 @@ pip install git+https://github.com/jagraves21/ITGM.git
 ```
 
 During installation pip tries to compile the C++ extension (C++17: GCC 8+, Clang 7+ or
-Visual Studio 2019+). If that fails, ITGM installs anyway and uses its pure-Python
+Visual Studio 2019+; on macOS, 10.15 or later). If that fails, ITGM installs anyway and uses its pure-Python
 backend, which is slower.
 
 ```python
