@@ -3,8 +3,9 @@
 import math
 
 import pytest
-from hypothesis import given
+from hypothesis import given, settings
 
+from itgm import Part
 from itgm.codes import CodeConfig, GraphCode, GraphStats
 from itgm.codes.integers import EliasGamma
 from itgm.compression import (
@@ -13,7 +14,14 @@ from itgm.compression import (
 	compress,
 	compressed_length,
 	compressed_stats,
+	encode_compressed,
 	mdl_score,
+)
+from itgm.compression.attachments import (
+	choices,
+	end_sizes,
+	extra_length,
+	lam_vertices,
 )
 from tests.itgm.compression.helpers import (
 	thesis_data,
@@ -23,9 +31,34 @@ from tests.itgm.compression.helpers import (
 from tests.strategies import compression_cases
 
 
+def attachments_length(c, theoretical):
+	"""The attachments' length, counted straight from the attachments."""
+	if c.attachments is None:
+		return 0
+	p = c.pattern.num_vertices
+	total = 0
+	for edge, sides in zip(c.graph.edges, c.attachments.ends, strict=True):
+		size = len(edge.vertices) if edge.part is Part.UNDIRECTED else 0
+		n = choices(p, *end_sizes(c.scheme, edge.part, size))
+		bits = math.log2(n) if theoretical else math.ceil(math.log2(n))
+		total += bits * sum(len(side) for side in sides)
+	k = len(lam_vertices(c.graph, c.scheme))
+	return total + extra_length(c.scheme, c.attachments.extra.values(), k, theoretical)
+
+
 def real_length(c, config=None, theoretical=False):
+	"""The length of the compressed graph's codeword, plus its attachments."""
 	code = GraphCode(c.graph_type, c.graph.alphabets, config or CodeConfig())
-	return code.length(c.graph, theoretical)
+	return code.length(c.graph, theoretical) + attachments_length(c, theoretical)
+
+
+@settings(max_examples=25)
+@given(compression_cases(max_extra_edges=5))
+def test_length_is_the_length_of_the_codeword(case):
+	d, h, instances = case
+	for mode in Mode:
+		c = compress(d, h, instances, mode)
+		assert len(encode_compressed(c)) == compressed_length(d, h, instances, mode)
 
 
 @given(compression_cases())

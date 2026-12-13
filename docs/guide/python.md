@@ -1,7 +1,8 @@
 # Using ITGM in Python
 
 This page shows the `itgm` library: building graphs, describing their types,
-and getting, measuring and decoding codewords. The examples use the
+getting, measuring and decoding codewords, and compressing a graph by a
+pattern's instances. The examples use the
 [example graphs](../theory/graph-types.md#example-graphs), whose files are in
 `docs/examples/` (see [File Formats](file-formats.md#example-graphs)); run them
 from the repository's root folder. [Theory](../theory/) explains the codes
@@ -188,6 +189,63 @@ with label names, put it in a `Dataset` with the label maps:
 
 `is_isomorphic(g, h)` and `canonical_graph(g)` reuse the canonical form outside
 the code.
+
+## Compressing a Graph
+
+`itgm.compression` scores a pattern by the
+[MDL principle](../theory/compression.md): $L(H) + L(D \mid H)$, the bits to
+send the pattern plus the bits to send the data graph compressed by the
+pattern's instances. An `Instance` names the data vertices that play the
+pattern's vertices, in order, and the data edges that play its edges. Here the
+pattern [`compression-pattern`](../examples/compression-pattern/) has two
+instances in [`compression-data`](../examples/compression-data/):
+
+```pycon
+>>> from itgm.compression import Instance, compress, compressed_length, mdl_score
+>>> data = read_graph("docs/examples/compression-data/compression-data.itgm")
+>>> pattern = read_graph("docs/examples/compression-pattern/compression-pattern.itgm")
+>>> instances = [
+... 	Instance([0, 1, 2, 3], [1, 2, 3, 4]),
+... 	Instance([7, 8, 9, 10], [10, 11, 12, 13]),
+... ]
+>>> for mode in ("collapsing", "non-collapsing", "lossless"):
+... 	print(mode, mdl_score(data, pattern, instances, mode))
+collapsing Score(pattern=51, data=57, uncompressed=201)
+non-collapsing Score(pattern=51, data=72, uncompressed=201)
+lossless Score(pattern=51, data=83, uncompressed=201)
+```
+
+The instances may not share vertices or edges, and `check_instances` says why
+they are rejected. The [three modes](../theory/compression.md#choosing-a-mode)
+differ in what they keep: collapsing compression replaces each instance by one
+vertex, non-collapsing compression keeps every edge, and lossless compression
+(the default) also sends where each edge was attached, so the data graph can be
+rebuilt. `compressed_length` is `L(D | H)` alone, and only counts; `compress`
+builds the compressed graph:
+
+```pycon
+>>> compressed_length(data, pattern, instances)
+83
+>>> c = compress(data, pattern, instances)
+>>> c.graph.num_vertices, len(c.graph.edges)
+(5, 6)
+>>> is_isomorphic(c.decompress(), data)
+True
+```
+
+`encode_compressed` writes the codeword ($83$ bits here) and
+`decode_compressed` rebuilds the data graph from it, given the pattern and the
+data graph's type and alphabets:
+
+```pycon
+>>> from itgm.compression import decode_compressed, encode_compressed
+>>> bits = encode_compressed(c)
+>>> len(bits)
+83
+>>> decoded = decode_compressed(bits, pattern, data.minimal_type(), data.alphabets)
+>>> is_isomorphic(decoded, data)
+True
+```
 
 ## Backends
 

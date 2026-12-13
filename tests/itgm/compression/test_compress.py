@@ -79,25 +79,12 @@ def test_thesis_non_collapsing():
 
 
 def test_thesis_lossless():
-	"""Example 7.3, with separate tail and head ports for the arcs."""
-	c = compress(thesis_data(), thesis_pattern(), thesis_instances())
-	e, f, g, v1, v3 = range(5)
-	w, x, y, z = range(4)
-	port = 1  # undirected: omega, then ports w, x, y, z
-	head = 7  # directed: sigma, tau, omega, four tail ports, then head ports
-	assert edge_set(c.graph) == edge_set(
-		Graph(
-			5,
-			[
-				UndirectedEdge(v1, {0, port + w, port + z}),
-				DirectedEdge(e, f, SIGMA),
-				DirectedEdge(e, v1, {SIGMA, head + y}),
-				DirectedEdge(f, v1, {TAU, head + z}),
-				DirectedEdge(g, v3, {OMEGA, head + w}),
-				DirectedEdge(g, v3, {OMEGA, head + x}),
-			],
-		)
-	)
+	"""Example 7.3: the non-collapsing graph, plus the attachments."""
+	args = thesis_data(), thesis_pattern(), thesis_instances()
+	c = compress(*args)
+	assert c.graph == compress(*args, "non-collapsing").graph
+	assert c.graph_type == compress(*args, "non-collapsing").graph_type
+	assert c.attachments is not None
 	assert c.original_order == (4, 5, 6, 0, 1, 2, 3, 7, 8, 9, 10)
 
 
@@ -105,34 +92,30 @@ def undirected(n, edges, labels=None):
 	return Graph(n, [UndirectedEdge(e) for e in edges], labels)
 
 
-def test_edge_between_instances_with_different_ports_uses_a_bridge():
-	# Two copies of the edge x-y; an edge joins x of one to y of the other.
-	d = undirected(4, [(0, 1), (2, 3), (0, 3)])
+def ends_of(c):
+	return sorted(
+		(e.sort_key(), sides)
+		for e, sides in zip(c.graph.edges, c.attachments.ends, strict=True)
+	)
+
+
+def test_edges_between_instances():
+	"""The ends say which instance had which pattern vertex: no ambiguity."""
 	h = undirected(2, [(0, 1)])
 	inst = [Instance([0, 1], [0]), Instance([2, 3], [1])]
-	c = compress(d, h, inst)
-	v1, v2, b = 0, 1, 2
-	assert c.graph.vertex_labels == ({1}, {1}, {2})
-	assert edge_set(c.graph) == edge_set(
-		Graph(
-			3,
-			[
-				UndirectedEdge(b, 0),
-				UndirectedEdge({b, v1}, 1),  # port x
-				UndirectedEdge({b, v2}, 2),  # port y
-			],
-		)
-	)
-	assert c.decompress() == relabel(d, c.original_order, range(3))
-
-
-def test_edge_between_instances_with_the_same_port_needs_no_bridge():
-	d = undirected(4, [(0, 1), (2, 3), (0, 2)])
-	h = undirected(2, [(0, 1)])
-	c = compress(d, h, [Instance([0, 1], [0]), Instance([2, 3], [1])])
-	assert c.graph.num_vertices == 2
-	assert edge_set(c.graph) == edge_set(Graph(2, [UndirectedEdge({0, 1}, {0, 1})]))
-	assert c.decompress() == relabel(d, c.original_order, range(3))
+	cross = undirected(4, [(0, 1), (2, 3), (0, 3)])  # x of one to y of the other
+	same = undirected(4, [(0, 1), (2, 3), (0, 2)])  # x to x
+	a, b = compress(cross, h, inst), compress(same, h, inst)
+	assert a.graph == b.graph
+	v1, v2 = 0, 1
+	assert ends_of(a) == [
+		((0, (v1, v2), (), ()), (((v1, frozenset({0})), (v2, frozenset({1}))),))
+	]
+	assert ends_of(b) == [
+		((0, (v1, v2), (), ()), (((v1, frozenset({0})), (v2, frozenset({0}))),))
+	]
+	assert a.decompress() == relabel(cross, a.original_order, range(3))
+	assert b.decompress() == relabel(same, b.original_order, range(3))
 
 
 def test_arc_inside_an_instance_keeps_its_direction():
@@ -141,14 +124,16 @@ def test_arc_inside_an_instance_keeps_its_direction():
 	back = Graph(2, [DirectedEdge(0, 1), DirectedEdge(1, 0)])
 	a = compress(there, h, [Instance([0, 1], [0])])
 	b = compress(back, h, [Instance([0, 1], [0])])
-	assert a.graph != b.graph
+	assert a.graph == b.graph and a.attachments != b.attachments
 	assert a.decompress() == there and b.decompress() == back
 
 
 def test_leftover_edge_labels_differ_from_a_parallel_edge():
 	"""The thesis's loop {psi, y, z} would be the same in both graphs."""
 	t = GraphType(
-		directedness=Directedness.DIRECTED, multi=True, directed_labeling=Labeling.MULTI
+		directedness=Directedness.DIRECTED,
+		multi=True,
+		directed_labeling=Labeling.MULTI,
 	)
 	a = Alphabets(0, 0, 2)
 	h = Graph(2, [DirectedEdge(0, 1, {0})], alphabets=a)
@@ -157,6 +142,8 @@ def test_leftover_edge_labels_differ_from_a_parallel_edge():
 	m = compress(merged, h, [Instance([0, 1], [0])], graph_type=t)
 	p = compress(parallel, h, [Instance([0, 1], [0])], graph_type=t)
 	assert m.graph != p.graph
+	assert m.attachments.extra == {0: (frozenset(), frozenset(), frozenset({1}))}
+	assert p.attachments.extra == {}
 	assert m.decompress() == merged and p.decompress() == parallel
 
 
@@ -165,10 +152,16 @@ def test_leftover_vertex_labels():
 	d = Graph(3, [UndirectedEdge({0, 1})], [{0, 1}, {2}, {1}])
 	h = Graph(2, [UndirectedEdge({0, 1})], [{0}, {2}], d.alphabets)
 	c = compress(d, h, [Instance([0, 1], [0])], graph_type=t)
-	# One loop on the Λ vertex with a copy of label 1 and the port of x.
-	(loop,) = c.graph.edges
-	assert loop.is_loop and len(loop.labels) == 2
+	assert c.graph.num_edges() == 0
+	assert c.attachments.extra == {1: (frozenset({1}), frozenset(), frozenset())}
 	assert c.decompress() == relabel(d, c.original_order, range(1))
+
+
+def test_lossy_results_cannot_be_decompressed():
+	c = compress(thesis_data(), thesis_pattern(), thesis_instances(), "collapsing")
+	assert c.attachments is None
+	with pytest.raises(CompressionError, match="lossy"):
+		c.decompress()
 
 
 def test_collapsing_keeps_distinct_parallel_edges():
@@ -226,10 +219,8 @@ def test_compressed_graph_fits_its_type(case):
 		c.graph.validate(c.graph_type)
 		assert c.graph.alphabets == c.scheme.compressed_alphabets
 		k, p = len(instances), h.num_vertices
-		assert c.graph.num_vertices >= d.num_vertices - k * p + k
-		if mode is not Mode.LOSSLESS:
-			assert c.graph.num_vertices == d.num_vertices - k * p + k
-		if mode is Mode.NON_COLLAPSING:
+		assert c.graph.num_vertices == d.num_vertices - k * p + k
+		if mode is not Mode.COLLAPSING:
 			assert c.graph.num_edges() == d.num_edges() - k * h.num_edges()
 
 

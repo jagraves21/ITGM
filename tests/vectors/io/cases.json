@@ -3,6 +3,610 @@
 	"reads": [
 		{
 			"reader": "itgm",
+			"path": "docs/examples/compression-collapsing/compression-collapsing.itgm",
+			"options": {
+				"labels": "docs/examples/compression-collapsing/compression-collapsing.labels"
+			},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 5,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								2
+							],
+							[
+								3
+							],
+							[
+								3
+							]
+						],
+						"edges": [
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									3
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									1
+								],
+								"head": [
+									3
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"tail": [
+									2
+								],
+								"head": [
+									4
+								],
+								"labels": [
+									2
+								]
+							}
+						],
+						"alphabets": [
+							4,
+							1,
+							3
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"α",
+						"β",
+						"γ",
+						"Λ"
+					],
+					"undirected": [
+						"ω"
+					],
+					"directed": [
+						"σ",
+						"τ",
+						"ω"
+					]
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 4 1 3\ngraph 5\nv 0 0\nv 1 1\nv 2 2\nv 3 3\nv 4 3\nd 0 -> 1 : 0\nd 0 -> 3 : 0\nd 1 -> 3 : 1\nd 2 -> 4 : 2\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 α\n1 β\n2 γ\n3 Λ\n[undirected]\n0 ω\n[directed]\n0 σ\n1 τ\n2 ω\n"
+				},
+				"subdue": {
+					"text": "v 1 α\nv 2 β\nv 3 γ\nv 4 Λ\nv 5 Λ\nd 1 2 σ\nd 1 4 σ\nd 2 4 τ\nd 3 5 ω\n"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan graphs are undirected"
+				},
+				"edgelist": {
+					"error": "an edge list has no vertex labels"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "docs/examples/compression-data/compression-data.itgm",
+			"options": {
+				"labels": "docs/examples/compression-data/compression-data.labels"
+			},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 11,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								2
+							],
+							[
+								0
+							],
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								2
+							],
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								2
+							],
+							[
+								0
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									3
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									2
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									1
+								],
+								"head": [
+									3
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"tail": [
+									2
+								],
+								"head": [
+									3
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"tail": [
+									4
+								],
+								"head": [
+									2
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									4
+								],
+								"head": [
+									5
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									5
+								],
+								"head": [
+									3
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"tail": [
+									6
+								],
+								"head": [
+									7
+								],
+								"labels": [
+									2
+								]
+							},
+							{
+								"tail": [
+									6
+								],
+								"head": [
+									8
+								],
+								"labels": [
+									2
+								]
+							},
+							{
+								"tail": [
+									7
+								],
+								"head": [
+									8
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									7
+								],
+								"head": [
+									9
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									8
+								],
+								"head": [
+									10
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"tail": [
+									9
+								],
+								"head": [
+									10
+								],
+								"labels": [
+									1
+								]
+							}
+						],
+						"alphabets": [
+							3,
+							1,
+							3
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"α",
+						"β",
+						"γ"
+					],
+					"undirected": [
+						"ω"
+					],
+					"directed": [
+						"σ",
+						"τ",
+						"ω"
+					]
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 3 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nu 0 3 : 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\nd 4 -> 2 : 0\nd 4 -> 5 : 0\nd 5 -> 3 : 1\nd 6 -> 7 : 2\nd 6 -> 8 : 2\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 α\n1 β\n2 γ\n[undirected]\n0 ω\n[directed]\n0 σ\n1 τ\n2 ω\n"
+				},
+				"subdue": {
+					"text": "v 1 α\nv 2 β\nv 3 γ\nv 4 α\nv 5 α\nv 6 β\nv 7 γ\nv 8 α\nv 9 β\nv 10 γ\nv 11 α\nu 1 4 ω\nd 1 2 σ\nd 1 3 σ\nd 2 4 τ\nd 3 4 τ\nd 5 3 σ\nd 5 6 σ\nd 6 4 τ\nd 7 8 ω\nd 7 9 ω\nd 8 9 σ\nd 8 10 σ\nd 9 11 τ\nd 10 11 τ\n"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan graphs are undirected"
+				},
+				"edgelist": {
+					"error": "an edge list cannot mix directed and undirected edges"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "docs/examples/compression-non-collapsing/compression-non-collapsing.itgm",
+			"options": {
+				"labels": "docs/examples/compression-non-collapsing/compression-non-collapsing.labels"
+			},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 5,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								2
+							],
+							[
+								3
+							],
+							[
+								3
+							]
+						],
+						"edges": [
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									3
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									3
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									1
+								],
+								"head": [
+									3
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"tail": [
+									2
+								],
+								"head": [
+									4
+								],
+								"labels": [
+									2
+								]
+							},
+							{
+								"tail": [
+									2
+								],
+								"head": [
+									4
+								],
+								"labels": [
+									2
+								]
+							}
+						],
+						"alphabets": [
+							4,
+							1,
+							3
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"α",
+						"β",
+						"γ",
+						"Λ"
+					],
+					"undirected": [
+						"ω"
+					],
+					"directed": [
+						"σ",
+						"τ",
+						"ω"
+					]
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 4 1 3\ngraph 5\nv 0 0\nv 1 1\nv 2 2\nv 3 3\nv 4 3\nd 0 -> 1 : 0\nu 3 : 0\nd 0 -> 3 : 0\nd 1 -> 3 : 1\nd 2 -> 4 : 2\nd 2 -> 4 : 2\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 α\n1 β\n2 γ\n3 Λ\n[undirected]\n0 ω\n[directed]\n0 σ\n1 τ\n2 ω\n"
+				},
+				"subdue": {
+					"text": "v 1 α\nv 2 β\nv 3 γ\nv 4 Λ\nv 5 Λ\nd 1 2 σ\nu 4 4 ω\nd 1 4 σ\nd 2 4 τ\nd 3 5 ω\nd 3 5 ω\n"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan graphs are undirected"
+				},
+				"edgelist": {
+					"error": "an edge list cannot mix directed and undirected edges"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
+			"path": "docs/examples/compression-pattern/compression-pattern.itgm",
+			"options": {
+				"labels": "docs/examples/compression-pattern/compression-pattern.labels"
+			},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 4,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								2
+							],
+							[
+								0
+							]
+						],
+						"edges": [
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									0
+								],
+								"head": [
+									2
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"tail": [
+									1
+								],
+								"head": [
+									3
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"tail": [
+									2
+								],
+								"head": [
+									3
+								],
+								"labels": [
+									1
+								]
+							}
+						],
+						"alphabets": [
+							3,
+							1,
+							3
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"α",
+						"β",
+						"γ"
+					],
+					"undirected": [
+						"ω"
+					],
+					"directed": [
+						"σ",
+						"τ",
+						"ω"
+					]
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 3 1 3\ngraph 4\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 α\n1 β\n2 γ\n[undirected]\n0 ω\n[directed]\n0 σ\n1 τ\n2 ω\n"
+				},
+				"subdue": {
+					"text": "v 1 α\nv 2 β\nv 3 γ\nv 4 α\nd 1 2 σ\nd 1 3 σ\nd 2 4 τ\nd 3 4 τ\n"
+				},
+				"gspan": {
+					"error": "graph 0: gSpan graphs are undirected"
+				},
+				"edgelist": {
+					"error": "an edge list has no vertex labels"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
 			"path": "docs/examples/directed-graph/directed-graph.itgm",
 			"options": {},
 			"dataset": {

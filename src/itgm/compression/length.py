@@ -17,7 +17,14 @@ from dataclasses import dataclass
 from itgm.codes.components import GraphStats
 from itgm.codes.config import CodeConfig
 from itgm.codes.graph_code import GraphCode
-from itgm.compression.compress import _U, _prepare, _result_type, _rewrite
+from itgm.compression.attachments import ends_length, extra_length
+from itgm.compression.compress import (
+	_U,
+	_prepare,
+	_result_type,
+	_Rewrite,
+	_rewrite,
+)
 from itgm.compression.instances import Instance
 from itgm.compression.scheme import Mode, Scheme
 from itgm.graphs.edges import UndirectedEdge
@@ -72,42 +79,55 @@ class _Counts:
 		)
 
 
-def _viewed(counter: Counter, viewed: bool) -> Counter:
-	"""A part's label-size counts once unlabeled elements get label 0."""
-	if not viewed:
-		return counter
-	return Counter({1: sum(counter.values())}) if counter else Counter()
-
-
 def _compressed_stats(
 	data: Graph, instances: tuple[Instance, ...], scheme: Scheme
-) -> tuple[GraphStats, GraphType]:
+) -> tuple[GraphStats, GraphType, _Rewrite]:
 	rw = _rewrite(data, instances, scheme)
-	t = scheme.data_type
 	counts = _Counts(_stats(data))
-	vview = t.vertex_labeling is Labeling.NONE
-	counts.sizes[Part.VERTEX] = _viewed(counts.sizes[Part.VERTEX], vview)
-	eview = {
-		p: p in scheme.edge_base and t.labeling(p) is Labeling.NONE
-		for p in (Part.UNDIRECTED, Part.DIRECTED)
-	}
-	for p, viewed in eview.items():
-		counts.sizes[p] = _viewed(counts.sizes[p], viewed)
-
+	vertex_sizes = counts.sizes[Part.VERTEX]
+	unlabeled = scheme.data_type.vertex_labeling is Labeling.NONE
+	if unlabeled:  # every vertex gets one label: 0, or Λ
+		vertex_sizes.clear()
+		vertex_sizes[1] = data.num_vertices
+	else:
+		for instance in instances:
+			for v in instance.vertices:
+				vertex_sizes[len(data.vertex_labels[v])] -= 1
 	k = len(instances)
-	for instance in instances:
-		for v in instance.vertices:
-			size = 1 if vview else len(data.vertex_labels[v])
-			counts.sizes[Part.VERTEX][size] -= 1
-	counts.n += k - k * scheme.pattern.num_vertices + rw.num_bridges
-	counts.sizes[Part.VERTEX][1] += k + rw.num_bridges
+	counts.n += k - k * scheme.pattern.num_vertices
+	vertex_sizes[1] += k - (k * scheme.pattern.num_vertices if unlabeled else 0)
 
 	for e in rw.touched:
 		edge = data.edges[e]
-		counts.edge(edge, 1 if eview[edge.part] else len(edge.labels), -1)
+		counts.edge(edge, len(edge.labels), -1)
 	for edge in rw.edges:
 		counts.edge(edge, len(edge.labels), +1)
-	return counts.stats(), _result_type(scheme, rw)
+	return counts.stats(), _result_type(scheme, rw), rw
+
+
+def _attachments_length(
+	scheme: Scheme, rw: _Rewrite, k: int, theoretical: bool
+) -> int | float:
+	"""The bits of the attachments (lossless mode): only edges at instances have
+	ends to send."""
+	return ends_length(
+		scheme, zip(rw.edges, rw.ends, strict=True), theoretical
+	) + extra_length(scheme, rw.extra.values(), k, theoretical)
+
+
+def _data_length(
+	data: Graph,
+	instances: tuple[Instance, ...],
+	scheme: Scheme,
+	config: CodeConfig,
+	theoretical: bool,
+) -> int | float:
+	stats, t, rw = _compressed_stats(data, instances, scheme)
+	code = GraphCode(t, scheme.compressed_alphabets, config)
+	length = code.length_of(stats, theoretical)
+	if scheme.mode is Mode.LOSSLESS:
+		length += _attachments_length(scheme, rw, len(instances), theoretical)
+	return length
 
 
 def compressed_stats(
@@ -124,7 +144,8 @@ def compressed_stats(
 	``c = compress(data, pattern, instances, mode, graph_type)``.
 	"""
 	scheme, instances = _prepare(data, pattern, instances, mode, graph_type, check)
-	return _compressed_stats(data, instances, scheme)
+	stats, t, _ = _compressed_stats(data, instances, scheme)
+	return stats, t
 
 
 def compressed_length(
@@ -137,16 +158,16 @@ def compressed_length(
 	theoretical: bool = False,
 	check: bool = True,
 ) -> int | float:
-	"""L(D | H): the codeword length of the compressed graph.
+	"""L(D | H): the codeword length of the compressed graph, plus its
+	attachments in the lossless mode.
 
 	The compressed graph is sent with the code of its type and alphabets (see
 	:class:`~itgm.compression.scheme.Scheme`), which the receiver knows from the
-	data's type, the data's alphabets and the pattern.
+	data's type, the data's alphabets and the pattern; the attachments follow it
+	(see :mod:`~itgm.compression.attachments`).
 	"""
 	scheme, instances = _prepare(data, pattern, instances, mode, graph_type, check)
-	stats, t = _compressed_stats(data, instances, scheme)
-	code = GraphCode(t, scheme.compressed_alphabets, config or CodeConfig())
-	return code.length_of(stats, theoretical)
+	return _data_length(data, instances, scheme, config or CodeConfig(), theoretical)
 
 
 @dataclass(frozen=True)
@@ -188,11 +209,9 @@ def mdl_score(
 	"""
 	scheme, instances = _prepare(data, pattern, instances, mode, graph_type, check)
 	config = config or CodeConfig()
-	stats, t = _compressed_stats(data, instances, scheme)
 	data_code = GraphCode(scheme.data_type, data.alphabets, config)
-	compressed_code = GraphCode(t, scheme.compressed_alphabets, config)
 	return Score(
 		pattern=data_code.length_of(_stats(pattern), theoretical),
-		data=compressed_code.length_of(stats, theoretical),
+		data=_data_length(data, instances, scheme, config, theoretical),
 		uncompressed=data_code.length_of(_stats(data), theoretical),
 	)

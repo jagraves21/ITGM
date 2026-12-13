@@ -3,9 +3,11 @@
 The example graphs used throughout the documentation. Each folder holds the
 graph (`.itgm`), its label names (`.labels`) if it has any, and its picture
 (`.svg`, drawn from `.tex`).
-[Graph Types](../theory/graph-types.md#example-graphs) defines each graph, and
+[Graph Types](../theory/graph-types.md#example-graphs) defines each graph, except
+the `compression-*` graphs, which
+[Graph Compression](../theory/compression.md#the-example) defines.
 [How Graphs Are Encoded](../theory/encoding.md#codewords-of-the-example-graphs)
-gives its codeword.
+gives each codeword.
 
 ## [`graph`](graph/): A Simple Graph
 
@@ -38,6 +40,22 @@ gives its codeword.
 ## [`toy-multi-labeled-graph-pattern`](toy-multi-labeled-graph-pattern/): A Multi-Labeled Graph
 
 ![toy-multi-labeled-graph-pattern](toy-multi-labeled-graph-pattern/toy-multi-labeled-graph-pattern.svg)
+
+## [`compression-data`](compression-data/): A Graph to Compress
+
+![compression-data](compression-data/compression-data.svg)
+
+## [`compression-pattern`](compression-pattern/): A Pattern
+
+![compression-pattern](compression-pattern/compression-pattern.svg)
+
+## [`compression-collapsing`](compression-collapsing/): Collapsing Compression
+
+![compression-collapsing](compression-collapsing/compression-collapsing.svg)
+
+## [`compression-non-collapsing`](compression-non-collapsing/): Non-Collapsing Compression
+
+![compression-non-collapsing](compression-non-collapsing/compression-non-collapsing.svg)
 
 ## Pictures
 

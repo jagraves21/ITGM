@@ -1,15 +1,16 @@
 """Compressing a graph by disjoint instances of a pattern.
 
 Every mode replaces each instance with one new vertex labeled ``Λ`` and removes
-the instance's edges. The modes differ in what happens to the other edges at the
-instance's vertices (see :class:`~itgm.compression.scheme.Mode`).
+the instance's edges; the other edges at the instance's vertices are moved to
+the new vertex. The modes differ in what else happens (see
+:class:`~itgm.compression.scheme.Mode`).
 
 Only edges at instance vertices change, so the work is done once, in
 :func:`_rewrite`, which both :func:`compress` (to build the compressed graph)
 and :func:`~itgm.compression.length.compressed_stats` (to count it without
 building it) use. While rewriting, a data vertex ``v`` outside the instances
-keeps its number ``v``, instance ``i`` becomes vertex ``n + i`` and bridge ``j``
-becomes vertex ``n + k + j``; :func:`compress` renumbers at the end.
+keeps its number ``v`` and instance ``i`` becomes vertex ``n + i``;
+:func:`compress` renumbers at the end.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import NamedTuple
 
+from itgm.compression.attachments import Attachments, End
 from itgm.compression.instances import Instance, check_instances, check_pattern
 from itgm.compression.scheme import Mode, Scheme
 from itgm.errors import CompressionError, GraphTypeError
@@ -33,7 +35,8 @@ class Compressed:
 
 	``graph`` is the compressed graph and ``graph_type`` the type its code uses.
 	Its vertices are the data vertices outside every instance, in order, then one
-	``Λ`` vertex per instance, in order, then any bridge vertices.
+	``Λ`` vertex per instance, in order. ``attachments`` (lossless mode only)
+	says where each edge was attached inside the instances.
 	``vertex_map[v]`` is the compressed vertex that data vertex ``v`` became.
 	``original_order`` lists, for each vertex of :meth:`decompress`'s result, the
 	data vertex it is.
@@ -42,6 +45,7 @@ class Compressed:
 	graph: Graph
 	graph_type: GraphType
 	scheme: Scheme
+	attachments: Attachments | None
 	vertex_map: tuple[int, ...]
 	original_order: tuple[int, ...]
 
@@ -54,14 +58,16 @@ class Compressed:
 		return self.scheme.pattern
 
 	def decompress(self) -> Graph:
-		"""The data graph rebuilt from the compressed graph (lossless mode only).
-
-		Its vertices are numbered as :attr:`original_order` says.
-		"""
+		"""The data graph rebuilt (lossless mode only), numbered as
+		:attr:`original_order` says."""
 		from itgm.compression.decompress import decompress
 
+		if self.attachments is None:
+			raise CompressionError(f"{self.mode.value} compression is lossy")
 		s = self.scheme
-		return decompress(self.graph, s.pattern, s.data_type, s.alphabets)
+		return decompress(
+			self.graph, self.attachments, s.pattern, s.data_type, s.alphabets
+		)
 
 
 class _U(NamedTuple):
@@ -112,7 +118,8 @@ class _Rewrite:
 
 	touched: set[int]
 	edges: list[_Rewritten]
-	num_bridges: int
+	ends: list[tuple[End, ...]] | None  # lossless: one entry per edge
+	extra: dict[int, tuple[frozenset[int], ...]] | None  # lossless: by instance
 	parallel: bool  # collapsing only: whether distinct parallel edges remain
 
 
@@ -146,34 +153,10 @@ def _prepare(
 	return Scheme.of(pattern, t, data.alphabets, mode), instances
 
 
-def _group(
-	vertices: frozenset[int], inst: list[int], port: list[int], lam: int
-) -> tuple[set[int], dict[int, set[int]]]:
-	"""Split ``vertices`` into outside vertices and ``{instance: ports}``."""
-	outside: set[int] = set()
-	groups: dict[int, set[int]] = {}
-	for v in vertices:
-		i = inst[v]
-		if i < 0:
-			outside.add(v)
-		else:
-			groups.setdefault(i, set()).add(port[v])
-	return outside, groups
-
-
-def _ambiguous(groups: dict[int, set[int]]) -> bool:
-	"""Whether instances on one side of an edge have different port sets."""
-	if len(groups) < 2:
-		return False
-	it = iter(groups.values())
-	first = next(it)
-	return any(ports != first for ports in it)
-
-
 def _rewrite(data: Graph, instances: tuple[Instance, ...], scheme: Scheme) -> _Rewrite:
-	n, k = data.num_vertices, len(instances)
-	mode = scheme.mode
+	n = data.num_vertices
 	pattern = scheme.pattern
+	lossless = scheme.mode is Mode.LOSSLESS
 	inst = [-1] * n
 	port = [-1] * n
 	instance_edge: dict[int, tuple[int, int]] = {}
@@ -186,105 +169,59 @@ def _rewrite(data: Graph, instances: tuple[Instance, ...], scheme: Scheme) -> _R
 		for j, e in enumerate(instance.edges):
 			instance_edge[e] = (i, j)
 
-	edges: list[_Rewritten] = []
-	bridges = 0
-	lossless = mode is Mode.LOSSLESS
-
-	for e in sorted(touched):
-		edge = data.edges[e]
-		if e in instance_edge:
-			if lossless:
-				i, j = instance_edge[e]
-				extra = edge.labels - pattern.edges[j].labels
-				if extra:
-					_, ref = scheme.pattern_edge_index[j]
-					edges.append(_loop(edge.part, n + i, extra | {ref}))
-			continue
-		if not lossless:
-			edges.append(_lossy_image(edge, inst, n))
-			continue
-		own = scheme.view_edge_labels(edge.part, edge.labels)
-		if isinstance(edge, UndirectedEdge):
-			outside, groups = _group(edge.vertices, inst, port, n)
-			if not groups:  # cannot happen for a touched edge
-				edges.append(_U(edge.vertices, own))
-				continue
-			if _ambiguous(groups):
-				b = n + k + bridges
-				bridges += 1
-				edges.append(_U(frozenset(outside | {b}), own))
-				for i, ports in groups.items():
-					labels = {scheme.port(Part.UNDIRECTED, x) for x in ports}
-					edges.append(_U(frozenset({b, n + i}), frozenset(labels)))
-				continue
-			ports = next(iter(groups.values()))
-			labels = own | {scheme.port(Part.UNDIRECTED, x) for x in ports}
-			edges.append(_U(frozenset(outside | {n + i for i in groups}), labels))
-		else:
-			tail_out, tail_groups = _group(edge.tail, inst, port, n)
-			head_out, head_groups = _group(edge.head, inst, port, n)
-			if _ambiguous(tail_groups) or _ambiguous(head_groups):
-				b = n + k + bridges
-				bridges += 1
-				tail = tail_out | ({b} if tail_groups else set())
-				head = head_out | ({b} if head_groups else set())
-				edges.append(_D(frozenset(tail), frozenset(head), own))
-				for i in sorted(set(tail_groups) | set(head_groups)):
-					labels = {
-						scheme.port(Part.DIRECTED, x) for x in tail_groups.get(i, ())
-					} | {
-						scheme.port(Part.DIRECTED, x, head=True)
-						for x in head_groups.get(i, ())
-					}
-					edges.append(
-						_D(frozenset({b}), frozenset({n + i}), frozenset(labels))
-					)
-				continue
-			labels = set(own)
-			if tail_groups:
-				ports = next(iter(tail_groups.values()))
-				labels |= {scheme.port(Part.DIRECTED, x) for x in ports}
-			if head_groups:
-				ports = next(iter(head_groups.values()))
-				labels |= {scheme.port(Part.DIRECTED, x, head=True) for x in ports}
-			edges.append(
-				_D(
-					frozenset(tail_out | {n + i for i in tail_groups}),
-					frozenset(head_out | {n + i for i in head_groups}),
-					frozenset(labels),
-				)
-			)
-
-	if lossless and scheme.copies is not None:
-		host, base = scheme.copies
-		for i, instance in enumerate(instances):
-			for x, v in enumerate(instance.vertices):
-				extra = data.vertex_labels[v] - pattern.vertex_labels[x]
-				if extra:
-					labels = {base + label for label in extra}
-					labels.add(scheme.port(host, x))
-					edges.append(_loop(host, n + i, labels))
-
-	parallel = False
-	if mode is Mode.COLLAPSING:
-		edges, parallel = _collapse(edges, scheme.data_type)
-	return _Rewrite(touched, edges, bridges, parallel)
-
-
-def _loop(part: Part, v: int, labels) -> _Rewritten:
-	labels = frozenset(labels)
-	if part is Part.UNDIRECTED:
-		return _U(frozenset({v}), labels)
-	return _D(frozenset({v}), frozenset({v}), labels)
-
-
-def _lossy_image(edge: Edge, inst: list[int], n: int) -> _Rewritten:
 	def image(vertices: frozenset[int]) -> frozenset[int]:
 		return frozenset(v if inst[v] < 0 else n + inst[v] for v in vertices)
 
-	if isinstance(edge, UndirectedEdge):
-		return _U(image(edge.vertices), edge.labels)
-	return _D(image(edge.tail), image(edge.head), edge.labels)
+	def end(vertices: frozenset[int]) -> End:
+		groups: dict[int, set[int]] = {}
+		for v in vertices:
+			if inst[v] >= 0:
+				groups.setdefault(n + inst[v], set()).add(port[v])
+		return tuple(sorted((v, frozenset(ports)) for v, ports in groups.items()))
+
+	edges: list[_Rewritten] = []
+	ends: list[tuple[End, ...]] = []
+	extra: dict[int, list[frozenset[int]]] = {}
+	for e in sorted(touched):
+		edge = data.edges[e]
+		if e in instance_edge:
+			if lossless and scheme.multi_labeled(edge.part):
+				i, j = instance_edge[e]
+				more = edge.labels - pattern.edges[j].labels
+				if more:
+					sets = extra.setdefault(i, _no_extra(pattern))
+					sets[pattern.num_vertices + j] = more
+			continue
+		if isinstance(edge, UndirectedEdge):
+			edges.append(_U(image(edge.vertices), edge.labels))
+			if lossless:
+				ends.append((end(edge.vertices),))
+		else:
+			edges.append(_D(image(edge.tail), image(edge.head), edge.labels))
+			if lossless:
+				ends.append((end(edge.tail), end(edge.head)))
+
+	if lossless and scheme.multi_labeled(Part.VERTEX):
+		for i, instance in enumerate(instances):
+			for x, v in enumerate(instance.vertices):
+				more = data.vertex_labels[v] - pattern.vertex_labels[x]
+				if more:
+					extra.setdefault(i, _no_extra(pattern))[x] = more
+
+	parallel = False
+	if scheme.mode is Mode.COLLAPSING:
+		edges, parallel = _collapse(edges, scheme.data_type)
+	return _Rewrite(
+		touched,
+		edges,
+		ends if lossless else None,
+		{i: tuple(s) for i, s in extra.items()} if lossless else None,
+		parallel,
+	)
+
+
+def _no_extra(pattern: Graph) -> list[frozenset[int]]:
+	return [frozenset()] * (pattern.num_vertices + pattern.num_edges())
 
 
 def _collapse(edges: list[_Rewritten], t: GraphType) -> tuple[list[_Rewritten], bool]:
@@ -318,9 +255,9 @@ def compress(
 ) -> Compressed:
 	"""Compress ``data`` by disjoint ``instances`` of ``pattern``.
 
-	``graph_type`` is the data's type, which fixes the compressed graph's type
-	and labels; it defaults to the data's minimal type. With ``check=False`` the
-	pattern and instances are trusted (see
+	``graph_type`` is the data's type, which fixes the compressed graph's type;
+	it defaults to the data's minimal type. With ``check=False`` the pattern and
+	instances are trusted (see
 	:func:`~itgm.compression.instances.check_instances`).
 	"""
 	scheme, instances = _prepare(data, pattern, instances, mode, graph_type, check)
@@ -333,27 +270,38 @@ def compress(
 			inst[v] = i
 	outside = [v for v in range(n) if inst[v] < 0]
 	m = len(outside)
-	new = [0] * (n + k + rw.num_bridges)
+	new = [0] * (n + k)
 	for r, v in enumerate(outside):
 		new[v] = r
-	for j in range(k + rw.num_bridges):
-		new[n + j] = m + j
+	for i in range(k):
+		new[n + i] = m + i
 	vertex_map = tuple(new[v] if inst[v] < 0 else m + inst[v] for v in range(n))
 
 	vertex_labels = [scheme.view_vertex_labels(data.vertex_labels[v]) for v in outside]
 	vertex_labels += [frozenset({scheme.lam})] * k
-	vertex_labels += [frozenset({scheme.bridge})] * rw.num_bridges
 
 	edges: list[Edge] = []
+	ends: list[tuple[End, ...]] = []
 	for e, edge in enumerate(data.edges):
 		if e not in rw.touched:
-			labels = scheme.view_edge_labels(edge.part, edge.labels)
-			edges.append(_renumber(edge, new, labels))
-	edges.extend(_renumber(edge, new, edge.labels) for edge in rw.edges)
+			edges.append(_renumber(edge, new))
+			ends.append(((),) if isinstance(edge, UndirectedEdge) else ((), ()))
+	edges.extend(_renumber(edge, new) for edge in rw.edges)
+
+	attachments = None
+	if rw.ends is not None:
+		ends.extend(
+			tuple(tuple((new[v], ports) for v, ports in side) for side in sides)
+			for sides in rw.ends
+		)
+		extra = {m + i: sets for i, sets in rw.extra.items()}
+		attachments = Attachments(tuple(ends), extra)
 
 	graph = Graph(len(vertex_labels), edges, vertex_labels, scheme.compressed_alphabets)
 	order = tuple(outside) + tuple(v for inst_ in instances for v in inst_.vertices)
-	return Compressed(graph, _result_type(scheme, rw), scheme, vertex_map, order)
+	return Compressed(
+		graph, _result_type(scheme, rw), scheme, attachments, vertex_map, order
+	)
 
 
 def _result_type(scheme: Scheme, rw: _Rewrite) -> GraphType:
@@ -363,9 +311,9 @@ def _result_type(scheme: Scheme, rw: _Rewrite) -> GraphType:
 	return t
 
 
-def _renumber(edge: Edge | _Rewritten, new: list[int], labels) -> Edge:
+def _renumber(edge: Edge | _Rewritten, new: list[int]) -> Edge:
 	if isinstance(edge, (UndirectedEdge, _U)):
-		return UndirectedEdge({new[v] for v in edge.vertices}, labels)
+		return UndirectedEdge({new[v] for v in edge.vertices}, edge.labels)
 	return DirectedEdge(
-		{new[v] for v in edge.tail}, {new[v] for v in edge.head}, labels
+		{new[v] for v in edge.tail}, {new[v] for v in edge.head}, edge.labels
 	)

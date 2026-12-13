@@ -5,9 +5,11 @@ Module                 Contents
 =====================  ====================================================
 :mod:`.instances`      ``Instance``, ``check_instances``, ``check_pattern``
 :mod:`.scheme`         ``Mode`` (collapsing, non-collapsing, lossless) and
-                       ``Scheme``, the labels and type of a compressed graph
+                       ``Scheme``, the alphabets and type of a compressed graph
+:mod:`.attachments`    ``Attachments``: where edges attached inside instances
 :mod:`.compress`       ``compress`` and its result, ``Compressed``
 :mod:`.decompress`     ``decompress`` (lossless mode)
+:mod:`.codeword`       ``encode_compressed``, ``decode_compressed``
 :mod:`.length`         ``compressed_stats``, ``compressed_length`` (L(D | H)),
                        ``mdl_score`` and ``Score``
 =====================  ====================================================
@@ -15,6 +17,8 @@ Module                 Contents
 See docs/theory/compression.md for the three modes.
 """
 
+from itgm.compression.attachments import Attachments
+from itgm.compression.codeword import decode_compressed, encode_compressed
 from itgm.compression.compress import Compressed, compress
 from itgm.compression.decompress import decompress
 from itgm.compression.instances import Instance, check_instances, check_pattern
@@ -27,6 +31,7 @@ from itgm.compression.length import (
 from itgm.compression.scheme import Mode, Scheme
 
 __all__ = [
+	"Attachments",
 	"Compressed",
 	"Instance",
 	"Mode",
@@ -37,6 +42,8 @@ __all__ = [
 	"compress",
 	"compressed_length",
 	"compressed_stats",
+	"decode_compressed",
 	"decompress",
+	"encode_compressed",
 	"mdl_score",
 ]

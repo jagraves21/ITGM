@@ -1,0 +1,451 @@
+# Graph Compression
+
+The [graph codes](encoding.md) give the description length $L(H)$ of a pattern
+$H$. The Minimum Description Length (MDL) principle looks for the pattern that
+minimizes
+
+$$L(H) + L(D \mid H),$$
+
+where $L(D \mid H)$ is the length of a description of the data graph $D$ that may
+use $H$. ITGM describes $D$ given $H$ by **compressing** it: each of a set of
+copies of $H$ in $D$ is replaced by a single new vertex, and the result is
+encoded with the graph codes. This page defines the three ways ITGM compresses:
+
+| Mode | Edges at an Instance | Lossless? |
+| --- | --- | --- |
+| [Collapsing](#collapsing-compression) | moved to the new vertex; identical ones merge and loops are dropped, unless the data's type allows parallel edges and loops | no |
+| [Non-collapsing](#non-collapsing-compression) | moved to the new vertex, every one kept | no |
+| [Lossless](#lossless-compression) | as in non-collapsing, plus where each one was attached inside the instance | yes |
+
+It then compares them, and lists the [weaknesses and
+biases](#weaknesses-and-biases) of each, with experiments.
+
+The two lossy modes follow the compression described for SUBDUE in Section 7.1
+of the dissertation. Lossless compression replaces the multi-label scheme of
+Section 7.2; [Why Not Port Labels](#why-not-port-labels) explains why.
+
+## Instances
+
+An **instance** of a pattern $H$ in a data graph $D$ is a copy of $H$ inside
+$D$: a one-to-one map $f$ from the vertices of $H$ to vertices of $D$, and from
+the edges of $H$ to edges of $D$, such that
+
+- each edge of $H$ maps to an edge of $D$ of the same kind (undirected or
+  directed) whose vertices (or tail and head) are exactly the images of its own;
+- each vertex and edge of $D$ in the instance has the same labels as the vertex
+  or edge of $H$ it plays, or more labels if that part of $D$ is multi-labeled.
+
+The data may have more edges among the instance's vertices than $H$ has; those
+are not part of the instance. A pattern vertex $x$ is said to be **played** by
+$f(x)$.
+
+Compression uses a set $\mathcal{I}$ of instances that do **not overlap**: no
+two share a vertex, and so no two share an edge. Edges *between* instances are
+allowed. Choosing $\mathcal{I}$ is a separate problem (Phase 9); here it is
+given.
+
+## The Example
+
+The labeled mixed multigraph $M$ of the dissertation's Examples 7.1 and 7.3
+([`compression-data`](../examples/compression-data/)) and the pattern $M'$
+([`compression-pattern`](../examples/compression-pattern/)), with vertices
+$w, x, y, z$:
+
+![The data graph compression-data](../examples/compression-data/compression-data.svg)
+
+![The pattern compression-pattern](../examples/compression-pattern/compression-pattern.svg)
+
+$M'$ has three instances in $M$: $M'_1$ on $a, b, c, d$, $M'_2$ on $c, d, e, f$,
+and $M'_3$ on $h, i, j, k$ (shaded). $M'_1$ and $M'_2$ overlap, so the examples
+below compress $M$ by $\mathcal{I} = \lbrace M'_1, M'_3 \rbrace$, in which
+$a, b, c, d$ play $w, x, y, z$, and so do $h, i, j, k$.
+
+$M$ is a mixed graph with one label on every vertex and edge, no loops and no
+parallel edges. Sent with its own code, $L(M) = 201$ bits, and the pattern,
+sent with the same code (a mixed graph, so $1$ bit more than its own minimal
+type), takes $L(M') = 51$ bits.
+
+## Collapsing Compression
+
+Compressing $D$ by $\mathcal{I}$ with **collapsing compression**:
+
+1. Each instance $H_i$ is replaced by a new vertex $v_i$ labeled $\Lambda$, a new
+   vertex label. The edges of $H_i$ are removed.
+2. Every other edge with a vertex in $H_i$ is moved to $v_i$: each of its
+   vertices in $H_i$ is replaced by $v_i$. An edge with vertices in several
+   instances is moved to each of their new vertices.
+3. If the data's type has no loops, the edges that became loops are dropped. If
+   it has no parallel edges, edges that became identical (the same vertices, or
+   tail and head, and the same labels) are merged into one. Edges that became
+   parallel but have different labels are all kept, and the compressed graph
+   becomes a multigraph.
+
+The compressed graph has the data's type, except that its vertices are labeled
+(so that $\Lambda$ can mark the new vertices; unlabeled vertices get the label
+$0$) and that it may become a multigraph in step 3.
+
+Compressing $M$ ([`compression-collapsing`](../examples/compression-collapsing/)):
+
+![M compressed with collapsing compression](../examples/compression-collapsing/compression-collapsing.svg)
+
+The undirected edge $ad$ became a loop on $v_1$ and was dropped, since $M$ has no
+loops. The two arcs from $g$ to $h$ and $i$ both became $g \to v_3$ labeled
+$\omega$ and were merged. $L(M \mid M') = 57$ bits.
+
+## Non-Collapsing Compression
+
+**Non-collapsing compression** does steps 1 and 2 only: every edge is kept,
+however many end up parallel and whether or not they are loops. The compressed
+graph is therefore always a multigraph with loops, with labeled vertices, and
+otherwise of the data's type.
+
+Compressing $M$ ([`compression-non-collapsing`](../examples/compression-non-collapsing/)):
+
+![M compressed with non-collapsing compression](../examples/compression-non-collapsing/compression-non-collapsing.svg)
+
+This is Figure 7.1 of the dissertation. The loop on $v_1$ and both arcs from $g$
+to $v_3$ stay. $L(M \mid M') = 72$ bits.
+
+## Lossless Compression
+
+Neither lossy mode can be undone: given the compressed graph and the pattern,
+an edge at $v_1$ does not say which vertex of $M'_1$ it was attached to. The
+arcs $e \to v_1$ and $f \to v_1$ could have gone to any of $w, x, y, z$.
+
+**Lossless compression** sends the non-collapsing graph, followed by its
+**attachments**, which record exactly what non-collapsing compression lost:
+
+- **Ends.** For each edge of the compressed graph and each $\Lambda$ vertex $v_i$
+  on it, the set of pattern vertices that the edge was attached to in $H_i$.
+  A directed edge has separate ends for the $\Lambda$ vertices in its tail and
+  in its head.
+- **Extra labels.** In a multi-labeled part, the labels that each vertex and edge
+  of each instance has beyond the pattern's.
+
+The receiver rebuilds $D$ by replacing each $\Lambda$ vertex with a copy of
+$H$, attaching each edge to the pattern vertices its ends name, and adding the
+extra labels. Rebuilding gives back $D$ exactly, up to the numbering of its
+vertices.
+
+### Sending the Attachments
+
+The attachments are sent after the compressed graph's codeword, in the order of
+the compressed graph's canonical form, which both sides know at that point.
+
+**Ends** are sent edge by edge, and within an edge by increasing vertex number
+(the tail's $\Lambda$ vertices, then the head's). An end is a non-empty set $S$
+of the $p = \lvert V(H) \rvert$ pattern vertices. Its size is limited by the
+data's type:
+
+| Edge | Sizes of $S$ |
+| --- | --- |
+| undirected, between two or more vertices, no hyperedges | $1$ |
+| undirected loop on $v_i$, no hyperedges | $1$ or $2$ ($2$ only, if the data has no loops) |
+| undirected, hyperedges allowed | $1$ to $p$ (from $2$ for a loop, if the data has no loops) |
+| directed, no hyperedges | $1$ |
+| directed, hyperedges allowed | $1$ to $p$ |
+
+If $N$ sets are allowed, $S$ is sent as its index among them (sets ordered by
+size, then by [subset rank](encoding.md#subset-code)) in the fixed-length code
+$U_N$, $\lceil \lg N \rceil$ bits. For a graph without hyperedges, an end on an
+ordinary edge costs $\lceil \lg p \rceil$ bits.
+
+**Extra labels** are sent for each $\Lambda$ vertex, in order, and each pattern
+vertex and then pattern edge in a multi-labeled part, unless the pattern element
+already has all $a$ labels of its alphabet: one bit saying whether the instance's
+element has extra labels, and if it has $e \ge 1$ of them, $e - 1$ in $U_a$ and
+the set's rank among the $\binom{a}{e}$ sets of $e$ of the labels the pattern
+element lacks.
+
+### Example
+
+$M$'s compressed graph is the non-collapsing graph above, and its attachments
+are:
+
+| Edge | End | Allowed Sets | Bits |
+| --- | --- | --- | --- |
+| loop $v_1$ ($\omega$) | $\lbrace w, z \rbrace$ | the $\binom{4}{2} = 6$ pairs ($M$ has no loops) | 3 |
+| $e \to v_1$ ($\sigma$) | head: $\lbrace y \rbrace$ | $4$ | 2 |
+| $f \to v_1$ ($\tau$) | head: $\lbrace z \rbrace$ | $4$ | 2 |
+| $g \to v_3$ ($\omega$) | head: $\lbrace w \rbrace$ | $4$ | 2 |
+| $g \to v_3$ ($\omega$) | head: $\lbrace x \rbrace$ | $4$ | 2 |
+
+$M$ is not multi-labeled, so there are no extra labels. The attachments take 11
+bits, and $L(M \mid M') = 72 + 11 = 83$ bits.
+
+### A Multi-Labeled Example
+
+The dissertation's Example 7.4: $M$ has vertices $a, \ldots, g$ labeled
+$\lbrace \alpha \rbrace$, $\lbrace \beta \rbrace$, $\lbrace \gamma, \delta \rbrace$,
+$\lbrace \alpha \rbrace$, $\lbrace \beta \rbrace$, $\lbrace \gamma \rbrace$,
+$\lbrace \delta \rbrace$, undirected edges $ag$, $ac$ and $dg$ labeled
+$\lbrace \omega \rbrace$, and arcs $ba$, $bc$, $ed$ labeled $\lbrace \tau \rbrace$,
+$ca$, $fd$ labeled $\lbrace \sigma \rbrace$ and $ef$ labeled
+$\lbrace \tau, \psi \rbrace$. The pattern has $x \mapsto \lbrace \alpha \rbrace$,
+$y \mapsto \lbrace \beta \rbrace$, $z \mapsto \lbrace \gamma \rbrace$ and arcs
+$yx$, $yz$ labeled $\lbrace \tau \rbrace$ and $zx$ labeled
+$\lbrace \sigma \rbrace$, with instances on $a, b, c$ and on $d, e, f$.
+
+Lossless compression leaves $g \mapsto \lbrace \delta \rbrace$, $v_1$ and $v_2$,
+with the edges $g v_1$ (end $\lbrace x \rbrace$), the loop $v_1$ (end
+$\lbrace x, z \rbrace$, from $ac$) and $g v_2$ (end $\lbrace x \rbrace$). The
+extra labels are $\delta$ on the vertex playing $z$ in the first instance and
+$\psi$ on the edge playing $yz$ in the second. Both of the dissertation's
+problems with this example are gone: $c$ is removed with its instance (its
+$\delta$ is an extra label), and the leftover $\psi$ is attached to the pattern
+edge $yz$ itself rather than to a loop that would look like a separate edge.
+
+### Why Not Port Labels
+
+Section 7.2 of the dissertation stores the attachments as extra edge labels:
+each pattern vertex becomes an edge label (a **port**), and an edge at $v_i$
+gets the ports of the vertices it was attached to. Working through it found
+four cases where that cannot be decoded:
+
+1. A directed edge with both ends in instances: a loop on $v_1$ labeled
+   $\lbrace w, z \rbrace$ could be $w \to z$ or $z \to w$, and an arc $v_1 \to v_2$
+   labeled $\lbrace x, y \rbrace$ does not say which end had $x$.
+2. An undirected edge between two instances, $v_1 v_2$ labeled
+   $\lbrace x, y \rbrace$, does not say which instance had $x$; no label set on
+   one undirected edge can.
+3. Leftover labels of an instance edge go on a loop that is identical to the loop
+   left by a separate parallel edge.
+4. Leftover vertex labels are tied to $v_i$ by putting $v_i$, a vertex, into a
+   label set.
+
+All four can be fixed within labels (tail and head ports, extra "bridge"
+vertices for edges between instances, labels naming pattern edges), and an
+earlier version of this phase did so. But port labels make every edge's label
+set larger and every alphabet bigger, so **every** edge of the data pays for
+them, even far from any instance: 3.5 to 8.6 bits per edge in the experiment of
+[Lossy Modes Do Not Pay for Attachments](#lossy-modes-do-not-pay-for-attachments),
+enough for lossless compression to lose to no compression at all. Bridges also
+made the length depend on how each instance was mapped onto the pattern (422 or
+168 bits for the same path, depending only on the mapping).
+
+Sending the attachments separately costs bits only at the instances, needs no
+bridges and is never ambiguous, because both sides already know the compressed
+graph, including which $\Lambda$ vertices are on each edge and in what order.
+And it makes lossless compression exactly the non-collapsing graph plus what
+non-collapsing compression loses, so
+
+$$L_{\text{lossless}}(D \mid H) = L_{\text{non-collapsing}}(D \mid H) + L(\text{attachments}).$$
+
+## Description Lengths
+
+$L(D \mid H)$ is the length of the compressed graph's codeword (plus, for
+lossless compression, its attachments). Before anything is sent, both sides
+agree on the data's type and alphabets, the code settings and the mode, and the
+pattern is sent first. From these the receiver knows the compressed graph's
+code:
+
+- **Alphabets.** The data's, with $\Lambda$ added to the vertex labels (after
+  the label $0$, if the vertices were unlabeled).
+- **Type.** The data's type, with labeled vertices; for non-collapsing and
+  lossless compression, also with parallel edges and loops. Collapsing
+  compression adds parallel edges only when needed, but that flag costs nothing
+  (see [Views](encoding.md#views)).
+
+The pattern is sent with the data's code, so that the receiver can read it
+without being told its type; $L(H)$ is then at most a few bits more than with
+the pattern's own code.
+
+**Fast lengths.** A codeword's length depends only on a few counts of the graph
+(numbers of vertices and edges, numbers of ones in the incidence matrices, and
+the sizes of the label sets). Compression changes only the instances' vertices
+and the edges at them, so ITGM counts the compressed graph by starting from the
+data's counts (computed once per data graph) and adjusting them for those
+elements alone. It never builds the compressed graph or its canonical form, and
+the attachments' length needs only the sizes of the ends. One length costs time
+in proportion to the instances and their degrees, not to the size of the data.
+
+For $M$ and $M'$:
+
+| Mode | $L(M')$ | $L(M \mid M')$ | $L(M') + L(M \mid M')$ | $L(M)$ |
+| --- | --- | --- | --- | --- |
+| collapsing | 51 | 57 | 108 | 201 |
+| non-collapsing | 51 | 72 | 123 | 201 |
+| lossless | 51 | 83 | 134 | 201 |
+
+## Weaknesses and Biases
+
+A lossy mode is not a description of the data: the information it drops is not
+paid for, so $L(H) + L(D \mid H)$ can fall below $L(D)$ without $H$ describing
+anything. Worse, what is dropped depends on the pattern, so the miner's ranking
+of patterns is distorted, not just shifted. The experiments below measure these
+effects on small graphs built so that everything else is equal.
+[`compression-experiments.py`](compression-experiments.py) runs them; its
+output is [`compression-experiments.txt`](compression-experiments.txt). All
+lengths are in bits, with the default code settings.
+
+### Collapsing Rewards Shared Neighbors
+
+Collapsing merges the edges that an outside vertex has to several vertices of
+one instance. Two graphs with 8 triangles, the same numbers of vertices and
+edges and the same $L(D) = 602$: in one, each triangle vertex has its own
+outside neighbor; in the other, the three vertices of each triangle share one
+outside neighbor.
+
+| Data | Collapsing | Non-Collapsing | Lossless |
+| --- | --- | --- | --- |
+| spread neighbors | 336 | 336 | 384 |
+| shared neighbor | **163** | 336 | 384 |
+
+Collapsing rates the triangle twice as good a pattern in the second graph,
+because two thirds of the edges at each instance disappear. The same happens to
+edges between two instances. So collapsing favors patterns whose instances sit
+among **hubs** or **dense neighborhoods**, and patterns that cut a dense
+region into pieces.
+
+### Collapsing Rewards Sparse Patterns over Dense Instances
+
+Edges among an instance's vertices that are not in the pattern become loops,
+which collapsing drops when the data has no loops. Eight copies of $K_4$, with
+patterns on the same 4 vertices of each:
+
+| Pattern | Collapsing | Non-Collapsing | Lossless |
+| --- | --- | --- | --- |
+| $K_4$ | 216 | **216** | **232** |
+| $C_4$ | 208 | 299 | 363 |
+| path $P_4$ | 204 | 339 | 427 |
+| star $K_{1,3}$ | 204 | 339 | 427 |
+| 4 vertices, no edges | **185** | 452 | 612 |
+
+$L(D) = 761$. Non-collapsing and lossless compression find $K_4$; collapsing
+prefers every sparser pattern, and most of all the pattern with **no edges**,
+which deletes all six edges of each $K_4$ for free. In a simple graph,
+collapsing favors the sparsest pattern that spans a dense region: spanning
+trees over cliques, and in the limit edgeless sets of vertices.
+
+### The Declared Type Changes the Best Pattern
+
+What collapsing drops depends on the type the data is declared to have, so the
+same data can give different winners. The $K_4$ graph as a simple graph, and as
+a simple graph that allows loops:
+
+| Pattern | Collapsing (Simple) | Collapsing (Loops) | Lossless (Simple) | Lossless (Loops) |
+| --- | --- | --- | --- | --- |
+| $K_4$ | 216 | **216** | **232** | **232** |
+| path $P_4$ | 204 | 250 | 427 | 451 |
+| 4 vertices | **185** | 231 | 612 | 660 |
+
+The graph codes do not have this problem: a different view of the data changes
+every length by the same constant ([Views](encoding.md#views)). Lossless
+compression keeps the same winner here, but its lengths still depend slightly on
+the type: when loops are allowed, an end at a loop on $v_i$ can also be a single
+pattern vertex, so it allows more sets and costs more. ITGM uses the data's
+minimal type unless told otherwise, so the type stays fixed while mining.
+
+### Lossy Modes Do Not Pay for Attachments
+
+Both lossy modes drop where each edge was attached inside an instance. That
+information costs about $\lg p$ bits per edge end, so a pattern with more
+vertices drops more of it. Five paths of $p$ vertices planted in a random graph
+with 200 vertices and 400 edges:
+
+| $p$ | Collapsing | Non-Collapsing | Lossless | Ends at Instances | Attachments | Bits per End |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 | 6587 | 6587 | 6627 | 40 | 40 | 1.00 |
+| 3 | 6472 | 6472 | 6586 | 57 | 114 | 2.00 |
+| 4 | 6341 | 6357 | 6511 | 77 | 154 | 2.00 |
+| 6 | 6049 | 6128 | 6470 | 114 | 342 | 3.00 |
+| 8 | 5679 | 5891 | 6328 | 146 | 437 | 2.99 |
+
+(These are $L(D \mid H)$ alone.) The dropped attachments grow with $p$ and with
+the number of edges at the instances, so both lossy modes favor **large
+patterns** and patterns whose instances have **many edges to the rest of the
+graph**: the more edges cross an instance's boundary, the more is dropped for
+free.
+
+### Lossy Modes Reward Vague Patterns
+
+In multi-labeled data, a pattern may carry fewer labels than its instances. The
+lossy modes delete the instances' extra labels with them, without paying for
+them. Ten edges whose ends carry $\lbrace A, B \rbrace$ and
+$\lbrace C, D \rbrace$, compressed by the specific pattern
+$\lbrace A, B \rbrace - \lbrace C, D \rbrace$ or the vague pattern
+$\lbrace A \rbrace - \lbrace C \rbrace$, with the same instances:
+
+| Pattern | Collapsing | Non-Collapsing | Lossless |
+| --- | --- | --- | --- |
+| specific | 456 | 456 | **486** |
+| vague | **449** | **449** | 559 |
+
+The lossy modes prefer the vague pattern, because it is cheaper to send and
+loses the labels $B$ and $D$ for free. Lossless compression pays for them as
+extra labels and prefers the specific pattern. So the lossy modes favor
+**under-labeled patterns**: the less a pattern says about its instances' labels,
+the better it looks.
+
+### Hyperedges Shrink
+
+When several vertices of a hyperedge are in one instance, the compressed
+hyperedge has fewer vertices, and so fewer ones in its incidence matrix. Ten
+copies of the edge $\lbrace x, y \rbrace$ with a 3-vertex hyperedge that has
+either both $x$ and $y$ or only $x$, in graphs with the same counts and
+$L(D) = 410$:
+
+| Data | Collapsing | Non-Collapsing | Lossless |
+| --- | --- | --- | --- |
+| two instance vertices in the hyperedge | **278** | **278** | **298** |
+| one instance vertex in the hyperedge | 314 | 314 | 354 |
+
+In the lossy modes, part of this gain is information lost: the compressed
+hyperedge no longer says how many of its vertices were in the instance.
+Lossless compression pays that back in the end's size, but it still gains,
+because a set of two pattern vertices is cheaper to send than two separate
+incidences. All three modes favor patterns that **absorb several members of
+large hyperedges**; for the lossy modes the effect is larger.
+
+### The Choice of Instances
+
+The dissertation's Example 7.2 has four instances of a 3-vertex pattern, no two
+disjoint, so each choice of $\mathcal{I}$ is a single instance:
+
+| Instance | Collapsing | Non-Collapsing | Lossless |
+| --- | --- | --- | --- |
+| $M'_1$ on $a, b, c$ | 53 | 62 | 70 |
+| $M'_2$ on $b, c, e$ | 53 | 62 | 74 |
+| $M'_3$ on $b, d, e$ | 62 | 62 | 70 |
+| $M'_4$ on $c, e, f$ | 62 | 62 | 70 |
+
+Non-collapsing compression gives the same length for all four, as the
+dissertation found for its codes: in a graph without hyperedges, every choice
+of the same number of instances gives the same counts. Collapsing compression
+depends on how many edges merge, and lossless compression on how many ends land
+on loops (which allow more sets). So the score of a pattern depends on which
+instances are chosen as well as how many, and Phase 9 must pick them with the
+mode in mind.
+
+### Other Biases
+
+- **Disjoint instances undercount overlapping patterns** (all modes). Only
+  non-overlapping instances can be compressed, so a pattern whose copies overlap
+  heavily (a path inside a long chain, a triangle inside a clique, any pattern
+  with large automorphism groups in a dense region) is credited with far fewer
+  instances than it has. Mining favors patterns whose copies are naturally
+  separate.
+- **The $\Lambda$ label** (all modes). Unlabeled vertices must be labeled to tell
+  the new vertices apart, which costs about one bit per remaining vertex. This
+  is nearly the same for every pattern, but it slightly rewards patterns that
+  remove more vertices.
+- **Lossy scores are not comparable to $L(D)$.** A lossy
+  $L(H) + L(D \mid H) < L(D)$ does not mean that $H$ compresses $D$; the
+  edgeless pattern above beats $L(D)$ under collapsing compression. Scores from
+  different modes are not comparable to each other either.
+- **Symmetric patterns pay for distinctions they do not need** (lossless). An
+  end names a pattern vertex even when the pattern's symmetry makes several
+  choices equivalent (all three vertices of a triangle, say), so symmetric
+  patterns pay a little more than they must.
+
+## Choosing a Mode
+
+- **Lossless** is the only mode whose $L(D \mid H)$ is a description length of
+  the data, so it is the one that follows the MDL principle. It is the default.
+- **Non-collapsing** gives a lower bound on the lossless length that is a little
+  cheaper to compute and has the biases of [attachments](#lossy-modes-do-not-pay-for-attachments)
+  and [vague patterns](#lossy-modes-reward-vague-patterns). It keeps the edge
+  structure, so it can serve for quick screening of candidates.
+- **Collapsing** follows SUBDUE most closely, for comparisons with it. Its
+  biases toward hubs, sparse patterns and the declared type make it a poor
+  choice for scoring on its own.

@@ -11,8 +11,17 @@ Every length is exact (in bits), with the default code settings.
 """
 
 import random
+from dataclasses import replace
 
-from itgm import Alphabets, Graph, GraphBuilder, GraphType, Labeling, UndirectedEdge
+from itgm import (
+	Alphabets,
+	DirectedEdge,
+	Graph,
+	GraphBuilder,
+	GraphType,
+	Labeling,
+	UndirectedEdge,
+)
 from itgm.compression import Instance, Mode, compressed_length, mdl_score
 
 MODES = (Mode.COLLAPSING, Mode.NON_COLLAPSING, Mode.LOSSLESS)
@@ -80,38 +89,55 @@ def hubs() -> None:
 # -- 2. Collapsing drops loops: sparse patterns spanning dense instances ------------
 
 
-def cliques() -> None:
-	header("2. Collapsing rewards sparse patterns that span dense instances")
-	print("8 copies of K4, each joined by one edge to a vertex of a ring of 8")
-	print("connector vertices. Every pattern below has one instance per K4, on")
-	print("the same 4 vertices; the K4 edges a pattern leaves out become loops.")
-	patterns = {
-		"K4": [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)],
-		"C4": [(0, 1), (1, 2), (2, 3), (0, 3)],
-		"path P4": [(0, 1), (1, 2), (2, 3)],
-		"star K1,3": [(0, 1), (0, 2), (0, 3)],
-		"4 vertices": [],
-	}
+def k4_ring():
+	"""8 copies of K4 and a ring of connectors; the K4s' vertices and edges."""
 	b = GraphBuilder()
 	blocks, cliques_edges = [], []
 	for _ in range(8):
 		q = list(b.add_vertices(4))
 		blocks.append(q)
 		cliques_edges.append(
-			{(i, j): b.add_edge([q[i], q[j]]) for i in range(4) for j in range(i + 1, 4)}
+			{
+				(i, j): b.add_edge([q[i], q[j]])
+				for i in range(4)
+				for j in range(i + 1, 4)
+			}
 		)
 	ring = list(b.add_vertices(8))
 	for i in range(8):
 		b.add_edge([ring[i], ring[(i + 1) % 8]])
 		b.add_edge([ring[i], blocks[i][0]])
-	data = b.build()
+	return b.build(), blocks, cliques_edges
+
+
+K4_PATTERNS = {
+	"K4": [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)],
+	"C4": [(0, 1), (1, 2), (2, 3), (0, 3)],
+	"path P4": [(0, 1), (1, 2), (2, 3)],
+	"star K1,3": [(0, 1), (0, 2), (0, 3)],
+	"4 vertices": [],
+}
+
+
+def k4_pattern(name, blocks, cliques_edges):
+	edges = K4_PATTERNS[name]
+	h = Graph(4, [UndirectedEdge(e) for e in edges])
+	instances = [
+		Instance(q, [ce[e] for e in edges])
+		for q, ce in zip(blocks, cliques_edges, strict=True)
+	]
+	return h, instances
+
+
+def cliques() -> None:
+	header("2. Collapsing rewards sparse patterns that span dense instances")
+	print("8 copies of K4, each joined by one edge to a vertex of a ring of 8")
+	print("connector vertices. Every pattern below has one instance per K4, on")
+	print("the same 4 vertices; the K4 edges a pattern leaves out become loops.")
+	data, blocks, cliques_edges = k4_ring()
 	rows = []
-	for name, edges in patterns.items():
-		h = Graph(4, [UndirectedEdge(e) for e in edges])
-		instances = [
-			Instance(q, [ce[e] for e in edges])
-			for q, ce in zip(blocks, cliques_edges, strict=True)
-		]
+	for name in K4_PATTERNS:
+		h, instances = k4_pattern(name, blocks, cliques_edges)
 		rows.append((name, *scores(data, h, instances)))
 	table(rows, ("pattern", "collapsing", "non-collapsing", "lossless", "L(D)"))
 
@@ -172,40 +198,15 @@ def hyperedges() -> None:
 	table(rows, ("data", "collapsing", "non-collapsing", "lossless", "L(D)"))
 
 
-# -- 5. Bridges: lossless lengths depend on how each instance is mapped -------------
+# -- 5. Lossy modes do not pay for attachments ---------------------------------------
 
 
-def bridges() -> None:
-	header("5. Lossless compression depends on how instances are mapped")
-	print("A path of 24 vertices, compressed by the 12 edges v0v1, v2v3, ...")
-	print("with the pattern x-y. 'same way': every instance maps x to its left")
-	print("end, so each joining edge goes from a y to an x and needs a bridge.")
-	print("'alternating': every other instance is flipped, so joining edges go")
-	print("y-y or x-x and need none.")
-	b = builder(24)
-	edges = [b.add_edge([i, i + 1]) for i in range(23)]
-	data = b.build()
-	h = Graph(2, [UndirectedEdge({0, 1})])
-	rows = []
-	for variant in ("same way", "alternating"):
-		instances = []
-		for i in range(12):
-			pair = [2 * i, 2 * i + 1]
-			if variant == "alternating" and i % 2:
-				pair.reverse()
-			instances.append(Instance(pair, [edges[2 * i]]))
-		rows.append((variant, *scores(data, h, instances)))
-	table(rows, ("mapping", "collapsing", "non-collapsing", "lossless", "L(D)"))
-
-
-# -- 6. Lossless ports cost every edge ------------------------------------------------
-
-
-def ports() -> None:
-	header("6. Lossless ports cost bits on every edge, touched or not")
+def attachments() -> None:
+	header("5. Lossy modes do not pay for where edges attach")
 	print("A random simple graph with 200 vertices and 400 edges, and 5 planted")
-	print("paths with p vertices. L(D|H) in each mode; the last column is the")
-	print("lossless cost over non-collapsing, per edge of the compressed graph.")
+	print("paths with p vertices, compressed by the path pattern. The lossless")
+	print("mode pays for the attachments of every edge end at an instance; the")
+	print("lossy modes drop them, and the dropped cost grows with p.")
 	rows = []
 	for p in (2, 3, 4, 6, 8):
 		rng = random.Random(p)
@@ -228,12 +229,96 @@ def ports() -> None:
 		data = b.build()
 		h = Graph(p, [UndirectedEdge({i, i + 1}) for i in range(p - 1)])
 		lengths = [compressed_length(data, h, instances, mode) for mode in MODES]
-		edges_left = m - 5 * (p - 1)
-		extra = (lengths[2] - lengths[1]) / edges_left
-		rows.append((p, *lengths, f"{extra:.2f}"))
+		ends = sum(
+			1
+			for inst in instances
+			for v in inst.vertices
+			for e in data.incident_edges(v)
+			if e not in inst.edges
+		)
+		extra = lengths[2] - lengths[1]
+		rows.append((p, *lengths, ends, extra, f"{extra / ends:.2f}"))
+	columns = ("p", "collapsing", "non-collapsing", "lossless", "ends", "attachments")
+	table(rows, (*columns, "bits/end"))
+
+
+# -- 6. The choice of instances ------------------------------------------------------
+
+
+def choice() -> None:
+	header("6. The choice of instances changes L(D|H)")
+	print("The thesis's Example 7.2: four instances of M' in M, no two disjoint,")
+	print("so each maximal choice is a single instance. L(D|H) for each choice.")
+	b = GraphBuilder()
+	alpha, beta = 0, 1
+	sigma, tau = 0, 1
+	names = "abcdef"
+	v = {
+		x: b.add_vertex(label)
+		for x, label in zip(names, [0, 1, 1, 1, 0, 1], strict=True)
+	}
+	arcs = {}
+	for name, label in [
+		("ba", sigma),
+		("bc", tau),
+		("bd", tau),
+		("be", sigma),
+		("ca", sigma),
+		("ce", sigma),
+		("cf", tau),
+		("de", sigma),
+		("fe", sigma),
+	]:
+		arcs[name] = b.add_arc(v[name[0]], v[name[1]], label)
+	data = b.build()
+	pattern = Graph(
+		3,
+		[DirectedEdge(1, 0, sigma), DirectedEdge(1, 2, tau), DirectedEdge(2, 0, sigma)],
+		[{alpha}, {beta}, {beta}],
+		data.alphabets,
+	)
+	rows = []
+	for name, (x, y, z) in {
+		"M'_1 on a, b, c": "abc",
+		"M'_2 on b, c, e": "ebc",
+		"M'_3 on b, d, e": "ebd",
+		"M'_4 on c, e, f": "ecf",
+	}.items():
+		inst = Instance([v[x], v[y], v[z]], [arcs[y + x], arcs[y + z], arcs[z + x]])
+		lengths = [compressed_length(data, pattern, [inst], mode) for mode in MODES]
+		rows.append((name, *lengths))
+	table(rows, ("instance", "collapsing", "non-collapsing", "lossless"))
+
+
+# -- 7. The declared data type --------------------------------------------------------
+
+
+def declared_type() -> None:
+	header("7. The data type the scores use can change the best pattern")
+	print("The K4 graph of experiment 2 as its minimal type (a simple graph) and")
+	print("as a simple graph that allows loops. Collapsing drops the loops only")
+	print("when the type forbids them; lossless ends at a loop allow one more")
+	print("set when the type allows loops.")
+	data, blocks, cliques_edges = k4_ring()
+	simple = data.minimal_type()
+	loops = replace(simple, loops=True)
+	rows = []
+	for name in ("K4", "path P4", "4 vertices"):
+		h, instances = k4_pattern(name, blocks, cliques_edges)
+		row = [name]
+		for mode in (Mode.COLLAPSING, Mode.LOSSLESS):
+			for t in (simple, loops):
+				row.append(mdl_score(data, h, instances, mode, t).total)
+		rows.append(row)
 	table(
 		rows,
-		("p", "collapsing", "non-collapsing", "lossless", "lossless extra/edge"),
+		(
+			"pattern",
+			"collapsing (simple)",
+			"collapsing (loops)",
+			"lossless (simple)",
+			"lossless (loops)",
+		),
 	)
 
 
@@ -243,8 +328,9 @@ def main() -> None:
 	cliques()
 	labels()
 	hyperedges()
-	bridges()
-	ports()
+	attachments()
+	choice()
+	declared_type()
 
 
 if __name__ == "__main__":
