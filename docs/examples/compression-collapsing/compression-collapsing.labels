@@ -1,0 +1,12 @@
+itgm labels 1
+[vertex]
+0 α
+1 β
+2 γ
+3 Λ
+[undirected]
+0 ω
+[directed]
+0 σ
+1 τ
+2 ω
