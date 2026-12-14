@@ -208,11 +208,12 @@ instances in [`compression-data`](../examples/compression-data/):
 ... 	Instance([0, 1, 2, 3], [1, 2, 3, 4]),
 ... 	Instance([7, 8, 9, 10], [10, 11, 12, 13]),
 ... ]
->>> for mode in ("collapsing", "non-collapsing", "lossless"):
+>>> for mode in ("collapsing", "non-collapsing", "lossless", "lossless-ports"):
 ... 	print(mode, mdl_score(data, pattern, instances, mode))
 collapsing Score(pattern=51, data=57, uncompressed=201)
 non-collapsing Score(pattern=51, data=72, uncompressed=201)
 lossless Score(pattern=51, data=83, uncompressed=201)
+lossless-ports Score(pattern=51, data=114, uncompressed=201)
 ```
 
 The instances may not share vertices or edges, and `check_instances` says why
@@ -220,7 +221,9 @@ they are rejected. The [three modes](../theory/compression.md#choosing-a-mode)
 differ in what they keep: collapsing compression replaces each instance by one
 vertex, non-collapsing compression keeps every edge, and lossless compression
 (the default) also sends where each edge was attached, so the data graph can be
-rebuilt. `compressed_length` is `L(D | H)` alone, and only counts; `compress`
+rebuilt. `lossless-ports` is lossless too, but writes where each edge was
+attached into the compressed graph's labels
+([port labels](../theory/compression.md#port-labels)). `compressed_length` is `L(D | H)` alone, and only counts; `compress`
 builds the compressed graph:
 
 ```pycon

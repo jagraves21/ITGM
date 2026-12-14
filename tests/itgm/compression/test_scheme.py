@@ -12,11 +12,13 @@ def test_mode_of():
 	assert Mode.of("lossless") is Mode.LOSSLESS
 	assert Mode.of("non-collapsing") is Mode.NON_COLLAPSING
 	assert Mode.of(Mode.COLLAPSING) is Mode.COLLAPSING
+	assert Mode.of("lossless-ports") is Mode.LOSSLESS_PORTS
+	assert [m for m in Mode if m.lossless] == [Mode.LOSSLESS, Mode.LOSSLESS_PORTS]
 	with pytest.raises(CompressionError, match="unknown compression mode"):
 		Mode.of("strong")
 
 
-@pytest.mark.parametrize("mode", list(Mode))
+@pytest.mark.parametrize("mode", [Mode.COLLAPSING, Mode.NON_COLLAPSING, Mode.LOSSLESS])
 def test_thesis_scheme(mode):
 	d, h = thesis_data(), thesis_pattern()
 	s = Scheme.of(h, d.minimal_type(), d.alphabets, mode)

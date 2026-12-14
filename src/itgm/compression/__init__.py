@@ -4,11 +4,13 @@
 Module                 Contents
 =====================  ====================================================
 :mod:`.instances`      ``Instance``, ``check_instances``, ``check_pattern``
-:mod:`.scheme`         ``Mode`` (collapsing, non-collapsing, lossless) and
+:mod:`.scheme`         ``Mode`` (collapsing, non-collapsing, lossless,
+                       lossless-ports) and
                        ``Scheme``, the alphabets and type of a compressed graph
 :mod:`.attachments`    ``Attachments``: where edges attached inside instances
+:mod:`.ports`          the same, as port labels (lossless-ports mode)
 :mod:`.compress`       ``compress`` and its result, ``Compressed``
-:mod:`.decompress`     ``decompress`` (lossless mode)
+:mod:`.decompress`     ``decompress`` (lossless modes)
 :mod:`.codeword`       ``encode_compressed``, ``decode_compressed``
 :mod:`.length`         ``compressed_stats``, ``compressed_length`` (L(D | H)),
                        ``mdl_score`` and ``Score``

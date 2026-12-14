@@ -12,6 +12,7 @@ Every length is exact (in bits), with the default code settings.
 
 import random
 from dataclasses import replace
+from pathlib import Path
 
 from itgm import (
 	Alphabets,
@@ -23,6 +24,7 @@ from itgm import (
 	UndirectedEdge,
 )
 from itgm.compression import Instance, Mode, compressed_length, mdl_score
+from itgm.io import read_graph
 
 MODES = (Mode.COLLAPSING, Mode.NON_COLLAPSING, Mode.LOSSLESS)
 
@@ -201,6 +203,30 @@ def hyperedges() -> None:
 # -- 5. Lossy modes do not pay for attachments ---------------------------------------
 
 
+def planted_paths(p: int):
+	"""A random simple graph with 200 vertices and 400 edges, with 5 paths of
+	``p`` vertices planted in it: (data, path pattern, instances)."""
+	rng = random.Random(p)
+	n, m = 200, 400
+	b = builder(n)
+	instances = []
+	used = set()
+	for i in range(5):
+		path = list(range(i * p, (i + 1) * p))
+		es = []
+		for u, v in zip(path, path[1:], strict=False):
+			es.append(b.add_edge([u, v]))
+			used.add((u, v))
+		instances.append(Instance(path, es))
+	while b.num_edges < m:
+		u, v = sorted(rng.sample(range(n), 2))
+		if (u, v) not in used:
+			used.add((u, v))
+			b.add_edge([u, v])
+	h = Graph(p, [UndirectedEdge({i, i + 1}) for i in range(p - 1)])
+	return b.build(), h, instances
+
+
 def attachments() -> None:
 	header("5. Lossy modes do not pay for where edges attach")
 	print("A random simple graph with 200 vertices and 400 edges, and 5 planted")
@@ -209,25 +235,7 @@ def attachments() -> None:
 	print("lossy modes drop them, and the dropped cost grows with p.")
 	rows = []
 	for p in (2, 3, 4, 6, 8):
-		rng = random.Random(p)
-		n, m = 200, 400
-		b = builder(n)
-		instances = []
-		used = set()
-		for i in range(5):
-			path = list(range(i * p, (i + 1) * p))
-			es = []
-			for u, v in zip(path, path[1:], strict=False):
-				es.append(b.add_edge([u, v]))
-				used.add((u, v))
-			instances.append(Instance(path, es))
-		while b.num_edges < m:
-			u, v = sorted(rng.sample(range(n), 2))
-			if (u, v) not in used:
-				used.add((u, v))
-				b.add_edge([u, v])
-		data = b.build()
-		h = Graph(p, [UndirectedEdge({i, i + 1}) for i in range(p - 1)])
+		data, h, instances = planted_paths(p)
 		lengths = [compressed_length(data, h, instances, mode) for mode in MODES]
 		ends = sum(
 			1
@@ -322,6 +330,92 @@ def declared_type() -> None:
 	)
 
 
+# -- 8. Attachments versus port labels ---------------------------------------------
+
+
+def lossless_codes(data, h, instances, graph_type=None):
+	"""L(D|H) with attachments and with port labels, and their difference."""
+	a = compressed_length(data, h, instances, Mode.LOSSLESS, graph_type)
+	p = compressed_length(data, h, instances, Mode.LOSSLESS_PORTS, graph_type)
+	return a, p, p - a, f"{(p - a) / data.num_edges():.2f}"
+
+
+def ports() -> None:
+	header("8. Attachments versus port labels")
+	print("L(D|H) of the two lossless codes on the graphs of the experiments above,")
+	print("and the difference per edge of the data.")
+	examples = Path(__file__).parents[1] / "examples"
+	m = read_graph(examples / "compression-data" / "compression-data.itgm")
+	m_pattern = read_graph(
+		examples / "compression-pattern" / "compression-pattern.itgm"
+	)
+	thesis = [
+		Instance([0, 1, 2, 3], [1, 2, 3, 4]),
+		Instance([7, 8, 9, 10], [10, 11, 12, 13]),
+	]
+	rows = [("M, M' (the example)", *lossless_codes(m, m_pattern, thesis))]
+	data, blocks, cliques_edges = k4_ring()
+	for name in K4_PATTERNS:
+		h, instances = k4_pattern(name, blocks, cliques_edges)
+		rows.append((f"K4 ring, {name}", *lossless_codes(data, h, instances)))
+	for p in (2, 4, 8):
+		rows.append((f"planted paths, p = {p}", *lossless_codes(*planted_paths(p))))
+	table(
+		rows, ("data, pattern", "attachments", "port labels", "difference", "per edge")
+	)
+
+	print()
+	print("Port labels make every edge of a part multi-labeled, so edges far from")
+	print("any instance pay too. The planted paths with p = 4, with more random")
+	print("edges added away from the instances:")
+	rows = []
+	for extra in (0, 200, 400, 800):
+		data, h, instances = planted_paths(4)
+		inside = {v for inst in instances for v in inst.vertices}
+		b = builder(data.num_vertices + 100)
+		for e in data.edges:
+			b.add_edge(e.vertices)
+		rng = random.Random(extra)
+		used = {tuple(sorted(e.vertices)) for e in data.edges}
+		target = data.num_edges() + extra
+		while b.num_edges < target:
+			u, v = sorted(rng.sample(range(data.num_vertices + 100), 2))
+			if (u, v) not in used and u not in inside and v not in inside:
+				used.add((u, v))
+				b.add_edge([u, v])
+		bigger = b.build()
+		rows.append((bigger.num_edges(), *lossless_codes(bigger, h, instances)[:3]))
+	table(rows, ("edges", "attachments", "port labels", "difference"))
+
+	print()
+	print("Port labels need a bridge vertex when an edge joins two instances at")
+	print("different pattern vertices, so L(D|H) depends on how each instance is")
+	print("mapped onto the pattern. 10 paths a-b-c joined in a chain, each c to")
+	print("the next a, plus a leaf at every b. 'forward': every path mapped")
+	print("a, b, c -> x, y, z, so every link joins z to x. 'alternating': every")
+	print("other path mapped backward, so links join z to z or x to x.")
+	rows = []
+	for variant in ("forward", "alternating"):
+		b = GraphBuilder()
+		instances = []
+		previous = None
+		for i in range(10):
+			a, b_, c = b.add_vertices(3)
+			es = [b.add_edge([a, b_]), b.add_edge([b_, c])]
+			b.add_edge([b_, b.add_vertex()])
+			if previous is not None:
+				b.add_edge([previous, a])
+			previous = c
+			if variant == "alternating" and i % 2:
+				instances.append(Instance([c, b_, a], es[::-1]))
+			else:
+				instances.append(Instance([a, b_, c], es))
+		data = b.build()
+		h = Graph(3, [UndirectedEdge({0, 1}), UndirectedEdge({1, 2})])
+		rows.append((variant, *lossless_codes(data, h, instances)[:2]))
+	table(rows, ("mapping", "attachments", "port labels"))
+
+
 def main() -> None:
 	print("MDL scores L(H) + L(D|H), in bits, unless a table says otherwise.")
 	hubs()
@@ -331,6 +425,7 @@ def main() -> None:
 	attachments()
 	choice()
 	declared_type()
+	ports()
 
 
 if __name__ == "__main__":

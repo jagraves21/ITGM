@@ -3,7 +3,8 @@
 A compressed graph is sent with the code of its type and alphabets (see
 :class:`~itgm.compression.scheme.Scheme`). In the lossless mode its attachments
 follow, in the compressed graph's canonical order, so the receiver can rebuild
-the data graph with the pattern alone.
+the data graph with the pattern alone (the ``lossless-ports`` mode needs no
+attachments).
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from itgm.compression.attachments import decode_attachments, encode_attachments
 from itgm.compression.compress import Compressed
 from itgm.compression.decompress import decompress
 from itgm.compression.scheme import Mode, Scheme
-from itgm.errors import DecodeError
+from itgm.errors import CompressionError, DecodeError
 from itgm.graphs.graph import Graph
 from itgm.graphs.graph_type import GraphType
 from itgm.graphs.labels import Alphabets
@@ -51,18 +52,25 @@ def decode_compressed(
 	data_type: GraphType,
 	alphabets: Alphabets,
 	config: CodeConfig | None = None,
+	mode: Mode | str = Mode.LOSSLESS,
 ) -> Graph:
 	"""Rebuild the data graph from a lossless codeword of
-	:func:`encode_compressed`.
+	:func:`encode_compressed`, made in ``mode`` (``lossless`` or
+	``lossless-ports``).
 
 	The result is isomorphic to the data graph.
 	"""
 	config = config or CodeConfig()
-	scheme = Scheme.of(pattern, data_type, alphabets, Mode.LOSSLESS)
+	mode = Mode.of(mode)
+	if not mode.lossless:
+		raise CompressionError(f"{mode.value} compression is lossy")
+	scheme = Scheme.of(pattern, data_type, alphabets, mode)
 	code = GraphCode(scheme.compressed_type, scheme.compressed_alphabets, config)
 	reader = BitReader(bits)
 	graph = code.decode_from(reader)
-	attachments = decode_attachments(reader, graph, scheme)
+	attachments = None
+	if mode is Mode.LOSSLESS:
+		attachments = decode_attachments(reader, graph, scheme)
 	if not reader.at_end():
 		raise DecodeError(f"{reader.remaining()} bits left after the codeword")
 	return decompress(graph, attachments, pattern, data_type, alphabets)

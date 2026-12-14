@@ -2,8 +2,9 @@
 
 The receiver knows the pattern, the data's type and its alphabets, and so the
 :class:`~itgm.compression.scheme.Scheme`. Every ``Λ`` vertex is replaced by a
-copy of the pattern, and the attachments say which of the copy's vertices each
-edge at it was attached to. The rebuilt graph's vertices are the compressed
+copy of the pattern, and the attachments (or, in the ``lossless-ports`` mode,
+the port labels) say which of the copy's vertices each edge at it was attached
+to. The rebuilt graph's vertices are the compressed
 graph's other vertices, in order, then one block of pattern vertices per ``Λ``
 vertex, in order. It is the data graph up to this renumbering (see
 :attr:`~itgm.compression.compress.Compressed.original_order`).
@@ -12,6 +13,7 @@ vertex, in order. It is the data graph up to this renumbering (see
 from __future__ import annotations
 
 from itgm.compression.attachments import Attachments, lam_vertices
+from itgm.compression.ports import decompress_ports
 from itgm.compression.scheme import Mode, Scheme
 from itgm.errors import CompressionError, GraphError
 from itgm.graphs.edges import DirectedEdge, Edge, UndirectedEdge
@@ -22,19 +24,27 @@ from itgm.graphs.labels import Alphabets
 
 def decompress(
 	graph: Graph,
-	attachments: Attachments,
+	attachments: Attachments | None,
 	pattern: Graph,
 	data_type: GraphType,
 	alphabets: Alphabets,
 ) -> Graph:
 	"""Rebuild the data graph from a losslessly compressed ``graph``.
 
-	``pattern``, ``data_type`` and ``alphabets`` must be the ones the graph was
-	compressed with. Raises :class:`~itgm.errors.CompressionError` if ``graph``
-	and ``attachments`` do not fit them.
+	``attachments`` is ``None`` for a graph compressed with port labels (the
+	``lossless-ports`` mode). ``pattern``, ``data_type`` and ``alphabets`` must
+	be the ones the graph was compressed with. Raises
+	:class:`~itgm.errors.CompressionError` if ``graph`` and ``attachments`` do not
+	fit them.
 	"""
 	if not isinstance(graph, Graph):
 		raise CompressionError(f"expected a Graph, got {graph!r}")
+	if attachments is None:
+		scheme = Scheme.of(pattern, data_type, alphabets, Mode.LOSSLESS_PORTS)
+		try:
+			return decompress_ports(graph, scheme)
+		except GraphError as exc:
+			raise CompressionError(f"not a lossless compression: {exc}") from None
 	if not isinstance(attachments, Attachments):
 		raise CompressionError(f"expected Attachments, got {attachments!r}")
 	scheme = Scheme.of(pattern, data_type, alphabets, Mode.LOSSLESS)

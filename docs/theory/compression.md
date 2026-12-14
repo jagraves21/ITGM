@@ -9,20 +9,25 @@ $$L(H) + L(D \mid H),$$
 where $L(D \mid H)$ is the length of a description of the data graph $D$ that may
 use $H$. ITGM describes $D$ given $H$ by **compressing** it: each of a set of
 copies of $H$ in $D$ is replaced by a single new vertex, and the result is
-encoded with the graph codes. This page defines the three ways ITGM compresses:
+encoded with the graph codes. This page defines the three ways ITGM compresses,
+with two codes for the lossless one:
 
 | Mode | Edges at an Instance | Lossless? |
 | --- | --- | --- |
 | [Collapsing](#collapsing-compression) | moved to the new vertex; identical ones merge and loops are dropped, unless the data's type allows parallel edges and loops | no |
 | [Non-collapsing](#non-collapsing-compression) | moved to the new vertex, every one kept | no |
 | [Lossless](#lossless-compression) | as in non-collapsing, plus where each one was attached inside the instance | yes |
+| [Lossless with port labels](#port-labels) | as in non-collapsing, with where each one was attached written into its labels | yes |
 
 It then compares them, and lists the [weaknesses and
 biases](#weaknesses-and-biases) of each, with experiments.
 
 The two lossy modes follow the compression described for SUBDUE in Section 7.1
-of the dissertation. Lossless compression replaces the multi-label scheme of
-Section 7.2; [Why Not Port Labels](#why-not-port-labels) explains why.
+of the dissertation. Lossless compression with port labels follows the
+multi-label scheme of Section 7.2, with four fixes, and the default lossless
+mode sends the same information separately;
+[Two Lossless Codes](#two-lossless-codes-attachments-and-port-labels) compares
+them.
 
 ## Instances
 
@@ -195,12 +200,21 @@ problems with this example are gone: $c$ is removed with its instance (its
 $\delta$ is an extra label), and the leftover $\psi$ is attached to the pattern
 edge $yz$ itself rather than to a loop that would look like a separate edge.
 
-### Why Not Port Labels
+## Two Lossless Codes: Attachments and Port Labels
 
-Section 7.2 of the dissertation stores the attachments as extra edge labels:
-each pattern vertex becomes an edge label (a **port**), and an edge at $v_i$
-gets the ports of the vertices it was attached to. Working through it found
-four cases where that cannot be decoded:
+Section 7.2 of the dissertation makes compression lossless another way: it
+writes the attachments into the compressed graph itself, as new edge labels.
+ITGM implements both, as the modes `lossless` (attachments, the default) and
+`lossless-ports` (port labels). Both rebuild $D$ exactly. They differ in what
+they cost and in what the compressed graph shows, and which one is better
+depends on what the compressed graph is for.
+
+### Port Labels
+
+Each pattern vertex $x$ becomes a new edge label, its **port**, and an edge at
+$v_i$ gets the ports of the pattern vertices it was attached to. In $M$, the arc
+$e \to v_1$ becomes $e \to v_1$ labeled $\lbrace \sigma, y \rbrace$. Working
+through Section 7.2 found four cases where plain ports cannot be decoded:
 
 1. A directed edge with both ends in instances: a loop on $v_1$ labeled
    $\lbrace w, z \rbrace$ could be $w \to z$ or $z \to w$, and an arc $v_1 \to v_2$
@@ -208,28 +222,126 @@ four cases where that cannot be decoded:
 2. An undirected edge between two instances, $v_1 v_2$ labeled
    $\lbrace x, y \rbrace$, does not say which instance had $x$; no label set on
    one undirected edge can.
-3. Leftover labels of an instance edge go on a loop that is identical to the loop
+3. Extra labels of an instance edge go on a loop that is identical to the loop
    left by a separate parallel edge.
-4. Leftover vertex labels are tied to $v_i$ by putting $v_i$, a vertex, into a
+4. Extra vertex labels are tied to $v_i$ by putting $v_i$, a vertex, into a
    label set.
 
-All four can be fixed within labels (tail and head ports, extra "bridge"
-vertices for edges between instances, labels naming pattern edges), and an
-earlier version of this phase did so. But port labels make every edge's label
-set larger and every alphabet bigger, so **every** edge of the data pays for
-them, even far from any instance: 3.5 to 8.6 bits per edge in the experiment of
-[Lossy Modes Do Not Pay for Attachments](#lossy-modes-do-not-pay-for-attachments),
-enough for lossless compression to lose to no compression at all. Bridges also
-made the length depend on how each instance was mapped onto the pattern (422 or
-168 bits for the same path, depending only on the mapping).
+`lossless-ports` fixes all four within labels:
 
-Sending the attachments separately costs bits only at the instances, needs no
-bridges and is never ambiguous, because both sides already know the compressed
-graph, including which $\Lambda$ vertices are on each edge and in what order.
-And it makes lossless compression exactly the non-collapsing graph plus what
-non-collapsing compression loses, so
+- **Tail and head ports.** A directed edge has two ports per pattern vertex, one
+  for each side (fixes 1).
+- **Bridges.** When the instances on one side of an edge have different port
+  sets, the edge goes to a new vertex labeled $\beta$, which is joined to each
+  instance by one edge carrying that instance's ports (fixes 2).
+- **Pattern-edge labels.** Extra labels of an instance edge go on a loop at
+  $v_i$ that also carries a new label naming the pattern edge (fixes 3).
+- **Vertex-label copies.** Extra vertex labels go on a loop at $v_i$ as copies
+  of the vertex labels, with the port of the pattern vertex (fixes 4).
 
-$$L_{\text{lossless}}(D \mid H) = L_{\text{non-collapsing}}(D \mid H) + L(\text{attachments}).$$
+The compressed graph is then a multi-labeled multigraph with loops: an edge part
+that was unlabeled in the data is first viewed as labeled with label $0$, and
+every edge part gets the new labels. For $M$, the vertex alphabet gains
+$\Lambda$ and $\beta$, the undirected alphabet goes from 1 to 5 labels and the
+directed one from 3 to 11, and $L(M \mid M') = 114$ bits, against 83 with
+attachments.
+
+### What Each Costs
+
+Experiment 8 of [`compression-experiments.py`](compression-experiments.py)
+compares the two codes on the graphs of the other experiments:
+
+| Data, Pattern | Attachments | Port Labels | Difference | Per Edge of $D$ |
+| --- | --- | --- | --- | --- |
+| $M$, $M'$ (the example) | 83 | 114 | 31 | 2.21 |
+| K4 ring, K4 | 195 | 271 | 76 | 1.19 |
+| K4 ring, 4 vertices | 606 | 842 | 236 | 3.69 |
+| planted paths, $p = 2$ | 6,627 | 7,971 | 1,344 | 3.36 |
+| planted paths, $p = 8$ | 6,328 | 9,033 | 2,705 | 6.76 |
+
+Attachments were shorter in every case tried, for two reasons.
+
+**Every edge pays for ports.** The ports are labels, so they make the label
+alphabets bigger and every edge part multi-labeled. The label code of every
+edge then gets longer, including edges far from any instance. Adding random
+edges away from the instances of the $p = 4$ paths shows it: each added edge
+widens the gap by about 4 bits.
+
+| Edges of $D$ | Attachments | Port Labels | Difference |
+| --- | --- | --- | --- |
+| 400 | 7,095 | 8,923 | 1,828 |
+| 600 | 10,533 | 13,166 | 2,633 |
+| 800 | 13,970 | 17,406 | 3,436 |
+| 1,200 | 20,846 | 25,890 | 5,044 |
+
+Attachments cost bits only at the instances: $\lceil \lg N \rceil$ per end, or
+0 bits where only one set is allowed. On large sparse data, the port labels'
+cost on edges that never touch an instance can be enough for a pattern to lose
+to no compression at all.
+
+**Bridges make the length depend on the mapping.** An instance is a map from
+the pattern's vertices to the data's vertices, and a symmetric pattern has
+several maps onto the same vertices. Ports need a bridge only when an edge joins
+two instances at different pattern vertices, so the choice of map decides how
+many bridges there are. In experiment 8, ten paths $a - b - c$ are joined in a
+chain, each $c$ to the next $a$:
+
+| Mapping | Attachments | Port Labels |
+| --- | --- | --- |
+| every path $a, b, c \mapsto x, y, z$ (every link joins $z$ to $x$) | 278 | 561 |
+| every other path backward (links join $z$ to $z$ or $x$ to $x$) | 278 | 322 |
+
+With port labels, the same instances score 561 or 322 bits depending only on
+an arbitrary choice that has nothing to do with the data. A miner using them
+would have to search over the maps too, or its scores would be noisy. With
+attachments, an end costs the same whatever pattern vertex it names, so the
+length does not depend on the map.
+
+**Attachments are never ambiguous.** Both sides know the compressed graph
+before the attachments, including which $\Lambda$ vertices are on each edge and
+in what order, so ends need no labels and no bridges. Lossless compression is
+then exactly the non-collapsing graph plus what non-collapsing compression
+loses, so
+
+$$L_{\text{lossless}}(D \mid H) = L_{\text{non-collapsing}}(D \mid H) + L(\text{attachments}),$$
+
+and the cost of being lossless can be read off directly.
+
+### What Port Labels Offer
+
+Port labels have one real advantage: **the compressed graph is complete on its
+own**. It is an ordinary graph, so it can be stored in any graph format, drawn,
+or handed to any graph tool, and it still holds everything needed to rebuild
+$D$. Attachments are a side record that only means something next to the
+compressed graph and in its canonical order.
+
+This matters most for **iterative (hierarchical) mining**, as SUBDUE does: find
+the best pattern, compress, and mine the compressed graph again, so that later
+patterns can contain $\Lambda$ vertices. With port labels, the second
+iteration sees where edges attached inside the first pattern's instances, so a
+second-level pattern can say "an edge to the $w$ of an instance". With
+attachments, the second iteration mines the non-collapsing graph, where an edge
+to $v_i$ says nothing about where it attached inside, and the attachments of
+every level have to be kept and composed separately. It also means:
+
+- Ports turn attachment information into labels that patterns can match, so
+  instances that attach the same way look alike, and ones that attach
+  differently look different. With attachments, those differences are invisible
+  to the next level's patterns, and only their cost is counted.
+- Bridges and extra-label loops become vertices and edges of the compressed
+  graph, which the next level's patterns could match by accident. A miner would
+  have to keep patterns from using them, or account for them.
+
+### Choosing Between Them
+
+For scoring patterns in one pass, attachments are the better code. They are
+shorter in every case tried, their cost stays at the instances, and they do not
+depend on how instances are mapped. Port labels are the right choice when the
+compressed graph has to stand alone, and they are the more natural input for
+iterative mining. A follow-up to the dissertation could study whether the two
+can be combined: score with attachments, and add ports only to the graph that is
+mined at the next level. It could also measure how much port information helps
+second-level patterns, against what it costs.
 
 ## Description Lengths
 
@@ -266,6 +378,7 @@ For $M$ and $M'$:
 | collapsing | 51 | 57 | 108 | 201 |
 | non-collapsing | 51 | 72 | 123 | 201 |
 | lossless | 51 | 83 | 134 | 201 |
+| lossless with port labels | 51 | 114 | 165 | 201 |
 
 ## Weaknesses and Biases
 
@@ -442,6 +555,10 @@ mode in mind.
 
 - **Lossless** is the only mode whose $L(D \mid H)$ is a description length of
   the data, so it is the one that follows the MDL principle. It is the default.
+  **Lossless with port labels** is lossless too, but longer, and its length
+  depends on how instances are mapped; use it when the compressed graph must
+  stand alone, such as for mining it again
+  ([Two Lossless Codes](#two-lossless-codes-attachments-and-port-labels)).
 - **Non-collapsing** gives a lower bound on the lossless length that is a little
   cheaper to compute and has the biases of [attachments](#lossy-modes-do-not-pay-for-attachments)
   and [vague patterns](#lossy-modes-reward-vague-patterns). It keeps the edge

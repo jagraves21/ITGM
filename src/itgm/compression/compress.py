@@ -9,8 +9,9 @@ Only edges at instance vertices change, so the work is done once, in
 :func:`_rewrite`, which both :func:`compress` (to build the compressed graph)
 and :func:`~itgm.compression.length.compressed_stats` (to count it without
 building it) use. While rewriting, a data vertex ``v`` outside the instances
-keeps its number ``v`` and instance ``i`` becomes vertex ``n + i``;
-:func:`compress` renumbers at the end.
+keeps its number ``v``, instance ``i`` becomes vertex ``n + i`` and bridge
+``j`` (``lossless-ports`` mode) becomes ``n + k + j``; :func:`compress`
+renumbers at the end.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from typing import NamedTuple
 
 from itgm.compression.attachments import Attachments, End
 from itgm.compression.instances import Instance, check_instances, check_pattern
+from itgm.compression.ports import rewrite_ports
 from itgm.compression.scheme import Mode, Scheme
 from itgm.errors import CompressionError, GraphTypeError
 from itgm.graphs.edges import DirectedEdge, Edge, UndirectedEdge
@@ -35,8 +37,9 @@ class Compressed:
 
 	``graph`` is the compressed graph and ``graph_type`` the type its code uses.
 	Its vertices are the data vertices outside every instance, in order, then one
-	``Λ`` vertex per instance, in order. ``attachments`` (lossless mode only)
-	says where each edge was attached inside the instances.
+	``Λ`` vertex per instance, in order, then any bridge vertices
+	(``lossless-ports`` mode). ``attachments`` (lossless mode only) says where
+	each edge was attached inside the instances.
 	``vertex_map[v]`` is the compressed vertex that data vertex ``v`` became.
 	``original_order`` lists, for each vertex of :meth:`decompress`'s result, the
 	data vertex it is.
@@ -58,11 +61,11 @@ class Compressed:
 		return self.scheme.pattern
 
 	def decompress(self) -> Graph:
-		"""The data graph rebuilt (lossless mode only), numbered as
+		"""The data graph rebuilt (lossless modes only), numbered as
 		:attr:`original_order` says."""
 		from itgm.compression.decompress import decompress
 
-		if self.attachments is None:
+		if not self.mode.lossless:
 			raise CompressionError(f"{self.mode.value} compression is lossy")
 		s = self.scheme
 		return decompress(
@@ -121,6 +124,7 @@ class _Rewrite:
 	ends: list[tuple[End, ...]] | None  # lossless: one entry per edge
 	extra: dict[int, tuple[frozenset[int], ...]] | None  # lossless: by instance
 	parallel: bool  # collapsing only: whether distinct parallel edges remain
+	bridges: int = 0  # lossless-ports only: how many bridge vertices
 
 
 def _data_type(data: Graph, graph_type: GraphType | None) -> GraphType:
@@ -171,6 +175,12 @@ def _rewrite(data: Graph, instances: tuple[Instance, ...], scheme: Scheme) -> _R
 
 	def image(vertices: frozenset[int]) -> frozenset[int]:
 		return frozenset(v if inst[v] < 0 else n + inst[v] for v in vertices)
+
+	if scheme.mode is Mode.LOSSLESS_PORTS:
+		edges, bridges = rewrite_ports(
+			scheme, data, instances, inst, port, instance_edge, touched
+		)
+		return _Rewrite(touched, edges, None, None, False, bridges)
 
 	def end(vertices: frozenset[int]) -> End:
 		groups: dict[int, set[int]] = {}
@@ -270,23 +280,26 @@ def compress(
 			inst[v] = i
 	outside = [v for v in range(n) if inst[v] < 0]
 	m = len(outside)
-	new = [0] * (n + k)
+	new = [0] * (n + k + rw.bridges)
 	for r, v in enumerate(outside):
 		new[v] = r
-	for i in range(k):
+	for i in range(k + rw.bridges):
 		new[n + i] = m + i
 	vertex_map = tuple(new[v] if inst[v] < 0 else m + inst[v] for v in range(n))
 
 	vertex_labels = [scheme.view_vertex_labels(data.vertex_labels[v]) for v in outside]
 	vertex_labels += [frozenset({scheme.lam})] * k
+	if rw.bridges:
+		vertex_labels += [frozenset({scheme.ports.bridge})] * rw.bridges
 
 	edges: list[Edge] = []
 	ends: list[tuple[End, ...]] = []
 	for e, edge in enumerate(data.edges):
 		if e not in rw.touched:
-			edges.append(_renumber(edge, new))
+			labels = scheme.view_edge_labels(edge.part, edge.labels)
+			edges.append(_renumber(edge, new, labels))
 			ends.append(((),) if isinstance(edge, UndirectedEdge) else ((), ()))
-	edges.extend(_renumber(edge, new) for edge in rw.edges)
+	edges.extend(_renumber(edge, new, edge.labels) for edge in rw.edges)
 
 	attachments = None
 	if rw.ends is not None:
@@ -311,9 +324,9 @@ def _result_type(scheme: Scheme, rw: _Rewrite) -> GraphType:
 	return t
 
 
-def _renumber(edge: Edge | _Rewritten, new: list[int]) -> Edge:
+def _renumber(edge: Edge | _Rewritten, new: list[int], labels) -> Edge:
 	if isinstance(edge, (UndirectedEdge, _U)):
-		return UndirectedEdge({new[v] for v in edge.vertices}, edge.labels)
+		return UndirectedEdge({new[v] for v in edge.vertices}, labels)
 	return DirectedEdge(
-		{new[v] for v in edge.tail}, {new[v] for v in edge.head}, edge.labels
+		{new[v] for v in edge.tail}, {new[v] for v in edge.head}, labels
 	)

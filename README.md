@@ -33,14 +33,14 @@ use them.
 
 - [Graph types](docs/theory/graph-types.md): simple graphs, self-loops, multigraphs, directed and mixed graphs, hypergraphs, labels, and the example graphs.
 - [How graphs are encoded](docs/theory/encoding.md): the integer, subset and matrix codes, the graph code, codeword lengths, views and canonical forms, with the example graphs' codewords.
-- [Graph compression](docs/theory/compression.md): collapsing, non-collapsing and lossless compression by a pattern's instances, $L(D \mid H)$, and the weaknesses and biases of the lossy modes.
+- [Graph compression](docs/theory/compression.md): collapsing, non-collapsing and lossless compression by a pattern's instances, attachments versus port labels, $L(D \mid H)$, and the weaknesses and biases of the lossy modes.
 
 ## Features (Planned)
 
 - One general graph type, a multi-labeled mixed multi-hypergraph, with every other graph type as a validated restriction of it.
 - Concrete codewords: encode a graph to a bit string and decode it back.
 - Exact (integer) and theoretical (real-valued) codeword lengths for fast scoring.
-- Collapsing, non-collapsing and lossless compression of a graph by instances of a pattern, decompression, and the MDL score $L(H) + L(D \mid H)$.
+- Collapsing, non-collapsing and lossless compression (with attachments or port labels) of a graph by instances of a pattern, decompression, and the MDL score $L(H) + L(D \mid H)$.
 - An MDL-based subgraph miner with step-by-step control and user hooks between iterations.
 - Converters to and from common graph formats and networkx.
 - A C++ backend with Python bindings, plus a pure-Python fallback.

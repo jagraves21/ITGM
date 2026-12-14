@@ -74,3 +74,37 @@ set when the type allows loops.
         K4                  216                 216                232               232
    path P4                  204                 250                427               451
 4 vertices                  185                 231                612               660
+
+8. Attachments versus port labels
+---------------------------------
+L(D|H) of the two lossless codes on the graphs of the experiments above,
+and the difference per edge of the data.
+       data, pattern  attachments  port labels  difference  per edge
+ M, M' (the example)           83          114          31      2.21
+         K4 ring, K4          195          271          76      1.19
+         K4 ring, C4          334          474         140      2.19
+    K4 ring, path P4          402          566         164      2.56
+  K4 ring, star K1,3          402          566         164      2.56
+ K4 ring, 4 vertices          606          842         236      3.69
+planted paths, p = 2         6627         7971        1344      3.36
+planted paths, p = 4         6511         8240        1729      4.32
+planted paths, p = 8         6328         9033        2705      6.76
+
+Port labels make every edge of a part multi-labeled, so edges far from
+any instance pay too. The planted paths with p = 4, with more random
+edges added away from the instances:
+edges  attachments  port labels  difference
+  400         7095         8923        1828
+  600        10533        13166        2633
+  800        13970        17406        3436
+ 1200        20846        25890        5044
+
+Port labels need a bridge vertex when an edge joins two instances at
+different pattern vertices, so L(D|H) depends on how each instance is
+mapped onto the pattern. 10 paths a-b-c joined in a chain, each c to
+the next a, plus a leaf at every b. 'forward': every path mapped
+a, b, c -> x, y, z, so every link joins z to x. 'alternating': every
+other path mapped backward, so links join z to z or x to x.
+    mapping  attachments  port labels
+    forward          278          561
+alternating          278          322

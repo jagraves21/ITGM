@@ -8,7 +8,8 @@ graph's code before reading it.
 In every mode the compressed graph's vertices are labeled, and each instance
 becomes a vertex with the new label ``Λ``, appended after the data's vertex
 labels (an unlabeled vertex part is first viewed as labeled with label 0, as
-:meth:`~itgm.graphs.graph.Graph.as_type` does). The edge labels do not change.
+:meth:`~itgm.graphs.graph.Graph.as_type` does). The edge labels do not change,
+except in the ``lossless-ports`` mode (see :mod:`~itgm.compression.ports`).
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from __future__ import annotations
 import enum
 from dataclasses import dataclass, field, replace
 
+from itgm.compression.ports import PortLayout
 from itgm.errors import CompressionError
 from itgm.graphs.graph import Graph
 from itgm.graphs.graph_type import GraphType, Labeling
@@ -36,11 +38,21 @@ class Mode(enum.Enum):
 	edge was attached inside each instance, and any labels the instances had
 	beyond the pattern's. The data graph can be rebuilt from both and the
 	pattern.
+
+	``LOSSLESS_PORTS``: lossless too, but the attachments are written into the
+	compressed graph as new labels (*ports*) instead of being sent after it (see
+	:mod:`~itgm.compression.ports`).
 	"""
 
 	COLLAPSING = "collapsing"
 	NON_COLLAPSING = "non-collapsing"
 	LOSSLESS = "lossless"
+	LOSSLESS_PORTS = "lossless-ports"
+
+	@property
+	def lossless(self) -> bool:
+		"""Whether the data graph can be rebuilt."""
+		return self in (Mode.LOSSLESS, Mode.LOSSLESS_PORTS)
 
 	@classmethod
 	def of(cls, mode: Mode | str) -> Mode:
@@ -67,6 +79,8 @@ class Scheme:
 
 	lam: int = field(init=False)
 	"""The label ``Λ`` of the vertices that stand for instances."""
+	ports: PortLayout | None = field(init=False, repr=False)
+	"""The port labels (``lossless-ports`` mode only)."""
 	compressed_alphabets: Alphabets = field(init=False)
 	compressed_type: GraphType = field(init=False)
 	"""The compressed graph's type. Collapsing compression adds parallel edges
@@ -88,10 +102,21 @@ class Scheme:
 		s = object.__setattr__
 		lam = max(1, a.vertex) if t.vertex_labeling is Labeling.NONE else a.vertex
 		s(self, "lam", lam)
-		s(self, "compressed_alphabets", Alphabets(lam + 1, a.undirected, a.directed))
 		ctype = replace(t, vertex_labeling=max(t.vertex_labeling, Labeling.SINGLE))
 		if self.mode is not Mode.COLLAPSING:
 			ctype = replace(ctype, multi=True, loops=True)
+		if self.mode is Mode.LOSSLESS_PORTS:
+			layout = PortLayout.of(t, a, self.pattern, lam)
+			s(self, "ports", layout)
+			s(self, "compressed_alphabets", layout.alphabets)
+			ctype = PortLayout.compressed_type(ctype)
+		else:
+			s(self, "ports", None)
+			s(
+				self,
+				"compressed_alphabets",
+				Alphabets(lam + 1, a.undirected, a.directed),
+			)
 		s(self, "compressed_type", ctype)
 
 	def view_vertex_labels(self, labels: frozenset[int]) -> frozenset[int]:
@@ -103,6 +128,19 @@ class Scheme:
 	def unview_vertex_labels(self, labels: frozenset[int]) -> frozenset[int]:
 		"""A compressed graph's (non-``Λ``) vertex labels in the data."""
 		if self.data_type.vertex_labeling is Labeling.NONE:
+			return frozenset()
+		return labels
+
+	def view_edge_labels(self, part: Part, labels: frozenset[int]) -> frozenset[int]:
+		"""A data edge's own labels in the compressed graph: label 0 for an
+		unlabeled part that ports make labeled."""
+		if self.ports is not None and self.data_type.labeling(part) is Labeling.NONE:
+			return _ZERO
+		return labels
+
+	def unview_edge_labels(self, part: Part, labels: frozenset[int]) -> frozenset[int]:
+		"""A compressed graph's own edge labels in the data."""
+		if self.ports is not None and self.data_type.labeling(part) is Labeling.NONE:
 			return frozenset()
 		return labels
 

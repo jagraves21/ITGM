@@ -218,6 +218,8 @@ def test_compressed_graph_fits_its_type(case):
 		c = compress(d, h, instances, mode)
 		c.graph.validate(c.graph_type)
 		assert c.graph.alphabets == c.scheme.compressed_alphabets
+		if mode is Mode.LOSSLESS_PORTS:  # bridges and extra-label loops
+			continue
 		k, p = len(instances), h.num_vertices
 		assert c.graph.num_vertices == d.num_vertices - k * p + k
 		if mode is not Mode.COLLAPSING:

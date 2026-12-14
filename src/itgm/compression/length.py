@@ -84,6 +84,17 @@ def _compressed_stats(
 ) -> tuple[GraphStats, GraphType, _Rewrite]:
 	rw = _rewrite(data, instances, scheme)
 	counts = _Counts(_stats(data))
+	t = scheme.data_type
+	viewed = {
+		p: scheme.ports is not None and t.labeling(p) is Labeling.NONE
+		for p in (Part.UNDIRECTED, Part.DIRECTED)
+	}
+	for p, view in viewed.items():
+		if view:  # every edge of the part gets label 0
+			sizes = counts.sizes[p]
+			total = sum(sizes.values())
+			sizes.clear()
+			sizes[1] = total
 	vertex_sizes = counts.sizes[Part.VERTEX]
 	unlabeled = scheme.data_type.vertex_labeling is Labeling.NONE
 	if unlabeled:  # every vertex gets one label: 0, or Λ
@@ -94,12 +105,14 @@ def _compressed_stats(
 			for v in instance.vertices:
 				vertex_sizes[len(data.vertex_labels[v])] -= 1
 	k = len(instances)
-	counts.n += k - k * scheme.pattern.num_vertices
-	vertex_sizes[1] += k - (k * scheme.pattern.num_vertices if unlabeled else 0)
+	counts.n += k - k * scheme.pattern.num_vertices + rw.bridges
+	vertex_sizes[1] += (
+		k + rw.bridges - (k * scheme.pattern.num_vertices if unlabeled else 0)
+	)
 
 	for e in rw.touched:
 		edge = data.edges[e]
-		counts.edge(edge, len(edge.labels), -1)
+		counts.edge(edge, 1 if viewed[edge.part] else len(edge.labels), -1)
 	for edge in rw.edges:
 		counts.edge(edge, len(edge.labels), +1)
 	return counts.stats(), _result_type(scheme, rw), rw
@@ -159,7 +172,7 @@ def compressed_length(
 	check: bool = True,
 ) -> int | float:
 	"""L(D | H): the codeword length of the compressed graph, plus its
-	attachments in the lossless mode.
+	attachments in the lossless mode (the ``lossless-ports`` mode has none).
 
 	The compressed graph is sent with the code of its type and alphabets (see
 	:class:`~itgm.compression.scheme.Scheme`), which the receiver knows from the
