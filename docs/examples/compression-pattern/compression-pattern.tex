@@ -1,0 +1,21 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{../preamble}
+\begin{document}
+% Each vertex shows its label; its name is in gray beside it.
+\begin{tikzpicture}
+	\tikzstyle{vertex}=[draw,circle,minimum size=1.5em,inner sep=0pt]
+	\tikzstyle{directed}=[draw,->,>=stealth',circle,font=\scriptsize,inner sep=0pt,every node/.style={fill=white}]
+	\tikzstyle{vertex name}=[gray,font=\scriptsize,inner sep=1pt]
+
+	\node[vertex,label={[vertex name]90:$w$}] at (0,0) (w) {$\alpha$};
+	\node[vertex,label={[vertex name]90:$x$}] at (2,0) (x) {$\beta$};
+	\node[vertex,label={[vertex name]-90:$y$}] at (0,-2) (y) {$\gamma$};
+	\node[vertex,label={[vertex name]-90:$z$}] at (2,-2) (z) {$\alpha$};
+
+	\path[directed]
+	(w) edge node {$\sigma$} (x)
+		edge node {$\sigma$} (y)
+	(x) edge node {$\tau$} (z)
+	(y) edge node {$\tau$} (z);
+\end{tikzpicture}
+\end{document}

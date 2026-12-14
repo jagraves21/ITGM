@@ -4,6 +4,722 @@
 		{
 			"args": [
 				"info",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "graphs     1\nvertices   5\nedges      0 undirected, 4 directed\nalphabets  4,1,3\ntype       --directed --vertex-labels single --directed-labels single\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "01101011011011011000001110001100101000101100011110000001\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm",
+				"--parts"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "vertex count         01101\ndirected edge count  01101\nI+                   10110110000011\nI-                   10001100101000\nvertex labels        1011000111\ndirected labels      10000001\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "exact        56\ntheoretical  52.824\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm",
+				"--exact"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "56\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm",
+				"--theoretical",
+				"--precision",
+				"6"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "52.824412\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm",
+				"--general"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "011011011011011011000001110001100101000110110001111110000001\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm",
+				"--mixed",
+				"--vertex-labels",
+				"multi"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "exact        58\ntheoretical  54.824\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm",
+				"--integer-code",
+				"gamma",
+				"--count-code",
+				"k"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "0010100101001000110110000011001000001100101000101100011110000001\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm",
+				"--integer-code",
+				"omega",
+				"--count-code",
+				"k+1"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "10101010101010101001101100000111010100001100101000101100011110000001\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm",
+				"-",
+				"--to",
+				"subdue"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "v 1 α\nv 2 β\nv 3 γ\nv 4 Λ\nv 5 Λ\nd 1 2 σ\nd 1 4 σ\nd 2 4 τ\nd 3 5 ω\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm",
+				"-",
+				"--to",
+				"gspan"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm convert: error: graph 0: gSpan graphs are undirected\n"
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm",
+				"-",
+				"--to",
+				"edgelist"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm convert: error: an edge list has no vertex labels\n"
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm",
+				"-"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "itgm graph 1\nalphabets 4 1 3\ngraph 5\nv 0 0\nv 1 1\nv 2 2\nv 3 3\nv 4 3\nd 0 -> 1 : 0\nd 0 -> 3 : 0\nd 1 -> 3 : 1\nd 2 -> 4 : 2\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm",
+				"--canonical",
+				"lexmin"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "01101011011100100101011110000001000110001011011100001001\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"info",
+				"docs/examples/compression-data/compression-data.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "graphs     1\nvertices   11\nedges      1 undirected, 13 directed\nalphabets  3,1,3\ntype       --mixed --vertex-labels single --undirected-labels single --directed-labels single\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-data/compression-data.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "001000110100001001100100101001101010110111110000010100100110010000110000010010001100011001101000000011000010001001011110101010001101000001110001111111110000000010110000001101000000101010000010100001010\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-data/compression-data.itgm",
+				"--parts"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "vertex count           00100011\nundirected edge count  0100\ndirected edge count    00100110\nI+                     010010100110101011011111000001010010011001000011000001001000110001100110\nI-                     1000000011000010001001011110101010001101000001110001111111110\nvertex labels          0000000101100000011010\nundirected labels\ndirected labels        00000101010000010100001010\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/compression-data/compression-data.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "exact        201\ntheoretical  190.506\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/compression-data/compression-data.itgm",
+				"--exact"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "201\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/compression-data/compression-data.itgm",
+				"--theoretical",
+				"--precision",
+				"6"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "190.506213\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-data/compression-data.itgm",
+				"--general"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "001000110100001001100100101001101010110111110000010100100110010000110000010010001100011001101000000011000010001001011110101010001101000001110001111111110100000001011000000110101100000101010000010100001010\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/compression-data/compression-data.itgm",
+				"--mixed",
+				"--vertex-labels",
+				"multi"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "exact        202\ntheoretical  191.506\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-data/compression-data.itgm",
+				"--integer-code",
+				"gamma",
+				"--count-code",
+				"k"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "000101101000011100001111101001101010110111110000010100100110010000110000010010001100011001100001101000000011000010001001011110101010001101000001110001111111110000000010110000001101000000101010000010100001010\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-data/compression-data.itgm",
+				"--integer-code",
+				"omega",
+				"--count-code",
+				"k+1"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "1110110100111110010100100000101001101010110111110000010100100110010000110000010010001100011001101111100000000011000010001001011110101010001101000001110001111111110000000010110000001101000000101010000010100001010\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/compression-data/compression-data.itgm",
+				"-",
+				"--to",
+				"subdue"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "v 1 α\nv 2 β\nv 3 γ\nv 4 α\nv 5 α\nv 6 β\nv 7 γ\nv 8 α\nv 9 β\nv 10 γ\nv 11 α\nu 1 4 ω\nd 1 2 σ\nd 1 3 σ\nd 2 4 τ\nd 3 4 τ\nd 5 3 σ\nd 5 6 σ\nd 6 4 τ\nd 7 8 ω\nd 7 9 ω\nd 8 9 σ\nd 8 10 σ\nd 9 11 τ\nd 10 11 τ\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/compression-data/compression-data.itgm",
+				"-",
+				"--to",
+				"gspan"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm convert: error: graph 0: gSpan graphs are undirected\n"
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/compression-data/compression-data.itgm",
+				"-",
+				"--to",
+				"edgelist"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm convert: error: an edge list cannot mix directed and undirected edges\n"
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/compression-data/compression-data.itgm",
+				"-"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "itgm graph 1\nalphabets 3 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nu 0 3 : 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\nd 4 -> 2 : 0\nd 4 -> 5 : 0\nd 5 -> 3 : 1\nd 6 -> 7 : 2\nd 6 -> 8 : 2\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-data/compression-data.itgm",
+				"--canonical",
+				"lexmin"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "001000110100001001100100110100111011101111011100111111010000001000010000110010111101010000001000000010001100001000110001110001011110110010000100101011000001001100000010110000000001010010100010100010000\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"info",
+				"docs/examples/compression-non-collapsing/compression-non-collapsing.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "graphs     1\nvertices   5\nedges      1 undirected, 5 directed\nalphabets  4,1,3\ntype       --mixed --multi --loops --vertex-labels single --undirected-labels single --directed-labels single\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-non-collapsing/compression-non-collapsing.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "011010100011101011111001101000011001000001000010111000011110110000011010\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-non-collapsing/compression-non-collapsing.itgm",
+				"--parts"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "vertex count           01101\nundirected edge count  0100\ndirected edge count    01110\nI+                     101111100110100001100\nI-                     10000010000101110\nvertex labels          0001111011\nundirected labels\ndirected labels        0000011010\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/compression-non-collapsing/compression-non-collapsing.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "exact        72\ntheoretical  68.802\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/compression-non-collapsing/compression-non-collapsing.itgm",
+				"--exact"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "72\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/compression-non-collapsing/compression-non-collapsing.itgm",
+				"--theoretical",
+				"--precision",
+				"6"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "68.801608\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-non-collapsing/compression-non-collapsing.itgm",
+				"--general"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "011010100011101011111001101000011001000001000010111010001111011110000011010\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/compression-non-collapsing/compression-non-collapsing.itgm",
+				"--mixed",
+				"--vertex-labels",
+				"multi"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "exact        73\ntheoretical  69.802\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-non-collapsing/compression-non-collapsing.itgm",
+				"--integer-code",
+				"gamma",
+				"--count-code",
+				"k"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "0010101000110001100111110011010000110000101000001000010111000011110110000011010\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-non-collapsing/compression-non-collapsing.itgm",
+				"--integer-code",
+				"omega",
+				"--count-code",
+				"k+1"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "10101010010110010111001111100110100001100101100000001000010111000011110110000011010\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/compression-non-collapsing/compression-non-collapsing.itgm",
+				"-",
+				"--to",
+				"subdue"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "v 1 α\nv 2 β\nv 3 γ\nv 4 Λ\nv 5 Λ\nd 1 2 σ\nu 4 4 ω\nd 1 4 σ\nd 2 4 τ\nd 3 5 ω\nd 3 5 ω\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/compression-non-collapsing/compression-non-collapsing.itgm",
+				"-",
+				"--to",
+				"gspan"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm convert: error: graph 0: gSpan graphs are undirected\n"
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/compression-non-collapsing/compression-non-collapsing.itgm",
+				"-",
+				"--to",
+				"edgelist"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm convert: error: an edge list cannot mix directed and undirected edges\n"
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/compression-non-collapsing/compression-non-collapsing.itgm",
+				"-"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "itgm graph 1\nalphabets 4 1 3\ngraph 5\nv 0 0\nv 1 1\nv 2 2\nv 3 3\nv 4 3\nd 0 -> 1 : 0\nu 3 : 0\nd 0 -> 3 : 0\nd 1 -> 3 : 1\nd 2 -> 4 : 2\nd 2 -> 4 : 2\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-non-collapsing/compression-non-collapsing.itgm",
+				"--canonical",
+				"lexmin"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "011010100011101100100000111001101011000000111100000010000111111010000001\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"info",
+				"docs/examples/compression-pattern/compression-pattern.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "graphs     1\nvertices   4\nedges      0 undirected, 4 directed\nalphabets  3,1,3\ntype       --directed --vertex-labels single --directed-labels single\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-pattern/compression-pattern.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "01100011011000010100001110010011100000011001010000\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--parts"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "vertex count         01100\ndirected edge count  01101\nI+                   100001010000\nI-                   111001001110\nvertex labels        00000110\ndirected labels      01010000\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/compression-pattern/compression-pattern.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "exact        50\ntheoretical  46.339\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--exact"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "50\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--theoretical",
+				"--precision",
+				"6"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "46.339145\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--general"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "011001011011000010100001110010011101000001101101010000\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mixed",
+				"--vertex-labels",
+				"multi"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "exact        52\ntheoretical  48.339\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--integer-code",
+				"gamma",
+				"--count-code",
+				"k"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "0010000101001000000101000000100110010011100000011001010000\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--integer-code",
+				"omega",
+				"--count-code",
+				"k+1"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "10100010101010101000001010000101010110010011100000011001010000\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"-",
+				"--to",
+				"subdue"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "v 1 α\nv 2 β\nv 3 γ\nv 4 α\nd 1 2 σ\nd 1 3 σ\nd 2 4 τ\nd 3 4 τ\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"-",
+				"--to",
+				"gspan"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm convert: error: graph 0: gSpan graphs are undirected\n"
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"-",
+				"--to",
+				"edgelist"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm convert: error: an edge list has no vertex labels\n"
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"-"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "itgm graph 1\nalphabets 3 1 3\ngraph 4\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--canonical",
+				"lexmin"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "01100011011110010100111000010100000000011000000101\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"info",
 				"docs/examples/directed-graph/directed-graph.itgm"
 			],
 			"stdin": "",
@@ -3192,7 +3908,7 @@
 		{
 			"args": [
 				"convert",
-				"docs/examples/directed-graph/directed-graph.itgm",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm",
 				"out.xyz"
 			],
 			"stdin": "",
@@ -3203,7 +3919,7 @@
 		{
 			"args": [
 				"convert",
-				"docs/examples/directed-graph/directed-graph.itgm",
+				"docs/examples/compression-collapsing/compression-collapsing.itgm",
 				"-",
 				"--to",
 				"edgelist",

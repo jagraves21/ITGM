@@ -1,0 +1,46 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{../preamble}
+\begin{document}
+% Each vertex shows its label; its name is in gray beside it. The instances
+% M'_1 (a, b, c, d) and M'_3 (h, i, j, k) are shaded.
+\begin{tikzpicture}
+	\tikzstyle{vertex}=[draw,circle,minimum size=1.5em,inner sep=0pt]
+	\tikzstyle{undirected}=[draw,circle,font=\scriptsize,inner sep=0pt,every node/.style={fill=white}]
+	\tikzstyle{directed}=[draw,->,>=stealth',circle,font=\scriptsize,inner sep=0pt,every node/.style={fill=white}]
+	\tikzstyle{vertex name}=[gray,font=\scriptsize,inner sep=1pt]
+	\tikzstyle{instance}=[fill=gray!15,rounded corners=1em]
+
+	\fill[instance] (-0.6,0.6) rectangle (2.6,-3.0);
+	\fill[instance] (4.4,-1.4) rectangle (7.6,-5.0);
+
+	\node[vertex,label={[vertex name]90:$a$}] at (0,0) (a) {$\alpha$};
+	\node[vertex,label={[vertex name]90:$b$}] at (2,0) (b) {$\beta$};
+	\node[vertex,label={[vertex name]180:$c$}] at (0,-2) (c) {$\gamma$};
+	\node[vertex,label={[vertex name]0:$d$}] at (2,-2) (d) {$\alpha$};
+	\node[vertex,label={[vertex name]180:$e$}] at (0,-4) (e) {$\alpha$};
+	\node[vertex,label={[vertex name]-90:$f$}] at (2,-4) (f) {$\beta$};
+	\node[vertex,label={[vertex name]90:$g$}] at (5,0) (g) {$\gamma$};
+	\node[vertex,label={[vertex name]180:$h$}] at (5,-2) (h) {$\alpha$};
+	\node[vertex,label={[vertex name]0:$i$}] at (7,-2) (i) {$\beta$};
+	\node[vertex,label={[vertex name]180:$j$}] at (5,-4) (j) {$\gamma$};
+	\node[vertex,label={[vertex name]0:$k$}] at (7,-4) (k) {$\alpha$};
+
+	\path[undirected]
+	(a) edge node {$\omega$} (d);
+
+	\path[directed]
+	(a) edge node {$\sigma$} (b)
+		edge node {$\sigma$} (c)
+	(b) edge node {$\tau$} (d)
+	(c) edge node {$\tau$} (d)
+	(e) edge node {$\sigma$} (c)
+		edge node {$\sigma$} (f)
+	(f) edge node {$\tau$} (d)
+	(g) edge node {$\omega$} (h)
+		edge node {$\omega$} (i)
+	(h) edge node {$\sigma$} (i)
+		edge node {$\sigma$} (j)
+	(i) edge node {$\tau$} (k)
+	(j) edge node {$\tau$} (k);
+\end{tikzpicture}
+\end{document}

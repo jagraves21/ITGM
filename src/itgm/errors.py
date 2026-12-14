@@ -19,3 +19,7 @@ class CodeError(ValueError):
 
 class DecodeError(CodeError):
 	"""A bit string is not a valid codeword (truncated, out of range, or invalid)."""
+
+
+class CompressionError(ValueError):
+	"""Instances, a pattern or a compressed graph do not fit the compression."""

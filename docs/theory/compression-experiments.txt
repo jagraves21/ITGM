@@ -1,0 +1,110 @@
+MDL scores L(H) + L(D|H), in bits, unless a table says otherwise.
+
+1. Collapsing rewards instances with shared neighbors
+-----------------------------------------------------
+8 triangles; each triangle vertex has one edge to an outside vertex.
+'spread': 3 different outside vertices per triangle (a leaf each).
+'shared': 1 outside vertex per triangle, joined to all three, plus
+2 isolated vertices, so both graphs have the same counts and L(D).
+  data  collapsing  non-collapsing  lossless  L(D)
+spread         336             336       384   602
+shared         163             336       384   602
+
+2. Collapsing rewards sparse patterns that span dense instances
+---------------------------------------------------------------
+8 copies of K4, each joined by one edge to a vertex of a ring of 8
+connector vertices. Every pattern below has one instance per K4, on
+the same 4 vertices; the K4 edges a pattern leaves out become loops.
+   pattern  collapsing  non-collapsing  lossless  L(D)
+        K4         216             216       232   761
+        C4         208             299       363   761
+   path P4         204             339       427   761
+ star K1,3         204             339       427   761
+4 vertices         185             452       612   761
+
+3. Lossy modes reward vague patterns in multi-labeled data
+----------------------------------------------------------
+10 edges whose ends carry {A, B} and {C, D}, in a ring of 20 vertices
+labeled {A} or {C}. 'specific' is {A, B}-{C, D}; 'vague' is {A}-{C};
+both have the same 10 instances.
+ pattern  collapsing  non-collapsing  lossless  L(D)
+specific         456             456       486   628
+   vague         449             449       559   628
+
+4. Lossy modes reward patterns that absorb several hyperedge members
+--------------------------------------------------------------------
+10 copies of the edge {x, y}, each with two outside vertices o, o'.
+'two inside': hyperedge {o, x, y} and edge {o, o'}.
+'one inside': hyperedge {o, o', x} and edge {o, y}.
+Same counts and L(D); the pattern is the edge {x, y}.
+      data  collapsing  non-collapsing  lossless  L(D)
+two inside         278             278       298   410
+one inside         314             314       354   410
+
+5. Lossy modes do not pay for where edges attach
+------------------------------------------------
+A random simple graph with 200 vertices and 400 edges, and 5 planted
+paths with p vertices, compressed by the path pattern. The lossless
+mode pays for the attachments of every edge end at an instance; the
+lossy modes drop them, and the dropped cost grows with p.
+p  collapsing  non-collapsing  lossless  ends  attachments  bits/end
+2        6587            6587      6627    40           40      1.00
+3        6472            6472      6586    57          114      2.00
+4        6341            6357      6511    77          154      2.00
+6        6049            6128      6470   114          342      3.00
+8        5679            5891      6328   146          437      2.99
+
+6. The choice of instances changes L(D|H)
+-----------------------------------------
+The thesis's Example 7.2: four instances of M' in M, no two disjoint,
+so each maximal choice is a single instance. L(D|H) for each choice.
+       instance  collapsing  non-collapsing  lossless
+M'_1 on a, b, c          53              62        70
+M'_2 on b, c, e          53              62        74
+M'_3 on b, d, e          62              62        70
+M'_4 on c, e, f          62              62        70
+
+7. The data type the scores use can change the best pattern
+-----------------------------------------------------------
+The K4 graph of experiment 2 as its minimal type (a simple graph) and
+as a simple graph that allows loops. Collapsing drops the loops only
+when the type forbids them; lossless ends at a loop allow one more
+set when the type allows loops.
+   pattern  collapsing (simple)  collapsing (loops)  lossless (simple)  lossless (loops)
+        K4                  216                 216                232               232
+   path P4                  204                 250                427               451
+4 vertices                  185                 231                612               660
+
+8. Attachments versus port labels
+---------------------------------
+L(D|H) of the two lossless codes on the graphs of the experiments above,
+and the difference per edge of the data.
+       data, pattern  attachments  port labels  difference  per edge
+ M, M' (the example)           83          114          31      2.21
+         K4 ring, K4          195          271          76      1.19
+         K4 ring, C4          334          474         140      2.19
+    K4 ring, path P4          402          566         164      2.56
+  K4 ring, star K1,3          402          566         164      2.56
+ K4 ring, 4 vertices          606          842         236      3.69
+planted paths, p = 2         6627         7971        1344      3.36
+planted paths, p = 4         6511         8240        1729      4.32
+planted paths, p = 8         6328         9033        2705      6.76
+
+Port labels make every edge of a part multi-labeled, so edges far from
+any instance pay too. The planted paths with p = 4, with more random
+edges added away from the instances:
+edges  attachments  port labels  difference
+  400         7095         8923        1828
+  600        10533        13166        2633
+  800        13970        17406        3436
+ 1200        20846        25890        5044
+
+Port labels need a bridge vertex when an edge joins two instances at
+different pattern vertices, so L(D|H) depends on how each instance is
+mapped onto the pattern. 10 paths a-b-c joined in a chain, each c to
+the next a, plus a leaf at every b. 'forward': every path mapped
+a, b, c -> x, y, z, so every link joins z to x. 'alternating': every
+other path mapped backward, so links join z to z or x to x.
+    mapping  attachments  port labels
+    forward          278          561
+alternating          278          322
