@@ -21,6 +21,7 @@ from dataclasses import dataclass, replace
 from typing import NamedTuple
 
 from itgm.compression.attachments import Attachments, End
+from itgm.compression.header import content_type
 from itgm.compression.instances import Instance, check_instances, check_pattern
 from itgm.compression.ports import rewrite_ports
 from itgm.compression.scheme import Mode, Scheme
@@ -69,7 +70,12 @@ class Compressed:
 			raise CompressionError(f"{self.mode.value} compression is lossy")
 		s = self.scheme
 		return decompress(
-			self.graph, self.attachments, s.pattern, s.data_type, s.alphabets
+			self.graph,
+			self.attachments,
+			s.pattern,
+			s.data_type,
+			s.alphabets,
+			s.content,
 		)
 
 
@@ -154,7 +160,8 @@ def _prepare(
 	if check:
 		check_pattern(pattern, data, t)
 		check_instances(data, pattern, instances, t)
-	return Scheme.of(pattern, t, data.alphabets, mode), instances
+	content = content_type(data, t)
+	return Scheme.of(pattern, t, data.alphabets, mode, content), instances
 
 
 def _rewrite(data: Graph, instances: tuple[Instance, ...], scheme: Scheme) -> _Rewrite:

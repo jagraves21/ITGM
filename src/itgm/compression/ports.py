@@ -32,6 +32,10 @@ pattern vertex ``x`` as vertex-label copies with ``x``'s port.
 The compressed graph's edges are therefore multi-labeled, and an edge part that
 is unlabeled in the data is first viewed as labeled with label 0, as
 :meth:`~itgm.graphs.graph.Graph.as_type` does.
+
+"Multi-labeled" and "only directed edges" above are about what the data contains,
+not its declared type; the receiver learns it from the codeword's header (see
+:mod:`~itgm.compression.header`).
 """
 
 from __future__ import annotations
@@ -43,11 +47,6 @@ from itgm.graphs.edges import DirectedEdge, Edge, UndirectedEdge
 from itgm.graphs.graph import Graph
 from itgm.graphs.graph_type import Directedness, GraphType, Labeling
 from itgm.graphs.labels import Alphabets, Part
-
-
-def _view_size(labeling: Labeling, size: int) -> int:
-	"""The size of a part's own labels once it is viewed as labeled."""
-	return max(1, size) if labeling is Labeling.NONE else size
 
 
 @dataclass(frozen=True)
@@ -66,11 +65,20 @@ class PortLayout:
 	alphabets: Alphabets
 
 	@classmethod
-	def of(cls, t: GraphType, a: Alphabets, pattern: Graph, lam: int) -> PortLayout:
+	def of(
+		cls,
+		t: GraphType,
+		content: GraphType,
+		a: Alphabets,
+		pattern: Graph,
+		lam: int,
+	) -> PortLayout:
+		"""The layout for data of type ``t`` with content type ``content``."""
 		has_u = t.directedness is not Directedness.DIRECTED
 		has_d = t.directedness is not Directedness.UNDIRECTED
 		p = pattern.num_vertices
-		host = Part.UNDIRECTED if has_u else Part.DIRECTED
+		all_directed = content.directedness is Directedness.DIRECTED
+		host = Part.DIRECTED if all_directed else Part.UNDIRECTED
 		edge_base: dict[Part, int] = {}
 		ports: dict[Part, int] = {}
 		head_ports = None
@@ -83,18 +91,18 @@ class PortLayout:
 		):
 			if not present:
 				continue
-			size = _view_size(t.labeling(part), sizes[part])
+			size = max(1, sizes[part])  # label 0, if unlabeled or without edges
 			edge_base[part] = size
 			ports[part] = size
 			size += p
 			if part is Part.DIRECTED:
 				head_ports = size
 				size += p
-			if t.labeling(part) is Labeling.MULTI:
+			if content.labeling(part) is Labeling.MULTI:
 				for j, k in enumerate(cols):
 					index[k] = (part, size + j)
 				size += len(cols)
-			if t.vertex_labeling is Labeling.MULTI and part is host:
+			if content.vertex_labeling is Labeling.MULTI and part is host:
 				copies = (part, size)
 				size += a.vertex
 			sizes[part] = size

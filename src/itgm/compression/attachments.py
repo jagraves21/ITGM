@@ -16,6 +16,9 @@ compression sends that separately, after the compressed graph's codeword:
   in ``ceil(lg a)`` bits and then their rank among the ``C(a, e)`` sets of that
   size, in ``ceil(lg C(a, e))`` bits.
 
+What the data contains, not its declared type, sets the choices below; the
+receiver learns it from the header (see :mod:`~itgm.compression.header`).
+
 How many sets an end allows (``N``): ``S`` is a non-empty set of the ``p``
 pattern vertices, of a size from ``lo`` to ``hi``, and ``N`` is the sum of
 ``C(p, s)`` over those sizes. Without hyperedges, an undirected edge has at most
@@ -97,7 +100,7 @@ def end_sizes(scheme: Scheme, part: Part, size: int) -> tuple[int, int]:
 	is ignored (directed).
 	"""
 	p = scheme.pattern.num_vertices
-	t = scheme.data_type
+	t = scheme.content
 	if part is Part.DIRECTED:
 		lo, hi = 1, (p if t.hyper else 1)
 	elif t.hyper:

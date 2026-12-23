@@ -28,26 +28,29 @@ def decompress(
 	pattern: Graph,
 	data_type: GraphType,
 	alphabets: Alphabets,
+	content: GraphType | None = None,
 ) -> Graph:
 	"""Rebuild the data graph from a losslessly compressed ``graph``.
 
 	``attachments`` is ``None`` for a graph compressed with port labels (the
 	``lossless-ports`` mode). ``pattern``, ``data_type`` and ``alphabets`` must
-	be the ones the graph was compressed with. Raises
+	be the ones the graph was compressed with. ``content`` is the data's content
+	type (:attr:`~itgm.compression.scheme.Scheme.content`); it is needed only when
+	``data_type`` allows more than the data uses. Raises
 	:class:`~itgm.errors.CompressionError` if ``graph`` and ``attachments`` do not
 	fit them.
 	"""
 	if not isinstance(graph, Graph):
 		raise CompressionError(f"expected a Graph, got {graph!r}")
 	if attachments is None:
-		scheme = Scheme.of(pattern, data_type, alphabets, Mode.LOSSLESS_PORTS)
+		scheme = Scheme.of(pattern, data_type, alphabets, Mode.LOSSLESS_PORTS, content)
 		try:
 			return decompress_ports(graph, scheme)
 		except GraphError as exc:
 			raise CompressionError(f"not a lossless compression: {exc}") from None
 	if not isinstance(attachments, Attachments):
 		raise CompressionError(f"expected Attachments, got {attachments!r}")
-	scheme = Scheme.of(pattern, data_type, alphabets, Mode.LOSSLESS)
+	scheme = Scheme.of(pattern, data_type, alphabets, Mode.LOSSLESS, content)
 	if len(attachments.ends) != graph.num_edges():
 		raise CompressionError(
 			f"{len(attachments.ends)} attachments for {graph.num_edges()} edges"
