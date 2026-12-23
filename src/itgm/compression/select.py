@@ -13,6 +13,7 @@ import enum
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
+from itertools import chain
 
 from itgm.codes.config import CodeConfig
 from itgm.compression.candidates import Candidates
@@ -357,5 +358,8 @@ class _MeasuredSearch:
 		return min([], self.proxy.greedy(), self.proxy.swaps(), key=self.score)
 
 	def exact(self, start: list[int], limit: int) -> list[int]:
-		sets = enumerate_sets(self.instances, limit // STEPS_PER_SET)
-		return min(start, *sets, key=self.score)
+		limit //= STEPS_PER_SET
+		for _ in enumerate_sets(self.instances, limit):
+			pass  # reaches the limit, if there are too many, before measuring any
+		sets = enumerate_sets(self.instances, limit)
+		return min(chain([start], sets), key=self.score)
