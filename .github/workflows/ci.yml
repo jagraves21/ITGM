@@ -1,81 +1,81 @@
 name: CI
 
+# Runs on pull requests only. The main ruleset requires a pull request to be up
+# to date with main and to pass "CI result", so a merge puts exactly the files
+# that were tested on main, and nothing runs again there.
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      everything:
+        description: Run every job, not only what the branch's changes need
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  changes:
-    # Decides which jobs to run from the files the push or pull request changed.
-    # Every job runs when this workflow changes, when the run is started by hand,
-    # or when there is no earlier commit to compare against.
-    name: Detect changes
+  checks:
+    # Lints, and decides what the other jobs run from the files that changed.
+    # Nothing else starts if this fails. Everything runs when the workflows
+    # change, or when the run is started by hand with "everything" ticked.
+    name: Checks
     runs-on: ubuntu-latest
     outputs:
-      lint: ${{ steps.filter.outputs.lint }}
-      python: ${{ steps.filter.outputs.python }}
+      tests: ${{ steps.filter.outputs.tests }}
       cpp: ${{ steps.filter.outputs.cpp }}
+      benchmarks: ${{ steps.filter.outputs.benchmarks }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - id: filter
+      - name: Find what changed
+        id: filter
         shell: bash
         env:
-          EVENT: ${{ github.event_name }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-          PUSH_BEFORE: ${{ github.event.before }}
-          PUSH_AFTER: ${{ github.sha }}
+          EVERYTHING: ${{ inputs.everything }}
+          BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          all() {
-            echo "Running every job: $1"
-            printf 'lint=true\npython=true\ncpp=true\n' >> "$GITHUB_OUTPUT"
+          # tests       all, docs (only the documents' tests) or none
+          # cpp         all, docs (only the guide's C++ examples) or none
+          # benchmarks  true or false
+          report() {
+            printf 'tests=%s\ncpp=%s\nbenchmarks=%s\n' "$@" | tee -a "$GITHUB_OUTPUT"
             exit 0
           }
-          if [ "$EVENT" = pull_request ]; then
-            range="$PR_BASE...$PR_HEAD"
-          elif [ "$EVENT" = push ] && [ -n "$PUSH_BEFORE" ] \
-            && [ "$PUSH_BEFORE" != 0000000000000000000000000000000000000000 ] \
-            && git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
-            range="$PUSH_BEFORE..$PUSH_AFTER"
-          else
-            all "no earlier commit to compare against ($EVENT)"
-          fi
-          files=$(git diff --name-only "$range")
-          echo "Changed files in $range:"
+          if [ "$EVERYTHING" = true ]; then report all all true; fi
+          files=$(git diff --name-only --no-renames "$BASE...$HEAD")
+          echo "Changed files:"
           echo "$files"
-          if grep -qE '^\.github/workflows/' <<< "$files"; then
-            all "the workflows changed"
-          fi
-          match() {
-            if grep -qE "$1" <<< "$files"; then echo true; else echo false; fi
-          }
-          {
-            # ruff checks Python files and the Python examples in Markdown;
-            # clang-format checks the C++ sources.
-            echo "lint=$(match '\.(py|pyi|md|cpp|hpp|h)$|^pyproject\.toml$')"
-            # pytest also checks the docs and the shared test vectors, and the
-            # pure-Python job runs the benchmark scripts on small graphs.
-            echo "python=$(match '^(src|tests|cpp|bindings|docs|benchmarks)/|^(setup\.py|pyproject\.toml|VERSION)$')"
-            # ctest reads the shared test vectors, the example graphs, the C++
-            # examples of the guide, and VERSION.
-            echo "cpp=$(match '^(cpp|tests/vectors|tests/itgm/cli/examples|docs)/|^VERSION$')"
-          } | tee -a "$GITHUB_OUTPUT"
+          changed() { grep -qE "$1" <<< "$files"; }
+          if changed '^\.github/workflows/'; then report all all true; fi
 
-  lint:
-    name: Lint and format
-    needs: changes
-    if: needs.changes.outputs.lint == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
+          # The example graphs in docs/ are inputs of the main tests too.
+          graphs='^docs/examples/.*\.(itgm|labels)$'
+          build='^(setup\.py|pyproject\.toml|VERSION)$'
+          tests=none cpp=none benchmarks=false
+          if changed "^(benchmarks|src|tests/itgm/cli/examples)/|^cpp/(benchmarks|include|src)/|^cpp/CMakeLists\.txt$|$build"; then
+            benchmarks=true
+          fi
+          # Only the benchmarks job builds and runs the C++ benchmark runner.
+          files=$(grep -v '^cpp/benchmarks/' <<< "$files" || true)
+          if changed "^(src|tests|cpp|bindings)/|$build|$graphs"; then
+            tests=all
+          elif changed '^docs/'; then
+            tests=docs
+          fi
+          if changed "^cpp/|^tests/(vectors|itgm/cli/examples)/|^VERSION$|$graphs"; then
+            cpp=all
+          elif changed '^docs/guide/cpp/'; then
+            cpp=docs
+          fi
+          report "$tests" "$cpp" "$benchmarks"
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -88,99 +88,142 @@ jobs:
           find cpp bindings -name '*.cpp' -o -name '*.hpp' \
             | xargs clang-format --dry-run -Werror
 
-  python:
-    # Installs with the C++ extension required, then runs the tests against
-    # both backends (the backend fixture covers "cpp" and "python").
-    name: Python ${{ matrix.python }} on ${{ matrix.os }}
-    needs: changes
-    if: needs.changes.outputs.python == 'true'
-    runs-on: ${{ matrix.os }}
+  tests:
+    # One runner per system, each running the same tests in turn: the pure-Python
+    # package, as a user without a compiler gets it; the package with the C++
+    # extension required, against both backends, on each Python version; and the
+    # C++ library, with warnings as errors on Linux and macOS. A failure does not
+    # stop the parts after it. When only documents changed, only their tests run,
+    # on the pure-Python package, which needs no compiling.
+    name: Tests on ${{ matrix.system }}
+    needs: checks
+    if: needs.checks.outputs.tests != 'none' || needs.checks.outputs.cpp != 'none'
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        python: ["3.11", "3.13"]
+        include:
+          - system: Linux
+            runner: ubuntu-latest
+          - system: macOS
+            runner: macos-latest
+          - system: Windows
+            runner: windows-latest
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TESTS: ${{ needs.checks.outputs.tests }}
+      CPP: ${{ needs.checks.outputs.cpp }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: ${{ matrix.python }}
-      - name: Install (C++ extension required)
-        run: pip install ".[test]"
-        env:
-          ITGM_REQUIRE_CPP: "1"
-      - name: Check backend
-        run: python -c "import itgm; assert itgm.backend == 'cpp', itgm.backend"
-      - name: Tests
-        run: pytest
-        env:
-          ITGM_REQUIRE_CPP: "1"
 
-  pure-python:
-    # Installs without the extension, as a user without a compiler would.
-    name: Pure-Python fallback
-    needs: changes
-    if: needs.changes.outputs.python == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - name: Install (no C++ extension)
-        run: pip install ".[test]"
+      - name: Docs tests, Python 3.11
+        if: env.TESTS == 'docs'
         env:
           ITGM_FORCE_PURE: "1"
-      - name: Check backend
-        run: python -c "import itgm; assert itgm.backend == 'python', itgm.backend"
-        env:
-          ITGM_FORCE_PURE: "1"
-      - name: Tests
-        run: pytest
-        env:
-          ITGM_FORCE_PURE: "1"
-      - name: Benchmark scripts (smallest graphs only)
         run: |
+          pip install ".[test]"
+          pytest tests/docs
+      - name: Pure Python, Python 3.11
+        if: env.TESTS == 'all'
+        env:
+          ITGM_FORCE_PURE: "1"
+        run: |
+          pip install ".[test]"
+          python -c "import itgm; assert itgm.backend == 'python', itgm.backend"
+          pytest -n auto
+      - name: With the C++ extension, Python 3.11
+        if: ${{ !cancelled() && env.TESTS == 'all' }}
+        env:
+          ITGM_REQUIRE_CPP: "1"
+        run: |
+          pip install ".[test]"
+          python -c "import itgm; assert itgm.backend == 'cpp', itgm.backend"
+          pytest -n auto
+
+      - uses: actions/setup-python@v7
+        if: ${{ !cancelled() }}
+        with:
+          python-version: "3.13"
+      - name: Docs tests, Python 3.13
+        if: ${{ !cancelled() && env.TESTS == 'docs' }}
+        env:
+          ITGM_FORCE_PURE: "1"
+        run: |
+          pip install ".[test]"
+          pytest tests/docs
+      - name: With the C++ extension, Python 3.13
+        if: ${{ !cancelled() && env.TESTS == 'all' }}
+        env:
+          ITGM_REQUIRE_CPP: "1"
+        run: |
+          pip install ".[test]"
+          python -c "import itgm; assert itgm.backend == 'cpp', itgm.backend"
+          pytest -n auto
+
+      - name: C++ library
+        if: ${{ !cancelled() && env.CPP != 'none' }}
+        env:
+          # Lets Visual C++ compile the files of one target at the same time.
+          CL: ${{ runner.os == 'Windows' && '-MP' || '' }}
+        run: |
+          cmake -S cpp -B build-cpp -DCMAKE_BUILD_TYPE=Release \
+            -DITGM_BUILD_BENCHMARKS=OFF \
+            -DITGM_WARNINGS_AS_ERRORS=${{ runner.os == 'Windows' && 'OFF' || 'ON' }}
+          if [ "$CPP" = docs ]; then
+            cmake --build build-cpp --config Release --parallel --target doc_examples
+            only=(--tests-regex '^docs__')
+          else
+            cmake --build build-cpp --config Release --parallel
+            only=()
+          fi
+          ctest --test-dir build-cpp --build-config Release --output-on-failure \
+            --no-tests=error --parallel 4 ${only[@]+"${only[@]}"}
+
+  benchmarks:
+    # Checks that the benchmarks run, on the smallest graphs; it times nothing.
+    name: Benchmarks
+    needs: checks
+    if: needs.checks.outputs.benchmarks == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Python scripts
+        env:
+          ITGM_FORCE_PURE: "1"
+        run: |
+          pip install ".[test]"
           python benchmarks/make_graphs.py --sizes 10 --out bench-graphs
           python benchmarks/bench_codes.py bench-graphs --repeat 1 --out bench.csv
           python benchmarks/bench_codes.py --summary bench.csv
           python benchmarks/bench_compression.py --sizes 100 --repeat 1 --out compression.csv
           python benchmarks/bench_compression.py --summary compression.csv
           python benchmarks/bench_selection.py --sizes 40 --repeat 1
-        env:
-          ITGM_FORCE_PURE: "1"
-
-  cpp:
-    # Builds the library, the tools and the benchmark runner, with warnings as
-    # errors on Linux and macOS, and runs ctest: the unit tests, the shared
-    # vectors (including every command line in tests/vectors/cli), the guide's
-    # C++ examples, and smoke runs of the tools and the benchmark runner.
-    name: C++ library on ${{ matrix.os }}
-    needs: changes
-    if: needs.changes.outputs.cpp == 'true'
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    steps:
-      - uses: actions/checkout@v7
-      - name: Configure
-        shell: bash
-        run: >
-          cmake -S cpp -B build -DCMAKE_BUILD_TYPE=Release
-          -DITGM_WARNINGS_AS_ERRORS=${{ matrix.os == 'windows-latest' && 'OFF' || 'ON' }}
-      - name: Build
-        run: cmake --build build --config Release --parallel
-      - name: Test
-        run: ctest --test-dir build --build-config Release --output-on-failure
+      - name: C++ runner
+        run: |
+          cmake -S cpp -B build-cpp -DCMAKE_BUILD_TYPE=Release \
+            -DITGM_BUILD_TESTS=OFF -DITGM_BUILD_TOOLS=OFF -DITGM_WARNINGS_AS_ERRORS=ON
+          cmake --build build-cpp --parallel
+          build-cpp/benchmarks/itgm-bench-codes tests/itgm/cli/examples --repeat 1 \
+            | tee bench-cpp.csv
+          grep -q 'cpp,decode,' bench-cpp.csv
 
   result:
     # The one check the main ruleset requires. A skipped matrix job never
-    # expands its per-OS names, so those cannot be required directly. This job
-    # passes when every other job passed or was skipped.
+    # expands its per-system names, so those cannot be required directly. This
+    # job passes when Checks passed and every other job passed or was skipped.
     name: CI result
-    needs: [changes, lint, python, pure-python, cpp]
+    needs: [checks, tests, benchmarks]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -190,15 +233,7 @@ jobs:
           RESULTS: ${{ toJSON(needs) }}
         run: |
           echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          bad=$(echo "$RESULTS" | jq -r '
-            to_entries[]
-            | select(.value.result != "success" and .value.result != "skipped")
-            | .key')
-          if [ -n "$bad" ]; then
-            echo "Failed or cancelled: $bad"
-            exit 1
-          fi
-          if [ "$(echo "$RESULTS" | jq -r .changes.result)" != success ]; then
-            echo "The changes job did not succeed"
-            exit 1
-          fi
+          echo "$RESULTS" | jq -e '
+            .checks.result == "success"
+            and all(.[]; .result == "success" or .result == "skipped")' > /dev/null \
+            || { echo "A job failed or was cancelled"; exit 1; }

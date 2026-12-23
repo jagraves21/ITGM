@@ -54,11 +54,14 @@ foreach(test_source IN LISTS ITGM_TEST_SOURCES)
 endforeach()
 
 # The examples of docs/guide/cpp.md (docs/guide/cpp/<name>.cpp): each must build
-# and print what the page shows (<name>.txt), run from the repository root.
+# and print what the page shows (<name>.txt), run from the repository root. The
+# doc_examples target builds only these; their ctest names start with "docs__".
+add_custom_target(doc_examples)
 file(GLOB ITGM_DOC_EXAMPLES CONFIGURE_DEPENDS "${ITGM_REPO_ROOT}/docs/guide/cpp/*.cpp")
 foreach(example IN LISTS ITGM_DOC_EXAMPLES)
 	get_filename_component(name "${example}" NAME_WE)
 	add_executable(doc_example_${name} "${example}")
+	add_dependencies(doc_examples doc_example_${name})
 	target_link_libraries(doc_example_${name} PRIVATE itgm::itgm)
 	itgm_warnings(doc_example_${name})
 	add_test(
