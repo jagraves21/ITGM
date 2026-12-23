@@ -68,4 +68,13 @@ private:
 	LabelMaps label_maps_;
 };
 
+// The graphs of data with their labels renumbered to those of another dataset,
+// whose alphabets and label maps are given and which they get the alphabets of. In
+// a part where both have label names, labels are matched by name; otherwise they
+// keep their numbers. Two files that number the same names differently, as SUBDUE
+// and gSpan files do, can then be used together. Throws GraphError if a label has
+// no match.
+std::vector<Graph> match_labels(const Dataset& data, const Alphabets& alphabets,
+                                const LabelMaps& label_maps);
+
 } // namespace itgm

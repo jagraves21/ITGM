@@ -1,0 +1,2571 @@
+{
+	"description": "The worked examples of Chapter 7 of the thesis, compressed in every mode: the compressed graph and its type, vertex map and original order, the codeword, and the exact and theoretical MDL scores as [L(H), L(D|H), L(D)]. Some have label names, and then the compressed graph's names.",
+	"cases": [
+		{
+			"name": "7.4",
+			"data": "itgm graph 1\nalphabets 3 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nu 0 3 : 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\nd 4 -> 2 : 0\nd 4 -> 5 : 0\nd 5 -> 3 : 1\nd 6 -> 7 : 2\nd 6 -> 8 : 2\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\n",
+			"pattern": "itgm graph 1\nalphabets 3 1 3\ngraph 4\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\n",
+			"instances": [
+				"0 1 2 3 : 1 2 3 4",
+				"7 8 9 10 : 10 11 12 13"
+			],
+			"graph_type": {
+				"directedness": "MIXED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "SINGLE",
+				"directed_labeling": "SINGLE"
+			},
+			"config": "delta k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 4 1 3\ngraph 5\nv 0 0\nv 1 1\nv 2 2\nv 3 3\nv 4 3\nd 0 -> 1 : 0\nd 0 -> 3 : 0\nd 1 -> 3 : 1\nd 2 -> 4 : 2\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": false,
+						"loops": false,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "3 3 3 3 0 1 2 4 4 4 4",
+					"original_order": "4 5 6 0 1 2 3 7 8 9 10",
+					"bits": "011011011011011011000001110001100101000101100011110000001",
+					"score": [
+						51,
+						57,
+						201
+					],
+					"theoretical": [
+						47.339145476,
+						53.824411903,
+						190.506213252
+					],
+					"names": {
+						"vertex": [
+							"α",
+							"β",
+							"γ",
+							"Λ"
+						],
+						"undirected": [
+							"ω"
+						],
+						"directed": [
+							"σ",
+							"τ",
+							"ω"
+						]
+					}
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 4 1 3\ngraph 5\nv 0 0\nv 1 1\nv 2 2\nv 3 3\nv 4 3\nd 0 -> 1 : 0\nu 3 : 0\nd 0 -> 3 : 0\nd 1 -> 3 : 1\nd 2 -> 4 : 2\nd 2 -> 4 : 2\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "3 3 3 3 0 1 2 4 4 4 4",
+					"original_order": "4 5 6 0 1 2 3 7 8 9 10",
+					"bits": "011010100011101011111001101000011001000001000010111000011110110000011010",
+					"score": [
+						51,
+						72,
+						201
+					],
+					"theoretical": [
+						47.339145476,
+						68.801608423,
+						190.506213252
+					],
+					"names": {
+						"vertex": [
+							"α",
+							"β",
+							"γ",
+							"Λ"
+						],
+						"undirected": [
+							"ω"
+						],
+						"directed": [
+							"σ",
+							"τ",
+							"ω"
+						]
+					}
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 4 1 3\ngraph 5\nv 0 0\nv 1 1\nv 2 2\nv 3 3\nv 4 3\nd 0 -> 1 : 0\nu 3 : 0\nd 0 -> 3 : 0\nd 1 -> 3 : 1\nd 2 -> 4 : 2\nd 2 -> 4 : 2\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "3 3 3 3 0 1 2 4 4 4 4",
+					"original_order": "4 5 6 0 1 2 3 7 8 9 10",
+					"bits": "01101010001110101111100110100001100100000100001011100001111011000001101001010110001",
+					"score": [
+						51,
+						83,
+						201
+					],
+					"theoretical": [
+						47.339145476,
+						79.386570923,
+						190.506213252
+					],
+					"names": {
+						"vertex": [
+							"α",
+							"β",
+							"γ",
+							"Λ"
+						],
+						"undirected": [
+							"ω"
+						],
+						"directed": [
+							"σ",
+							"τ",
+							"ω"
+						]
+					}
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 5 5 11\ngraph 5\nv 0 0\nv 1 1\nv 2 2\nv 3 3\nv 4 3\nd 0 -> 1 : 0\nu 3 : 0 1 4\nd 0 -> 3 : 0 9\nd 1 -> 3 : 1 10\nd 2 -> 4 : 2 7\nd 2 -> 4 : 2 8\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "MULTI",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "3 3 3 3 0 1 2 4 4 4 4",
+					"original_order": "4 5 6 0 1 2 3 7 8 9 10",
+					"bits": "011010100011101011111001101000011001000001000010111000000101101001101011000100100000001001000101001010101111011000",
+					"score": [
+						51,
+						114,
+						201
+					],
+					"theoretical": [
+						47.339145476,
+						107.393234961,
+						190.506213252
+					],
+					"names": {
+						"vertex": [
+							"α",
+							"β",
+							"γ",
+							"Λ",
+							"bridge"
+						],
+						"undirected": [
+							"ω",
+							"port:0",
+							"port:1",
+							"port:2",
+							"port:3"
+						],
+						"directed": [
+							"σ",
+							"τ",
+							"ω",
+							"tail:0",
+							"tail:1",
+							"tail:2",
+							"tail:3",
+							"head:0",
+							"head:1",
+							"head:2",
+							"head:3"
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "7.4",
+			"data": "itgm graph 1\nalphabets 3 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nu 0 3 : 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\nd 4 -> 2 : 0\nd 4 -> 5 : 0\nd 5 -> 3 : 1\nd 6 -> 7 : 2\nd 6 -> 8 : 2\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\n",
+			"pattern": "itgm graph 1\nalphabets 3 1 3\ngraph 4\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\n",
+			"instances": [
+				"0 1 2 3 : 1 2 3 4",
+				"7 8 9 10 : 10 11 12 13"
+			],
+			"graph_type": {
+				"directedness": "MIXED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "SINGLE",
+				"directed_labeling": "SINGLE"
+			},
+			"config": "gamma k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 4 1 3\ngraph 5\nv 0 0\nv 1 1\nv 2 2\nv 3 3\nv 4 3\nd 0 -> 1 : 0\nd 0 -> 3 : 0\nd 1 -> 3 : 1\nd 2 -> 4 : 2\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": false,
+						"loops": false,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "3 3 3 3 0 1 2 4 4 4 4",
+					"original_order": "4 5 6 0 1 2 3 7 8 9 10",
+					"bits": "001011001011011011000001110001100101000101100011110000001",
+					"score": [
+						51,
+						57,
+						197
+					],
+					"theoretical": [
+						47.339145476,
+						53.824411903,
+						186.506213252
+					],
+					"names": {
+						"vertex": [
+							"α",
+							"β",
+							"γ",
+							"Λ"
+						],
+						"undirected": [
+							"ω"
+						],
+						"directed": [
+							"σ",
+							"τ",
+							"ω"
+						]
+					}
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 4 1 3\ngraph 5\nv 0 0\nv 1 1\nv 2 2\nv 3 3\nv 4 3\nd 0 -> 1 : 0\nu 3 : 0\nd 0 -> 3 : 0\nd 1 -> 3 : 1\nd 2 -> 4 : 2\nd 2 -> 4 : 2\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "3 3 3 3 0 1 2 4 4 4 4",
+					"original_order": "4 5 6 0 1 2 3 7 8 9 10",
+					"bits": "00101010001101011111001101000011001000001000010111000011110110000011010",
+					"score": [
+						51,
+						71,
+						197
+					],
+					"theoretical": [
+						47.339145476,
+						67.801608423,
+						186.506213252
+					],
+					"names": {
+						"vertex": [
+							"α",
+							"β",
+							"γ",
+							"Λ"
+						],
+						"undirected": [
+							"ω"
+						],
+						"directed": [
+							"σ",
+							"τ",
+							"ω"
+						]
+					}
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 4 1 3\ngraph 5\nv 0 0\nv 1 1\nv 2 2\nv 3 3\nv 4 3\nd 0 -> 1 : 0\nu 3 : 0\nd 0 -> 3 : 0\nd 1 -> 3 : 1\nd 2 -> 4 : 2\nd 2 -> 4 : 2\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "3 3 3 3 0 1 2 4 4 4 4",
+					"original_order": "4 5 6 0 1 2 3 7 8 9 10",
+					"bits": "0010101000110101111100110100001100100000100001011100001111011000001101001010110001",
+					"score": [
+						51,
+						82,
+						197
+					],
+					"theoretical": [
+						47.339145476,
+						78.386570923,
+						186.506213252
+					],
+					"names": {
+						"vertex": [
+							"α",
+							"β",
+							"γ",
+							"Λ"
+						],
+						"undirected": [
+							"ω"
+						],
+						"directed": [
+							"σ",
+							"τ",
+							"ω"
+						]
+					}
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 5 5 11\ngraph 5\nv 0 0\nv 1 1\nv 2 2\nv 3 3\nv 4 3\nd 0 -> 1 : 0\nu 3 : 0 1 4\nd 0 -> 3 : 0 9\nd 1 -> 3 : 1 10\nd 2 -> 4 : 2 7\nd 2 -> 4 : 2 8\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "MULTI",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "3 3 3 3 0 1 2 4 4 4 4",
+					"original_order": "4 5 6 0 1 2 3 7 8 9 10",
+					"bits": "001010100011010111110011010000110010000010000101110000001011010011011100010010000001001000101001010101111011000",
+					"score": [
+						51,
+						111,
+						197
+					],
+					"theoretical": [
+						47.339145476,
+						104.393234961,
+						186.506213252
+					],
+					"names": {
+						"vertex": [
+							"α",
+							"β",
+							"γ",
+							"Λ",
+							"bridge"
+						],
+						"undirected": [
+							"ω",
+							"port:0",
+							"port:1",
+							"port:2",
+							"port:3"
+						],
+						"directed": [
+							"σ",
+							"τ",
+							"ω",
+							"tail:0",
+							"tail:1",
+							"tail:2",
+							"tail:3",
+							"head:0",
+							"head:1",
+							"head:2",
+							"head:3"
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "7.2 0",
+			"data": "itgm graph 1\nalphabets 2 0 2\ngraph 6\nv 0 0\nv 1 1\nv 2 1\nv 3 1\nv 4 0\nv 5 1\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 1 -> 3 : 1\nd 1 -> 4 : 0\nd 2 -> 0 : 0\nd 2 -> 4 : 0\nd 2 -> 5 : 1\nd 3 -> 4 : 0\nd 5 -> 4 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 2 -> 0 : 0\n",
+			"instances": [
+				"0 1 2 : 0 1 4"
+			],
+			"graph_type": {
+				"directedness": "DIRECTED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "NONE",
+				"directed_labeling": "SINGLE"
+			},
+			"config": "delta k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 1\nv 1 0\nv 2 1\nv 3 2\nd 0 -> 1 : 0\nd 2 -> 1 : 0\nd 3 -> 0 : 1\nd 3 -> 1 : 0\nd 3 -> 2 : 1\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": false,
+						"loops": false,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "3 3 3 0 1 2",
+					"original_order": "3 4 5 0 1 2",
+					"bits": "01100011101000000010010111110100011101110001011000011",
+					"score": [
+						31,
+						53,
+						96
+					],
+					"theoretical": [
+						29.784634846,
+						51.180555714,
+						94.616438679
+					]
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 1\nv 1 0\nv 2 1\nv 3 2\nd 0 -> 1 : 0\nd 2 -> 1 : 0\nd 3 -> 0 : 1\nd 3 -> 1 : 0\nd 3 -> 1 : 0\nd 3 -> 2 : 1\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "3 3 3 0 1 2",
+					"original_order": "3 4 5 0 1 2",
+					"bits": "01100011111000000000001101001101110111000110111100010110000011",
+					"score": [
+						31,
+						62,
+						96
+					],
+					"theoretical": [
+						29.784634846,
+						58.416402023,
+						94.616438679
+					]
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 1\nv 1 0\nv 2 1\nv 3 2\nd 0 -> 1 : 0\nd 2 -> 1 : 0\nd 3 -> 0 : 1\nd 3 -> 1 : 0\nd 3 -> 1 : 0\nd 3 -> 2 : 1\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "3 3 3 0 1 2",
+					"original_order": "3 4 5 0 1 2",
+					"bits": "0110001111100000000000110100110111011100011011110001011000001101100110",
+					"score": [
+						31,
+						70,
+						96
+					],
+					"theoretical": [
+						29.784634846,
+						64.756252026,
+						94.616438679
+					]
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 4 0 8\ngraph 4\nv 0 1\nv 1 0\nv 2 1\nv 3 2\nd 0 -> 1 : 0\nd 2 -> 1 : 0\nd 3 -> 0 : 1 3\nd 3 -> 1 : 0 3\nd 3 -> 1 : 0 4\nd 3 -> 2 : 1 4\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "3 3 3 0 1 2",
+					"original_order": "3 4 5 0 1 2",
+					"bits": "01100011111000000000001101001101110111000110111100010110010000000000100010100011101001101000",
+					"score": [
+						31,
+						92,
+						96
+					],
+					"theoretical": [
+						29.784634846,
+						89.305971709,
+						94.616438679
+					]
+				}
+			}
+		},
+		{
+			"name": "7.2 0",
+			"data": "itgm graph 1\nalphabets 2 0 2\ngraph 6\nv 0 0\nv 1 1\nv 2 1\nv 3 1\nv 4 0\nv 5 1\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 1 -> 3 : 1\nd 1 -> 4 : 0\nd 2 -> 0 : 0\nd 2 -> 4 : 0\nd 2 -> 5 : 1\nd 3 -> 4 : 0\nd 5 -> 4 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 2 -> 0 : 0\n",
+			"instances": [
+				"0 1 2 : 0 1 4"
+			],
+			"graph_type": {
+				"directedness": "DIRECTED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "NONE",
+				"directed_labeling": "SINGLE"
+			},
+			"config": "gamma k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 1\nv 1 0\nv 2 1\nv 3 2\nd 0 -> 1 : 0\nd 2 -> 1 : 0\nd 3 -> 0 : 1\nd 3 -> 1 : 0\nd 3 -> 2 : 1\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": false,
+						"loops": false,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "3 3 3 0 1 2",
+					"original_order": "3 4 5 0 1 2",
+					"bits": "00100001101000000010010111110100011101110001011000011",
+					"score": [
+						30,
+						53,
+						95
+					],
+					"theoretical": [
+						28.784634846,
+						51.180555714,
+						93.616438679
+					]
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 1\nv 1 0\nv 2 1\nv 3 2\nd 0 -> 1 : 0\nd 2 -> 1 : 0\nd 3 -> 0 : 1\nd 3 -> 1 : 0\nd 3 -> 1 : 0\nd 3 -> 2 : 1\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "3 3 3 0 1 2",
+					"original_order": "3 4 5 0 1 2",
+					"bits": "00100001111000000000001101001101110111000110111100010110000011",
+					"score": [
+						30,
+						62,
+						95
+					],
+					"theoretical": [
+						28.784634846,
+						58.416402023,
+						93.616438679
+					]
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 1\nv 1 0\nv 2 1\nv 3 2\nd 0 -> 1 : 0\nd 2 -> 1 : 0\nd 3 -> 0 : 1\nd 3 -> 1 : 0\nd 3 -> 1 : 0\nd 3 -> 2 : 1\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "3 3 3 0 1 2",
+					"original_order": "3 4 5 0 1 2",
+					"bits": "0010000111100000000000110100110111011100011011110001011000001101100110",
+					"score": [
+						30,
+						70,
+						95
+					],
+					"theoretical": [
+						28.784634846,
+						64.756252026,
+						93.616438679
+					]
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 4 0 8\ngraph 4\nv 0 1\nv 1 0\nv 2 1\nv 3 2\nd 0 -> 1 : 0\nd 2 -> 1 : 0\nd 3 -> 0 : 1 3\nd 3 -> 1 : 0 3\nd 3 -> 1 : 0 4\nd 3 -> 2 : 1 4\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "3 3 3 0 1 2",
+					"original_order": "3 4 5 0 1 2",
+					"bits": "0010000111100000000000110100110111011100011011110001011001000000000100010100011101001101000",
+					"score": [
+						30,
+						91,
+						95
+					],
+					"theoretical": [
+						28.784634846,
+						88.305971709,
+						93.616438679
+					]
+				}
+			}
+		},
+		{
+			"name": "7.2 1",
+			"data": "itgm graph 1\nalphabets 2 0 2\ngraph 6\nv 0 0\nv 1 1\nv 2 1\nv 3 1\nv 4 0\nv 5 1\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 1 -> 3 : 1\nd 1 -> 4 : 0\nd 2 -> 0 : 0\nd 2 -> 4 : 0\nd 2 -> 5 : 1\nd 3 -> 4 : 0\nd 5 -> 4 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 2 -> 0 : 0\n",
+			"instances": [
+				"4 1 2 : 3 1 5"
+			],
+			"graph_type": {
+				"directedness": "DIRECTED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "NONE",
+				"directed_labeling": "SINGLE"
+			},
+			"config": "delta k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 3 -> 0 : 0\nd 3 -> 1 : 1\nd 3 -> 2 : 1\nd 1 -> 3 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": false,
+						"loops": false,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 3 3 1 3 2",
+					"original_order": "0 3 5 4 1 2",
+					"bits": "01100011101001101001001101110111011101000001011000101",
+					"score": [
+						31,
+						53,
+						96
+					],
+					"theoretical": [
+						29.784634846,
+						51.180555714,
+						94.616438679
+					]
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 3 -> 0 : 0\nd 3 -> 1 : 1\nd 3 -> 0 : 0\nd 3 -> 2 : 1\nd 1 -> 3 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 3 3 1 3 2",
+					"original_order": "0 3 5 4 1 2",
+					"bits": "01100011111000001100010010001101111110100001011100010110000101",
+					"score": [
+						31,
+						62,
+						96
+					],
+					"theoretical": [
+						29.784634846,
+						58.416402023,
+						94.616438679
+					]
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 3 -> 0 : 0\nd 3 -> 1 : 1\nd 3 -> 0 : 0\nd 3 -> 2 : 1\nd 1 -> 3 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 3 3 1 3 2",
+					"original_order": "0 3 5 4 1 2",
+					"bits": "01100011111000001100010010001101111110100001011100010110000101011000010010",
+					"score": [
+						31,
+						74,
+						96
+					],
+					"theoretical": [
+						29.784634846,
+						67.926177028,
+						94.616438679
+					]
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 4 0 8\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 3 -> 0 : 0 3\nd 3 -> 1 : 1 3\nd 3 -> 0 : 0 4\nd 3 -> 2 : 1 4\nd 1 -> 3 : 0 5\nd 2 -> 3 : 0 5\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "0 3 3 1 3 2",
+					"original_order": "0 3 5 4 1 2",
+					"bits": "011000111110000011000100100011011111101000010111000101100100100010100011100100101001100100101000",
+					"score": [
+						31,
+						96,
+						96
+					],
+					"theoretical": [
+						29.784634846,
+						92.920681553,
+						94.616438679
+					]
+				}
+			}
+		},
+		{
+			"name": "7.2 1",
+			"data": "itgm graph 1\nalphabets 2 0 2\ngraph 6\nv 0 0\nv 1 1\nv 2 1\nv 3 1\nv 4 0\nv 5 1\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 1 -> 3 : 1\nd 1 -> 4 : 0\nd 2 -> 0 : 0\nd 2 -> 4 : 0\nd 2 -> 5 : 1\nd 3 -> 4 : 0\nd 5 -> 4 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 2 -> 0 : 0\n",
+			"instances": [
+				"4 1 2 : 3 1 5"
+			],
+			"graph_type": {
+				"directedness": "DIRECTED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "NONE",
+				"directed_labeling": "SINGLE"
+			},
+			"config": "gamma k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 3 -> 0 : 0\nd 3 -> 1 : 1\nd 3 -> 2 : 1\nd 1 -> 3 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": false,
+						"loops": false,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 3 3 1 3 2",
+					"original_order": "0 3 5 4 1 2",
+					"bits": "00100001101001101001001101110111011101000001011000101",
+					"score": [
+						30,
+						53,
+						95
+					],
+					"theoretical": [
+						28.784634846,
+						51.180555714,
+						93.616438679
+					]
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 3 -> 0 : 0\nd 3 -> 1 : 1\nd 3 -> 0 : 0\nd 3 -> 2 : 1\nd 1 -> 3 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 3 3 1 3 2",
+					"original_order": "0 3 5 4 1 2",
+					"bits": "00100001111000001100010010001101111110100001011100010110000101",
+					"score": [
+						30,
+						62,
+						95
+					],
+					"theoretical": [
+						28.784634846,
+						58.416402023,
+						93.616438679
+					]
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 3 -> 0 : 0\nd 3 -> 1 : 1\nd 3 -> 0 : 0\nd 3 -> 2 : 1\nd 1 -> 3 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 3 3 1 3 2",
+					"original_order": "0 3 5 4 1 2",
+					"bits": "00100001111000001100010010001101111110100001011100010110000101011000010010",
+					"score": [
+						30,
+						74,
+						95
+					],
+					"theoretical": [
+						28.784634846,
+						67.926177028,
+						93.616438679
+					]
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 4 0 8\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 3 -> 0 : 0 3\nd 3 -> 1 : 1 3\nd 3 -> 0 : 0 4\nd 3 -> 2 : 1 4\nd 1 -> 3 : 0 5\nd 2 -> 3 : 0 5\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "0 3 3 1 3 2",
+					"original_order": "0 3 5 4 1 2",
+					"bits": "00100001111000001100010010001101111110100001011100010110010100010100011100100101001100100101000",
+					"score": [
+						30,
+						95,
+						95
+					],
+					"theoretical": [
+						28.784634846,
+						91.920681553,
+						93.616438679
+					]
+				}
+			}
+		},
+		{
+			"name": "7.2 2",
+			"data": "itgm graph 1\nalphabets 2 0 2\ngraph 6\nv 0 0\nv 1 1\nv 2 1\nv 3 1\nv 4 0\nv 5 1\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 1 -> 3 : 1\nd 1 -> 4 : 0\nd 2 -> 0 : 0\nd 2 -> 4 : 0\nd 2 -> 5 : 1\nd 3 -> 4 : 0\nd 5 -> 4 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 2 -> 0 : 0\n",
+			"instances": [
+				"4 1 3 : 3 2 7"
+			],
+			"graph_type": {
+				"directedness": "DIRECTED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "NONE",
+				"directed_labeling": "SINGLE"
+			},
+			"config": "delta k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 3 -> 0 : 0\nd 3 -> 1 : 1\nd 1 -> 3 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": false,
+						"loops": false,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 3 1 3 3 2",
+					"original_order": "0 2 5 4 1 3",
+					"bits": "01100011111000001100010010001101111101111111100100010110000101",
+					"score": [
+						31,
+						62,
+						96
+					],
+					"theoretical": [
+						29.784634846,
+						58.416402023,
+						94.616438679
+					]
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 3 -> 0 : 0\nd 3 -> 1 : 1\nd 1 -> 3 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 3 1 3 3 2",
+					"original_order": "0 2 5 4 1 3",
+					"bits": "01100011111000001100010010001101111101111111100100010110000101",
+					"score": [
+						31,
+						62,
+						96
+					],
+					"theoretical": [
+						29.784634846,
+						58.416402023,
+						94.616438679
+					]
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 3 -> 0 : 0\nd 3 -> 1 : 1\nd 1 -> 3 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 3 1 3 3 2",
+					"original_order": "0 2 5 4 1 3",
+					"bits": "0110001111100000110001001000110111110111111110010001011000010101000001",
+					"score": [
+						31,
+						70,
+						96
+					],
+					"theoretical": [
+						29.784634846,
+						64.756252026,
+						94.616438679
+					]
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 4 0 8\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 3 -> 0 : 0 3\nd 3 -> 1 : 1 3\nd 1 -> 3 : 0 5\nd 2 -> 3 : 0 5\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "0 3 1 3 3 2",
+					"original_order": "0 2 5 4 1 3",
+					"bits": "01100011111000001100010010001101111101111111100100010110010000001000101001000001100100101000",
+					"score": [
+						31,
+						92,
+						96
+					],
+					"theoretical": [
+						29.784634846,
+						89.305971709,
+						94.616438679
+					]
+				}
+			}
+		},
+		{
+			"name": "7.2 2",
+			"data": "itgm graph 1\nalphabets 2 0 2\ngraph 6\nv 0 0\nv 1 1\nv 2 1\nv 3 1\nv 4 0\nv 5 1\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 1 -> 3 : 1\nd 1 -> 4 : 0\nd 2 -> 0 : 0\nd 2 -> 4 : 0\nd 2 -> 5 : 1\nd 3 -> 4 : 0\nd 5 -> 4 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 2 -> 0 : 0\n",
+			"instances": [
+				"4 1 3 : 3 2 7"
+			],
+			"graph_type": {
+				"directedness": "DIRECTED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "NONE",
+				"directed_labeling": "SINGLE"
+			},
+			"config": "gamma k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 3 -> 0 : 0\nd 3 -> 1 : 1\nd 1 -> 3 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": false,
+						"loops": false,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 3 1 3 3 2",
+					"original_order": "0 2 5 4 1 3",
+					"bits": "00100001111000001100010010001101111101111111100100010110000101",
+					"score": [
+						30,
+						62,
+						95
+					],
+					"theoretical": [
+						28.784634846,
+						58.416402023,
+						93.616438679
+					]
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 3 -> 0 : 0\nd 3 -> 1 : 1\nd 1 -> 3 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 3 1 3 3 2",
+					"original_order": "0 2 5 4 1 3",
+					"bits": "00100001111000001100010010001101111101111111100100010110000101",
+					"score": [
+						30,
+						62,
+						95
+					],
+					"theoretical": [
+						28.784634846,
+						58.416402023,
+						93.616438679
+					]
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 3 -> 0 : 0\nd 3 -> 1 : 1\nd 1 -> 3 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 3 1 3 3 2",
+					"original_order": "0 2 5 4 1 3",
+					"bits": "0010000111100000110001001000110111110111111110010001011000010101000001",
+					"score": [
+						30,
+						70,
+						95
+					],
+					"theoretical": [
+						28.784634846,
+						64.756252026,
+						93.616438679
+					]
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 4 0 8\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 3 -> 0 : 0 3\nd 3 -> 1 : 1 3\nd 1 -> 3 : 0 5\nd 2 -> 3 : 0 5\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "0 3 1 3 3 2",
+					"original_order": "0 2 5 4 1 3",
+					"bits": "0010000111100000110001001000110111110111111110010001011001000001000101001000001100100101000",
+					"score": [
+						30,
+						91,
+						95
+					],
+					"theoretical": [
+						28.784634846,
+						88.305971709,
+						93.616438679
+					]
+				}
+			}
+		},
+		{
+			"name": "7.2 3",
+			"data": "itgm graph 1\nalphabets 2 0 2\ngraph 6\nv 0 0\nv 1 1\nv 2 1\nv 3 1\nv 4 0\nv 5 1\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 1 -> 3 : 1\nd 1 -> 4 : 0\nd 2 -> 0 : 0\nd 2 -> 4 : 0\nd 2 -> 5 : 1\nd 3 -> 4 : 0\nd 5 -> 4 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 2 -> 0 : 0\n",
+			"instances": [
+				"4 2 5 : 5 6 8"
+			],
+			"graph_type": {
+				"directedness": "DIRECTED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "NONE",
+				"directed_labeling": "SINGLE"
+			},
+			"config": "delta k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 1 -> 3 : 1\nd 1 -> 3 : 0\nd 3 -> 0 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": false,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 1 3 2 3 3",
+					"original_order": "0 1 3 4 2 5",
+					"bits": "01100011111000001100010101000101111101111110110000010110000101",
+					"score": [
+						31,
+						62,
+						96
+					],
+					"theoretical": [
+						29.784634846,
+						58.416402023,
+						94.616438679
+					]
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 1 -> 3 : 1\nd 1 -> 3 : 0\nd 3 -> 0 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 1 3 2 3 3",
+					"original_order": "0 1 3 4 2 5",
+					"bits": "01100011111000001100010101000101111101111110110000010110000101",
+					"score": [
+						31,
+						62,
+						96
+					],
+					"theoretical": [
+						29.784634846,
+						58.416402023,
+						94.616438679
+					]
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 1 -> 3 : 1\nd 1 -> 3 : 0\nd 3 -> 0 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 1 3 2 3 3",
+					"original_order": "0 1 3 4 2 5",
+					"bits": "0110001111100000110001010100010111110111111011000001011000010101000001",
+					"score": [
+						31,
+						70,
+						96
+					],
+					"theoretical": [
+						29.784634846,
+						64.756252026,
+						94.616438679
+					]
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 4 0 8\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 1 -> 3 : 1 6\nd 1 -> 3 : 0 5\nd 3 -> 0 : 0 3\nd 2 -> 3 : 0 5\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "0 1 3 2 3 3",
+					"original_order": "0 1 3 4 2 5",
+					"bits": "01100011111000001100010101000101111101111110110000010110010000001000101001000001100100101011",
+					"score": [
+						31,
+						92,
+						96
+					],
+					"theoretical": [
+						29.784634846,
+						89.305971709,
+						94.616438679
+					]
+				}
+			}
+		},
+		{
+			"name": "7.2 3",
+			"data": "itgm graph 1\nalphabets 2 0 2\ngraph 6\nv 0 0\nv 1 1\nv 2 1\nv 3 1\nv 4 0\nv 5 1\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 1 -> 3 : 1\nd 1 -> 4 : 0\nd 2 -> 0 : 0\nd 2 -> 4 : 0\nd 2 -> 5 : 1\nd 3 -> 4 : 0\nd 5 -> 4 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 2 -> 0 : 0\n",
+			"instances": [
+				"4 2 5 : 5 6 8"
+			],
+			"graph_type": {
+				"directedness": "DIRECTED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "NONE",
+				"directed_labeling": "SINGLE"
+			},
+			"config": "gamma k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 1 -> 3 : 1\nd 1 -> 3 : 0\nd 3 -> 0 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": false,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 1 3 2 3 3",
+					"original_order": "0 1 3 4 2 5",
+					"bits": "00100001111000001100010101000101111101111110110000010110000101",
+					"score": [
+						30,
+						62,
+						95
+					],
+					"theoretical": [
+						28.784634846,
+						58.416402023,
+						93.616438679
+					]
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 1 -> 3 : 1\nd 1 -> 3 : 0\nd 3 -> 0 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 1 3 2 3 3",
+					"original_order": "0 1 3 4 2 5",
+					"bits": "00100001111000001100010101000101111101111110110000010110000101",
+					"score": [
+						30,
+						62,
+						95
+					],
+					"theoretical": [
+						28.784634846,
+						58.416402023,
+						93.616438679
+					]
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 3 0 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 1 -> 3 : 1\nd 1 -> 3 : 0\nd 3 -> 0 : 0\nd 2 -> 3 : 0\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 1 3 2 3 3",
+					"original_order": "0 1 3 4 2 5",
+					"bits": "0010000111100000110001010100010111110111111011000001011000010101000001",
+					"score": [
+						30,
+						70,
+						95
+					],
+					"theoretical": [
+						28.784634846,
+						64.756252026,
+						93.616438679
+					]
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 4 0 8\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 2\nd 1 -> 0 : 0\nd 1 -> 2 : 1\nd 1 -> 3 : 1 6\nd 1 -> 3 : 0 5\nd 3 -> 0 : 0 3\nd 2 -> 3 : 0 5\n",
+					"graph_type": {
+						"directedness": "DIRECTED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "NONE",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "0 1 3 2 3 3",
+					"original_order": "0 1 3 4 2 5",
+					"bits": "0010000111100000110001010100010111110111111011000001011001000001000101001000001100100101011",
+					"score": [
+						30,
+						91,
+						95
+					],
+					"theoretical": [
+						28.784634846,
+						88.305971709,
+						93.616438679
+					]
+				}
+			}
+		},
+		{
+			"name": "7.3 0",
+			"data": "itgm graph 1\nalphabets 3 3 0\ngraph 5\nv 0 0\nv 1 1\nv 2 2\nv 3 1\nv 4 2\nu 0 1 : 1\nu 0 2 : 1\nu 0 3 : 1\nu 0 4 : 1\nu 1 2 : 0\nu 3 4 : 0\nu 0 3 4 : 2\n",
+			"pattern": "itgm graph 1\nalphabets 3 3 0\ngraph 3\nv 0 0\nv 1 1\nv 2 2\nu 0 1 : 1\nu 0 2 : 1\nu 1 2 : 0\n",
+			"instances": [
+				"0 1 2 : 0 1 4"
+			],
+			"graph_type": {
+				"directedness": "UNDIRECTED",
+				"hyper": true,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "SINGLE",
+				"directed_labeling": "NONE"
+			},
+			"config": "delta k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 4 3 0\ngraph 3\nv 0 1\nv 1 2\nv 2 3\nu 0 1 : 0\nu 0 2 : 1\nu 1 2 : 1\nu 0 1 2 : 2\n",
+					"graph_type": {
+						"directedness": "UNDIRECTED",
+						"hyper": true,
+						"multi": false,
+						"loops": false,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "NONE"
+					},
+					"vertex_map": "2 2 2 0 1",
+					"original_order": "3 4 0 1 2",
+					"bits": "010101101011100100010101101100100101",
+					"score": [
+						33,
+						36,
+						77
+					],
+					"theoretical": [
+						29.902092427,
+						34.121209716,
+						71.616429248
+					]
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 4 3 0\ngraph 3\nv 0 1\nv 1 2\nv 2 3\nu 0 1 : 0\nu 0 2 : 1\nu 1 2 : 1\nu 0 1 2 : 2\n",
+					"graph_type": {
+						"directedness": "UNDIRECTED",
+						"hyper": true,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "NONE"
+					},
+					"vertex_map": "2 2 2 0 1",
+					"original_order": "3 4 0 1 2",
+					"bits": "010101101011100100010101101100100101",
+					"score": [
+						33,
+						36,
+						77
+					],
+					"theoretical": [
+						29.902092427,
+						34.121209716,
+						71.616429248
+					]
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 4 3 0\ngraph 3\nv 0 1\nv 1 2\nv 2 3\nu 0 1 : 0\nu 0 2 : 1\nu 1 2 : 1\nu 0 1 2 : 2\n",
+					"graph_type": {
+						"directedness": "UNDIRECTED",
+						"hyper": true,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "NONE"
+					},
+					"vertex_map": "2 2 2 0 1",
+					"original_order": "3 4 0 1 2",
+					"bits": "1010101101011100100010101101100100101000000000",
+					"score": [
+						33,
+						46,
+						77
+					],
+					"theoretical": [
+						29.902092427,
+						43.543274483,
+						71.616429248
+					]
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 5 6 0\ngraph 3\nv 0 1\nv 1 2\nv 2 3\nu 0 1 : 0\nu 0 2 : 1 3\nu 1 2 : 1 3\nu 0 1 2 : 2 3\n",
+					"graph_type": {
+						"directedness": "UNDIRECTED",
+						"hyper": true,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "MULTI",
+						"directed_labeling": "NONE"
+					},
+					"vertex_map": "2 2 2 0 1",
+					"original_order": "3 4 0 1 2",
+					"bits": "1010101101011100100010100101001101000000110011011010110",
+					"score": [
+						33,
+						55,
+						77
+					],
+					"theoretical": [
+						29.902092427,
+						52.052778286,
+						71.616429248
+					]
+				}
+			}
+		},
+		{
+			"name": "7.3 0",
+			"data": "itgm graph 1\nalphabets 3 3 0\ngraph 5\nv 0 0\nv 1 1\nv 2 2\nv 3 1\nv 4 2\nu 0 1 : 1\nu 0 2 : 1\nu 0 3 : 1\nu 0 4 : 1\nu 1 2 : 0\nu 3 4 : 0\nu 0 3 4 : 2\n",
+			"pattern": "itgm graph 1\nalphabets 3 3 0\ngraph 3\nv 0 0\nv 1 1\nv 2 2\nu 0 1 : 1\nu 0 2 : 1\nu 1 2 : 0\n",
+			"instances": [
+				"0 1 2 : 0 1 4"
+			],
+			"graph_type": {
+				"directedness": "UNDIRECTED",
+				"hyper": true,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "SINGLE",
+				"directed_labeling": "NONE"
+			},
+			"config": "gamma k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 4 3 0\ngraph 3\nv 0 1\nv 1 2\nv 2 3\nu 0 1 : 0\nu 0 2 : 1\nu 1 2 : 1\nu 0 1 2 : 2\n",
+					"graph_type": {
+						"directedness": "UNDIRECTED",
+						"hyper": true,
+						"multi": false,
+						"loops": false,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "NONE"
+					},
+					"vertex_map": "2 2 2 0 1",
+					"original_order": "3 4 0 1 2",
+					"bits": "01100101001100100010101101100100101",
+					"score": [
+						32,
+						35,
+						75
+					],
+					"theoretical": [
+						28.902092427,
+						33.121209716,
+						69.616429248
+					]
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 4 3 0\ngraph 3\nv 0 1\nv 1 2\nv 2 3\nu 0 1 : 0\nu 0 2 : 1\nu 1 2 : 1\nu 0 1 2 : 2\n",
+					"graph_type": {
+						"directedness": "UNDIRECTED",
+						"hyper": true,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "NONE"
+					},
+					"vertex_map": "2 2 2 0 1",
+					"original_order": "3 4 0 1 2",
+					"bits": "01100101001100100010101101100100101",
+					"score": [
+						32,
+						35,
+						75
+					],
+					"theoretical": [
+						28.902092427,
+						33.121209716,
+						69.616429248
+					]
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 4 3 0\ngraph 3\nv 0 1\nv 1 2\nv 2 3\nu 0 1 : 0\nu 0 2 : 1\nu 1 2 : 1\nu 0 1 2 : 2\n",
+					"graph_type": {
+						"directedness": "UNDIRECTED",
+						"hyper": true,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "NONE"
+					},
+					"vertex_map": "2 2 2 0 1",
+					"original_order": "3 4 0 1 2",
+					"bits": "101100101001100100010101101100100101000000000",
+					"score": [
+						32,
+						45,
+						75
+					],
+					"theoretical": [
+						28.902092427,
+						42.543274483,
+						69.616429248
+					]
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 5 6 0\ngraph 3\nv 0 1\nv 1 2\nv 2 3\nu 0 1 : 0\nu 0 2 : 1 3\nu 1 2 : 1 3\nu 0 1 2 : 2 3\n",
+					"graph_type": {
+						"directedness": "UNDIRECTED",
+						"hyper": true,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "MULTI",
+						"directed_labeling": "NONE"
+					},
+					"vertex_map": "2 2 2 0 1",
+					"original_order": "3 4 0 1 2",
+					"bits": "10110010100110010001010010100110100000110011011010110",
+					"score": [
+						32,
+						53,
+						75
+					],
+					"theoretical": [
+						28.902092427,
+						50.052778286,
+						69.616429248
+					]
+				}
+			}
+		},
+		{
+			"name": "7.3 1",
+			"data": "itgm graph 1\nalphabets 3 3 0\ngraph 5\nv 0 0\nv 1 1\nv 2 2\nv 3 1\nv 4 2\nu 0 1 : 1\nu 0 2 : 1\nu 0 3 : 1\nu 0 4 : 1\nu 1 2 : 0\nu 3 4 : 0\nu 0 3 4 : 2\n",
+			"pattern": "itgm graph 1\nalphabets 3 3 0\ngraph 3\nv 0 0\nv 1 1\nv 2 2\nu 0 1 : 1\nu 0 2 : 1\nu 1 2 : 0\n",
+			"instances": [
+				"0 3 4 : 2 3 5"
+			],
+			"graph_type": {
+				"directedness": "UNDIRECTED",
+				"hyper": true,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "SINGLE",
+				"directed_labeling": "NONE"
+			},
+			"config": "delta k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 4 3 0\ngraph 3\nv 0 1\nv 1 2\nv 2 3\nu 0 1 : 0\nu 0 2 : 1\nu 1 2 : 1\n",
+					"graph_type": {
+						"directedness": "UNDIRECTED",
+						"hyper": true,
+						"multi": false,
+						"loops": false,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "NONE"
+					},
+					"vertex_map": "2 0 1 2 2",
+					"original_order": "1 2 0 3 4",
+					"bits": "010101100011000011100011011000101",
+					"score": [
+						33,
+						33,
+						77
+					],
+					"theoretical": [
+						29.902092427,
+						31.147204925,
+						71.616429248
+					]
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 4 3 0\ngraph 3\nv 0 1\nv 1 2\nv 2 3\nu 0 1 : 0\nu 0 2 : 1\nu 1 2 : 1\nu 2 : 2\n",
+					"graph_type": {
+						"directedness": "UNDIRECTED",
+						"hyper": true,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "NONE"
+					},
+					"vertex_map": "2 0 1 2 2",
+					"original_order": "1 2 0 3 4",
+					"bits": "01010110101100001110000101101100010110",
+					"score": [
+						33,
+						38,
+						77
+					],
+					"theoretical": [
+						29.902092427,
+						35.969206623,
+						71.616429248
+					]
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 4 3 0\ngraph 3\nv 0 1\nv 1 2\nv 2 3\nu 0 1 : 0\nu 0 2 : 1\nu 1 2 : 1\nu 2 : 2\n",
+					"graph_type": {
+						"directedness": "UNDIRECTED",
+						"hyper": true,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "NONE"
+					},
+					"vertex_map": "2 0 1 2 2",
+					"original_order": "1 2 0 3 4",
+					"bits": "10101011010110000111000010110110001011000000011",
+					"score": [
+						33,
+						47,
+						77
+					],
+					"theoretical": [
+						29.902092427,
+						44.583916467,
+						71.616429248
+					]
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 5 6 0\ngraph 3\nv 0 1\nv 1 2\nv 2 3\nu 0 1 : 0\nu 0 2 : 1 3\nu 1 2 : 1 3\nu 2 : 2 3 4 5\n",
+					"graph_type": {
+						"directedness": "UNDIRECTED",
+						"hyper": true,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "MULTI",
+						"directed_labeling": "NONE"
+					},
+					"vertex_map": "2 0 1 2 2",
+					"original_order": "1 2 0 3 4",
+					"bits": "1010101101011000011100001001010011010100000010110010110111110",
+					"score": [
+						33,
+						61,
+						77
+					],
+					"theoretical": [
+						29.902092427,
+						57.900775192,
+						71.616429248
+					]
+				}
+			}
+		},
+		{
+			"name": "7.3 1",
+			"data": "itgm graph 1\nalphabets 3 3 0\ngraph 5\nv 0 0\nv 1 1\nv 2 2\nv 3 1\nv 4 2\nu 0 1 : 1\nu 0 2 : 1\nu 0 3 : 1\nu 0 4 : 1\nu 1 2 : 0\nu 3 4 : 0\nu 0 3 4 : 2\n",
+			"pattern": "itgm graph 1\nalphabets 3 3 0\ngraph 3\nv 0 0\nv 1 1\nv 2 2\nu 0 1 : 1\nu 0 2 : 1\nu 1 2 : 0\n",
+			"instances": [
+				"0 3 4 : 2 3 5"
+			],
+			"graph_type": {
+				"directedness": "UNDIRECTED",
+				"hyper": true,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "SINGLE",
+				"directed_labeling": "NONE"
+			},
+			"config": "gamma k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 4 3 0\ngraph 3\nv 0 1\nv 1 2\nv 2 3\nu 0 1 : 0\nu 0 2 : 1\nu 1 2 : 1\n",
+					"graph_type": {
+						"directedness": "UNDIRECTED",
+						"hyper": true,
+						"multi": false,
+						"loops": false,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "NONE"
+					},
+					"vertex_map": "2 0 1 2 2",
+					"original_order": "1 2 0 3 4",
+					"bits": "01100100001000011100011011000101",
+					"score": [
+						32,
+						32,
+						75
+					],
+					"theoretical": [
+						28.902092427,
+						30.147204925,
+						69.616429248
+					]
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 4 3 0\ngraph 3\nv 0 1\nv 1 2\nv 2 3\nu 0 1 : 0\nu 0 2 : 1\nu 1 2 : 1\nu 2 : 2\n",
+					"graph_type": {
+						"directedness": "UNDIRECTED",
+						"hyper": true,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "NONE"
+					},
+					"vertex_map": "2 0 1 2 2",
+					"original_order": "1 2 0 3 4",
+					"bits": "0110010100100001110000101101100010110",
+					"score": [
+						32,
+						37,
+						75
+					],
+					"theoretical": [
+						28.902092427,
+						34.969206623,
+						69.616429248
+					]
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 4 3 0\ngraph 3\nv 0 1\nv 1 2\nv 2 3\nu 0 1 : 0\nu 0 2 : 1\nu 1 2 : 1\nu 2 : 2\n",
+					"graph_type": {
+						"directedness": "UNDIRECTED",
+						"hyper": true,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "NONE"
+					},
+					"vertex_map": "2 0 1 2 2",
+					"original_order": "1 2 0 3 4",
+					"bits": "1011001010010000111000010110110001011000000011",
+					"score": [
+						32,
+						46,
+						75
+					],
+					"theoretical": [
+						28.902092427,
+						43.583916467,
+						69.616429248
+					]
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 5 6 0\ngraph 3\nv 0 1\nv 1 2\nv 2 3\nu 0 1 : 0\nu 0 2 : 1 3\nu 1 2 : 1 3\nu 2 : 2 3 4 5\n",
+					"graph_type": {
+						"directedness": "UNDIRECTED",
+						"hyper": true,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "MULTI",
+						"directed_labeling": "NONE"
+					},
+					"vertex_map": "2 0 1 2 2",
+					"original_order": "1 2 0 3 4",
+					"bits": "10110010100100001110000100101001101100000010110010110111110",
+					"score": [
+						32,
+						59,
+						75
+					],
+					"theoretical": [
+						28.902092427,
+						55.900775192,
+						69.616429248
+					]
+				}
+			}
+		},
+		{
+			"name": "7.5",
+			"data": "itgm graph 1\nalphabets 4 1 3\ngraph 7\nv 0 0\nv 1 1\nv 2 2 3\nv 3 0\nv 4 1\nv 5 2\nv 6 3\nu 0 6 : 0\nu 0 2 : 0\nu 3 6 : 0\nd 1 -> 0 : 1\nd 1 -> 2 : 1\nd 2 -> 0 : 0\nd 4 -> 3 : 1\nd 4 -> 5 : 1 2\nd 5 -> 3 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 4 1 3\ngraph 3\nv 0 0\nv 1 1\nv 2 2\nd 1 -> 0 : 1\nd 1 -> 2 : 1\nd 2 -> 0 : 0\n",
+			"instances": [
+				"0 1 2 : 3 4 5",
+				"3 4 5 : 6 7 8"
+			],
+			"graph_type": {
+				"directedness": "MIXED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "MULTI",
+				"undirected_labeling": "SINGLE",
+				"directed_labeling": "MULTI"
+			},
+			"config": "delta k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 5 1 3\ngraph 3\nv 0 3\nv 1 4\nv 2 4\nu 0 1 : 0\nu 0 2 : 0\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": false,
+						"loops": false,
+						"vertex_labeling": "MULTI",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "1 1 1 2 2 2 0",
+					"original_order": "6 0 1 2 3 4 5",
+					"bits": "0101010110101001010111001001",
+					"score": [
+						40,
+						28,
+						134
+					],
+					"theoretical": [
+						37.539522348,
+						25.87267488,
+						129.696590331
+					],
+					"names": {
+						"vertex": [
+							"a",
+							"b",
+							"Λ",
+							"d",
+							"Λ'"
+						],
+						"undirected": null,
+						"directed": null
+					}
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 5 1 3\ngraph 3\nv 0 3\nv 1 4\nv 2 4\nu 0 1 : 0\nu 1 : 0\nu 0 2 : 0\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "MULTI",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "1 1 1 2 2 2 0",
+					"original_order": "6 0 1 2 3 4 5",
+					"bits": "01010110010101001100010111001001",
+					"score": [
+						40,
+						32,
+						134
+					],
+					"theoretical": [
+						37.539522348,
+						29.943064208,
+						129.696590331
+					],
+					"names": {
+						"vertex": [
+							"a",
+							"b",
+							"Λ",
+							"d",
+							"Λ'"
+						],
+						"undirected": null,
+						"directed": null
+					}
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 5 1 3\ngraph 3\nv 0 3\nv 1 4\nv 2 4\nu 0 1 : 0\nu 1 : 0\nu 0 2 : 0\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "MULTI",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "1 1 1 2 2 2 0",
+					"original_order": "6 0 1 2 3 4 5",
+					"bits": "1101010110010101001100010111001001000001000010100010010000",
+					"score": [
+						40,
+						58,
+						134
+					],
+					"theoretical": [
+						37.539522348,
+						53.867876712,
+						129.696590331
+					],
+					"names": {
+						"vertex": [
+							"a",
+							"b",
+							"Λ",
+							"d",
+							"Λ'"
+						],
+						"undirected": null,
+						"directed": null
+					}
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 6 8 12\ngraph 3\nv 0 3\nv 1 4\nv 2 4\nu 0 1 : 0 1\nu 1 : 0 1 3\nu 0 2 : 0 1\nd 2 -> 2 : 2 10\nu 1 : 3 7\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "MULTI",
+						"undirected_labeling": "MULTI",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "1 1 1 2 2 2 0",
+					"original_order": "6 0 1 2 3 4 5",
+					"bits": "1100101011010100010100100100000001011011100100010101000000100000011010110000001010010011100",
+					"score": [
+						40,
+						91,
+						134
+					],
+					"theoretical": [
+						37.539522348,
+						87.265388244,
+						129.696590331
+					],
+					"names": {
+						"vertex": [
+							"a",
+							"b",
+							"Λ",
+							"d",
+							"Λ'",
+							"bridge"
+						],
+						"undirected": [
+							"0",
+							"port:0",
+							"port:1",
+							"port:2",
+							"label:a",
+							"label:b",
+							"label:Λ",
+							"label:d"
+						],
+						"directed": [
+							"0",
+							"1",
+							"2",
+							"tail:0",
+							"tail:1",
+							"tail:2",
+							"head:0",
+							"head:1",
+							"head:2",
+							"edge:0",
+							"edge:1",
+							"edge:2"
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "7.5",
+			"data": "itgm graph 1\nalphabets 4 1 3\ngraph 7\nv 0 0\nv 1 1\nv 2 2 3\nv 3 0\nv 4 1\nv 5 2\nv 6 3\nu 0 6 : 0\nu 0 2 : 0\nu 3 6 : 0\nd 1 -> 0 : 1\nd 1 -> 2 : 1\nd 2 -> 0 : 0\nd 4 -> 3 : 1\nd 4 -> 5 : 1 2\nd 5 -> 3 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 4 1 3\ngraph 3\nv 0 0\nv 1 1\nv 2 2\nd 1 -> 0 : 1\nd 1 -> 2 : 1\nd 2 -> 0 : 0\n",
+			"instances": [
+				"0 1 2 : 3 4 5",
+				"3 4 5 : 6 7 8"
+			],
+			"graph_type": {
+				"directedness": "MIXED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "MULTI",
+				"undirected_labeling": "SINGLE",
+				"directed_labeling": "MULTI"
+			},
+			"config": "gamma k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 5 1 3\ngraph 3\nv 0 3\nv 1 4\nv 2 4\nu 0 1 : 0\nu 0 2 : 0\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": false,
+						"loops": false,
+						"vertex_labeling": "MULTI",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "1 1 1 2 2 2 0",
+					"original_order": "6 0 1 2 3 4 5",
+					"bits": "0110111011001010111001001",
+					"score": [
+						39,
+						25,
+						132
+					],
+					"theoretical": [
+						36.539522348,
+						22.87267488,
+						127.696590331
+					],
+					"names": {
+						"vertex": [
+							"a",
+							"b",
+							"Λ",
+							"d",
+							"Λ'"
+						],
+						"undirected": null,
+						"directed": null
+					}
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 5 1 3\ngraph 3\nv 0 3\nv 1 4\nv 2 4\nu 0 1 : 0\nu 1 : 0\nu 0 2 : 0\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "MULTI",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "1 1 1 2 2 2 0",
+					"original_order": "6 0 1 2 3 4 5",
+					"bits": "011001001011001100010111001001",
+					"score": [
+						39,
+						30,
+						132
+					],
+					"theoretical": [
+						36.539522348,
+						27.943064208,
+						127.696590331
+					],
+					"names": {
+						"vertex": [
+							"a",
+							"b",
+							"Λ",
+							"d",
+							"Λ'"
+						],
+						"undirected": null,
+						"directed": null
+					}
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 5 1 3\ngraph 3\nv 0 3\nv 1 4\nv 2 4\nu 0 1 : 0\nu 1 : 0\nu 0 2 : 0\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "MULTI",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "1 1 1 2 2 2 0",
+					"original_order": "6 0 1 2 3 4 5",
+					"bits": "11011001001011001100010111001001000001000010100010010000",
+					"score": [
+						39,
+						56,
+						132
+					],
+					"theoretical": [
+						36.539522348,
+						51.867876712,
+						127.696590331
+					],
+					"names": {
+						"vertex": [
+							"a",
+							"b",
+							"Λ",
+							"d",
+							"Λ'"
+						],
+						"undirected": null,
+						"directed": null
+					}
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 6 8 12\ngraph 3\nv 0 3\nv 1 4\nv 2 4\nu 0 1 : 0 1\nu 1 : 0 1 3\nu 0 2 : 0 1\nd 2 -> 2 : 2 10\nu 1 : 3 7\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "MULTI",
+						"undirected_labeling": "MULTI",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "1 1 1 2 2 2 0",
+					"original_order": "6 0 1 2 3 4 5",
+					"bits": "11001100101010011001001000000010110111001000110100000010000001101011000000101010011100",
+					"score": [
+						39,
+						86,
+						132
+					],
+					"theoretical": [
+						36.539522348,
+						82.265388244,
+						127.696590331
+					],
+					"names": {
+						"vertex": [
+							"a",
+							"b",
+							"Λ",
+							"d",
+							"Λ'",
+							"bridge"
+						],
+						"undirected": [
+							"0",
+							"port:0",
+							"port:1",
+							"port:2",
+							"label:a",
+							"label:b",
+							"label:Λ",
+							"label:d"
+						],
+						"directed": [
+							"0",
+							"1",
+							"2",
+							"tail:0",
+							"tail:1",
+							"tail:2",
+							"head:0",
+							"head:1",
+							"head:2",
+							"edge:0",
+							"edge:1",
+							"edge:2"
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "7.4 without instances",
+			"data": "itgm graph 1\nalphabets 3 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nu 0 3 : 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\nd 4 -> 2 : 0\nd 4 -> 5 : 0\nd 5 -> 3 : 1\nd 6 -> 7 : 2\nd 6 -> 8 : 2\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\n",
+			"pattern": "itgm graph 1\nalphabets 3 1 3\ngraph 4\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\n",
+			"instances": [],
+			"graph_type": {
+				"directedness": "MIXED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "SINGLE",
+				"directed_labeling": "SINGLE"
+			},
+			"config": "delta k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 4 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nu 0 3 : 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\nd 4 -> 2 : 0\nd 4 -> 5 : 0\nd 5 -> 3 : 1\nd 6 -> 7 : 2\nd 6 -> 8 : 2\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": false,
+						"loops": false,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 1 2 3 4 5 6 7 8 9 10",
+					"original_order": "0 1 2 3 4 5 6 7 8 9 10",
+					"bits": "001000110100001001100100101001101010110111110000010100100110010000110000010010001100011001101000000011000010001001011110101010001101000001110001111111110000000010110000001101000000101010000010100001010",
+					"score": [
+						51,
+						201,
+						201
+					],
+					"theoretical": [
+						47.339145476,
+						195.071625744,
+						190.506213252
+					],
+					"names": {
+						"vertex": [
+							"0",
+							"1",
+							"2",
+							"Λ"
+						],
+						"undirected": null,
+						"directed": null
+					}
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 4 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nu 0 3 : 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\nd 4 -> 2 : 0\nd 4 -> 5 : 0\nd 5 -> 3 : 1\nd 6 -> 7 : 2\nd 6 -> 8 : 2\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 1 2 3 4 5 6 7 8 9 10",
+					"original_order": "0 1 2 3 4 5 6 7 8 9 10",
+					"bits": "001000110100001001100100101001101010110111110000010100100110010000110000010010001100011001101000000011000010001001011110101010001101000001110001111111110000000010110000001101000000101010000010100001010",
+					"score": [
+						51,
+						201,
+						201
+					],
+					"theoretical": [
+						47.339145476,
+						195.071625744,
+						190.506213252
+					],
+					"names": {
+						"vertex": [
+							"0",
+							"1",
+							"2",
+							"Λ"
+						],
+						"undirected": null,
+						"directed": null
+					}
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 4 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nu 0 3 : 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\nd 4 -> 2 : 0\nd 4 -> 5 : 0\nd 5 -> 3 : 1\nd 6 -> 7 : 2\nd 6 -> 8 : 2\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 1 2 3 4 5 6 7 8 9 10",
+					"original_order": "0 1 2 3 4 5 6 7 8 9 10",
+					"bits": "001000110100001001100100101001101010110111110000010100100110010000110000010010001100011001101000000011000010001001011110101010001101000001110001111111110000000010110000001101000000101010000010100001010",
+					"score": [
+						51,
+						201,
+						201
+					],
+					"theoretical": [
+						47.339145476,
+						195.071625744,
+						190.506213252
+					],
+					"names": {
+						"vertex": [
+							"0",
+							"1",
+							"2",
+							"Λ"
+						],
+						"undirected": null,
+						"directed": null
+					}
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 5 5 11\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nu 0 3 : 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\nd 4 -> 2 : 0\nd 4 -> 5 : 0\nd 5 -> 3 : 1\nd 6 -> 7 : 2\nd 6 -> 8 : 2\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "MULTI",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "0 1 2 3 4 5 6 7 8 9 10",
+					"original_order": "0 1 2 3 4 5 6 7 8 9 10",
+					"bits": "001000110100001001100100101001101010110111110000010100100110010000110000010010001100011001101000000011000010001001011110101010001101000001110001111111110000000000001001010000000001010010100010000000000010001000100000000000100010000000000100010",
+					"score": [
+						51,
+						243,
+						201
+					],
+					"theoretical": [
+						47.339145476,
+						227.302861416,
+						190.506213252
+					],
+					"names": {
+						"vertex": [
+							"0",
+							"1",
+							"2",
+							"Λ",
+							"bridge"
+						],
+						"undirected": [
+							"0",
+							"port:0",
+							"port:1",
+							"port:2",
+							"port:3"
+						],
+						"directed": [
+							"0",
+							"1",
+							"2",
+							"tail:0",
+							"tail:1",
+							"tail:2",
+							"tail:3",
+							"head:0",
+							"head:1",
+							"head:2",
+							"head:3"
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "7.4 without instances",
+			"data": "itgm graph 1\nalphabets 3 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nu 0 3 : 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\nd 4 -> 2 : 0\nd 4 -> 5 : 0\nd 5 -> 3 : 1\nd 6 -> 7 : 2\nd 6 -> 8 : 2\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\n",
+			"pattern": "itgm graph 1\nalphabets 3 1 3\ngraph 4\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\n",
+			"instances": [],
+			"graph_type": {
+				"directedness": "MIXED",
+				"hyper": false,
+				"multi": false,
+				"loops": false,
+				"vertex_labeling": "SINGLE",
+				"undirected_labeling": "SINGLE",
+				"directed_labeling": "SINGLE"
+			},
+			"config": "gamma k-n+1 refined",
+			"modes": {
+				"collapsing": {
+					"graph": "itgm graph 1\nalphabets 4 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nu 0 3 : 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\nd 4 -> 2 : 0\nd 4 -> 5 : 0\nd 5 -> 3 : 1\nd 6 -> 7 : 2\nd 6 -> 8 : 2\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": false,
+						"loops": false,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 1 2 3 4 5 6 7 8 9 10",
+					"original_order": "0 1 2 3 4 5 6 7 8 9 10",
+					"bits": "00010110100001110010101001101010110111110000010100100110010000110000010010001100011001101000000011000010001001011110101010001101000001110001111111110000000010110000001101000000101010000010100001010",
+					"score": [
+						51,
+						197,
+						197
+					],
+					"theoretical": [
+						47.339145476,
+						191.071625744,
+						186.506213252
+					],
+					"names": {
+						"vertex": [
+							"0",
+							"1",
+							"2",
+							"Λ"
+						],
+						"undirected": null,
+						"directed": null
+					}
+				},
+				"non-collapsing": {
+					"graph": "itgm graph 1\nalphabets 4 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nu 0 3 : 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\nd 4 -> 2 : 0\nd 4 -> 5 : 0\nd 5 -> 3 : 1\nd 6 -> 7 : 2\nd 6 -> 8 : 2\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 1 2 3 4 5 6 7 8 9 10",
+					"original_order": "0 1 2 3 4 5 6 7 8 9 10",
+					"bits": "00010110100001110010101001101010110111110000010100100110010000110000010010001100011001101000000011000010001001011110101010001101000001110001111111110000000010110000001101000000101010000010100001010",
+					"score": [
+						51,
+						197,
+						197
+					],
+					"theoretical": [
+						47.339145476,
+						191.071625744,
+						186.506213252
+					],
+					"names": {
+						"vertex": [
+							"0",
+							"1",
+							"2",
+							"Λ"
+						],
+						"undirected": null,
+						"directed": null
+					}
+				},
+				"lossless": {
+					"graph": "itgm graph 1\nalphabets 4 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nu 0 3 : 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\nd 4 -> 2 : 0\nd 4 -> 5 : 0\nd 5 -> 3 : 1\nd 6 -> 7 : 2\nd 6 -> 8 : 2\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "SINGLE",
+						"directed_labeling": "SINGLE"
+					},
+					"vertex_map": "0 1 2 3 4 5 6 7 8 9 10",
+					"original_order": "0 1 2 3 4 5 6 7 8 9 10",
+					"bits": "00010110100001110010101001101010110111110000010100100110010000110000010010001100011001101000000011000010001001011110101010001101000001110001111111110000000010110000001101000000101010000010100001010",
+					"score": [
+						51,
+						197,
+						197
+					],
+					"theoretical": [
+						47.339145476,
+						191.071625744,
+						186.506213252
+					],
+					"names": {
+						"vertex": [
+							"0",
+							"1",
+							"2",
+							"Λ"
+						],
+						"undirected": null,
+						"directed": null
+					}
+				},
+				"lossless-ports": {
+					"graph": "itgm graph 1\nalphabets 5 5 11\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nu 0 3 : 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\nd 4 -> 2 : 0\nd 4 -> 5 : 0\nd 5 -> 3 : 1\nd 6 -> 7 : 2\nd 6 -> 8 : 2\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\n",
+					"graph_type": {
+						"directedness": "MIXED",
+						"hyper": false,
+						"multi": true,
+						"loops": true,
+						"vertex_labeling": "SINGLE",
+						"undirected_labeling": "MULTI",
+						"directed_labeling": "MULTI"
+					},
+					"vertex_map": "0 1 2 3 4 5 6 7 8 9 10",
+					"original_order": "0 1 2 3 4 5 6 7 8 9 10",
+					"bits": "00010110100001110010101001101010110111110000010100100110010000110000010010001100011001101000000011000010001001011110101010001101000001110001111111110000000000001001010000000001010010100010000000000010001000100000000000100010000000000100010",
+					"score": [
+						51,
+						239,
+						197
+					],
+					"theoretical": [
+						47.339145476,
+						223.302861416,
+						186.506213252
+					],
+					"names": {
+						"vertex": [
+							"0",
+							"1",
+							"2",
+							"Λ",
+							"bridge"
+						],
+						"undirected": [
+							"0",
+							"port:0",
+							"port:1",
+							"port:2",
+							"port:3"
+						],
+						"directed": [
+							"0",
+							"1",
+							"2",
+							"tail:0",
+							"tail:1",
+							"tail:2",
+							"tail:3",
+							"head:0",
+							"head:1",
+							"head:2",
+							"head:3"
+						]
+					}
+				}
+			}
+		}
+	]
+}

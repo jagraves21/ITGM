@@ -1,5 +1,5 @@
 {
-	"description": "Files in each format, the dataset each holds, and what each writer writes for that dataset (or the error it raises).",
+	"description": "Files in each format, the dataset each holds, and what each writer writes for that dataset (or the error it raises); and .instances files for one data graph and pattern, with the text written for the instances they hold, or the error.",
 	"reads": [
 		{
 			"reader": "itgm",
@@ -3691,5 +3691,91 @@
 			"text": "1 2 3 4\n",
 			"error": "<stream>, line 1: expected '<a> <b>' or '<a> <b> <label>'"
 		}
-	]
+	],
+	"instances": {
+		"data": "itgm graph 1\nalphabets 3 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nu 0 3 : 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\nd 4 -> 2 : 0\nd 4 -> 5 : 0\nd 5 -> 3 : 1\nd 6 -> 7 : 2\nd 6 -> 8 : 2\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\n",
+		"pattern": "itgm graph 1\nalphabets 3 1 3\ngraph 4\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\n",
+		"cases": [
+			{
+				"text": "",
+				"error": "<stream>: the file is empty; expected the header 'itgm instances 1'"
+			},
+			{
+				"text": "i 0 1 2 3\n",
+				"error": "<stream>, line 1: expected the header 'itgm instances 1', got 'i 0 1 2 3'"
+			},
+			{
+				"text": "itgm instances 1\n",
+				"written": "itgm instances 1\n"
+			},
+			{
+				"text": "itgm instances 1\ni 0 1 2 3 : 1 2 3 4\ni 7 8 9 10 : 10 11 12 13\n",
+				"written": "itgm instances 1\ni 0 1 2 3 : 1 2 3 4\ni 7 8 9 10 : 10 11 12 13\n"
+			},
+			{
+				"text": "itgm instances 1\n\n# two\ni 0 1 2 3 # first\ni 7 8 9 10",
+				"written": "itgm instances 1\ni 0 1 2 3 : 1 2 3 4\ni 7 8 9 10 : 10 11 12 13\n"
+			},
+			{
+				"text": "itgm instances 1\ni 0 1 2 3:1 2 3 4\r\ni 4 5 2 3\r\n",
+				"written": "itgm instances 1\ni 0 1 2 3 : 1 2 3 4\ni 4 5 2 3 : 6 5 7 4\n"
+			},
+			{
+				"text": "itgm instances 1\nx 0\n",
+				"error": "<stream>, line 2: unknown line type 'x'"
+			},
+			{
+				"text": "itgm instances 1\ni 0 1 a 3\n",
+				"error": "<stream>, line 2: a vertex must be an integer >= 0, got 'a'"
+			},
+			{
+				"text": "itgm instances 1\ni 0 1 2 3 :\n",
+				"error": "<stream>, line 2: ':' must be followed by at least one edge"
+			},
+			{
+				"text": "itgm instances 1\ni 0 1 2 3 : 1 : 2\n",
+				"error": "<stream>, line 2: an edge must be an integer >= 0, got ':'"
+			},
+			{
+				"text": "itgm instances 1\ni 0 1 2 3 : 1 2 3 -4\n",
+				"error": "<stream>, line 2: an edge must be an integer >= 0, got '-4'"
+			},
+			{
+				"text": "itgm instances 1\ni 0 1 2 99\n",
+				"error": "<stream>, line 2: vertex 99 does not exist; the data has 11"
+			},
+			{
+				"text": "itgm instances 1\ni 0 1 2\n",
+				"error": "<stream>, line 2: 3 vertices are given, but the pattern has 4"
+			},
+			{
+				"text": "itgm instances 1\ni 0 1 2 : 1 2 3 4\n",
+				"error": "<stream>, line 2: maps 3 vertices, but the pattern has 4"
+			},
+			{
+				"text": "itgm instances 1\ni 0 1 2 3 : 1 2 3\n",
+				"error": "<stream>, line 2: maps 3 edges, but the pattern has 4"
+			},
+			{
+				"text": "itgm instances 1\ni 0 1 2 4\n",
+				"error": "<stream>, line 2: no edge of the data matches pattern edge 2"
+			},
+			{
+				"text": "itgm instances 1\ni 0 1 2 0 : 1 2 3 4\n",
+				"error": "<stream>, line 2: vertex 0 is used by instance 0 twice"
+			},
+			{
+				"text": "itgm instances 1\ni 0 1 2 3 : 1 2 3 5\n",
+				"error": "<stream>, line 2: edge 5 is not the image of pattern edge 3"
+			},
+			{
+				"text": "itgm instances 1\ni 0 1 2 3 : 1 2 3 99\n",
+				"error": "<stream>, line 2: no edge 99 in the data"
+			},
+			{
+				"text": "itgm instances 1\ni 0 1 2 3\ni 0 2 1 3 : 2 1 4 3\n",
+				"error": "<stream>, line 3: vertex 2 does not match the labels of pattern vertex 1"
+			}
+		]
+	}
 }

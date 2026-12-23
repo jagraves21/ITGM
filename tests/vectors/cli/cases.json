@@ -4280,6 +4280,1102 @@
 			"stderr": ""
 		},
 		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "instances  2 of 3 (best set)\nL(H)       51\nL(D|H)     83\ntotal      134\nL(D)       201\nratio      0.667\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"all"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "mode            instances  L(H)  L(D|H)  total  L(D)  ratio\ncollapsing      2 of 3     51    57      108    201   0.537\nnon-collapsing  2 of 3     51    72      123    201   0.612\nlossless        2 of 3     51    83      134    201   0.667\nlossless-ports  2 of 3     51    114     165    201   0.821\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"all",
+				"--theoretical",
+				"--precision",
+				"6"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "mode            instances  L(H)       L(D|H)      total       L(D)        ratio\ncollapsing      2 of 3     47.339145  53.824412   101.163557  190.506213  0.531\nnon-collapsing  2 of 3     47.339145  68.801608   116.140754  190.506213  0.610\nlossless        2 of 3     47.339145  79.386571   126.725716  190.506213  0.665\nlossless-ports  2 of 3     47.339145  107.393235  154.732380  190.506213  0.812\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--general"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "instances  2 of 3 (best set)\nL(H)       54\nL(D|H)     91\ntotal      145\nL(D)       204\nratio      0.711\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--hyper",
+				"--loops",
+				"--integer-code",
+				"gamma"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "instances  2 of 3 (best set)\nL(H)       51\nL(D|H)     84\ntotal      135\nL(D)       197\nratio      0.685\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--count-code",
+				"k",
+				"--alphabets",
+				"5,4,9"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "instances  2 of 3 (best set)\nL(H)       71\nL(D|H)     108\ntotal      179\nL(D)       251\nratio      0.713\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--method",
+				"greedy",
+				"--objective",
+				"size"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "instances  2 of 3 (greedy)\nL(H)       51\nL(D|H)     83\ntotal      134\nL(D)       201\nratio      0.667\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--method",
+				"swaps",
+				"--save-instances",
+				"-"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "instances  2 of 3 (swaps)\nL(H)       51\nL(D|H)     83\ntotal      134\nL(D)       201\nratio      0.667\nitgm instances 1\ni 0 1 2 3 : 1 2 3 4\ni 7 8 9 10 : 10 11 12 13\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--method",
+				"exact",
+				"--limit",
+				"0"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: the exact search needs more than 0 steps for 3 instances; raise limit, or use method 'swaps'\n"
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--limit",
+				"0"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "instances  2 of 3 (swaps)\nL(H)       51\nL(D|H)     83\ntotal      134\nL(D)       201\nratio      0.667\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--limit",
+				"999999999999999999999999999999"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "instances  2 of 3 (best set)\nL(H)       51\nL(D|H)     83\ntotal      134\nL(D)       201\nratio      0.667\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--no-select"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: vertex 2 is used by instances 0 and 1\n"
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--max-instances",
+				"2"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: the pattern has more than 2 instances; raise --max-instances\n"
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--max-instances",
+				"3"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "instances  2 of 3 (best set)\nL(H)       51\nL(D|H)     83\ntotal      134\nL(D)       201\nratio      0.667\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"all",
+				"--save-instances",
+				"x"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: --save-instances needs one mode, not all\n"
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--instances",
+				"missing.instances"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: missing.instances: No such file or directory\n"
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--pattern-graph",
+				"1"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: --pattern-graph 1 is out of range: the input has 1 graph\n"
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"-"
+			],
+			"stdin": "itgm graph 1\nalphabets 3 1 3\ngraph 4\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 1 -> 3 : 1\nd 2 -> 3 : 1\n",
+			"status": 0,
+			"stdout": "instances  2 of 3 (best set)\nL(H)       51\nL(D|H)     83\ntotal      134\nL(D)       201\nratio      0.667\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"score",
+				"-",
+				"-"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: only one of DATA and PATTERN can be - (standard input)\n"
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"missing.itgm"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: missing.itgm: No such file or directory\n"
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"tests/itgm/cli/examples/path.itgm"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: the pattern's vertices are not labeled, but the data's are\n"
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/compression-data/compression-data.itgm",
+				"tests/vectors/io/inputs/sample.g"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: pattern 0 does not fit the data: no directed label named 'bond' in the data\n"
+		},
+		{
+			"args": [
+				"score",
+				"tests/itgm/cli/examples/path.itgm",
+				"tests/itgm/cli/examples/path.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "instances  1 of 1 (best set)\nL(H)       25\nL(D|H)     3\ntotal      28\nL(D)       25\nratio      1.120\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"score",
+				"tests/itgm/cli/examples/path.itgm",
+				"tests/itgm/cli/examples/path.itgm",
+				"--no-select"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "instances  1 of 1 (all)\nL(H)       25\nL(D|H)     3\ntotal      28\nL(D)       25\nratio      1.120\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"score",
+				"tests/itgm/cli/examples/path.itgm",
+				"tests/itgm/cli/examples/path.itgm",
+				"--vertex-labels",
+				"single"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "instances  1 of 1 (best set)\nL(H)       25\nL(D|H)     3\ntotal      28\nL(D)       25\nratio      1.120\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"score",
+				"tests/itgm/cli/examples/path.itgm",
+				"tests/itgm/cli/examples/labeled-path.itgm"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: the pattern does not fit the data: undirected label 0 is outside the data's alphabet of size 0\n"
+		},
+		{
+			"args": [
+				"score",
+				"tests/itgm/cli/examples/path.itgm",
+				"tests/itgm/cli/examples/labeled-path.itgm",
+				"--alphabets",
+				"2,2,0"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: the pattern's vertices are labeled, but the data's are not\n"
+		},
+		{
+			"args": [
+				"score",
+				"tests/itgm/cli/examples/labeled-path.itgm",
+				"tests/itgm/cli/examples/path.itgm"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: the pattern's vertices are not labeled, but the data's are\n"
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/multigraph/multigraph.itgm",
+				"tests/itgm/cli/examples/path.itgm"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: the pattern does not fit the data type: edge 0 is undirected in a directed type\n"
+		},
+		{
+			"args": [
+				"score",
+				"tests/vectors/io/inputs/dataset.itgm",
+				"tests/itgm/cli/examples/path.itgm"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: the data has 3 graphs; pick one with --graph\n"
+		},
+		{
+			"args": [
+				"score",
+				"tests/vectors/io/inputs/dataset.itgm",
+				"tests/vectors/io/inputs/dataset.itgm",
+				"--graph",
+				"0",
+				"--pattern-graph",
+				"0"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "instances  1 of 1 (best set)\nL(H)       37\nL(D|H)     9\ntotal      46\nL(D)       37\nratio      1.243\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"score",
+				"tests/vectors/io/inputs/dataset.itgm",
+				"tests/vectors/io/inputs/dataset.itgm",
+				"--graph",
+				"0"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: pattern 2: the pattern does not fit the data type: edge 0 is a hyperedge: UndirectedEdge({0, 1, 2}, labels={0, 1})\n"
+		},
+		{
+			"args": [
+				"score",
+				"tests/vectors/io/inputs/dataset.itgm",
+				"tests/vectors/io/inputs/dataset.itgm",
+				"--graph",
+				"0",
+				"--instances",
+				"x"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: pattern 2: the pattern does not fit the data type: edge 0 is a hyperedge: UndirectedEdge({0, 1, 2}, labels={0, 1})\n"
+		},
+		{
+			"args": [
+				"score",
+				"tests/vectors/io/inputs/dataset.itgm",
+				"tests/vectors/io/inputs/dataset.itgm",
+				"--graph",
+				"5"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: --graph 5 is out of range: the input has 3 graphs\n"
+		},
+		{
+			"args": [
+				"score",
+				"tests/vectors/io/inputs/sample.g",
+				"-",
+				"--graph",
+				"0",
+				"--pattern-from",
+				"gspan"
+			],
+			"stdin": "t # 0\n",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm score: error: <stdin>, line 1: the graph has no vertices\n"
+		},
+		{
+			"args": [
+				"instances",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "itgm instances 1\ni 0 1 2 3 : 1 2 3 4\ni 4 5 2 3 : 6 5 7 4\ni 7 8 9 10 : 10 11 12 13\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"instances",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--max-instances",
+				"2"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm instances: error: the pattern has more than 2 instances; raise --max-instances\n"
+		},
+		{
+			"args": [
+				"instances",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--general"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "itgm instances 1\ni 0 1 2 3 : 1 2 3 4\ni 4 5 2 3 : 6 5 7 4\ni 7 8 9 10 : 10 11 12 13\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"instances",
+				"tests/itgm/cli/examples/path.itgm",
+				"tests/itgm/cli/examples/path.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "itgm instances 1\ni 0 1 2 3 : 0 1 2\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"instances",
+				"docs/examples/multigraph/multigraph.itgm",
+				"-"
+			],
+			"stdin": "itgm graph 1\ngraph 2\nu 0 1\n",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm instances: error: the pattern does not fit the data type: edge 0 is undirected in a directed type\n"
+		},
+		{
+			"args": [
+				"instances",
+				"docs/examples/multigraph/multigraph.itgm",
+				"-"
+			],
+			"stdin": "itgm graph 1\ngraph 1\n",
+			"status": 0,
+			"stdout": "itgm instances 1\ni 0\ni 1\ni 2\ni 3\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"instances",
+				"tests/vectors/io/inputs/dataset.itgm",
+				"tests/vectors/io/inputs/dataset.itgm",
+				"--graph",
+				"0"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm instances: error: pattern 2: the pattern does not fit the data type: edge 0 is a hyperedge: UndirectedEdge({0, 1, 2}, labels={0, 1})\n"
+		},
+		{
+			"args": [
+				"compress",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--save-graph",
+				"-"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm compress: error: standard output holds the codeword; save to a file\n"
+		},
+		{
+			"args": [
+				"compress",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--save-instances",
+				"-"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm compress: error: standard output holds the codeword; save to a file\n"
+		},
+		{
+			"args": [
+				"compress",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--save-graph",
+				"x.unknown"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm compress: error: cannot tell the format of 'x.unknown' from its extension; use --to with one of: itgm, subdue, gspan, edgelist, tu, graphml, gml\n"
+		},
+		{
+			"args": [
+				"compress",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--canonical",
+				"lexmin"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "01101010001110110010000011100110101100000011110000001000011111101000000101000011011\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"compress",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--no-select"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm compress: error: vertex 2 is used by instances 0 and 1\n"
+		},
+		{
+			"args": [
+				"compress",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"collapsing"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "011011011011011011000001110001100101000101100011110000001\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"compress",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"collapsing",
+				"--general",
+				"--integer-code",
+				"omega"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "1010101001011000011111001101000011000000001000010111000001111011000000011010\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"decompress",
+				"--pattern",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"collapsing",
+				"--mixed",
+				"--multi",
+				"--vertex-labels",
+				"single",
+				"--undirected-labels",
+				"single",
+				"--directed-labels",
+				"single",
+				"--alphabets",
+				"3,1,3",
+				"--labels",
+				"docs/examples/compression-data/compression-data.labels",
+				"011011011011011011000001110001100101000101100011110000001"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm decompress: error: collapsing compression is lossy and cannot be undone\n"
+		},
+		{
+			"args": [
+				"decompress",
+				"--pattern",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"collapsing",
+				"--mixed",
+				"--multi",
+				"--vertex-labels",
+				"single",
+				"--undirected-labels",
+				"single",
+				"--directed-labels",
+				"single",
+				"--alphabets",
+				"3,1,3",
+				"--labels",
+				"docs/examples/compression-data/compression-data.labels",
+				"--to",
+				"subdue"
+			],
+			"stdin": "# compressed\n011011011011011011000001110001100101000101100011110000001\n",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm decompress: error: collapsing compression is lossy and cannot be undone\n"
+		},
+		{
+			"args": [
+				"compress",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"non-collapsing"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "011010100011101011111001101000011001000001000010111000011110110000011010\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"compress",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"non-collapsing",
+				"--general",
+				"--integer-code",
+				"omega"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "1010101001011000011111001101000011000000001000010111000001111011000000011010\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"decompress",
+				"--pattern",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"non-collapsing",
+				"--mixed",
+				"--multi",
+				"--vertex-labels",
+				"single",
+				"--undirected-labels",
+				"single",
+				"--directed-labels",
+				"single",
+				"--alphabets",
+				"3,1,3",
+				"--labels",
+				"docs/examples/compression-data/compression-data.labels",
+				"011010100011101011111001101000011001000001000010111000011110110000011010"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm decompress: error: non-collapsing compression is lossy and cannot be undone\n"
+		},
+		{
+			"args": [
+				"decompress",
+				"--pattern",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"non-collapsing",
+				"--mixed",
+				"--multi",
+				"--vertex-labels",
+				"single",
+				"--undirected-labels",
+				"single",
+				"--directed-labels",
+				"single",
+				"--alphabets",
+				"3,1,3",
+				"--labels",
+				"docs/examples/compression-data/compression-data.labels",
+				"--to",
+				"subdue"
+			],
+			"stdin": "# compressed\n011010100011101011111001101000011001000001000010111000011110110000011010\n",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm decompress: error: non-collapsing compression is lossy and cannot be undone\n"
+		},
+		{
+			"args": [
+				"compress",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"lossless"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "01101010001110101111100110100001100100000100001011100001111011000001101001010110001\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"compress",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"lossless",
+				"--general",
+				"--integer-code",
+				"omega"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "00000101010100101100001111100110100001100000000100001011100000111101100000001101001010110001\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"decompress",
+				"--pattern",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"lossless",
+				"--mixed",
+				"--multi",
+				"--vertex-labels",
+				"single",
+				"--undirected-labels",
+				"single",
+				"--directed-labels",
+				"single",
+				"--alphabets",
+				"3,1,3",
+				"--labels",
+				"docs/examples/compression-data/compression-data.labels",
+				"01101010001110101111100110100001100100000100001011100001111011000001101001010110001"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "itgm graph 1\nalphabets 3 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 1\nv 5 2\nv 6 0\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nd 3 -> 4 : 0\nd 3 -> 5 : 0\nd 4 -> 6 : 1\nd 5 -> 6 : 1\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\nu 3 6 : 0\nd 0 -> 1 : 0\nd 0 -> 5 : 0\nd 1 -> 6 : 1\nd 2 -> 7 : 2\nd 2 -> 8 : 2\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"decompress",
+				"--pattern",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"lossless",
+				"--mixed",
+				"--multi",
+				"--vertex-labels",
+				"single",
+				"--undirected-labels",
+				"single",
+				"--directed-labels",
+				"single",
+				"--alphabets",
+				"3,1,3",
+				"--labels",
+				"docs/examples/compression-data/compression-data.labels",
+				"--to",
+				"subdue"
+			],
+			"stdin": "# compressed\n01101010001110101111100110100001100100000100001011100001111011000001101001010110001\n",
+			"status": 0,
+			"stdout": "v 1 α\nv 2 β\nv 3 γ\nv 4 α\nv 5 β\nv 6 γ\nv 7 α\nv 8 α\nv 9 β\nv 10 γ\nv 11 α\nd 4 5 σ\nd 4 6 σ\nd 5 7 τ\nd 6 7 τ\nd 8 9 σ\nd 8 10 σ\nd 9 11 τ\nd 10 11 τ\nu 4 7 ω\nd 1 2 σ\nd 1 6 σ\nd 2 7 τ\nd 3 8 ω\nd 3 9 ω\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"decompress",
+				"--pattern",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"lossless",
+				"--mixed",
+				"--multi",
+				"--vertex-labels",
+				"single",
+				"--undirected-labels",
+				"single",
+				"--directed-labels",
+				"single",
+				"--alphabets",
+				"3,1,3",
+				"01101010001110101111100110100001100100000100001011100001111011000001101001010110001"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "itgm graph 1\nalphabets 3 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 1\nv 5 2\nv 6 0\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nd 3 -> 4 : 0\nd 3 -> 5 : 0\nd 4 -> 6 : 1\nd 5 -> 6 : 1\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\nu 3 6 : 0\nd 0 -> 1 : 0\nd 0 -> 5 : 0\nd 1 -> 6 : 1\nd 2 -> 7 : 2\nd 2 -> 8 : 2\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"decompress",
+				"--pattern",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"lossless",
+				"--mixed",
+				"--multi",
+				"--vertex-labels",
+				"single",
+				"--undirected-labels",
+				"single",
+				"--directed-labels",
+				"single",
+				"--alphabets",
+				"3,1,3",
+				"--labels",
+				"docs/examples/compression-data/compression-data.labels",
+				"011010100011101011111001101000011001000001000010111000011110110000011010010101100010"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm decompress: error: 1 bits left after the codeword\n"
+		},
+		{
+			"args": [
+				"decompress",
+				"--pattern",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"lossless",
+				"--mixed",
+				"--multi",
+				"--vertex-labels",
+				"single",
+				"--undirected-labels",
+				"single",
+				"--directed-labels",
+				"single",
+				"--alphabets",
+				"3,1,3",
+				"--labels",
+				"docs/examples/compression-data/compression-data.labels",
+				"01101010001110101111100110100001100100000100001011100001111011000001101001010110001",
+				"0110101000111010111110011010000110010000010000101110000111101100000110100101011000"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm decompress: error: codeword 1: codeword ends after 82 bits; needed 1 more\n"
+		},
+		{
+			"args": [
+				"decompress",
+				"--pattern",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"lossless",
+				"--mixed",
+				"--multi",
+				"--vertex-labels",
+				"single",
+				"--undirected-labels",
+				"single",
+				"--directed-labels",
+				"single",
+				"--alphabets",
+				"3,1,3",
+				"--labels",
+				"docs/examples/compression-data/compression-data.labels",
+				"01101010001110101111100110100001100100000100001011100001111011000001101001010110001",
+				"01101010001110101111100110100001100100000100001011100001111011000001101001010110001"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "itgm dataset 1\nalphabets 3 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 1\nv 5 2\nv 6 0\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nd 3 -> 4 : 0\nd 3 -> 5 : 0\nd 4 -> 6 : 1\nd 5 -> 6 : 1\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\nu 3 6 : 0\nd 0 -> 1 : 0\nd 0 -> 5 : 0\nd 1 -> 6 : 1\nd 2 -> 7 : 2\nd 2 -> 8 : 2\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 1\nv 5 2\nv 6 0\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nd 3 -> 4 : 0\nd 3 -> 5 : 0\nd 4 -> 6 : 1\nd 5 -> 6 : 1\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\nu 3 6 : 0\nd 0 -> 1 : 0\nd 0 -> 5 : 0\nd 1 -> 6 : 1\nd 2 -> 7 : 2\nd 2 -> 8 : 2\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"decompress",
+				"--pattern",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"lossless",
+				"--mixed",
+				"--multi",
+				"--vertex-labels",
+				"single",
+				"--undirected-labels",
+				"single",
+				"--directed-labels",
+				"single",
+				"--alphabets",
+				"3,1,3",
+				"--labels",
+				"docs/examples/compression-data/compression-data.labels",
+				"012"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm decompress: error: a codeword may hold only 0s and 1s, got '012'\n"
+		},
+		{
+			"args": [
+				"decompress",
+				"--pattern",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"01101010001110101111100110100001100100000100001011100001111011000001101001010110001",
+				"--alphabets",
+				"3,1,3"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm decompress: error: the pattern does not fit the graph type; give the data's type flags\n"
+		},
+		{
+			"args": [
+				"decompress",
+				"--pattern",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"01101010001110101111100110100001100100000100001011100001111011000001101001010110001",
+				"--alphabets",
+				"0,0,0"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm decompress: error: the pattern does not fit the data: directed label 0 is outside the data's alphabet of size 0\n"
+		},
+		{
+			"args": [
+				"decompress",
+				"--pattern",
+				"-",
+				"--alphabets",
+				"3,1,3"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm decompress: error: the pattern and the codewords cannot both be standard input\n"
+		},
+		{
+			"args": [
+				"compress",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"lossless-ports"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "011010100011101011111001101000011001000001000010111000000101101001101011000100100000001001000101001010101111011000\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"compress",
+				"docs/examples/compression-data/compression-data.itgm",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"lossless-ports",
+				"--general",
+				"--integer-code",
+				"omega"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "000000101010100101100001111100110100001100000000100001011100000001011010011110100010100000001001000101001010101111011000\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"decompress",
+				"--pattern",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"lossless-ports",
+				"--mixed",
+				"--multi",
+				"--vertex-labels",
+				"single",
+				"--undirected-labels",
+				"single",
+				"--directed-labels",
+				"single",
+				"--alphabets",
+				"3,1,3",
+				"--labels",
+				"docs/examples/compression-data/compression-data.labels",
+				"011010100011101011111001101000011001000001000010111000000101101001101011000100100000001001000101001010101111011000"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "itgm graph 1\nalphabets 3 1 3\ngraph 11\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nv 4 1\nv 5 2\nv 6 0\nv 7 0\nv 8 1\nv 9 2\nv 10 0\nd 3 -> 4 : 0\nd 3 -> 5 : 0\nd 4 -> 6 : 1\nd 5 -> 6 : 1\nd 7 -> 8 : 0\nd 7 -> 9 : 0\nd 8 -> 10 : 1\nd 9 -> 10 : 1\nu 3 6 : 0\nd 0 -> 1 : 0\nd 0 -> 5 : 0\nd 1 -> 6 : 1\nd 2 -> 7 : 2\nd 2 -> 8 : 2\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"decompress",
+				"--pattern",
+				"docs/examples/compression-pattern/compression-pattern.itgm",
+				"--mode",
+				"lossless-ports",
+				"--mixed",
+				"--multi",
+				"--vertex-labels",
+				"single",
+				"--undirected-labels",
+				"single",
+				"--directed-labels",
+				"single",
+				"--alphabets",
+				"3,1,3",
+				"--labels",
+				"docs/examples/compression-data/compression-data.labels",
+				"--to",
+				"subdue"
+			],
+			"stdin": "# compressed\n011010100011101011111001101000011001000001000010111000000101101001101011000100100000001001000101001010101111011000\n",
+			"status": 0,
+			"stdout": "v 1 α\nv 2 β\nv 3 γ\nv 4 α\nv 5 β\nv 6 γ\nv 7 α\nv 8 α\nv 9 β\nv 10 γ\nv 11 α\nd 4 5 σ\nd 4 6 σ\nd 5 7 τ\nd 6 7 τ\nd 8 9 σ\nd 8 10 σ\nd 9 11 τ\nd 10 11 τ\nu 4 7 ω\nd 1 2 σ\nd 1 6 σ\nd 2 7 τ\nd 3 8 ω\nd 3 9 ω\n",
+			"stderr": ""
+		},
+		{
 			"args": [],
 			"stdin": "",
 			"status": 2
@@ -4387,6 +5483,110 @@
 			"args": [
 				"convert",
 				"docs/examples/graph/graph.itgm"
+			],
+			"stdin": "",
+			"status": 2
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/graph/graph.itgm"
+			],
+			"stdin": "",
+			"status": 2
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/graph/graph.itgm",
+				"docs/examples/graph/graph.itgm",
+				"--limit",
+				"-1"
+			],
+			"stdin": "",
+			"status": 2
+		},
+		{
+			"args": [
+				"score",
+				"docs/examples/graph/graph.itgm",
+				"docs/examples/graph/graph.itgm",
+				"--mode",
+				"most"
+			],
+			"stdin": "",
+			"status": 2
+		},
+		{
+			"args": [
+				"compress",
+				"docs/examples/graph/graph.itgm",
+				"docs/examples/graph/graph.itgm",
+				"--mode",
+				"all"
+			],
+			"stdin": "",
+			"status": 2
+		},
+		{
+			"args": [
+				"compress",
+				"docs/examples/graph/graph.itgm",
+				"docs/examples/graph/graph.itgm",
+				"--method",
+				"best"
+			],
+			"stdin": "",
+			"status": 2
+		},
+		{
+			"args": [
+				"compress",
+				"docs/examples/graph/graph.itgm",
+				"docs/examples/graph/graph.itgm",
+				"--theoretical"
+			],
+			"stdin": "",
+			"status": 2
+		},
+		{
+			"args": [
+				"decompress",
+				"0111001110011100100001000010110110111101",
+				"--alphabets",
+				"0,0,0"
+			],
+			"stdin": "",
+			"status": 2
+		},
+		{
+			"args": [
+				"decompress",
+				"0111001110011100100001000010110110111101",
+				"--pattern",
+				"docs/examples/graph/graph.itgm"
+			],
+			"stdin": "",
+			"status": 2
+		},
+		{
+			"args": [
+				"instances",
+				"docs/examples/graph/graph.itgm",
+				"docs/examples/graph/graph.itgm",
+				"--max-instances",
+				"x"
+			],
+			"stdin": "",
+			"status": 2
+		},
+		{
+			"args": [
+				"instances",
+				"docs/examples/graph/graph.itgm",
+				"docs/examples/graph/graph.itgm",
+				"--pattern-graph",
+				"x"
 			],
 			"stdin": "",
 			"status": 2

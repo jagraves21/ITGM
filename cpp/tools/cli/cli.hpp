@@ -1,10 +1,14 @@
 // itgm/cli -- the command-line tools: "itgm <command>" and "itgm-<command>".
 //
-//     convert   converts between graph formats
-//     info      prints sizes, alphabets and the minimal type's flags
-//     encode    prints each graph's codeword
-//     length    prints exact and theoretical codeword lengths
-//     decode    decodes codewords back to graphs
+//     convert     converts between graph formats
+//     info        prints sizes, alphabets and the minimal type's flags
+//     encode      prints each graph's codeword
+//     length      prints exact and theoretical codeword lengths
+//     decode      decodes codewords back to graphs
+//     score       prints the MDL score of a pattern in a data graph
+//     compress    prints the codeword of a graph compressed by a pattern
+//     decompress  rebuilds graphs from the codewords that compress prints
+//     instances   prints every instance of a pattern in a data graph
 //
 // They follow the Python tools (itgm.cli) option for option and byte for byte,
 // except that GraphML and GML, which need networkx, are only in the Python
