@@ -15,9 +15,12 @@ from itgm import _core, _pure
 from itgm.codes.bits import BitReader, Bits
 from itgm.graphs.edges import UndirectedEdge
 from itgm.graphs.graph import Graph
+from itgm.graphs.graph_type import GraphType
 
 _CACHE = "_core_graph"
 _LENGTHS = "_core_lengths"  # set once a length was found in Python
+_MAX_INT = 2**31 - 1  # the largest vertex or edge number that C++ holds
+_MAX_LIMIT = 2**64 - 1
 
 
 def version() -> str:
@@ -44,6 +47,15 @@ def _graph(g: Graph):
 		)
 		g.__dict__[_CACHE] = cached
 	return cached
+
+
+def _is_first_length(g) -> bool:
+	"""Whether ``g`` is a graph without a C++ copy and no length of it was found
+	yet. Asking counts as finding one."""
+	if not isinstance(g, Graph) or _CACHE in g.__dict__ or _LENGTHS in g.__dict__:
+		return False
+	g.__dict__[_LENGTHS] = True
+	return True
 
 
 def _from_data(data) -> Graph:
@@ -76,13 +88,16 @@ def _type(t) -> tuple:
 	)
 
 
+def _config(c) -> tuple:
+	return (c.count_code.name, c.canonical_form, c.integer_code.name)
+
+
 def _code(code) -> tuple:
 	a = code.alphabets
-	c = code.config
 	return (
 		_type(code.graph_type),
 		(a.vertex, a.undirected, a.directed),
-		(c.count_code.name, c.canonical_form, c.integer_code.name),
+		_config(code.config),
 	)
 
 
@@ -124,13 +139,122 @@ def code_length(code, g: Graph, theoretical: bool) -> int | float:
 	a graph without one is found in Python; from the second on, the copy is made
 	and kept, and lengths take microseconds.
 	"""
-	if not isinstance(g, Graph) or (
-		_CACHE not in g.__dict__ and not g.__dict__.get(_LENGTHS)
-	):
-		if isinstance(g, Graph):
-			g.__dict__[_LENGTHS] = True
+	if not isinstance(g, Graph) or _is_first_length(g):
 		return _pure.code_length(code, g, theoretical)
 	return _core.code_length(_graph(g), *_code(code), theoretical)
+
+
+# -- compression ------------------------------------------------------------------
+
+
+def _instances(items: tuple) -> list[tuple] | None:
+	"""``Instance`` objects as plain tuples, or ``None`` if one cannot be one in
+	C++."""
+	from itgm.compression.instances import Instance
+
+	out = []
+	for x in items:
+		if not isinstance(x, Instance):
+			return None
+		if max(x.vertices, default=0) > _MAX_INT or max(x.edges, default=0) > _MAX_INT:
+			return None
+		out.append((x.vertices, x.edges))
+	return out
+
+
+def _compression(
+	data, pattern, instances, mode, graph_type, config, theoretical, check
+) -> tuple | None:
+	"""The arguments of ``itgm._core``'s compression functions, or ``None`` if one is
+	of the wrong kind. The pure backend then raises the error."""
+	from itgm.compression.scheme import Mode
+
+	if not (isinstance(data, Graph) and isinstance(pattern, Graph)):
+		return None
+	if graph_type is not None and not isinstance(graph_type, GraphType):
+		return None
+	try:
+		mode = Mode(mode)
+	except ValueError:
+		return None
+	plain = _instances(instances)
+	if plain is None:
+		return None
+	return (
+		_graph(data),
+		_graph(pattern),
+		plain,
+		mode.value,
+		None if graph_type is None else _type(graph_type),
+		_config(config),
+		bool(theoretical),
+		bool(check),
+	)
+
+
+def find_instances(data: Graph, pattern: Graph, limit: int | None) -> list:
+	"""Every instance of ``pattern`` (already checked) in ``data``, sorted."""
+	from itgm.compression.instances import Instance
+
+	if limit is not None:
+		limit = min(limit, _MAX_LIMIT)
+	found = _core.find_instances(_graph(data), _graph(pattern), limit)
+	return [Instance._of(vertices, edges) for vertices, edges in found]
+
+
+def compressed_length(
+	data,
+	pattern,
+	instances: tuple,
+	mode,
+	graph_type,
+	config,
+	theoretical: bool,
+	check: bool,
+) -> int | float:
+	"""L(D | H), after checking the arguments.
+
+	As in :func:`code_length`, the first length of a graph without a C++ copy is
+	found in Python.
+	"""
+	args = (data, pattern, instances, mode, graph_type, config, theoretical, check)
+	plain = None if _is_first_length(data) else _compression(*args)
+	if plain is None:
+		return _pure.compressed_length(*args)
+	return _core.compressed_length(*plain)
+
+
+def select_instances(
+	data,
+	pattern,
+	instances: tuple,
+	mode,
+	graph_type,
+	config,
+	theoretical: bool,
+	check: bool,
+	method,
+	objective,
+	limit: int,
+):
+	"""The ``Selection`` of disjoint ``instances``, after checking the arguments
+	before ``method``."""
+	from itgm.compression.instances import Instance
+	from itgm.compression.select import Method, Selection
+
+	args = (data, pattern, instances, mode, graph_type, config, theoretical, check)
+	plain = _compression(*args)
+	if plain is None:
+		return _pure.select_instances(*args, method, objective, limit)
+	chosen, length, used, optimal = _core.select_instances(
+		*plain, method.value, objective.value, min(limit, _MAX_LIMIT)
+	)
+	return Selection(
+		tuple(Instance._of(vertices, edges) for vertices, edges in chosen),
+		length,
+		Method(used),
+		optimal,
+	)
 
 
 # -- subsets ----------------------------------------------------------------------

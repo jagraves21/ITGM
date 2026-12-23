@@ -1,6 +1,7 @@
 """Tests for src/itgm/compression/length.py."""
 
 import math
+import re
 from collections import Counter
 from dataclasses import replace
 
@@ -12,6 +13,7 @@ from itgm.codes import CodeConfig, GraphCode, GraphStats
 from itgm.codes.integers import EliasGamma
 from itgm.codes.matrix import K, KMinusNPlus1, KPlus1
 from itgm.compression import (
+	Instance,
 	Mode,
 	Score,
 	compress,
@@ -19,6 +21,7 @@ from itgm.compression import (
 	compressed_stats,
 	encode_compressed,
 	mdl_score,
+	select_instances,
 )
 from itgm.compression.attachments import (
 	choices,
@@ -27,6 +30,7 @@ from itgm.compression.attachments import (
 	lam_vertices,
 )
 from itgm.compression.header import header_length
+from itgm.errors import CompressionError
 from tests.itgm.compression.helpers import (
 	choice_example,
 	hypergraph_example,
@@ -186,6 +190,36 @@ def test_mdl_score():
 	assert s.ratio == pytest.approx(s.total / s.uncompressed)
 	t = mdl_score(d, h, inst, "collapsing", theoretical=True)
 	assert isinstance(t.total, float)
+
+
+@pytest.mark.parametrize(
+	("instance", "message"),
+	[
+		(Instance([0, 1], [1, 2, 3, 4]), "instance 0 maps 2 vertices"),
+		(Instance([0, 1, 2, 3], [1]), "instance 0 maps 1 edges"),
+		(Instance([0, 1, 2, 99], [1, 2, 3, 4]), "instance 0: no vertex 99 in the data"),
+		(Instance([0, 1, 2, 3], [1, 2, 3, 99]), "instance 0: no edge 99 in the data"),
+		(
+			Instance([0, 1, 2, 2**40], [1, 2, 3, 4]),
+			"instance 0: no vertex 1099511627776",
+		),
+		("abc", "instance 0 is not an Instance: 'abc'"),
+	],
+)
+def test_malformed_instances_fail_without_check(instance, message):
+	d, h = thesis_data(), thesis_pattern()
+	calls = (compressed_length, compressed_stats, mdl_score, compress, select_instances)
+	for call in calls:
+		for _ in range(2):  # the second length of a graph can take another path
+			with pytest.raises(CompressionError, match=re.escape(message)):
+				call(d, h, [instance], check=False)
+
+
+def test_repeated_instances_fail_without_check():
+	d, h, inst = thesis_data(), thesis_pattern(), thesis_instances()
+	for _ in range(2):
+		with pytest.raises(CompressionError, match="the instances overlap"):
+			compressed_length(d, h, inst[:1] * 5, check=False)
 
 
 def test_unchecked_calls_give_the_same_length():

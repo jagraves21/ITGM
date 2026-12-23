@@ -158,6 +158,11 @@ class Graph:
 		cls = UndirectedEdge if part is Part.UNDIRECTED else DirectedEdge
 		return [e.labels for e in self._edges if isinstance(e, cls)]
 
+	def __getstate__(self) -> dict:
+		"""For pickling and copying: without the C++ copy, which is made again when
+		it is needed."""
+		return {k: v for k, v in self.__dict__.items() if not k.startswith("_core")}
+
 	# -- equality ---------------------------------------------------------------
 
 	@cached_property

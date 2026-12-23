@@ -55,6 +55,38 @@ TEST_CASE("a score's total and ratio") {
 	CHECK(s.ratio() == doctest::Approx(134.0 / 201));
 }
 
+TEST_CASE("unchecked instances that overlap") {
+	const auto [d, h, instances] = itgm_test::thesis_case();
+	LengthOptions options;
+	options.check = false;
+	const std::vector<Instance> repeated(5, instances[0]);
+	CHECK_THROWS_AS(compressed_length(d, h, repeated, options), CompressionError);
+}
+
+TEST_CASE("one instance in a much larger graph") {
+	// Few instances are looked up in hash tables, and many in arrays.
+	std::mt19937 rng(5);
+	for (int i = 0; i < 40; ++i) {
+		const auto [d, h, instances] = itgm_test::random_compression_case(rng, 8, 8);
+		std::vector<Edge> edges = d.edges();
+		std::vector<IntSet> labels = d.vertex_labels();
+		const int n = d.num_vertices();
+		for (int v = n; v < n + 3000; ++v) {
+			labels.push_back(labels[0]);
+		}
+		const Graph large(n + 3000, edges, labels, d.alphabets());
+		for (Mode mode : modes) {
+			LengthOptions options;
+			options.mode = mode;
+			CHECK(compressed_stats(large, h, instances, options).first ==
+			      codes::GraphStats::of(compress(large, h, instances, options).graph));
+			std::vector<Instance> none;
+			CHECK(compressed_stats(large, h, none, options).first ==
+			      codes::GraphStats::of(compress(large, h, none, options).graph));
+		}
+	}
+}
+
 TEST_CASE("random lengths are those of the codewords") {
 	std::mt19937 rng(4);
 	for (int i = 0; i < 100; ++i) {

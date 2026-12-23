@@ -64,6 +64,30 @@ TEST_CASE("bad graphs are rejected with Python's messages") {
 	      "vertex labels: some elements are labeled and others are not");
 }
 
+TEST_CASE("the counts of a graph") {
+	using Sizes = std::vector<std::pair<std::uint64_t, std::uint64_t>>;
+	const Graph g(3,
+	              {Edge::undirected({0, 1}, {0}), Edge::undirected({2}, {0, 1}),
+	               Edge::directed({0}, {1, 2})},
+	              std::vector<IntSet>{{0}, {1}, {0, 2}});
+	CHECK(g.total_plus() == 5);
+	CHECK(g.total_minus() == 1);
+	CHECK(g.label_sizes(Part::vertex) == Sizes{{1, 2}, {2, 1}});
+	CHECK(g.label_sizes(Part::undirected) == Sizes{{1, 1}, {2, 1}});
+	CHECK(g.label_sizes(Part::directed) == Sizes{{0, 1}});
+}
+
+TEST_CASE("a graph fits every type that its elements fit") {
+	// validate accepts most graphs from their minimal type alone.
+	const Graph plain(2, {Edge::undirected({0, 1})});
+	GraphType t = GraphType::general();
+	CHECK_THROWS_AS(plain.validate(t), GraphTypeError);
+	t.set_labeling(Part::vertex, Labeling::none);
+	CHECK_THROWS_AS(plain.validate(t), GraphTypeError);
+	t.set_labeling(Part::undirected, Labeling::none);
+	plain.validate(t); // no directed edges, so their labeling does not matter
+}
+
 TEST_CASE("viewing a graph as a larger type") {
 	Graph g = mixed();
 	CHECK(g.can_view_as(GraphType::general()));

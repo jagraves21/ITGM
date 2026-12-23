@@ -22,7 +22,12 @@ from typing import NamedTuple
 
 from itgm.compression.attachments import Attachments, End
 from itgm.compression.header import content_type
-from itgm.compression.instances import Instance, check_instances, check_pattern
+from itgm.compression.instances import (
+	Instance,
+	check_instances,
+	check_pattern,
+	check_shapes,
+)
 from itgm.compression.ports import rewrite_ports
 from itgm.compression.scheme import Mode, Scheme
 from itgm.errors import CompressionError, GraphTypeError
@@ -160,6 +165,8 @@ def _prepare(
 	if check:
 		check_pattern(pattern, data, t)
 		check_instances(data, pattern, instances, t)
+	else:
+		check_shapes(data, pattern, instances)
 	content = content_type(data, t)
 	return Scheme.of(pattern, t, data.alphabets, mode, content), instances
 
@@ -284,8 +291,9 @@ def compress(
 
 	``graph_type`` is the data's type, which fixes the compressed graph's type;
 	it defaults to the data's minimal type. With ``check=False`` the pattern and
-	instances are trusted (see
-	:func:`~itgm.compression.instances.check_instances`).
+	instances are trusted, except that the instances' numbers must be in range (see
+	:func:`~itgm.compression.instances.check_instances` and
+	:func:`~itgm.compression.instances.check_shapes`).
 	"""
 	scheme, instances = _prepare(data, pattern, instances, mode, graph_type, check)
 	rw = _rewrite(data, instances, scheme)

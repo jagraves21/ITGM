@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <map>
 #include <memory>
 #include <numeric>
@@ -301,7 +302,8 @@ public:
 	               const Scheme& scheme, const SelectOptions& options)
 	    : instances_(instances), num_data_vertices_(data.num_vertices()),
 	      objective_(options.objective),
-	      measure_(data, scheme, options.config, options.theoretical),
+	      measure_(data, scheme, options.config, options.theoretical,
+		           std::numeric_limits<std::size_t>::max()),
 	      proxy_scheme_(scheme.pattern, scheme.data_type, scheme.alphabets,
 		                proxy_mode(scheme.mode), scheme.content),
 	      proxy_(data, instances, proxy_scheme_, options) {}
@@ -411,17 +413,21 @@ Selection select_instances(const Graph& data, const Graph& pattern,
 	    options.method == Method::auto_ ? auto_limit : exact_limit);
 	const Scheme scheme = detail::prepare(data, pattern, {}, options.mode,
 	                                      options.graph_type, options.check);
-	if (options.check) {
-		for (std::size_t i = 0; i < given.size(); ++i) {
-			try {
+	for (std::size_t i = 0; i < given.size(); ++i) {
+		itgm::detail::poll_interrupt();
+		try {
+			if (options.check) {
 				check_instances(data, pattern, {given[i]}, scheme.data_type);
-			} catch (const CompressionError& exc) {
-				throw CompressionError("candidate " + std::to_string(i) + ": " +
-				                       exc.what());
+			} else {
+				check_shapes(data, pattern, {given[i]});
 			}
+		} catch (const CompressionError& exc) {
+			throw CompressionError("candidate " + std::to_string(i) + ": " +
+			                       exc.what());
 		}
 	}
-	detail::Measurer measure(data, scheme, options.config, options.theoretical);
+	detail::Measurer measure(data, scheme, options.config, options.theoretical,
+	                         given.size());
 	const std::vector<Instance> instances = distinct(given, measure);
 
 	std::unique_ptr<Search> search;

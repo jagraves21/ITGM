@@ -15,11 +15,12 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from itertools import chain
 
+from itgm import _backend
 from itgm.codes.config import CodeConfig
 from itgm.compression.candidates import Candidates
 from itgm.compression.compress import _prepare
 from itgm.compression.exact import LimitReached, Score, enumerate_sets, sweep
-from itgm.compression.instances import Instance, check_instances
+from itgm.compression.instances import Instance, check_instances, check_shapes
 from itgm.compression.length import _data_length
 from itgm.compression.scheme import Mode, Scheme
 from itgm.errors import CompressionError
@@ -138,15 +139,44 @@ def select_instances(
 		limit = AUTO_LIMIT if method is Method.AUTO else EXACT_LIMIT
 	elif isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
 		raise CompressionError(f"limit must be an int >= 0, got {limit!r}")
-	config = config or CodeConfig()
-	instances = tuple(instances)
+	return _backend.active().select_instances(
+		data,
+		pattern,
+		tuple(instances),
+		mode,
+		graph_type,
+		config or CodeConfig(),
+		theoretical,
+		check,
+		method,
+		objective,
+		limit,
+	)
+
+
+def _select_instances(
+	data: Graph,
+	pattern: Graph,
+	instances: tuple[Instance, ...],
+	mode: Mode | str,
+	graph_type: GraphType | None,
+	config: CodeConfig,
+	theoretical: bool,
+	check: bool,
+	method: Method,
+	objective: Objective,
+	limit: int,
+) -> Selection:
+	"""The pure-Python :func:`select_instances`."""
 	scheme, _ = _prepare(data, pattern, (), mode, graph_type, check)
-	if check:
-		for i, instance in enumerate(instances):
-			try:
+	for i, instance in enumerate(instances):
+		try:
+			if check:
 				check_instances(data, pattern, (instance,), scheme.data_type)
-			except CompressionError as exc:
-				raise CompressionError(f"candidate {i}: {exc}") from None
+			else:
+				check_shapes(data, pattern, (instance,))
+		except CompressionError as exc:
+			raise CompressionError(f"candidate {i}: {exc}") from None
 	instances = _distinct(
 		instances, lambda x: _data_length(data, (x,), scheme, config, theoretical)
 	)

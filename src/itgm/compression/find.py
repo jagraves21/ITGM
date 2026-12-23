@@ -14,6 +14,7 @@ from collections import defaultdict
 from collections.abc import Iterator, Sequence
 from itertools import islice
 
+from itgm import _backend
 from itgm.compression.instances import Instance, _labels_fit, check_pattern
 from itgm.errors import CompressionError
 from itgm.graphs.edges import Edge, UndirectedEdge
@@ -217,6 +218,11 @@ def find_instances(
 	if limit is not None and bad:
 		raise CompressionError(f"limit must be an int >= 0 or None, got {limit!r}")
 	check_pattern(pattern, data, data.minimal_type())
+	return _backend.active().find_instances(data, pattern, limit)
+
+
+def _find_instances(data: Graph, pattern: Graph, limit: int | None) -> list[Instance]:
+	"""The pure-Python :func:`find_instances`, after its checks."""
 	m = _Matcher(data, pattern)
 	found: dict[tuple, tuple] = {}
 	for f in _mappings(m):

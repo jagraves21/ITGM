@@ -1,6 +1,7 @@
 #include "itgm/graphs/graph.hpp"
 
 #include <algorithm>
+#include <cstdint>
 #include <map>
 
 #include "itgm/detail/text.hpp"
@@ -57,6 +58,8 @@ Graph::Graph(int num_vertices, std::vector<Edge> edges,
 	for (std::size_t i = 0; i < edges_.size(); ++i) {
 		(edges_[i].is_directed() ? directed_ : undirected_)
 		    .push_back(static_cast<int>(i));
+		total_plus_ += edges_[i].plus().size();
+		total_minus_ += edges_[i].minus().size();
 	}
 
 	std::array<int, 3> used{};
@@ -76,6 +79,12 @@ Graph::Graph(int num_vertices, std::vector<Edge> edges,
 			                 " labels: some elements are labeled and others are not");
 		}
 		used[static_cast<int>(part)] = top;
+		std::map<std::uint64_t, std::uint64_t> counts;
+		for (std::size_t size : sizes) {
+			++counts[size];
+		}
+		label_sizes_[static_cast<std::size_t>(part)].assign(counts.begin(),
+		                                                    counts.end());
 	}
 	if (!alphabets) {
 		alphabets_ = Alphabets(used[0], used[1], used[2]);
@@ -183,6 +192,14 @@ bool Graph::is_of_type(const GraphType& t) const {
 }
 
 void Graph::validate(const GraphType& t) const {
+	// The minimal type and the counts show that most graphs fit; the rest of the
+	// function finds the element to name if one does not.
+	if (minimal_type_ <= t && std::all_of(parts.begin(), parts.end(), [&](Part part) {
+		    return t.labeling(part) == Labeling::none || label_sizes(part).empty() ||
+			       minimal_type_.labeling(part) != Labeling::none;
+	    })) {
+		return;
+	}
 	for (std::size_t v = 0; v < vertex_labels_.size(); ++v) {
 		if (!labeling_fits(t.vertex_labeling, vertex_labels_[v].size())) {
 			throw GraphTypeError("vertex " + std::to_string(v) + " has " +

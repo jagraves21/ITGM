@@ -26,20 +26,13 @@ std::string pname(Part p) {
 
 GraphStats GraphStats::of(const Graph& g) {
 	GraphStats s;
-	std::array<std::map<std::uint64_t, std::uint64_t>, 3> sizes;
-	for (const Edge& e : g.edges()) {
-		s.ones_plus += e.plus().size();
-		s.ones_minus += e.minus().size();
-		sizes[static_cast<int>(e.part())][e.labels().size()] += 1;
-	}
-	for (const auto& labels : g.vertex_labels()) {
-		sizes[0][labels.size()] += 1;
-	}
 	s.num_vertices = static_cast<std::uint64_t>(g.num_vertices());
 	s.num_undirected = g.undirected_edges().size();
 	s.num_directed = g.directed_edges().size();
-	for (int p = 0; p < 3; ++p) {
-		s.label_sizes[p].assign(sizes[p].begin(), sizes[p].end());
+	s.ones_plus = g.total_plus();
+	s.ones_minus = g.total_minus();
+	for (Part part : parts) {
+		s.label_sizes[static_cast<std::size_t>(part)] = g.label_sizes(part);
 	}
 	return s;
 }

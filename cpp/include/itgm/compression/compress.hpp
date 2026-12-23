@@ -22,8 +22,8 @@ struct CompressOptions {
 	// The data's type, which fixes the compressed graph's type; it defaults to the
 	// data's minimal type.
 	std::optional<GraphType> graph_type;
-	// Whether to check the pattern and the instances. Without it, bad ones have
-	// undefined results.
+	// Whether to check the pattern and the instances. Without it, only check_shapes is
+	// called, and the results for bad ones mean nothing.
 	bool check = true;
 };
 

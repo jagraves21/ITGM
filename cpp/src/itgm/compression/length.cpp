@@ -6,6 +6,7 @@
 
 #include "itgm/compression/detail/rewrite.hpp"
 #include "itgm/compression/header.hpp"
+#include "itgm/errors.hpp"
 
 namespace itgm::compression {
 
@@ -25,7 +26,8 @@ double measure(const Graph& data, const Graph& pattern,
                bool theoretical) {
 	const Scheme scheme = detail::prepare(data, pattern, instances, options.mode,
 	                                      options.graph_type, options.check);
-	return detail::Measurer(data, scheme, options.config, theoretical)(instances);
+	return detail::Measurer(data, scheme, options.config, theoretical,
+	                        instances.size())(instances);
 }
 
 Score score(const Graph& data, const Graph& pattern,
@@ -36,7 +38,8 @@ Score score(const Graph& data, const Graph& pattern,
 	const codes::GraphCode code(scheme.data_type, data.alphabets(), options.config);
 	Score out;
 	out.pattern = length_of(code, codes::GraphStats::of(pattern), theoretical);
-	out.data = detail::Measurer(data, scheme, options.config, theoretical)(instances);
+	out.data = detail::Measurer(data, scheme, options.config, theoretical,
+	                            instances.size())(instances);
 	out.uncompressed = length_of(code, codes::GraphStats::of(data), theoretical);
 	return out;
 }
@@ -44,9 +47,10 @@ Score score(const Graph& data, const Graph& pattern,
 } // namespace
 
 detail::Measurer::Measurer(const Graph& data, const Scheme& scheme,
-                           const codes::CodeConfig& config, bool theoretical)
+                           const codes::CodeConfig& config, bool theoretical,
+                           std::size_t uses)
     : scheme_(scheme), config_(config), theoretical_(theoretical),
-      rewriter_(data, scheme), base_(codes::GraphStats::of(data)),
+      rewriter_(data, scheme, uses), base_(codes::GraphStats::of(data)),
       lengths_(scheme, theoretical),
       header_(is_lossless(scheme.mode)
                   ? static_cast<double>(header_length(
@@ -111,6 +115,18 @@ codes::GraphStats detail::Measurer::stats(const Instance* instances, std::size_t
 		change(edge, edge.labels().size(), 1);
 	}
 
+	// Unchecked instances that overlap can take out more than there is.
+	bool overlap = data.num_vertices() - removed + added < 1 || undirected < 0 ||
+	               directed < 0 || plus < 0 || minus < 0;
+	for (const auto& part : sizes) {
+		for (const auto& item : part) {
+			overlap = overlap || item.second < 0;
+		}
+	}
+	if (overlap) {
+		throw CompressionError("the instances overlap");
+	}
+
 	codes::GraphStats out;
 	out.num_vertices =
 	    static_cast<std::uint64_t>(data.num_vertices() - removed + added);
@@ -152,7 +168,7 @@ compressed_stats(const Graph& data, const Graph& pattern,
 	const Scheme scheme = detail::prepare(data, pattern, instances, options.mode,
 	                                      options.graph_type, options.check);
 	detail::Rewrite rw;
-	auto stats = detail::Measurer(data, scheme, {}, false)
+	auto stats = detail::Measurer(data, scheme, {}, false, instances.size())
 	                 .stats(instances.data(), instances.size(), rw);
 	return {std::move(stats), detail::result_type(scheme, rw)};
 }

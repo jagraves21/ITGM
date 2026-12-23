@@ -22,7 +22,7 @@ Compressed compress(const Graph& data, const Graph& pattern,
                     const CompressOptions& options) {
 	Scheme scheme = detail::prepare(data, pattern, instances, options.mode,
 	                                options.graph_type, options.check);
-	detail::Rewriter rewriter(data, scheme);
+	detail::Rewriter rewriter(data, scheme, instances.size());
 	const detail::Rewrite rw = rewriter(instances);
 	const auto n = static_cast<std::size_t>(data.num_vertices());
 	const std::size_t k = instances.size();

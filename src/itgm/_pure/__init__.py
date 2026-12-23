@@ -54,6 +54,66 @@ def code_length(code, g, theoretical: bool) -> int | float:
 	return code.length_of(GraphStats.of(g), theoretical)
 
 
+# -- compression ------------------------------------------------------------------
+
+
+def find_instances(data, pattern, limit: int | None) -> list:
+	"""Every instance of ``pattern`` (already checked) in ``data``, sorted."""
+	from itgm.compression import find
+
+	return find._find_instances(data, pattern, limit)
+
+
+def compressed_length(
+	data,
+	pattern,
+	instances: tuple,
+	mode,
+	graph_type,
+	config,
+	theoretical: bool,
+	check: bool,
+) -> int | float:
+	"""L(D | H), after checking the arguments."""
+	from itgm.compression import length
+
+	return length._compressed_length(
+		data, pattern, instances, mode, graph_type, config, theoretical, check
+	)
+
+
+def select_instances(
+	data,
+	pattern,
+	instances: tuple,
+	mode,
+	graph_type,
+	config,
+	theoretical: bool,
+	check: bool,
+	method,
+	objective,
+	limit: int,
+):
+	"""The ``Selection`` of disjoint ``instances``, after checking the arguments
+	before ``method``."""
+	from itgm.compression import select
+
+	return select._select_instances(
+		data,
+		pattern,
+		instances,
+		mode,
+		graph_type,
+		config,
+		theoretical,
+		check,
+		method,
+		objective,
+		limit,
+	)
+
+
 # -- subsets ----------------------------------------------------------------------
 
 

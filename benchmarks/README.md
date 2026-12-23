@@ -87,29 +87,32 @@ The C++ runner `itgm-bench-compression` times the same on the same graphs, which
 `--write` saves:
 
 ```bash
-python benchmarks/bench_compression.py --out compression.csv
+ITGM_FORCE_PURE=1 python benchmarks/bench_compression.py --out python.csv
+python benchmarks/bench_compression.py --out python-cpp.csv     # the C++ backend
 python benchmarks/bench_compression.py --write benchmarks/graphs/planted
-build/benchmarks/itgm-bench-compression > compression-cpp.csv
-python benchmarks/bench_compression.py --summary compression.csv compression-cpp.csv
+build/benchmarks/itgm-bench-compression > cpp.csv
+python benchmarks/bench_compression.py --summary python.csv python-cpp.csv cpp.csv
 ```
 
-From a run in December 2026 on one Linux machine, in Python (with the C++ backend,
-which does not do compression yet), on the graph with 10,000 vertices and 20,000
-edges:
+From a run in December 2026 on one Linux machine, on the graph with 10,000 vertices
+and 20,000 edges, a length takes:
 
-| Mode | compress | length | checked length | decompress |
+| Mode | Pure Python | Python API on C++ | C++ library |
+| --- | --- | --- | --- |
+| collapsing | 0.051 s | 0.005 s | 0.008 s |
+| non-collapsing | 0.043 s | 0.002 s | 0.002 s |
+| lossless | 0.097 s | 0.004 s | 0.005 s |
+| lossless-ports | 0.052 s | 0.006 s | 0.005 s |
+
+Building graphs stays in Python on both backends, so `compress` and `decompress` take
+the same there:
+
+| Mode | compress, Python | compress, C++ library | decompress, Python | decompress, C++ library |
 | --- | --- | --- | --- | --- |
-| collapsing | 0.085 s | 0.028 s | 0.032 s |  |
-| non-collapsing | 0.071 s | 0.018 s | 0.022 s |  |
-| lossless | 0.107 s | 0.045 s | 0.047 s | 0.071 s |
-
-and in the C++ library:
-
-| Mode | compress | length | checked length | decompress |
-| --- | --- | --- | --- | --- |
-| collapsing | 0.013 s | 0.004 s | 0.005 s |  |
-| non-collapsing | 0.011 s | 0.002 s | 0.002 s |  |
-| lossless | 0.013 s | 0.003 s | 0.003 s | 0.010 s |
+| collapsing | 0.11 s | 0.019 s |  |  |
+| non-collapsing | 0.10 s | 0.017 s |  |  |
+| lossless | 0.14 s | 0.021 s | 0.13 s | 0.016 s |
+| lossless-ports | 0.19 s | 0.026 s |  |  |
 
 A length only counts what the compression changes: the data graph's counts are
 found once and kept with the graph, and each length adjusts them for the edges
@@ -118,44 +121,31 @@ more than the instances themselves.
 
 ## Instance Selection
 
-`bench_selection.py` times `select_instances` where it is hard: on the same data
-graphs, with all their paths of 3 vertices as candidates, about $8n$ of them, each
-overlapping dozens of others. It also prints how many instances each method
-chooses and the lossless $L(D \mid H)$ they give.
+`bench_selection.py` times `find_instances` and `select_instances` where choosing is
+hard: on the same data graphs, with all their paths of 3 vertices as candidates, about
+$8n$ of them, each overlapping dozens of others. It also prints how many instances each
+method chooses and the lossless $L(D \mid H)$ they give, which are the same on both
+backends. `itgm-bench-compression` times the same in the C++ library.
 
 ```bash
-python benchmarks/bench_selection.py
+ITGM_FORCE_PURE=1 python benchmarks/bench_selection.py
+python benchmarks/bench_selection.py  # the C++ backend
 ```
 
-From a run in December 2026 on one Linux machine (C++ backend):
+From single runs in December 2026 on one Linux machine:
 
-| Vertices | Candidates | Method | Time | Chosen | $L(D \mid H)$ |
-| --- | --- | --- | --- | --- | --- |
-| 300 | 2,395 | no instances |  | 0 | 10,741 |
-| 300 | 2,395 | greedy | 0.21 s | 93 | 7,590 |
-| 300 | 2,395 | swaps | 0.32 s | 98 | 7,485 |
-| 300 | 2,395 | auto | 0.57 s | 98 | 7,485 |
-| 1,000 | 8,087 | no instances |  | 0 | 42,671 |
-| 1,000 | 8,087 | greedy | 0.75 s | 306 | 30,288 |
-| 1,000 | 8,087 | swaps | 1.6 s | 324 | 29,760 |
-| 1,000 | 8,087 | auto | 1.9 s | 324 | 29,760 |
+| Vertices | Candidates | Task | Pure Python | Python API on C++ | Chosen | $L(D \mid H)$ |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1,000 | 8,087 | find | 0.15 s | 0.022 s |  |  |
+| 1,000 | 8,087 | no instances |  |  | 0 | 42,671 |
+| 1,000 | 8,087 | greedy | 0.87 s | 0.071 s | 306 | 30,288 |
+| 1,000 | 8,087 | swaps | 2.2 s | 0.17 s | 324 | 29,760 |
+| 1,000 | 8,087 | auto | 3.0 s | 0.26 s | 324 | 29,760 |
+| 10,000 | 81,849 | find | 2.3 s | 0.28 s |  |  |
+| 10,000 | 81,849 | no instances |  |  | 0 | 559,264 |
+| 10,000 | 81,849 | greedy | 16 s | 1.4 s | 3,088 | 393,919 |
+| 10,000 | 81,849 | swaps | 32 s | 2.5 s | 3,235 | 387,688 |
+| 10,000 | 81,849 | auto | 36 s | 3.0 s | 3,235 | 387,688 |
 
-Here `auto` gives up on the exact search and returns the `swaps` set. Computing
-the parts of the length that belong to each candidate takes most of the time of
-`greedy`.
-
-`itgm-bench-compression` also times finding these paths with `find_instances` and
-choosing among them. The instances and lengths are the same as in Python. These
-times were all measured on one machine, a slower one than for the table above:
-
-| Vertices | Candidates | Operation | Python | C++ |
-| --- | --- | --- | --- | --- |
-| 1,000 | 8,087 | find | 0.18 s | 0.013 s |
-| 1,000 | 8,087 | greedy | 0.95 s | 0.050 s |
-| 1,000 | 8,087 | auto | 2.5 s | 0.27 s |
-| 10,000 | 81,849 | find | 2.6 s | 0.21 s |
-| 10,000 | 81,849 | greedy | 8.9 s | 1.7 s |
-| 10,000 | 81,849 | auto | 25 s | 4.1 s |
-
-On the larger graph, C++ spends much of its time on exact lengths of subset codes,
-which need big integers.
+Here `auto` gives up on the exact search and returns the `swaps` set. Computing the
+parts of the length that belong to each candidate takes most of the time of `greedy`.

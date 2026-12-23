@@ -46,10 +46,26 @@ bool collapse(std::vector<Edge>& edges, const GraphType& t) {
 
 } // namespace
 
-Rewriter::Rewriter(const Graph& data, const Scheme& scheme)
-    : data_(data), scheme_(scheme),
-      inst_(static_cast<std::size_t>(data.num_vertices()), -1), port_(inst_.size(), -1),
-      edge_(data.num_edges(), {-1, -1}), seen_(data.num_edges(), 0) {}
+namespace {
+
+// Whether arrays the size of the data pay off for this many instances. A hash table
+// entry costs about as much as filling some dozens of array entries.
+bool dense(const Graph& data, const Scheme& scheme, std::size_t uses) {
+	const auto size = static_cast<std::size_t>(data.num_vertices()) + data.num_edges();
+	const auto each = static_cast<std::size_t>(scheme.pattern.num_vertices()) +
+	                  scheme.pattern.num_edges();
+	return uses >= size / (64 * each);
+}
+
+} // namespace
+
+Rewriter::Rewriter(const Graph& data, const Scheme& scheme, std::size_t uses)
+    : data_(data), scheme_(scheme), inst_(static_cast<std::size_t>(data.num_vertices()),
+	                                      -1, dense(data, scheme, uses)),
+      port_(static_cast<std::size_t>(data.num_vertices()), -1,
+	        dense(data, scheme, uses)),
+      edge_(data.num_edges(), {-1, -1}, dense(data, scheme, uses)),
+      seen_(data.num_edges(), 0, dense(data, scheme, uses)) {}
 
 IntSet Rewriter::image(const IntSet& vertices) const {
 	IntSet out;
@@ -88,19 +104,17 @@ Rewrite Rewriter::operator()(const Instance* instances, std::size_t count) {
 		const Instance& x = instances[i];
 		for (std::size_t j = 0; j < x.vertices.size(); ++j) {
 			const int v = x.vertices[j];
-			inst_[static_cast<std::size_t>(v)] = static_cast<int>(i);
-			port_[static_cast<std::size_t>(v)] = static_cast<int>(j);
+			inst_.set(v, static_cast<int>(i));
+			port_.set(v, static_cast<int>(j));
 			for (int e : data_.incident_edges(v)) {
-				char& seen = seen_[static_cast<std::size_t>(e)];
-				if (!seen) {
-					seen = 1;
+				if (!seen_[e]) {
+					seen_.set(e, 1);
 					out.touched.push_back(e);
 				}
 			}
 		}
 		for (std::size_t j = 0; j < x.edges.size(); ++j) {
-			edge_[static_cast<std::size_t>(x.edges[j])] = {static_cast<int>(i),
-			                                               static_cast<int>(j)};
+			edge_.set(x.edges[j], {static_cast<int>(i), static_cast<int>(j)});
 		}
 	}
 	std::sort(out.touched.begin(), out.touched.end());
@@ -112,15 +126,15 @@ Rewrite Rewriter::operator()(const Instance* instances, std::size_t count) {
 	}
 
 	for (int e : out.touched) {
-		seen_[static_cast<std::size_t>(e)] = 0;
+		seen_.clear(e);
 	}
 	for (std::size_t i = 0; i < count; ++i) {
 		for (int v : instances[i].vertices) {
-			inst_[static_cast<std::size_t>(v)] = port_[static_cast<std::size_t>(v)] =
-			    -1;
+			inst_.clear(v);
+			port_.clear(v);
 		}
 		for (int e : instances[i].edges) {
-			edge_[static_cast<std::size_t>(e)] = {-1, -1};
+			edge_.clear(e);
 		}
 	}
 	return out;
@@ -137,7 +151,7 @@ void Rewriter::plain(Rewrite& out, const Instance* instances, std::size_t count)
 	};
 	for (int e : out.touched) {
 		const Edge& edge = data_.edges()[static_cast<std::size_t>(e)];
-		const auto [i, j] = edge_[static_cast<std::size_t>(e)];
+		const auto [i, j] = edge_[e];
 		if (i >= 0) {
 			if (lossless && scheme_.multi_labeled(edge.part())) {
 				const auto k = static_cast<std::size_t>(j);
@@ -201,6 +215,8 @@ Scheme prepare(const Graph& data, const Graph& pattern,
 	if (check) {
 		check_pattern(pattern, data, t);
 		check_instances(data, pattern, instances, t);
+	} else {
+		check_shapes(data, pattern, instances);
 	}
 	return Scheme(pattern, t, data.alphabets(), mode, content_type(data, t));
 }

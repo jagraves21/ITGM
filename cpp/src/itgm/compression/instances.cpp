@@ -20,6 +20,21 @@ void check_ints(const std::vector<int>& values, const char* what) {
 	}
 }
 
+void check_sizes(const Instance& inst, const Graph& pattern, const std::string& name) {
+	const auto p = static_cast<std::size_t>(pattern.num_vertices());
+	if (inst.vertices.size() != p) {
+		throw CompressionError(name + " maps " + std::to_string(inst.vertices.size()) +
+		                       " vertices, but the pattern has " + std::to_string(p));
+	}
+	if (inst.edges.size() != pattern.num_edges()) {
+		throw CompressionError(name + " maps " + std::to_string(inst.edges.size()) +
+		                       " edges, but the pattern has " +
+		                       std::to_string(pattern.num_edges()));
+	}
+	check_ints(inst.vertices, "instance vertices");
+	check_ints(inst.edges, "instance edges");
+}
+
 // Whether data is the set of f[x] for x in pattern.
 bool is_image(const IntSet& pattern, const std::vector<int>& f, const IntSet& data) {
 	IntSet image;
@@ -81,18 +96,7 @@ void check_instances(const Graph& data, const Graph& pattern,
 	for (std::size_t i = 0; i < instances.size(); ++i) {
 		const Instance& inst = instances[i];
 		const std::string name = "instance " + std::to_string(i);
-		if (inst.vertices.size() != p) {
-			throw CompressionError(
-			    name + " maps " + std::to_string(inst.vertices.size()) +
-			    " vertices, but the pattern has " + std::to_string(p));
-		}
-		if (inst.edges.size() != pattern.num_edges()) {
-			throw CompressionError(name + " maps " + std::to_string(inst.edges.size()) +
-			                       " edges, but the pattern has " +
-			                       std::to_string(pattern.num_edges()));
-		}
-		check_ints(inst.vertices, "instance vertices");
-		check_ints(inst.edges, "instance edges");
+		check_sizes(inst, pattern, name);
 		for (std::size_t x = 0; x < p; ++x) {
 			const int v = inst.vertices[x];
 			const std::string vertex = "vertex " + std::to_string(v);
@@ -140,6 +144,29 @@ void check_instances(const Graph& data, const Graph& pattern,
 				throw CompressionError(name + ": " + edge +
 				                       " does not match the labels of pattern edge " +
 				                       std::to_string(k));
+			}
+		}
+	}
+}
+
+void check_shapes(const Graph& data, const Graph& pattern,
+                  const std::vector<Instance>& instances) {
+	const int n = data.num_vertices();
+	const std::size_t m = data.num_edges();
+	for (std::size_t i = 0; i < instances.size(); ++i) {
+		const Instance& inst = instances[i];
+		const std::string name = "instance " + std::to_string(i);
+		check_sizes(inst, pattern, name);
+		for (int v : inst.vertices) {
+			if (v >= n) {
+				throw CompressionError(name + ": no vertex " + std::to_string(v) +
+				                       " in the data");
+			}
+		}
+		for (int e : inst.edges) {
+			if (static_cast<std::size_t>(e) >= m) {
+				throw CompressionError(name + ": no edge " + std::to_string(e) +
+				                       " in the data");
 			}
 		}
 	}

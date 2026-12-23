@@ -246,7 +246,7 @@ Candidates::Candidates(const Graph& data, const std::vector<Instance>& instances
           1 - scheme.pattern.num_vertices(),
           -static_cast<std::int64_t>(scheme.pattern.undirected_edges().size()),
           -static_cast<std::int64_t>(scheme.pattern.directed_edges().size())} {
-	Measurer measure(data, scheme, config, theoretical);
+	Measurer measure(data, scheme, config, theoretical, instances.size());
 	header_ = measure.header();
 	Rewrite rw;
 	base_ = measure.stats(nullptr, 0, rw);
