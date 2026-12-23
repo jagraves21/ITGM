@@ -185,8 +185,8 @@ itgm labels 1
 | [networkx](https://networkx.org/) `Graph`, `DiGraph`, `MultiGraph`, `MultiDiGraph` | `from_networkx` | `to_networkx` | | |
 | GraphML, GML (through networkx) | | | | `graphml`, `gml` (Python tools only) |
 
-The `.itgm` and `.labels` files are read and written in both languages
-(`read_dataset`, `write_dataset`, `read_label_maps` and so on; see
+The `.itgm`, `.labels` and `.instances` files are read and written in both languages
+(`read_dataset`, `write_dataset`, `read_label_maps`, `read_instances` and so on; see
 [Using ITGM in C++](cpp.md#headers-and-names)), and the C++ functions write the
 same text as the Python ones.
 

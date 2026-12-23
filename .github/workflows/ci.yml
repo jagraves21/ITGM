@@ -217,6 +217,10 @@ jobs:
           build-cpp/benchmarks/itgm-bench-codes tests/itgm/cli/examples --repeat 1 \
             | tee bench-cpp.csv
           grep -q 'cpp,decode,' bench-cpp.csv
+          python benchmarks/bench_compression.py --sizes 100 --write planted
+          build-cpp/benchmarks/itgm-bench-compression planted --repeat 1 \
+            | tee bench-cpp.csv
+          grep -q 'cpp,auto,' bench-cpp.csv
 
   result:
     # The one check the main ruleset requires. A skipped matrix job never

@@ -18,13 +18,11 @@ import sys
 from functools import partial
 from pathlib import Path
 
-from itgm import Graph, UndirectedEdge
+from itgm import Graph
 from itgm.compression import Instance, compressed_length, select_instances
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from bench_compression import planted, seconds  # noqa: E402
-
-PATH = Graph(3, [UndirectedEdge((0, 1)), UndirectedEdge((1, 2))])
+from bench_compression import PATH, planted, seconds  # noqa: E402
 
 
 def paths(data: Graph) -> list[Instance]:

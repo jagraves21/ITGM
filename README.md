@@ -167,7 +167,7 @@ Layout and conventions:
 | `src/itgm/_pure/`, `src/itgm/_cpp/` | the two backends behind the API: pure Python, and the C++ extension `itgm._core` |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources), with the same areas as `src/itgm/` |
 | `cpp/tools/` | C++ command-line tools: `itgm` and `itgm-<command>` |
-| `cpp/benchmarks/` | C++ benchmark runner (see `benchmarks/`) |
+| `cpp/benchmarks/` | C++ benchmark runners (see `benchmarks/`) |
 | `bindings/` | pybind11 module `itgm._core` exposing the C++ library to Python |
 | `tests/` | pytest tests, mirroring `src/` (`foo.py` is tested by `test_foo.py`); `tests/docs/` checks the documents and runs the guide's examples |
 | `cpp/tests/` | C++ tests (doctest), mirroring `cpp/src/` and `cpp/tools/`; they also build and run the C++ examples in `docs/guide/cpp/` |
@@ -202,7 +202,7 @@ Layout and conventions:
 | 9 | Disjoint Instance Selection | Done |
 | 10 | Errata B: Worked Examples from Chapter 7 | Done |
 | 11 | Python Tools for Compression and Scoring, and Instance Finding | Done |
-| 12 | C++ Port of Phases 8–11 | Planned |
+| 12 | C++ Port of Phases 8–11 | Done |
 | 13 | Python Bindings for Phase 12 | Planned |
 | 14 | Base MDL Miner (Level-Wise Search with Hooks) | Planned |
 | 15 | Miner C++ Port and Bindings | Planned |

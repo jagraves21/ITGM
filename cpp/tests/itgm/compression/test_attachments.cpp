@@ -54,7 +54,7 @@ TEST_CASE("extra labels") {
 TEST_CASE("renumbering") {
 	const Attachments a{{{{}, {{5, {0}}}}}, {{5, {{1}}}}};
 	const Attachments b{{{{}, {{0, {0}}}}}, {{0, {{1}}}}};
-	CHECK(a.renumbered({5, 0}, {0}) == b);
+	CHECK(a.renumbered({5, 0, 1, 2, 3, 4}, {0}) == b);
 	CHECK(a != b);
 }
 

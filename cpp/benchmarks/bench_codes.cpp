@@ -10,7 +10,6 @@
 // Each time is the median of N runs (default 5); an operation whose first run
 // takes longer than S seconds (default 10) is timed once.
 #include <algorithm>
-#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
@@ -25,35 +24,15 @@
 #include "itgm/codes/graph_code.hpp"
 #include "itgm/io/native.hpp"
 
+#include "timing.hpp"
+
 namespace {
 
 namespace fs = std::filesystem;
 using itgm::Graph;
 using itgm::codes::GraphCode;
-
-// A sink the optimizer cannot see through, so timed results are not discarded.
-volatile std::size_t sink = 0;
-
-double run_once(const std::function<void()>& run) {
-	const auto start = std::chrono::steady_clock::now();
-	run();
-	const auto stop = std::chrono::steady_clock::now();
-	return std::chrono::duration<double>(stop - start).count();
-}
-
-double median_seconds(const std::function<void()>& run, int repeat,
-                      double max_seconds) {
-	std::vector<double> times{run_once(run)};
-	if (times.front() <= max_seconds) {
-		times.clear();
-		for (int i = 0; i < repeat; ++i) {
-			times.push_back(run_once(run));
-		}
-	}
-	std::sort(times.begin(), times.end());
-	const std::size_t n = times.size();
-	return n % 2 ? times[n / 2] : (times[n / 2 - 1] + times[n / 2]) / 2;
-}
+using itgm_bench::median_seconds;
+using itgm_bench::sink;
 
 // The n of "<family>-n<n>-d<d>".
 long vertices_in_name(const std::string& stem) {
