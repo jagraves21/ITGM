@@ -164,12 +164,22 @@ def _prepare(
 	return Scheme.of(pattern, t, data.alphabets, mode, content), instances
 
 
+class _Outside(dict):
+	"""A dict from data vertices that gives -1 for a vertex in no instance.
+
+	It keeps :func:`_rewrite`'s cost independent of the size of the data.
+	"""
+
+	def __missing__(self, _vertex: int) -> int:
+		return -1
+
+
 def _rewrite(data: Graph, instances: tuple[Instance, ...], scheme: Scheme) -> _Rewrite:
 	n = data.num_vertices
 	pattern = scheme.pattern
 	lossless = scheme.mode is Mode.LOSSLESS
-	inst = [-1] * n
-	port = [-1] * n
+	inst = _Outside()
+	port = _Outside()
 	instance_edge: dict[int, tuple[int, int]] = {}
 	touched: set[int] = set()
 	for i, instance in enumerate(instances):

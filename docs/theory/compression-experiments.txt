@@ -142,3 +142,19 @@ then chooses among all 2^p - 1 sets of pattern vertices, not p of them.
 path, p = 2   176         1         2   6431            6607
 path, p = 4   156         2         4   6350            6662
 path, p = 8   144         3         8   6395            7118
+
+10. Choosing the instances: shortest length or most instances
+-------------------------------------------------------------
+Triangles in graphs with a few hubs and in graphs with even degrees.
+Each cell is the number of instances chosen and L(D|H). 'none' compresses
+by no instance and 'found' takes triangles in vertex order, skipping
+overlaps. 'largest' is the shortest of the sets with the most instances.
+graph  vertices  triangles   none      found     greedy      swaps      exact    largest
+ hubs       100         76   4138    7: 4080    8: 3925    8: 3925    8: 3925   10: 3939
+ hubs       100         76   4138    7: 4112   11: 3938   11: 3938   11: 3938   11: 3938
+ hubs       300        130  15369   9: 15532   9: 15158   9: 15158   9: 15158  13: 15266
+ hubs       300        152  15577  16: 15543  18: 15019  18: 15019  18: 15019  23: 15139
+ hubs       300        102  15317  14: 15216  17: 14844  17: 14844  17: 14844  20: 14902
+ even       100         72   2963   29: 1732   29: 1726   29: 1724   30: 1687   30: 1687
+ even       300        216  10724   85: 6329   80: 6552   84: 6361   85: 6311   85: 6311
+ even       300        226  10706   85: 6306   82: 6424   86: 6236   87: 6185   87: 6185

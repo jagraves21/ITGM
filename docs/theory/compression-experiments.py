@@ -31,6 +31,7 @@ from itgm.compression import (
 	compressed_length,
 	compressed_stats,
 	mdl_score,
+	select_instances,
 )
 from itgm.compression.attachments import choices, end_sizes
 from itgm.io import read_graph
@@ -527,6 +528,97 @@ def declared_type_lossless() -> None:
 	)
 
 
+# -- 10. Choosing the instances -------------------------------------------------------
+
+
+def hub_graph(n: int, seed: int) -> Graph:
+	"""A graph with a few vertices of high degree: each new vertex joins up to
+	three earlier ones, chosen in proportion to their degrees."""
+	rng = random.Random(seed)
+	pairs, ends = set(), [0, 1]
+	for v in range(2, n):
+		for u in sorted({rng.choice(ends) for _ in range(3)}):
+			pairs.add((u, v))
+			ends += [u, v]
+	return Graph(n, [UndirectedEdge(pair) for pair in sorted(pairs)])
+
+
+def even_graph(n: int, seed: int) -> Graph:
+	"""A graph whose vertices all have similar degrees: a ring in which each vertex
+	is joined to the next two, with a tenth of the edges moved at random."""
+	rng = random.Random(seed)
+	pairs = set()
+	for v in range(n):
+		for step in (1, 2):
+			u = rng.randrange(n) if rng.random() < 0.1 else (v + step) % n
+			if u != v:
+				pairs.add((min(u, v), max(u, v)))
+	return Graph(n, [UndirectedEdge(pair) for pair in sorted(pairs)])
+
+
+def triangles(g: Graph) -> list[Instance]:
+	"""Every triangle of a simple graph, in order of its vertices."""
+	at = {tuple(sorted(e.vertices)): j for j, e in enumerate(g.edges)}
+	return [
+		Instance([a, b, c], [at[a, b], at[b, c], at[a, c]])
+		for a, b in sorted(at)
+		for c in range(b + 1, g.num_vertices)
+		if (a, c) in at and (b, c) in at
+	]
+
+
+def selection() -> None:
+	header("10. Choosing the instances: shortest length or most instances")
+	print("Triangles in graphs with a few hubs and in graphs with even degrees.")
+	print("Each cell is the number of instances chosen and L(D|H). 'none' compresses")
+	print("by no instance and 'found' takes triangles in vertex order, skipping")
+	print("overlaps. 'largest' is the shortest of the sets with the most instances.")
+	h = Graph(3, [UndirectedEdge(pair) for pair in ((0, 1), (1, 2), (0, 2))])
+	rows = []
+	for name, make, n, seed in (
+		("hubs", hub_graph, 100, 0),
+		("hubs", hub_graph, 100, 2),
+		("hubs", hub_graph, 300, 0),
+		("hubs", hub_graph, 300, 1),
+		("hubs", hub_graph, 300, 4),
+		("even", even_graph, 100, 0),
+		("even", even_graph, 300, 0),
+		("even", even_graph, 300, 1),
+	):
+		data = make(n, seed)
+		candidates = triangles(data)
+		used: set[int] = set()
+		found = []
+		for x in candidates:
+			if used.isdisjoint(x.vertices):
+				used.update(x.vertices)
+				found.append(x)
+		cells = [
+			compressed_length(data, h, []),
+			f"{len(found)}: {compressed_length(data, h, found)}",
+		]
+		for method in ("greedy", "swaps", "exact"):
+			s = select_instances(data, h, candidates, method=method)
+			cells.append(f"{len(s.instances)}: {s.length}")
+		s = select_instances(data, h, candidates, method="exact", objective="size")
+		cells.append(f"{len(s.instances)}: {s.length}")
+		rows.append((name, n, len(candidates), *cells))
+	table(
+		rows,
+		(
+			"graph",
+			"vertices",
+			"triangles",
+			"none",
+			"found",
+			"greedy",
+			"swaps",
+			"exact",
+			"largest",
+		),
+	)
+
+
 def main() -> None:
 	print("MDL scores L(H) + L(D|H), in bits, unless a table says otherwise.")
 	hubs()
@@ -538,6 +630,7 @@ def main() -> None:
 	declared_type()
 	ports()
 	declared_type_lossless()
+	selection()
 
 
 if __name__ == "__main__":

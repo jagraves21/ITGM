@@ -46,8 +46,8 @@ $f(x)$.
 
 Compression uses a set $\mathcal{I}$ of instances that do **not overlap**: no
 two share a vertex, and so no two share an edge. Edges *between* instances are
-allowed. Choosing $\mathcal{I}$ is a separate problem (Phase 9); here it is
-given.
+allowed. [Choosing the Instances](#choosing-the-instances) covers how to pick
+$\mathcal{I}$; until then it is given.
 
 ## The Example
 
@@ -621,7 +621,7 @@ for graphs, but it would break the views, since $\lbrace v \rbrace$ as a
 hyperedge has only one.
 
 So the score of a pattern depends on which instances are chosen as well as how
-many, and Phase 9 must pick them with the mode in mind.
+many. [Choosing the Instances](#choosing-the-instances) picks them by that score.
 
 ### Other Biases
 
@@ -659,3 +659,111 @@ many, and Phase 9 must pick them with the mode in mind.
 - **Collapsing** follows SUBDUE most closely, for comparisons with it. Its
   biases toward hubs, sparse patterns and the declared type make it a poor
   choice for scoring on its own.
+
+## Choosing the Instances
+
+The instances of a pattern in $D$ often overlap, and compression needs a set
+$\mathcal{I}$ that does not. `select_instances` picks one from a list of
+instances. (Finding the instances is a separate step.)
+
+### What the Best Set Is
+
+Since $L(H)$ does not depend on the choice, the MDL principle asks for the
+$\mathcal{I}$ that makes $L(D \mid H)$ shortest, and that is the default. The
+dissertation's Section 7.1 instead takes as many instances as possible. The two
+often agree, because each instance usually saves bits. But an instance also has
+a cost: in lossless mode, each edge end that lands on the new vertex needs an
+attachment. An instance at a hub of $D$ can cost more than it saves, and then
+adding it makes the description longer.
+
+It may seem that leaving an instance out ignores part of the data, as a
+regression that fits only the convenient points would. It does not. A regression
+scored by MDL sends every point, whether the model predicts it well or not, and
+so does compression: the edges of an instance left out are sent as ordinary
+edges of the compressed graph, and their bits are part of $L(D \mid H)$. What is
+chosen is only which of two full descriptions of the same data to send, and the
+shorter one is the better description. In a lossless mode, no choice can hide
+anything: every one rebuilds $D$.
+
+The largest set is still available, as `objective="size"`: a set with the most
+instances and, among those, the shortest $L(D \mid H)$. Use it to follow
+Section 7.1.
+
+Experiment 10 compares them on triangles, in graphs with a few hubs and in
+graphs with even degrees. Each cell is the number of instances and
+$L(D \mid H)$; "in order" takes each triangle that overlaps none taken so far:
+
+| Graph | Vertices | No Instance | In Order | Shortest | Largest Set |
+| --- | --- | --- | --- | --- | --- |
+| hubs | 100 | 4,138 | 7: 4,080 | **8: 3,925** | 10: 3,939 |
+| hubs | 300 | 15,369 | 9: 15,532 | **9: 15,158** | 13: 15,266 |
+| hubs | 300 | 15,577 | 16: 15,543 | **18: 15,019** | 23: 15,139 |
+| even | 300 | 10,724 | 85: 6,329 | **85: 6,311** | **85: 6,311** |
+
+With even degrees the two goals give the same set. With hubs, the largest set is
+longer, and taking triangles in order can be worse than not compressing at all.
+
+### Lengths of Sets of Instances
+
+Trying many sets needs $L(D \mid H)$ quickly. In lossless and non-collapsing
+compression, an instance changes the counts that the code's length depends on
+(vertices, edges, ones, and labels of each set size), and adds its attachments,
+by amounts that do not depend on the other instances chosen. An edge between two
+instances has one end at each, and each end is counted with its own instance. So
+
+$$L(D \mid H) = F\Big(c_0 + \sum_{I \in \mathcal{I}} \delta_I\Big) + \sum_{I \in \mathcal{I}} a_I,$$
+
+where $c_0$ holds the counts of $D$, $\delta_I$ is the change made by instance $I$,
+$a_I$ is the length of its attachments ($0$ in non-collapsing mode), and $F$ is
+the length of the header and graph code for given counts. Each $\delta_I$ and
+$a_I$ is computed once. Vertices and edges change equally for every instance; for
+simple graphs, only $|\mathcal{I}|$ and the number of loops matter to $F$.
+
+This fails for the other two modes. In collapsing compression, edges from two
+instances to the same vertex can merge once both are replaced. With port labels,
+an edge between two instances may need a bridge vertex.
+
+### Methods
+
+Finding the best set is a form of set packing, which is NP-hard, so there are
+fast methods without a guarantee and an exact one that can take too long:
+
+- **`greedy`** sorts the instances by $L(D \mid H)$ when each is used alone (with
+  `objective="size"`, by how many others each overlaps), takes each one that
+  overlaps none taken before, and returns the best of the sets it passes
+  through, including the empty one.
+- **`swaps`** starts from the greedy set and changes it as long as that makes it
+  better: it adds an instance, removing up to two that it overlaps and then
+  refilling the freed vertices, or drops one.
+- **`exact`** returns a best set. It goes through the vertices of $D$ one at a
+  time and decides which instance, if any, covers each. Partial choices that use
+  the same later vertices and have the same counts can be finished in the same
+  ways, so only the cheapest is kept. Partial choices whose best possible
+  finish is no better than the set found by `swaps` are dropped. When the search
+  exceeds its `limit` on steps it raises an error instead of returning a set that
+  may not be the best.
+- **`auto`**, the default, tries `exact` with a small limit and returns the
+  `swaps` set if that is not enough. The result's `optimal` says which happened.
+
+Limits count steps, not seconds, and ties are broken by vertex numbers, so the
+same input always gives the same set. How far `exact` reaches depends on how much
+the instances overlap rather than on their number. In experiment 10 it solves
+every graph in a fraction of a second, but patterns like short paths, which have
+many overlapping instances at every vertex, are out of its reach beyond small
+graphs. The three methods there:
+
+| Graph | Vertices | Triangles | Greedy | Swaps | Exact |
+| --- | --- | --- | --- | --- | --- |
+| hubs | 300 | 130 | 9: 15,158 | 9: 15,158 | 9: 15,158 |
+| even | 100 | 72 | 29: 1,726 | 29: 1,724 | 30: 1,687 |
+| even | 300 | 216 | 80: 6,552 | 84: 6,361 | 85: 6,311 |
+| even | 300 | 226 | 82: 6,424 | 86: 6,236 | 87: 6,185 |
+
+For collapsing compression and port labels, `greedy` and `swaps` search with the
+lengths of non-collapsing and lossless compression and then compare the sets they
+found (and the empty one) by their real lengths. `exact` measures every
+non-overlapping set, which is practical for about 20 instances.
+
+Instances with the same vertices and edges, such as the six ways to lay a
+triangle over itself, count as one: the one that gives the shortest length when
+used alone is kept.
