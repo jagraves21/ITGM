@@ -18,6 +18,7 @@ it), unless ``MACOSX_DEPLOYMENT_TARGET`` already names a later version.
 
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from setuptools import setup
@@ -54,8 +55,35 @@ if sys.platform == "darwin":
 	_macos_target()
 
 
+def _compile_in_parallel(compiler) -> None:
+	"""Make ``compiler.compile`` compile its source files at the same time.
+
+	setuptools compiles the files of one extension one after another.
+	"""
+	compile_all = compiler.compile
+	# The Windows compiler sets itself up on first use; do it before the threads.
+	if not getattr(compiler, "initialized", True):
+		compiler.initialize()
+
+	def compile_parallel(sources, *args, **kwargs):
+		def compile_one(source):
+			return compile_all([source], *args, **kwargs)
+
+		with ThreadPoolExecutor(os.cpu_count()) as pool:
+			return [obj for objs in pool.map(compile_one, sources) for obj in objs]
+
+	compiler.compile = compile_parallel
+
+
 class OptionalBuildExt(build_ext):
-	"""``build_ext`` that turns any failure into a warning unless C++ is required."""
+	"""``build_ext`` that compiles in parallel and makes the extension optional.
+
+	Any failure becomes a warning unless C++ is required.
+	"""
+
+	def build_extensions(self):
+		_compile_in_parallel(self.compiler)
+		super().build_extensions()
 
 	def run(self):
 		try:

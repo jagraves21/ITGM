@@ -55,8 +55,9 @@ jobs:
           echo "pushed=true" >> "$GITHUB_OUTPUT"
       - name: Run CI on the new commit
         # A push made with the workflow's own token starts no workflows, so CI
-        # is started by hand on the branch, which now ends with that commit.
+        # is started by hand on the branch, which now ends with that commit. It
+        # runs only what the branch's changes need, as it does for a pull request.
         if: steps.commit.outputs.pushed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run ci.yml --ref "${GITHUB_REF_NAME}"
+        run: gh workflow run ci.yml --ref "${GITHUB_REF_NAME}" -f everything=false
