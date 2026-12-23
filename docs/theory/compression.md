@@ -676,14 +676,16 @@ a cost: in lossless mode, each edge end that lands on the new vertex needs an
 attachment. An instance at a hub of $D$ can cost more than it saves, and then
 adding it makes the description longer.
 
-It may seem that leaving an instance out ignores part of the data, as a
-regression that fits only the convenient points would. It does not. A regression
-scored by MDL sends every point, whether the model predicts it well or not, and
-so does compression: the edges of an instance left out are sent as ordinary
-edges of the compressed graph, and their bits are part of $L(D \mid H)$. What is
-chosen is only which of two full descriptions of the same data to send, and the
-shorter one is the better description. In a lossless mode, no choice can hide
-anything: every one rebuilds $D$.
+Leaving an instance out does not ignore part of the data: its vertices and edges
+are sent as ordinary ones, at full price, as part of $L(D \mid H)$. It is like a
+regression with outliers, in which each point is sent either as a residual or as
+its raw value, whichever is shorter. In a lossless mode every choice rebuilds $D$.
+
+The two goals read the pattern differently. For the shortest length, $H$ is a tool
+for describing $D$, used only where it helps. For the largest set, $H$ is a
+building block of $D$ wherever it fits, so instances that fit badly count against
+it, as badly fitted points count against a regression curve. Both are sound rules;
+the default follows from looking for what compresses $D$ best.
 
 The largest set is still available, as `objective="size"`: a set with the most
 instances and, among those, the shortest $L(D \mid H)$. Use it to follow
