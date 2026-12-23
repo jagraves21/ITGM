@@ -51,7 +51,7 @@ $\mathcal{I}$; until then it is given.
 
 ## The Example
 
-The labeled mixed multigraph $M$ of the dissertation's Examples 7.1 and 7.3
+The labeled mixed multigraph $M$ of the dissertation's Examples 7.1 and 7.4
 ([`compression-data`](../examples/compression-data/)) and the pattern $M'$
 ([`compression-pattern`](../examples/compression-pattern/)), with vertices
 $w, x, y, z$:
@@ -245,7 +245,7 @@ property, by design
 
 ### A Multi-Labeled Example
 
-The dissertation's Example 7.4: $M$ has vertices $a, \ldots, g$ labeled
+The dissertation's Example 7.5: $M$ has vertices $a, \ldots, g$ labeled
 $\lbrace \alpha \rbrace$, $\lbrace \beta \rbrace$, $\lbrace \gamma, \delta \rbrace$,
 $\lbrace \alpha \rbrace$, $\lbrace \beta \rbrace$, $\lbrace \gamma \rbrace$,
 $\lbrace \delta \rbrace$, undirected edges $ag$, $ac$ and $dg$ labeled

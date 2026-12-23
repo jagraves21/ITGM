@@ -1,13 +1,16 @@
 """Tests for src/itgm/compression/length.py."""
 
 import math
+from collections import Counter
+from dataclasses import replace
 
 import pytest
 from hypothesis import given, settings
 
-from itgm import Part
+from itgm import DirectedEdge, Directedness, Graph, Part
 from itgm.codes import CodeConfig, GraphCode, GraphStats
 from itgm.codes.integers import EliasGamma
+from itgm.codes.matrix import K, KMinusNPlus1, KPlus1
 from itgm.compression import (
 	Mode,
 	Score,
@@ -25,6 +28,8 @@ from itgm.compression.attachments import (
 )
 from itgm.compression.header import header_length
 from tests.itgm.compression.helpers import (
+	choice_example,
+	hypergraph_example,
 	thesis_data,
 	thesis_instances,
 	thesis_pattern,
@@ -56,6 +61,64 @@ def real_length(c, config=None, theoretical=False):
 	return (
 		header + code.length(c.graph, theoretical) + attachments_length(c, theoretical)
 	)
+
+
+def subdue_length(g: Graph) -> list[float]:
+	"""SUBDUE's vbits, rbits and ebits (Chapter 4) of a graph of labeled arcs."""
+	arcs = [e for e in g.edges if isinstance(e, DirectedEdge)]
+	assert len(arcs) == g.num_edges()
+	multiplicity = Counter((min(e.tail), min(e.head)) for e in arcs)
+	degree = Counter(t for t, _ in multiplicity)
+	n, b, m = g.num_vertices, max(degree.values()), max(multiplicity.values())
+	# Vertex and edge labels are distinct symbols.
+	labels = len(frozenset().union(*g.vertex_labels))
+	labels += len(frozenset().union(*(e.labels for e in arcs)))
+	return [
+		math.log2(n) + n * math.log2(labels),
+		(n + 1) * math.log2(b + 1)
+		+ sum(math.log2(math.comb(n, degree[v])) for v in range(n)),
+		math.log2(m) * (1 + len(multiplicity)) + len(arcs) * (1 + math.log2(labels)),
+	]
+
+
+def test_thesis_choice_subdue_lengths():
+	"""Example 7.2 with M''_3 and M''_4 corrected."""
+	d, h, instances = choice_example()
+	lg5, lg6 = math.log2(5), math.log2(6)
+	expected = [
+		(2 + 4 * lg5, 16, 12 + 6 * lg5),
+		(2 + 4 * lg5, 16, 12 + 6 * lg5),
+		(2 + 4 * lg5, 14 + lg6, 6 + 6 * lg5),  # printed: 14 + lg 5
+		(2 + 4 * lg5, 16, 12 + 6 * lg5),  # printed: 14
+	]
+	for instance, lengths in zip(instances, expected, strict=True):
+		g = compress(d, h, [instance], "non-collapsing").graph
+		assert subdue_length(g) == pytest.approx(lengths)
+
+
+@pytest.mark.parametrize(
+	("count_code", "choice", "hypergraph"),
+	[
+		(KMinusNPlus1(), 63, (36, 38)),  # the errata's count code
+		(KPlus1(), 71, (38, 40)),  # as printed
+		(K(), 71, (38, 38)),
+	],
+	ids=lambda x: getattr(x, "name", None),
+)
+def test_thesis_new_code_lengths(count_code, choice, hypergraph):
+	"""Examples 7.2 and 7.3 under the thesis's code for labeled mixed graphs."""
+	config = CodeConfig(count_code, integer_code=EliasGamma())
+
+	def lengths(example):
+		d, h, instances = example
+		t = replace(d.minimal_type(), directedness=Directedness.MIXED)
+		return tuple(
+			compressed_length(d, h, [i], "non-collapsing", t, config=config)
+			for i in instances
+		)
+
+	assert lengths(choice_example()) == (choice,) * 4
+	assert lengths(hypergraph_example()) == hypergraph
 
 
 @settings(max_examples=25)
