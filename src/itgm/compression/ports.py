@@ -40,6 +40,7 @@ not its declared type; the receiver learns it from the codeword's header (see
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from itgm.errors import CompressionError
@@ -142,7 +143,7 @@ class PortLayout:
 
 
 def _group(
-	vertices: frozenset[int], inst: list[int], port: list[int]
+	vertices: frozenset[int], inst: Mapping[int, int], port: Mapping[int, int]
 ) -> tuple[set[int], dict[int, set[int]]]:
 	"""Split ``vertices`` into outside vertices and ``{instance: ports}``."""
 	outside: set[int] = set()

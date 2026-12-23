@@ -15,9 +15,13 @@ Module                 Contents
 :mod:`.codeword`       ``encode_compressed``, ``decode_compressed``
 :mod:`.length`         ``compressed_stats``, ``compressed_length`` (L(D | H)),
                        ``mdl_score`` and ``Score``
+:mod:`.select`         ``select_instances``: which disjoint instances to use;
+                       ``Selection``, ``Method`` and ``Objective``
+:mod:`.candidates`     fast lengths for sets of instances
+:mod:`.exact`          the exact searches
 =====================  ====================================================
 
-See docs/theory/compression.md for the three modes.
+See docs/theory/compression.md for the modes and for choosing the instances.
 """
 
 from itgm.compression.attachments import Attachments
@@ -32,14 +36,23 @@ from itgm.compression.length import (
 	mdl_score,
 )
 from itgm.compression.scheme import Mode, Scheme
+from itgm.compression.select import (
+	Method,
+	Objective,
+	Selection,
+	select_instances,
+)
 
 __all__ = [
 	"Attachments",
 	"Compressed",
 	"Instance",
+	"Method",
 	"Mode",
+	"Objective",
 	"Scheme",
 	"Score",
+	"Selection",
 	"check_instances",
 	"check_pattern",
 	"compress",
@@ -49,4 +62,5 @@ __all__ = [
 	"decompress",
 	"encode_compressed",
 	"mdl_score",
+	"select_instances",
 ]

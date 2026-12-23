@@ -1,8 +1,8 @@
 # Benchmarks
 
 Timing scripts for the graph codes, in Python and in C++, on the same seeded
-graphs, and for compression in Python. They are **not** run by pytest; CI only checks that they run on the
-smallest graphs.
+graphs, and for compression and instance selection in Python. They are **not**
+run by pytest; CI only checks that they run on the smallest graphs.
 
 ## The Graphs
 
@@ -101,3 +101,31 @@ A length only counts what the compression changes: the data graph's counts are
 found once and kept with the graph, and each length adjusts them for the edges
 the instances touch, so scoring many patterns on one data graph costs little
 more than the instances themselves.
+
+## Instance Selection
+
+`bench_selection.py` times `select_instances` where it is hard: on the same data
+graphs, with all their paths of 3 vertices as candidates, about $8n$ of them, each
+overlapping dozens of others. It also prints how many instances each method
+chooses and the lossless $L(D \mid H)$ they give.
+
+```bash
+python benchmarks/bench_selection.py
+```
+
+From a run in December 2026 on one Linux machine (C++ backend):
+
+| Vertices | Candidates | Method | Time | Chosen | $L(D \mid H)$ |
+| --- | --- | --- | --- | --- | --- |
+| 300 | 2,395 | no instances |  | 0 | 10,741 |
+| 300 | 2,395 | greedy | 0.21 s | 93 | 7,590 |
+| 300 | 2,395 | swaps | 0.32 s | 98 | 7,485 |
+| 300 | 2,395 | auto | 0.57 s | 98 | 7,485 |
+| 1,000 | 8,087 | no instances |  | 0 | 42,671 |
+| 1,000 | 8,087 | greedy | 0.75 s | 306 | 30,288 |
+| 1,000 | 8,087 | swaps | 1.6 s | 324 | 29,760 |
+| 1,000 | 8,087 | auto | 1.9 s | 324 | 29,760 |
+
+Here `auto` gives up on the exact search and returns the `swaps` set. Computing
+the parts of the length that belong to each candidate takes most of the time of
+`greedy`.

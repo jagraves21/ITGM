@@ -250,6 +250,35 @@ data graph's type and alphabets:
 True
 ```
 
+Instances found in a graph often overlap. `select_instances` picks the ones to
+compress by, so that $L(D \mid H)$ is as short as possible. Here two triangles
+share vertex 2, and a third stands apart:
+
+```pycon
+>>> from itgm import Graph, UndirectedEdge
+>>> from itgm.compression import select_instances
+>>> pairs = [(0, 1), (1, 2), (0, 2), (2, 3), (3, 4), (2, 4), (4, 5)]
+>>> pairs += [(5, 6), (6, 7), (5, 7)]
+>>> chain = Graph(8, [UndirectedEdge(pair) for pair in pairs])
+>>> triangle = Graph(3, [UndirectedEdge(pair) for pair in [(0, 1), (1, 2), (0, 2)]])
+>>> found = [
+... 	Instance([0, 1, 2], [0, 1, 2]),
+... 	Instance([2, 3, 4], [3, 4, 5]),
+... 	Instance([5, 6, 7], [7, 8, 9]),
+... ]
+>>> chosen = select_instances(chain, triangle, found)
+>>> chosen.instances
+(Instance(vertices=[0, 1, 2], edges=[0, 1, 2]), Instance(vertices=[5, 6, 7], edges=[7, 8, 9]))
+>>> chosen.length, chosen.method.value, chosen.optimal
+(39, 'exact', True)
+```
+
+By default it finds a best set when that takes little work and a good one
+otherwise; `optimal` says which. `method` picks a search (`"greedy"`, `"swaps"`,
+`"exact"` or `"auto"`), and `objective="size"` asks for the most instances instead
+of the shortest length. See
+[Choosing the Instances](../theory/compression.md#choosing-the-instances).
+
 ## Backends
 
 When the C++ extension was built (see the
