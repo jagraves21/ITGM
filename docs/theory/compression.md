@@ -664,7 +664,7 @@ many. [Choosing the Instances](#choosing-the-instances) picks them by that score
 
 The instances of a pattern in $D$ often overlap, and compression needs a set
 $\mathcal{I}$ that does not. `select_instances` picks one from a list of
-instances. (Finding the instances is a separate step.)
+instances, such as all of them, which `find_instances` finds.
 
 ### What the Best Set Is
 

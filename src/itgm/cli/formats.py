@@ -45,11 +45,13 @@ FORMATS: dict[str, Format] = {
 }
 
 
-def add_input_options(parser: argparse.ArgumentParser) -> None:
-	"""Add the input path and the options for reading it."""
-	parser.add_argument(
-		"input", metavar="INPUT", help="graph file, TU dataset folder, or - for stdin"
-	)
+def add_input_options(
+	parser: argparse.ArgumentParser,
+	name: str = "input",
+	what: str = "graph file, TU dataset folder, or - for stdin",
+) -> None:
+	"""Add the input path, shown as ``name``, and the options for reading it."""
+	parser.add_argument("input", metavar=name.upper(), help=what)
 	group = parser.add_argument_group("input")
 	group.add_argument(
 		"--from",
@@ -62,15 +64,20 @@ def add_input_options(parser: argparse.ArgumentParser) -> None:
 		metavar="FILE",
 		help="label names for an itgm input (default: the .labels file beside it)",
 	)
-	group.add_argument(
-		"--edgelist-directed",
-		action="store_true",
-		help="read an edge list's edges as directed",
-	)
+	add_reading_options(group)
 	group.add_argument(
 		"--negative",
 		action="store_true",
 		help="read a SUBDUE file's negative examples instead of the positive ones",
+	)
+
+
+def add_reading_options(group: argparse._ArgumentGroup) -> None:
+	"""Add the options that say how to read files of some formats."""
+	group.add_argument(
+		"--edgelist-directed",
+		action="store_true",
+		help="read an edge list's edges as directed",
 	)
 	group.add_argument(
 		"--vertex-label",
@@ -133,15 +140,25 @@ def _label_file(path: str, given: str | None) -> str | None:
 
 def read_input(args: argparse.Namespace) -> Dataset:
 	"""Read the dataset that ``args.input`` names, with the input options."""
-	path = args.input
-	fmt = detect(path, args.from_format)
+	return read_file(args.input, args.from_format, args.labels, args, args.negative)
+
+
+def read_file(
+	path: str,
+	from_format: str | None,
+	labels: str | None,
+	args: argparse.Namespace,
+	negative: bool = False,
+) -> Dataset:
+	"""Read the dataset at ``path``, with the reading options in ``args``."""
+	fmt = detect(path, from_format)
 	source = sys.stdin if path == STDIO else path
 	if fmt.name == "itgm":
-		return io.read_dataset(source, labels=_label_file(path, args.labels))
-	if args.labels is not None:
+		return io.read_dataset(source, labels=_label_file(path, labels))
+	if labels is not None:
 		raise GraphError("--labels applies only to an itgm input")
 	if fmt.name == "subdue":
-		return io.read_subdue(source, negative=args.negative)
+		return io.read_subdue(source, negative=negative)
 	if fmt.name == "gspan":
 		return io.read_gspan(source)
 	if fmt.name == "edgelist":

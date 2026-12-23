@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections.abc import Callable
 
 from itgm.cli.command import OK, script
 from itgm.cli.formats import FORMATS, STDIO, detect, write_output
@@ -23,14 +24,15 @@ from itgm.cli.options import (
 	type_from_args,
 )
 from itgm.codes import GraphCode
-from itgm.errors import CodeError, DecodeError
-from itgm.graphs import Dataset, GraphType
+from itgm.errors import CodeError, CompressionError, DecodeError
+from itgm.graphs import Dataset, Graph, GraphType
 from itgm.io import read_label_maps
 
 DESCRIPTION = __doc__
 
 
-def configure(parser: argparse.ArgumentParser) -> None:
+def add_codeword_options(parser: argparse.ArgumentParser) -> argparse._ArgumentGroup:
+	"""Add the codewords and the options for reading them and saving the graphs."""
 	parser.add_argument(
 		"codewords", nargs="*", metavar="CODEWORD", help="codewords to decode"
 	)
@@ -64,6 +66,11 @@ def configure(parser: argparse.ArgumentParser) -> None:
 		help="where an itgm output's label names go "
 		"(default: the .labels file beside it, when there are names)",
 	)
+	return group
+
+
+def configure(parser: argparse.ArgumentParser) -> None:
+	add_codeword_options(parser)
 	add_type_options(parser, "a simple graph")
 	add_alphabet_option(parser, required=True)
 	add_code_options(parser, canonical=False)
@@ -92,21 +99,26 @@ def _read_codewords(args: argparse.Namespace) -> list[str]:
 	return words
 
 
-def run(args: argparse.Namespace) -> int:
-	t = type_from_args(args, GraphType.simple(), undirected_edges=False)
-	code = GraphCode(t, args.alphabets, config_from_args(args))
+def decode_all(args: argparse.Namespace, decode: Callable[[str], Graph]) -> None:
+	"""Decode the codewords that the options name, and save the graphs."""
 	fmt = detect(args.output, args.to_format, writing=True)
 	words = _read_codewords(args)
 	graphs = []
 	for n, word in enumerate(words):
 		try:
-			graphs.append(code.decode(word))
-		except DecodeError as exc:
+			graphs.append(decode(word))
+		except (DecodeError, CompressionError) as exc:
 			where = f"codeword {n}: " if len(words) > 1 else ""
-			raise DecodeError(f"{where}{exc}") from None
+			raise type(exc)(f"{where}{exc}") from None
 	maps = read_label_maps(args.labels) if args.labels is not None else None
 	data = Dataset(graphs[0] if len(graphs) == 1 else graphs, maps)
 	write_output(data, args.output, fmt, labels=args.out_labels)
+
+
+def run(args: argparse.Namespace) -> int:
+	t = type_from_args(args, GraphType.simple(), undirected_edges=False)
+	code = GraphCode(t, args.alphabets, config_from_args(args))
+	decode_all(args, code.decode)
 	return OK
 
 

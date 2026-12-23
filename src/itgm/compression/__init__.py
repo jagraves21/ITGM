@@ -15,6 +15,9 @@ Module                 Contents
 :mod:`.codeword`       ``encode_compressed``, ``decode_compressed``
 :mod:`.length`         ``compressed_stats``, ``compressed_length`` (L(D | H)),
                        ``mdl_score`` and ``Score``
+:mod:`.find`           ``find_instances``: every instance of a pattern;
+                       ``complete_instance``
+:mod:`.names`          ``compressed_label_maps``: names for the new labels
 :mod:`.select`         ``select_instances``: which disjoint instances to use;
                        ``Selection``, ``Method`` and ``Objective``
 :mod:`.candidates`     fast lengths for sets of instances
@@ -28,6 +31,7 @@ from itgm.compression.attachments import Attachments
 from itgm.compression.codeword import decode_compressed, encode_compressed
 from itgm.compression.compress import Compressed, compress
 from itgm.compression.decompress import decompress
+from itgm.compression.find import complete_instance, find_instances
 from itgm.compression.instances import Instance, check_instances, check_pattern
 from itgm.compression.length import (
 	Score,
@@ -35,6 +39,7 @@ from itgm.compression.length import (
 	compressed_stats,
 	mdl_score,
 )
+from itgm.compression.names import compressed_label_maps
 from itgm.compression.scheme import Mode, Scheme
 from itgm.compression.select import (
 	Method,
@@ -55,12 +60,15 @@ __all__ = [
 	"Selection",
 	"check_instances",
 	"check_pattern",
+	"complete_instance",
 	"compress",
+	"compressed_label_maps",
 	"compressed_length",
 	"compressed_stats",
 	"decode_compressed",
 	"decompress",
 	"encode_compressed",
+	"find_instances",
 	"mdl_score",
 	"select_instances",
 ]

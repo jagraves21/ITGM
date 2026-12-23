@@ -13,7 +13,7 @@ import sys
 from collections.abc import Callable, Sequence
 from types import ModuleType
 
-from itgm.errors import CodeError, GraphError
+from itgm.errors import CodeError, CompressionError, GraphError
 
 #: Exit statuses.
 OK, FAILED, USAGE = 0, 1, 2
@@ -39,7 +39,7 @@ def execute(
 	args = parser.parse_args(argv)
 	try:
 		return run(args)
-	except (GraphError, CodeError, OSError) as exc:
+	except (GraphError, CodeError, CompressionError, OSError) as exc:
 		message = exc.strerror if isinstance(exc, OSError) and exc.strerror else exc
 		where = f"{exc.filename}: " if getattr(exc, "filename", None) else ""
 		prog = getattr(args, "prog", parser.prog)

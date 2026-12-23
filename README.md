@@ -24,10 +24,10 @@ use them.
 
 **Guide**
 
-- [Using ITGM in Python](docs/guide/python.md): graphs, graph types, getting, measuring and decoding codewords, and compressing a graph by a pattern.
+- [Using ITGM in Python](docs/guide/python.md): graphs, graph types, getting, measuring and decoding codewords, and finding a pattern's instances and compressing a graph by them.
 - [Using ITGM in C++](docs/guide/cpp.md): building and installing the C++ library and tools, and using the library from C++.
-- [Command-line tools](docs/guide/command-line.md): `itgm convert`, `info`, `encode`, `length` and `decode`.
-- [File formats](docs/guide/file-formats.md): the `.itgm` and `.labels` files, the example graphs, and the converters.
+- [Command-line tools](docs/guide/command-line.md): `itgm convert`, `info`, `encode`, `length` and `decode`, and `score`, `compress`, `decompress` and `instances` for compressing a graph by a pattern.
+- [File formats](docs/guide/file-formats.md): the `.itgm`, `.labels` and `.instances` files, the example graphs, and the converters.
 
 **Theory**
 
@@ -41,6 +41,7 @@ use them.
 - Concrete codewords: encode a graph to a bit string and decode it back.
 - Exact (integer) and theoretical (real-valued) codeword lengths for fast scoring.
 - Collapsing, non-collapsing and lossless compression (with attachments or port labels) of a graph by instances of a pattern, decompression, and the MDL score $L(H) + L(D \mid H)$.
+- Finding every instance of a pattern in a graph of any type.
 - Choosing non-overlapping instances of a pattern that make $L(D \mid H)$ shortest, with fast heuristics or an exact search.
 - An MDL-based subgraph miner with step-by-step control and user hooks between iterations.
 - Converters to and from common graph formats and networkx.
@@ -79,6 +80,18 @@ itgm encode docs/examples/graph/graph.itgm  # 0111001110011100100001000010110110
 itgm length docs/examples/graph/graph.itgm  # exact 40, theoretical 39.841
 itgm decode 0111001110011100100001000010110110111101 --alphabets 0,0,0 -o graph.itgm
 itgm convert graph.g graph.itgm             # SUBDUE to ITGM, with graph.labels
+```
+
+`itgm score` tells how well a pattern compresses a data graph, $L(H) + L(D \mid H)$:
+
+```console
+$ itgm score docs/examples/compression-data/compression-data.itgm docs/examples/compression-pattern/compression-pattern.itgm
+instances  2 of 3 (best set)
+L(H)       51
+L(D|H)     83
+total      134
+L(D)       201
+ratio      0.667
 ```
 
 See [Using ITGM in Python](docs/guide/python.md),
@@ -147,9 +160,9 @@ Layout and conventions:
 | --- | --- |
 | `src/itgm/` | Python package: one subpackage per area, re-exported from `itgm` |
 | `src/itgm/graphs/` | graph data structures: edges, `Graph`, `GraphBuilder`, `GraphType`, labels, `Dataset` |
-| `src/itgm/io/` | file formats and converters: `.itgm`, `.labels`, networkx, SUBDUE, gSpan, edge lists, TU Dortmund |
+| `src/itgm/io/` | file formats and converters: `.itgm`, `.labels`, `.instances`, networkx, SUBDUE, gSpan, edge lists, TU Dortmund |
 | `src/itgm/codes/` | codes: bit I/O, Elias $\gamma$, $\delta$ and $\omega$, subsets, the matrix code $\Gamma$, graph codes, canonical forms |
-| `src/itgm/compression/` | compression by a pattern's instances: `Instance`, the compression modes, decompression, $L(D \mid H)$, the MDL score and choosing disjoint instances |
+| `src/itgm/compression/` | compression by a pattern's instances: `Instance`, the compression modes, decompression, $L(D \mid H)$, the MDL score, and finding and choosing instances |
 | `src/itgm/cli/` | command-line tools: `itgm` and one module per subcommand |
 | `src/itgm/_pure/`, `src/itgm/_cpp/` | the two backends behind the API: pure Python, and the C++ extension `itgm._core` |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources), with the same areas as `src/itgm/` |
@@ -188,13 +201,13 @@ Layout and conventions:
 | 8 | Lossless Compression, Decompression and $L(D \mid H)$ | Done |
 | 9 | Disjoint Instance Selection | Done |
 | 10 | Errata B: Worked Examples from Chapter 7 | Done |
-| 11 | Python Tools for Compression and Scoring | Planned |
+| 11 | Python Tools for Compression and Scoring, and Instance Finding | Done |
 | 12 | C++ Port of Phases 8–11 | Planned |
 | 13 | Python Bindings for Phase 12 | Planned |
 | 14 | Base MDL Miner (Level-Wise Search with Hooks) | Planned |
 | 15 | Miner C++ Port and Bindings | Planned |
 | 16 | Miner Extensions: Hooks, DFS, Beam Search, Branch and Bound | Planned |
-| 17 | Instance Finding for Given Patterns and Seeded Mining | Planned |
+| 17 | Seeded Mining and Faster Instance Finding | Planned |
 | 18 | Transaction Setting (Collections of Graphs) | Planned |
 | 19 | SUBDUE Codes and Errata C | To Be Planned |
 

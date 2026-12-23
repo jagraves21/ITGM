@@ -7,6 +7,7 @@ from dataclasses import replace
 from functools import reduce
 
 from itgm.errors import GraphError
+from itgm.graphs.edges import DirectedEdge, UndirectedEdge
 from itgm.graphs.graph import Graph
 from itgm.graphs.graph_type import Directedness, GraphType
 from itgm.graphs.labels import Alphabets, LabelMaps, Part
@@ -123,3 +124,55 @@ class Dataset:
 		if self._is_single:
 			return f"Dataset({self._graphs[0]!r})"
 		return f"Dataset({len(self._graphs)} graphs)"
+
+
+def match_labels(
+	data: Dataset, alphabets: Alphabets, label_maps: LabelMaps
+) -> tuple[Graph, ...]:
+	"""The graphs of ``data`` with their labels renumbered to those of another dataset.
+
+	``alphabets`` and ``label_maps`` are the other dataset's, and the graphs get
+	its alphabets. In a part where both have label names, labels are matched by name
+	(compared as text); otherwise they keep their numbers. Two files that number
+	the same names differently, as SUBDUE and gSpan files do, can then be used
+	together, for example as a data graph and a pattern. Raises
+	:class:`~itgm.errors.GraphError` if a label has no match.
+	"""
+	new: dict[Part, dict[int, int] | None] = {}
+	for part in Part:
+		mine, theirs = data.label_maps.get(part), label_maps.get(part)
+		if mine is None or theirs is None:
+			new[part] = None
+			continue
+		index = {str(name): i for i, name in enumerate(theirs)}
+		new[part] = {
+			i: index[str(name)] for i, name in enumerate(mine) if str(name) in index
+		}
+
+	def renumber(part: Part, labels: frozenset[int]) -> frozenset[int]:
+		table = new[part]
+		for label in labels:
+			if table is not None and label not in table:
+				name = data.label_maps.get(part).name(label)
+				raise GraphError(
+					f"no {part.value} label named {str(name)!r} in the data"
+				)
+			if (label if table is None else table[label]) >= alphabets.size(part):
+				raise GraphError(
+					f"{part.value} label {label} is outside the data's alphabet of "
+					f"size {alphabets.size(part)}"
+				)
+		return labels if table is None else frozenset(table[x] for x in labels)
+
+	graphs = []
+	for g in data:
+		edges = []
+		for e in g.edges:
+			labels = renumber(e.part, e.labels)
+			if isinstance(e, UndirectedEdge):
+				edges.append(UndirectedEdge(e.vertices, labels))
+			else:
+				edges.append(DirectedEdge(e.tail, e.head, labels))
+		vertex_labels = [renumber(Part.VERTEX, s) for s in g.vertex_labels]
+		graphs.append(Graph(g.num_vertices, edges, vertex_labels, alphabets))
+	return tuple(graphs)

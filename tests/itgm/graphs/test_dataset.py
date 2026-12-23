@@ -3,7 +3,7 @@
 import pytest
 
 from itgm.errors import GraphError, GraphTypeError
-from itgm.graphs.dataset import Dataset
+from itgm.graphs.dataset import Dataset, match_labels
 from itgm.graphs.graph import DirectedEdge, Graph, UndirectedEdge
 from itgm.graphs.graph_type import Directedness, GraphType, Labeling
 from itgm.graphs.labels import Alphabets, LabelMap, LabelMaps
@@ -91,3 +91,42 @@ class TestDataset:
 		g = labeled(2, [])
 		assert hash(Dataset(g)) == hash(Dataset(g))
 		assert Dataset(g) != g
+
+
+# -- match_labels ----------------------------------------------------------------------
+
+
+def test_match_labels_by_name():
+	pattern = Dataset(
+		Graph(2, [UndirectedEdge((0, 1), 0)], [0, 1]),
+		LabelMaps(LabelMap(["H", "C"]), LabelMap(["double"])),
+	)
+	alphabets = Alphabets(3, 2, 0)
+	maps = LabelMaps(LabelMap(["C", "H", "O"]), LabelMap(["single", "double"]))
+	assert match_labels(pattern, alphabets, maps) == (
+		Graph(2, [UndirectedEdge((0, 1), 1)], [1, 0], alphabets),
+	)
+
+
+def test_match_labels_by_number_without_names_on_both_sides():
+	g = Graph(2, [DirectedEdge(0, 1, 1)], [0, 1])
+	alphabets = Alphabets(4, 0, 3)
+	named = LabelMaps(vertex=LabelMap("abcd"))
+	assert match_labels(Dataset(g), alphabets, named)[0].vertex_labels == (
+		frozenset({0}),
+		frozenset({1}),
+	)
+	assert match_labels(
+		Dataset([g, g], LabelMaps(LabelMap("xy"))), alphabets, LabelMaps()
+	)[1] == Graph(2, g.edges, [0, 1], alphabets)
+
+
+def test_match_labels_errors():
+	g = Dataset(Graph(1, vertex_labels=[1]), LabelMaps(LabelMap("ab")))
+	with pytest.raises(GraphError, match="no vertex label named 'b'"):
+		match_labels(g, Alphabets(1, 0, 0), LabelMaps(LabelMap("a")))
+	with pytest.raises(GraphError, match="vertex label 1 is outside the data's"):
+		match_labels(g, Alphabets(1, 0, 0), LabelMaps())
+	# An unused name does not matter.
+	g = Dataset(Graph(1, vertex_labels=[0]), LabelMaps(LabelMap("ab")))
+	match_labels(g, Alphabets(1, 0, 0), LabelMaps(LabelMap("a")))
