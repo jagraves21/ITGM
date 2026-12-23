@@ -203,7 +203,7 @@ def rewrite_ports(scheme, data: Graph, instances, inst, port, instance_edge, tou
 				b = n + k + bridges
 				bridges += 1
 				edges.append(_U(frozenset(outside | {b}), own))
-				for i, ports in groups.items():
+				for i, ports in sorted(groups.items()):
 					labels = {layout.port(Part.UNDIRECTED, x) for x in ports}
 					edges.append(_U(frozenset({b, n + i}), frozenset(labels)))
 				continue

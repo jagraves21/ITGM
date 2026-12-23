@@ -178,11 +178,22 @@ def enumerate_sets(instances: Sequence[Instance], limit: int) -> Iterator[list[i
 	steps = _Steps(limit)
 	vertices = [frozenset(x.vertices) for x in instances]
 
-	def extend(chosen: list[int], used: frozenset[int], i: int):
-		steps.take()
-		yield chosen
+	chosen: list[int] = []
+	used: set[int] = set()
+	steps.take()
+	yield []
+	i = 0  # the next instance to try adding
+	while True:
 		for j in range(i, len(vertices)):
 			if used.isdisjoint(vertices[j]):
-				yield from extend([*chosen, j], used | vertices[j], j + 1)
-
-	yield from extend([], frozenset(), 0)
+				chosen.append(j)
+				used |= vertices[j]
+				steps.take()
+				yield chosen.copy()
+				break
+		else:
+			if not chosen:
+				return
+			j = chosen.pop()
+			used -= vertices[j]
+		i = j + 1

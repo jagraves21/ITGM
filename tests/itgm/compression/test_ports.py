@@ -170,6 +170,17 @@ def test_edge_between_instances_with_different_ports_uses_a_bridge():
 	assert c.decompress() == expected(d, c)
 
 
+def test_edges_at_a_bridge_are_in_instance_order():
+	# As a set, {1, 8} lists 8 first, which is in the second instance.
+	labels = [v % 2 for v in range(10)]
+	d = undirected(10, [(0, 1), (8, 9), (1, 8)], labels)
+	h = undirected(2, [(0, 1)], [0, 1])
+	c = compress(d, h, [Instance([0, 1], [0]), Instance([8, 9], [1])], PORTS)
+	v1, v2, b = 6, 7, 8
+	assert c.vertex_map[1] == v1 and c.vertex_map[8] == v2
+	assert [e.vertices for e in c.graph.edges] == [{b}, {b, v1}, {b, v2}]
+
+
 def test_edge_between_instances_with_the_same_port_needs_no_bridge():
 	d = undirected(4, [(0, 1), (2, 3), (0, 2)])
 	h = undirected(2, [(0, 1)])

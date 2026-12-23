@@ -21,8 +21,8 @@ from itgm.compression import (
 )
 from itgm.compression.candidates import Candidates, add
 from itgm.compression.compress import _prepare
-from itgm.compression.exact import enumerate_sets, sweep
-from itgm.compression.select import _distinct
+from itgm.compression.exact import LimitReached, enumerate_sets, sweep
+from itgm.compression.select import STEPS_PER_SET, _distinct
 from itgm.errors import CompressionError
 from tests.strategies import compression_cases
 
@@ -272,6 +272,28 @@ def test_limit():
 		assert auto.method is Method.SWAPS
 		assert not auto.optimal
 		assert auto == select_instances(d, TRIANGLE, found, mode, method="swaps")
+
+
+@pytest.mark.parametrize("mode", [Mode.COLLAPSING, Mode.LOSSLESS_PORTS])
+def test_limit_with_more_disjoint_instances_than_pythons_recursion_limit(mode):
+	k = 1100
+	d = Graph(2 * k, [UndirectedEdge({2 * i, 2 * i + 1}) for i in range(k)])
+	h = Graph(2, [UndirectedEdge({0, 1})])
+	found = [Instance([2 * i, 2 * i + 1], [i]) for i in range(k)]
+	limit = (k + 100) * STEPS_PER_SET
+	with pytest.raises(CompressionError, match=f"more than {limit} steps"):
+		select_instances(d, h, found, mode, method="exact", limit=limit)
+	auto = select_instances(d, h, found, mode, limit=limit)
+	assert auto.method is Method.SWAPS and len(auto.instances) == k
+
+
+def test_sets_come_in_depth_first_order():
+	instances = [Instance([0]), Instance([1]), Instance([0, 2]), Instance([3])]
+	sets = [[], [0], [0, 1], [0, 1, 3], [0, 3], [1], [1, 2], [1, 2, 3], [1, 3]]
+	sets += [[2], [2, 3], [3]]
+	assert list(enumerate_sets(instances, len(sets))) == sets
+	with pytest.raises(LimitReached):
+		list(enumerate_sets(instances, len(sets) - 1))
 
 
 def test_no_candidates():
