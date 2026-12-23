@@ -1,7 +1,7 @@
 # Benchmarks
 
 Timing scripts for the graph codes, in Python and in C++, on the same seeded
-graphs. They are **not** run by pytest; CI only checks that they run on the
+graphs, and for compression in Python. They are **not** run by pytest; CI only checks that they run on the
 smallest graphs.
 
 ## The Graphs
@@ -72,3 +72,32 @@ these graphs (0.4 seconds in pure Python). On graphs with thousands of edges,
 encoding and decoding spend nearly all their time ranking and unranking one
 large subset (the 1s of the incidence matrix) with big integers: about 3 to 5
 seconds in C++ for 4,000 edges, and 8 seconds to 2 minutes in pure Python.
+
+## Compression
+
+`bench_compression.py` times compression and $L(D \mid H)$ in Python. Each data
+graph is a random simple graph with $n$ vertices and $2n$ edges, with $n / 20$
+disjoint copies of a 5-vertex pattern (a 4-cycle with a pendant vertex) planted
+in it; the sizes are 100, 1,000 and 10,000 vertices (`--sizes` picks others).
+For each mode it times `compress` (building the compressed graph), `length`
+(`compressed_length` with `check=False`, which only counts), `checked length`
+(the same with the instances checked) and, for the lossless mode, `decompress`.
+
+```bash
+python benchmarks/bench_compression.py --out compression.csv
+python benchmarks/bench_compression.py --summary compression.csv
+```
+
+From a run in December 2026 on one Linux machine (C++ backend), on the graph
+with 10,000 vertices and 20,000 edges:
+
+| Mode | compress | length | checked length | decompress |
+| --- | --- | --- | --- | --- |
+| collapsing | 0.085 s | 0.028 s | 0.032 s |  |
+| non-collapsing | 0.071 s | 0.018 s | 0.022 s |  |
+| lossless | 0.107 s | 0.045 s | 0.047 s | 0.071 s |
+
+A length only counts what the compression changes: the data graph's counts are
+found once and kept with the graph, and each length adjusts them for the edges
+the instances touch, so scoring many patterns on one data graph costs little
+more than the instances themselves.

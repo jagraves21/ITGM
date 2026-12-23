@@ -24,7 +24,7 @@ use them.
 
 **Guide**
 
-- [Using ITGM in Python](docs/guide/python.md): graphs, graph types, and getting, measuring and decoding codewords.
+- [Using ITGM in Python](docs/guide/python.md): graphs, graph types, getting, measuring and decoding codewords, and compressing a graph by a pattern.
 - [Using ITGM in C++](docs/guide/cpp.md): building and installing the C++ library and tools, and using the library from C++.
 - [Command-line tools](docs/guide/command-line.md): `itgm convert`, `info`, `encode`, `length` and `decode`.
 - [File formats](docs/guide/file-formats.md): the `.itgm` and `.labels` files, the example graphs, and the converters.
@@ -33,13 +33,14 @@ use them.
 
 - [Graph types](docs/theory/graph-types.md): simple graphs, self-loops, multigraphs, directed and mixed graphs, hypergraphs, labels, and the example graphs.
 - [How graphs are encoded](docs/theory/encoding.md): the integer, subset and matrix codes, the graph code, codeword lengths, views and canonical forms, with the example graphs' codewords.
+- [Graph compression](docs/theory/compression.md): collapsing, non-collapsing and lossless compression by a pattern's instances, attachments versus port labels, $L(D \mid H)$, and the weaknesses and biases of the lossy modes.
 
 ## Features (Planned)
 
 - One general graph type, a multi-labeled mixed multi-hypergraph, with every other graph type as a validated restriction of it.
 - Concrete codewords: encode a graph to a bit string and decode it back.
 - Exact (integer) and theoretical (real-valued) codeword lengths for fast scoring.
-- Lossless compression of a graph by instances of a pattern, and the MDL score $L(H) + L(D \mid H)$.
+- Collapsing, non-collapsing and lossless compression (with attachments or port labels) of a graph by instances of a pattern, decompression, and the MDL score $L(H) + L(D \mid H)$.
 - An MDL-based subgraph miner with step-by-step control and user hooks between iterations.
 - Converters to and from common graph formats and networkx.
 - A C++ backend with Python bindings, plus a pure-Python fallback.
@@ -147,6 +148,7 @@ Layout and conventions:
 | `src/itgm/graphs/` | graph data structures: edges, `Graph`, `GraphBuilder`, `GraphType`, labels, `Dataset` |
 | `src/itgm/io/` | file formats and converters: `.itgm`, `.labels`, networkx, SUBDUE, gSpan, edge lists, TU Dortmund |
 | `src/itgm/codes/` | codes: bit I/O, Elias $\gamma$, $\delta$ and $\omega$, subsets, the matrix code $\Gamma$, graph codes, canonical forms |
+| `src/itgm/compression/` | compression by a pattern's instances: `Instance`, the three modes, decompression, $L(D \mid H)$ and the MDL score |
 | `src/itgm/cli/` | command-line tools: `itgm` and one module per subcommand |
 | `src/itgm/_pure/`, `src/itgm/_cpp/` | the two backends behind the API: pure Python, and the C++ extension `itgm._core` |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources), with the same areas as `src/itgm/` |
@@ -157,7 +159,7 @@ Layout and conventions:
 | `cpp/tests/` | C++ tests (doctest), mirroring `cpp/src/` and `cpp/tools/`; they also build and run the C++ examples in `docs/guide/cpp/` |
 | `tests/strategies.py` | hypothesis strategies (such as random graphs) shared by the tests |
 | `tests/vectors/` | JSON test vectors shared by the Python and C++ tests |
-| `docs/` | documentation: `guide/` for using ITGM, `theory/` for the codes, `examples/` for the example graphs and their pictures |
+| `docs/` | documentation: `guide/` for using ITGM, `theory/` for the codes and compression, `examples/` for the example graphs and their pictures |
 | `benchmarks/` | benchmark graphs and timing scripts for both languages, not run by pytest |
 
 - Indentation uses tabs and lines are at most 88 columns (a tab counts as 4), in
@@ -165,7 +167,7 @@ Layout and conventions:
   files before committing; CI checks all three.
 - Every folder under `tests/` has an `__init__.py`.
 - Code is grouped into subpackages by area (`itgm.graphs`, `itgm.io`,
-  `itgm.codes` and `itgm.cli` now; later `itgm.compression` and `itgm.mining`), never
+  `itgm.codes`, `itgm.compression` and `itgm.cli` now; later `itgm.mining`), never
   flat modules in `src/itgm/`.
 - New functionality is written in pure Python first, then ported to C++, then bound
   to Python; both backends must pass the same tests.
@@ -182,7 +184,7 @@ Layout and conventions:
 | 5 | Python Command-Line Tools: Convert, Encode, Decode, Codeword Lengths | Done |
 | 6 | C++ Port of Phases 1–5 (Library and Command-Line Tools) | Done |
 | 7 | Python Bindings for the C++ Library | Done |
-| 8 | Lossless Compression, Decompression and $L(D \mid H)$ | Planned |
+| 8 | Lossless Compression, Decompression and $L(D \mid H)$ | Done |
 | 9 | Disjoint Instance Selection | Planned |
 | 10 | Errata B: Worked Examples from Chapter 7 | Planned |
 | 11 | Python Tools for Compression and Scoring | Planned |

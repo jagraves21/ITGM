@@ -9,6 +9,8 @@ docs/guide/file-formats.md.
 
 import itertools
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -64,9 +66,45 @@ def test_every_example_is_in_the_examples_readme():
 
 
 def test_every_example_is_pictured_in_the_theory():
-	text = doc("theory/graph-types.md")
+	text = doc("theory/graph-types.md") + doc("theory/compression.md")
 	shown = set(re.findall(r"\(\.\./examples/([\w-]+)/\1\.svg\)", text))
 	assert shown == example_names()
+
+
+# -- theory/compression.md: the example and the experiments ----------------------------
+
+
+def test_compression_examples_match_compress():
+	"""The compression-* examples are M, M' and what compress() makes of them."""
+	from itgm.compression import Mode, compress
+	from tests.itgm.compression.helpers import (
+		thesis_data,
+		thesis_instances,
+		thesis_pattern,
+	)
+
+	data, pattern = thesis_data(), thesis_pattern()
+	assert read_graph(example_file("compression-data")) == data
+	assert read_graph(example_file("compression-pattern")) == pattern
+	for mode in (Mode.COLLAPSING, Mode.NON_COLLAPSING):
+		c = compress(data, pattern, thesis_instances(), mode)
+		assert read_graph(example_file(f"compression-{mode.value}")) == c.graph
+
+
+def test_compression_experiments_output():
+	"""compression-experiments.txt is what the experiments script prints."""
+	script = DOCS / "theory" / "compression-experiments.py"
+	result = subprocess.run(
+		[sys.executable, str(script)],
+		capture_output=True,
+		text=True,
+		check=True,
+		cwd=DOCS.parent,
+	)
+	expected = (DOCS / "theory" / "compression-experiments.txt").read_text(
+		encoding="utf-8"
+	)
+	assert result.stdout == expected
 
 
 # -- guide/file-formats.md: the example files ------------------------------------------

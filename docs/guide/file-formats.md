@@ -83,6 +83,10 @@ vertices are numbered $0, 1, 2, \ldots$ in the order the theory lists them.
 | [`graph-labeling`](../examples/graph-labeling/) | [A labeled graph](../theory/graph-types.md#graph-labeling-a-labeled-graph) | yes |
 | [`multigraph-labeling`](../examples/multigraph-labeling/) | [A labeled multigraph](../theory/graph-types.md#multigraph-labeling-a-labeled-multigraph) | yes |
 | [`toy-multi-labeled-graph-pattern`](../examples/toy-multi-labeled-graph-pattern/) | [A multi-labeled graph](../theory/graph-types.md#toy-multi-labeled-graph-pattern-a-multi-labeled-graph) | yes |
+| [`compression-data`](../examples/compression-data/) | [A graph to compress](../theory/compression.md#the-example) | yes |
+| [`compression-pattern`](../examples/compression-pattern/) | [A pattern with two instances in it](../theory/compression.md#the-example) | yes |
+| [`compression-collapsing`](../examples/compression-collapsing/) | [Its collapsing compression](../theory/compression.md#collapsing-compression) | yes |
+| [`compression-non-collapsing`](../examples/compression-non-collapsing/) | [Its non-collapsing compression](../theory/compression.md#non-collapsing-compression) | yes |
 
 `graph/graph.itgm`, the simple graph:
 

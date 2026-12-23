@@ -144,6 +144,8 @@ jobs:
           python benchmarks/make_graphs.py --sizes 10 --out bench-graphs
           python benchmarks/bench_codes.py bench-graphs --repeat 1 --out bench.csv
           python benchmarks/bench_codes.py --summary bench.csv
+          python benchmarks/bench_compression.py --sizes 100 --repeat 1 --out compression.csv
+          python benchmarks/bench_compression.py --summary compression.csv
         env:
           ITGM_FORCE_PURE: "1"
 
