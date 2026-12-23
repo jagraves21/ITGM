@@ -21,9 +21,18 @@ from itgm import (
 	GraphBuilder,
 	GraphType,
 	Labeling,
+	Part,
 	UndirectedEdge,
 )
-from itgm.compression import Instance, Mode, compressed_length, mdl_score
+from itgm.compression import (
+	Instance,
+	Mode,
+	Scheme,
+	compressed_length,
+	compressed_stats,
+	mdl_score,
+)
+from itgm.compression.attachments import choices, end_sizes
 from itgm.io import read_graph
 
 MODES = (Mode.COLLAPSING, Mode.NON_COLLAPSING, Mode.LOSSLESS)
@@ -297,6 +306,34 @@ def choice() -> None:
 		rows.append((name, *lengths))
 	table(rows, ("instance", "collapsing", "non-collapsing", "lossless"))
 
+	print()
+	print("Equally many instances need not give equal lengths, even without")
+	print("hyperedges. 10 triangles and 10 paths with 3 vertices, joined in a ring;")
+	print("the pattern is the path with 3 vertices. Each triangle leaves a loop,")
+	print("which has one 1 in its column of the incidence matrix, not two.")
+	b = GraphBuilder()
+	inside, outside = [], []
+	ring = []
+	for i in range(20):
+		x, y, z = b.add_vertices(3)
+		inst = Instance([x, y, z], [b.add_edge([x, y]), b.add_edge([y, z])])
+		if i % 2:
+			outside.append(inst)
+		else:
+			b.add_edge([x, z])
+			inside.append(inst)
+		ring.append((x, z))
+	for i, (_, z) in enumerate(ring):
+		b.add_edge([z, ring[(i + 1) % len(ring)][0]])
+	data = b.build()
+	h = Graph(3, [UndirectedEdge({0, 1}), UndirectedEdge({1, 2})])
+	rows = []
+	for name, instances in (("10 in triangles", inside), ("10 paths", outside)):
+		stats, _ = compressed_stats(data, h, instances, Mode.NON_COLLAPSING)
+		lengths = [compressed_length(data, h, instances, mode) for mode in MODES[1:]]
+		rows.append((name, stats.num_undirected, stats.ones_plus, *lengths))
+	table(rows, ("instances", "edges", "ones", "non-collapsing", "lossless"))
+
 
 # -- 7. The declared data type --------------------------------------------------------
 
@@ -305,8 +342,8 @@ def declared_type() -> None:
 	header("7. The data type the scores use can change the best pattern")
 	print("The K4 graph of experiment 2 as its minimal type (a simple graph) and")
 	print("as a simple graph that allows loops. Collapsing drops the loops only")
-	print("when the type forbids them; lossless ends at a loop allow one more")
-	print("set when the type allows loops.")
+	print("when the type forbids them; lossless pays one header bit for every")
+	print("pattern.")
 	data, blocks, cliques_edges = k4_ring()
 	simple = data.minimal_type()
 	loops = replace(simple, loops=True)
@@ -416,6 +453,80 @@ def ports() -> None:
 	table(rows, ("mapping", "attachments", "port labels"))
 
 
+# -- 9. The header --------------------------------------------------------------------
+
+
+def declared_type_lossless() -> None:
+	header("9. Lossless scores do not depend on the declared type")
+	print("The planted paths with p = 8, compressed by the whole paths, their halves")
+	print("or their quarters, with the data declared as more general types. The")
+	print("change of type adds the same number of bits to every pattern.")
+	data, _, paths = planted_paths(8)
+	simple = data.minimal_type()
+	multi = Labeling.MULTI
+	types = {
+		"simple": simple,
+		"loops": replace(simple, loops=True),
+		"hyperedges": replace(simple, hyper=True),
+		"multi-labeled": replace(
+			simple, vertex_labeling=multi, undirected_labeling=multi
+		),
+	}
+	cases = []
+	for p in (2, 4, 8):
+		h = Graph(p, [UndirectedEdge({i, i + 1}) for i in range(p - 1)])
+		instances = [
+			Instance(path.vertices[a : a + p], path.edges[a : a + p - 1])
+			for path in paths
+			for a in range(0, 8, p)
+		]
+		cases.append((p, h, instances))
+	for mode in (Mode.LOSSLESS, Mode.LOSSLESS_PORTS):
+		print()
+		print(f"{mode.value}:")
+		rows = []
+		for p, h, instances in cases:
+			totals = [
+				mdl_score(data.as_type(t), h.as_type(t), instances, mode, t).total
+				for t in types.values()
+			]
+			rows.append((f"path, p = {p}", len(instances), *totals))
+		table(rows, ("pattern", "instances", *types))
+
+	print()
+	print("Without the header, attachments would have to allow every set that the")
+	print("declared type allows. 'if hyper' declares the data as a hypergraph: an end")
+	print("then chooses among all 2^p - 1 sets of pattern vertices, not p of them.")
+	rows = []
+	for p, h, instances in cases:
+		total = mdl_score(data, h, instances, Mode.LOSSLESS, simple).total
+		ends = sum(
+			len(data.edges[e].vertices & set(inst.vertices)) == 1
+			for inst in instances
+			for e in {e for v in inst.vertices for e in data.incident_edges(v)}
+		)
+		loops = sum(
+			len(data.edges[e].vertices & set(inst.vertices)) == 2
+			for inst in instances
+			for e in {e for v in inst.vertices for e in data.incident_edges(v)}
+			- set(inst.edges)
+		)
+		bits = []
+		for t in (simple, types["hyperedges"]):
+			scheme = Scheme.of(h, t, data.alphabets)
+			per = [
+				(choices(p, *end_sizes(scheme, Part.UNDIRECTED, size)) - 1).bit_length()
+				for size in (2, 1)
+			]
+			bits.append((ends * per[0] + loops * per[1], per[0]))
+		(now, a), (then, c) = bits
+		rows.append((f"path, p = {p}", ends, a, c, total, total + then - now))
+	table(
+		rows,
+		("pattern", "ends", "bits/end", "if hyper", "total", "total if hyper"),
+	)
+
+
 def main() -> None:
 	print("MDL scores L(H) + L(D|H), in bits, unless a table says otherwise.")
 	hubs()
@@ -426,6 +537,7 @@ def main() -> None:
 	choice()
 	declared_type()
 	ports()
+	declared_type_lossless()
 
 
 if __name__ == "__main__":

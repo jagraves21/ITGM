@@ -196,7 +196,9 @@ a constant that depends only on the two types:
 | unlabeled or labeled to multi-labeled | $L_\iota(1) = 1$ per part, for the codeword $\iota(b + 1) = \iota(1)$ |
 
 So the pattern that compresses a dataset best is the same whichever type the data
-is viewed as.
+is viewed as. [Compression](compression.md) keeps this property in every mode
+except collapsing; the lossless modes need a
+[header](compression.md#the-header) for it.
 
 ## Canonical Forms
 

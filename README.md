@@ -45,7 +45,7 @@ use them.
 - Converters to and from common graph formats and networkx.
 - A C++ backend with Python bindings, plus a pure-Python fallback.
 
-A key property of the codes is that viewing a graph as a more general type changes its codeword length by at most a constant. The best pattern under MDL is therefore the same whichever graph type the data is viewed as.
+A key property of the codes is that viewing a graph as a more general type changes its codeword length by at most a constant. The best pattern under MDL is therefore the same whichever graph type the data is viewed as (except with collapsing compression, which drops what the type forbids).
 
 ## Usage
 

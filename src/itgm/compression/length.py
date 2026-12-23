@@ -25,6 +25,7 @@ from itgm.compression.compress import (
 	_Rewrite,
 	_rewrite,
 )
+from itgm.compression.header import header_length
 from itgm.compression.instances import Instance
 from itgm.compression.scheme import Mode, Scheme
 from itgm.graphs.edges import UndirectedEdge
@@ -138,6 +139,8 @@ def _data_length(
 	stats, t, rw = _compressed_stats(data, instances, scheme)
 	code = GraphCode(t, scheme.compressed_alphabets, config)
 	length = code.length_of(stats, theoretical)
+	if scheme.mode.lossless:
+		length += header_length(scheme.data_type, scheme.mode is Mode.LOSSLESS_PORTS)
 	if scheme.mode is Mode.LOSSLESS:
 		length += _attachments_length(scheme, rw, len(instances), theoretical)
 	return length
@@ -171,13 +174,17 @@ def compressed_length(
 	theoretical: bool = False,
 	check: bool = True,
 ) -> int | float:
-	"""L(D | H): the codeword length of the compressed graph, plus its
-	attachments in the lossless mode (the ``lossless-ports`` mode has none).
+	"""L(D | H): the codeword length of the compressed graph, plus the header in
+	both lossless modes and the attachments in the ``lossless`` mode.
 
 	The compressed graph is sent with the code of its type and alphabets (see
 	:class:`~itgm.compression.scheme.Scheme`), which the receiver knows from the
 	data's type, the data's alphabets and the pattern; the attachments follow it
 	(see :mod:`~itgm.compression.attachments`).
+
+	Declaring the same data with a more general ``graph_type`` changes this length
+	by the same number of bits for every pattern and every choice of instances,
+	except in the ``collapsing`` mode, which drops what the type forbids.
 	"""
 	scheme, instances = _prepare(data, pattern, instances, mode, graph_type, check)
 	return _data_length(data, instances, scheme, config or CodeConfig(), theoretical)

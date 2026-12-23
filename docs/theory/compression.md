@@ -132,15 +132,41 @@ $H$, attaching each edge to the pattern vertices its ends name, and adding the
 extra labels. Rebuilding gives back $D$ exactly, up to the numbering of its
 vertices.
 
+### The Header
+
+How many attachments are possible depends on the data: without hyperedges, an
+end on an ordinary edge is one pattern vertex, but with them it can be any
+non-empty set of pattern vertices. The receiver has to know which. The data's
+declared type cannot answer this, because a graph can be declared as a more
+general type than it needs, and it would then pay for possibilities it never
+uses ([below](#why-the-header-is-needed)).
+
+So the codeword starts with a **header**, one bit for each of these questions
+about the data that its declared type leaves open:
+
+| Question | Sent When the Type Allows |
+| --- | --- |
+| Does it have loops? | loops |
+| Does it have hyperedges? | hyperedges |
+| Does any vertex have more than one label? | multi-labeled vertices |
+| Does any undirected edge have more than one label? | multi-labeled undirected edges |
+| Does any directed edge have more than one label? | multi-labeled directed edges |
+
+The rest of the codeword uses the answers, not the declared type. The header has
+0 to 5 bits. Their number depends only on the declared type, so every pattern
+and every choice of instances pays the same. A simple graph with at most one
+label per part has an empty header.
+
 ### Sending the Attachments
 
-The attachments are sent after the compressed graph's codeword, in the order of
-the compressed graph's canonical form, which both sides know at that point.
+The codeword is the header, then the compressed graph's codeword, then the
+attachments. The attachments are in the order of the compressed graph's canonical
+form, which both sides know at that point.
 
 **Ends** are sent edge by edge, and within an edge by increasing vertex number
 (the tail's $\Lambda$ vertices, then the head's). An end is a non-empty set $S$
-of the $p = \lvert V(H) \rvert$ pattern vertices. Its size is limited by the
-data's type:
+of the $p = \lvert V(H) \rvert$ pattern vertices. Its size is limited by what
+the header says the data contains:
 
 | Edge | Sizes of $S$ |
 | --- | --- |
@@ -156,8 +182,8 @@ $U_N$, $\lceil \lg N \rceil$ bits. For a graph without hyperedges, an end on an
 ordinary edge costs $\lceil \lg p \rceil$ bits.
 
 **Extra labels** are sent for each $\Lambda$ vertex, in order, and each pattern
-vertex and then pattern edge in a multi-labeled part, unless the pattern element
-already has all $a$ labels of its alphabet: one bit saying whether the instance's
+vertex and then pattern edge in a part that the header says is multi-labeled,
+unless the pattern element already has all $a$ labels of its alphabet: one bit saying whether the instance's
 element has extra labels, and if it has $e \ge 1$ of them, $e - 1$ in $U_a$ and
 the set's rank among the $\binom{a}{e}$ sets of $e$ of the labels the pattern
 element lacks.
@@ -175,8 +201,47 @@ are:
 | $g \to v_3$ ($\omega$) | head: $\lbrace w \rbrace$ | $4$ | 2 |
 | $g \to v_3$ ($\omega$) | head: $\lbrace x \rbrace$ | $4$ | 2 |
 
-$M$ is not multi-labeled, so there are no extra labels. The attachments take 11
-bits, and $L(M \mid M') = 72 + 11 = 83$ bits.
+$M$ is not multi-labeled, so there are no extra labels. Its type allows no loops,
+hyperedges or multi-labels, so the header is empty. The attachments take 11 bits,
+and $L(M \mid M') = 72 + 11 = 83$ bits.
+
+### Why the Header Is Needed
+
+Viewing a graph as a more general type changes the length of its codeword by a
+constant ([Views](encoding.md#views)), so the best pattern should not depend on
+the type the data is declared to have. Compression has to keep this property, and
+a code that takes the possible attachments from the declared type does not. For a
+pattern with 4 vertices, an end on an ordinary edge would cost
+
+- $\lceil \lg 4 \rceil = 2$ bits in data declared as a graph, but
+- $\lceil \lg (2^4 - 1) \rceil = 4$ bits in the same data declared as a
+  hypergraph.
+
+The extra cost is 2 bits per end, which is not a constant: it grows with the
+number of ends, and with the size of the pattern. Experiment 9 of
+[`compression-experiments.py`](compression-experiments.py) compresses a random
+graph with five planted 8-vertex paths by the whole paths, their halves or their
+quarters:
+
+| Pattern | Ends | Simple Graph | Hypergraph, No Header | Hypergraph, Header |
+| --- | --- | --- | --- | --- |
+| path, $p = 2$ | 176 | 6,431 | **6,607** | 6,432 |
+| path, $p = 4$ | 156 | **6,350** | 6,662 | **6,351** |
+| path, $p = 8$ | 144 | 6,395 | 7,118 | 6,396 |
+
+Without the header, declaring the same data as a hypergraph changes the best
+pattern from $p = 4$ to $p = 2$. With it, every score goes up by the same 1 bit.
+Extra labels have the same problem, since each instance would pay to say that its
+elements have none, and so do port labels ([below](#port-labels)).
+
+With the header, for any two types that the data belongs to, $L(H) + L(D \mid H)$
+differs by the same number of bits for every pattern and every choice of
+instances. The tests check this on random graphs, for both lossless modes and
+non-collapsing compression. Two conditions from [Views](encoding.md#views) carry
+over: an unlabeled part must have no unused labels in its alphabet, and data with
+no edges at all is viewed as undirected. Collapsing compression does not have the
+property, by design
+([below](#the-declared-type-changes-the-best-pattern-under-collapsing)).
 
 ### A Multi-Labeled Example
 
@@ -238,6 +303,13 @@ through Section 7.2 found four cases where plain ports cannot be decoded:
   $v_i$ that also carries a new label naming the pattern edge (fixes 3).
 - **Vertex-label copies.** Extra vertex labels go on a loop at $v_i$ as copies
   of the vertex labels, with the port of the pattern vertex (fixes 4).
+
+Pattern-edge labels and vertex-label copies are new labels in the edge alphabets,
+so every edge pays for them. They are added only when the data really has
+multi-labels, which the receiver learns from the same [header](#the-header) as
+with attachments. If the type is mixed with multi-labeled vertices, the header has
+a sixth question, whether all edges are directed, because the vertex-label copies
+go on undirected loops unless they are.
 
 The compressed graph is then a multi-labeled multigraph with loops: an edge part
 that was unlabeled in the data is first viewed as labeled with label $0$, and
@@ -301,9 +373,9 @@ length does not depend on the map.
 before the attachments, including which $\Lambda$ vertices are on each edge and
 in what order, so ends need no labels and no bridges. Lossless compression is
 then exactly the non-collapsing graph plus what non-collapsing compression
-loses, so
+loses (and the header), so
 
-$$L_{\text{lossless}}(D \mid H) = L_{\text{non-collapsing}}(D \mid H) + L(\text{attachments}),$$
+$$L_{\text{lossless}}(D \mid H) = L_{\text{non-collapsing}}(D \mid H) + L(\text{header}) + L(\text{attachments}),$$
 
 and the cost of being lossless can be read off directly.
 
@@ -312,7 +384,8 @@ and the cost of being lossless can be read off directly.
 Port labels have one real advantage: **the compressed graph is complete on its
 own**. It is an ordinary graph, so it can be stored in any graph format, drawn,
 or handed to any graph tool, and it still holds everything needed to rebuild
-$D$. Attachments are a side record that only means something next to the
+$D$ (given the pattern, the data's type and the few answers in the header).
+Attachments are a side record that only means something next to the
 compressed graph and in its canonical order.
 
 This matters most for **iterative (hierarchical) mining**, as SUBDUE does: find
@@ -346,7 +419,7 @@ second-level patterns, against what it costs.
 ## Description Lengths
 
 $L(D \mid H)$ is the length of the compressed graph's codeword (plus, for
-lossless compression, its attachments). Before anything is sent, both sides
+lossless compression, the header and its attachments). Before anything is sent, both sides
 agree on the data's type and alphabets, the code settings and the mode, and the
 pattern is sent first. From these the receiver knows the compressed graph's
 code:
@@ -430,7 +503,7 @@ which deletes all six edges of each $K_4$ for free. In a simple graph,
 collapsing favors the sparsest pattern that spans a dense region: spanning
 trees over cliques, and in the limit edgeless sets of vertices.
 
-### The Declared Type Changes the Best Pattern
+### The Declared Type Changes the Best Pattern under Collapsing
 
 What collapsing drops depends on the type the data is declared to have, so the
 same data can give different winners. The $K_4$ graph as a simple graph, and as
@@ -438,15 +511,15 @@ a simple graph that allows loops:
 
 | Pattern | Collapsing (Simple) | Collapsing (Loops) | Lossless (Simple) | Lossless (Loops) |
 | --- | --- | --- | --- | --- |
-| $K_4$ | 216 | **216** | **232** | **232** |
-| path $P_4$ | 204 | 250 | 427 | 451 |
-| 4 vertices | **185** | 231 | 612 | 660 |
+| $K_4$ | 216 | **216** | **232** | **233** |
+| path $P_4$ | 204 | 250 | 427 | 428 |
+| 4 vertices | **185** | 231 | 612 | 613 |
 
 The graph codes do not have this problem: a different view of the data changes
-every length by the same constant ([Views](encoding.md#views)). Lossless
-compression keeps the same winner here, but its lengths still depend slightly on
-the type: when loops are allowed, an end at a loop on $v_i$ can also be a single
-pattern vertex, so it allows more sets and costs more. ITGM uses the data's
+every length by the same constant ([Views](encoding.md#views)). Neither do the
+other modes. Non-collapsing compression never uses the type to drop anything, and
+the lossless modes send a [header](#the-header), so allowing loops costs every
+pattern the same 1 bit here. For collapsing compression, ITGM uses the data's
 minimal type unless told otherwise, so the type stays fixed while mining.
 
 ### Lossy Modes Do Not Pay for Attachments
@@ -481,8 +554,8 @@ $\lbrace A \rbrace - \lbrace C \rbrace$, with the same instances:
 
 | Pattern | Collapsing | Non-Collapsing | Lossless |
 | --- | --- | --- | --- |
-| specific | 456 | 456 | **486** |
-| vague | **449** | **449** | 559 |
+| specific | 456 | 456 | **487** |
+| vague | **449** | **449** | 560 |
 
 The lossy modes prefer the vague pattern, because it is cheaper to send and
 loses the labels $B$ and $D$ for free. Lossless compression pays for them as
@@ -500,8 +573,8 @@ $L(D) = 410$:
 
 | Data | Collapsing | Non-Collapsing | Lossless |
 | --- | --- | --- | --- |
-| two instance vertices in the hyperedge | **278** | **278** | **298** |
-| one instance vertex in the hyperedge | 314 | 314 | 354 |
+| two instance vertices in the hyperedge | **278** | **278** | **299** |
+| one instance vertex in the hyperedge | 314 | 314 | 355 |
 
 In the lossy modes, part of this gain is information lost: the compressed
 hyperedge no longer says how many of its vertices were in the instance.
@@ -522,13 +595,33 @@ disjoint, so each choice of $\mathcal{I}$ is a single instance:
 | $M'_3$ on $b, d, e$ | 62 | 62 | 70 |
 | $M'_4$ on $c, e, f$ | 62 | 62 | 70 |
 
-Non-collapsing compression gives the same length for all four, as the
-dissertation found for its codes: in a graph without hyperedges, every choice
-of the same number of instances gives the same counts. Collapsing compression
-depends on how many edges merge, and lossless compression on how many ends land
-on loops (which allow more sets). So the score of a pattern depends on which
-instances are chosen as well as how many, and Phase 9 must pick them with the
-mode in mind.
+Non-collapsing compression gives the same length for all four here. Collapsing
+compression depends on how many edges merge, and lossless compression on how many
+ends land on loops (which allow more sets).
+
+The dissertation concludes from its codes that, without hyperedges, any two
+choices of equally many instances give the same length. That holds when all edges
+are directed, as in this example, but not in general. An undirected edge has two
+ones in its column of the incidence matrix. If both its vertices are in one
+instance and it is not part of the instance, it becomes a loop, which has only
+**one**. So a choice that turns more undirected edges into loops leaves fewer ones
+to send. Experiment 6 joins 10 triangles and 10 paths of 3 vertices in a ring and
+compresses it by 10 instances of the path:
+
+| Instances | Edges Left | Ones Left | Non-Collapsing | Lossless |
+| --- | --- | --- | --- | --- |
+| inside the triangles | 50 | 90 | **595** | **655** |
+| the separate paths | 50 | 100 | 639 | 679 |
+
+This does not conflict with [Views](encoding.md#views). That property compares one
+graph under two types, and a loop has a single one under every type, as the
+hyperedge $\lbrace v \rbrace$ does. Here two different compressed graphs are
+compared. Counting a loop as two ones would make the dissertation's statement true
+for graphs, but it would break the views, since $\lbrace v \rbrace$ as a
+hyperedge has only one.
+
+So the score of a pattern depends on which instances are chosen as well as how
+many, and Phase 9 must pick them with the mode in mind.
 
 ### Other Biases
 

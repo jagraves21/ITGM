@@ -10,6 +10,10 @@ becomes a vertex with the new label ``Λ``, appended after the data's vertex
 labels (an unlabeled vertex part is first viewed as labeled with label 0, as
 :meth:`~itgm.graphs.graph.Graph.as_type` does). The edge labels do not change,
 except in the ``lossless-ports`` mode (see :mod:`~itgm.compression.ports`).
+
+The lossless modes also use the data's *content type*: the declared type without
+the features the data does not use. The receiver reads it from the codeword's
+header (see :mod:`~itgm.compression.header`).
 """
 
 from __future__ import annotations
@@ -76,6 +80,9 @@ class Scheme:
 	alphabets: Alphabets
 	pattern: Graph
 	mode: Mode
+	content: GraphType | None = None
+	"""The content type (see :func:`~itgm.compression.header.content_type`). It
+	defaults to ``data_type``, for data that uses everything its type allows."""
 
 	lam: int = field(init=False)
 	"""The label ``Λ`` of the vertices that stand for instances."""
@@ -94,19 +101,22 @@ class Scheme:
 		data_type: GraphType,
 		alphabets: Alphabets,
 		mode: Mode | str = Mode.LOSSLESS,
+		content: GraphType | None = None,
 	) -> Scheme:
-		return cls(data_type, alphabets, pattern, Mode.of(mode))
+		return cls(data_type, alphabets, pattern, Mode.of(mode), content)
 
 	def __post_init__(self) -> None:
 		t, a = self.data_type, self.alphabets
 		s = object.__setattr__
+		if self.content is None:
+			s(self, "content", t)
 		lam = max(1, a.vertex) if t.vertex_labeling is Labeling.NONE else a.vertex
 		s(self, "lam", lam)
 		ctype = replace(t, vertex_labeling=max(t.vertex_labeling, Labeling.SINGLE))
 		if self.mode is not Mode.COLLAPSING:
 			ctype = replace(ctype, multi=True, loops=True)
 		if self.mode is Mode.LOSSLESS_PORTS:
-			layout = PortLayout.of(t, a, self.pattern, lam)
+			layout = PortLayout.of(t, self.content, a, self.pattern, lam)
 			s(self, "ports", layout)
 			s(self, "compressed_alphabets", layout.alphabets)
 			ctype = PortLayout.compressed_type(ctype)
@@ -146,7 +156,7 @@ class Scheme:
 
 	def multi_labeled(self, part: Part) -> bool:
 		"""Whether instances may carry more labels than the pattern in ``part``."""
-		return self.data_type.labeling(part) is Labeling.MULTI
+		return self.content.labeling(part) is Labeling.MULTI
 
 
 _ZERO = frozenset({0})

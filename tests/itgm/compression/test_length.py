@@ -23,6 +23,7 @@ from itgm.compression.attachments import (
 	extra_length,
 	lam_vertices,
 )
+from itgm.compression.header import header_length
 from tests.itgm.compression.helpers import (
 	thesis_data,
 	thesis_instances,
@@ -47,9 +48,14 @@ def attachments_length(c, theoretical):
 
 
 def real_length(c, config=None, theoretical=False):
-	"""The length of the compressed graph's codeword, plus its attachments."""
+	"""The length of the compressed graph's codeword, plus header and attachments."""
 	code = GraphCode(c.graph_type, c.graph.alphabets, config or CodeConfig())
-	return code.length(c.graph, theoretical) + attachments_length(c, theoretical)
+	header = 0
+	if c.mode.lossless:
+		header = header_length(c.scheme.data_type, c.mode is Mode.LOSSLESS_PORTS)
+	return (
+		header + code.length(c.graph, theoretical) + attachments_length(c, theoretical)
+	)
 
 
 @settings(max_examples=25)
