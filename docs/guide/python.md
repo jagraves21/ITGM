@@ -1,8 +1,8 @@
 # Using ITGM in Python
 
 This page shows the `itgm` library: building graphs, describing their types,
-getting, measuring and decoding codewords, and compressing a graph by a
-pattern's instances. The examples use the
+getting, measuring and decoding codewords, and finding a
+pattern's instances and compressing a graph by them. The examples use the
 [example graphs](../theory/graph-types.md#example-graphs), whose files are in
 `docs/examples/` (see [File Formats](file-formats.md#example-graphs)); run them
 from the repository's root folder. [Theory](../theory/) explains the codes
@@ -250,6 +250,44 @@ data graph's type and alphabets:
 True
 ```
 
+### Finding and Choosing Instances
+
+`find_instances` finds every instance of a pattern. The pattern above has three:
+
+```pycon
+>>> from itgm.compression import find_instances
+>>> for instance in find_instances(data, pattern):
+... 	print(instance)
+Instance(vertices=[0, 1, 2, 3], edges=[1, 2, 3, 4])
+Instance(vertices=[4, 5, 2, 3], edges=[6, 5, 7, 4])
+Instance(vertices=[7, 8, 9, 10], edges=[10, 11, 12, 13])
+```
+
+A symmetric pattern can be laid over the same vertices and edges in several ways.
+They count as one instance, except in multi-labeled data, where the ways can
+differ in length and all are returned. There can be very many instances, so it
+raises a `CompressionError` when there are more than `limit` (1,000,000 by
+default). `complete_instance(data, pattern, vertices)` fills in the edges of an
+instance whose vertices are known.
+
+The pattern's labels must be numbered as the data's are. When the two come from
+files that number label names in their own order, such as SUBDUE files,
+`match_labels` from `itgm.graphs` renumbers the pattern's labels by name:
+
+```pycon
+>>> from itgm.graphs import match_labels
+>>> folder = "docs/examples/compression-"
+>>> d = read_dataset(
+... 	folder + "data/compression-data.itgm", folder + "data/compression-data.labels"
+... )
+>>> h = read_dataset(
+... 	folder + "pattern/compression-pattern.itgm",
+... 	folder + "pattern/compression-pattern.labels",
+... )
+>>> match_labels(h, d.alphabets, d.label_maps)[0] == pattern
+True
+```
+
 Instances found in a graph often overlap. `select_instances` picks the ones to
 compress by, so that $L(D \mid H)$ is as short as possible. Here two triangles
 share vertex 2, and a third stands apart:
@@ -261,11 +299,9 @@ share vertex 2, and a third stands apart:
 >>> pairs += [(5, 6), (6, 7), (5, 7)]
 >>> chain = Graph(8, [UndirectedEdge(pair) for pair in pairs])
 >>> triangle = Graph(3, [UndirectedEdge(pair) for pair in [(0, 1), (1, 2), (0, 2)]])
->>> found = [
-... 	Instance([0, 1, 2], [0, 1, 2]),
-... 	Instance([2, 3, 4], [3, 4, 5]),
-... 	Instance([5, 6, 7], [7, 8, 9]),
-... ]
+>>> found = find_instances(chain, triangle)
+>>> len(found)
+3
 >>> chosen = select_instances(chain, triangle, found)
 >>> chosen.instances
 (Instance(vertices=[0, 1, 2], edges=[0, 1, 2]), Instance(vertices=[5, 6, 7], edges=[7, 8, 9]))

@@ -2,7 +2,7 @@
 
 ITGM's own files are plain text: a graph file (`.itgm`) holds graphs with
 integer labels, and a separate label file (`.labels`) holds the names behind
-them. Other formats are read and written by converters. This page describes the
+them. An instance file (`.instances`) lists where a pattern occurs in a graph. Other formats are read and written by converters. This page describes the
 files, lists the example graphs in `docs/examples/`, and shows the converters in
 Python; [Command-Line Tools](command-line.md#converting-files) shows them with
 `itgm convert`.
@@ -64,6 +64,41 @@ True
 ```
 
 Malformed files raise `itgm.FormatError`, naming the file and line.
+
+## Instance Files
+
+An instance file lists [instances](../theory/compression.md#instances) of a
+pattern in a data graph. It starts with `itgm instances 1`, then has one line per
+instance: `i`, the data vertices that play pattern vertices $0, 1, 2, \ldots$, a
+colon, and the data edges that play pattern edges $0, 1, 2, \ldots$. Vertices and
+edges are numbered from 0, edges in the order of the graph file. The instances of
+[`compression-pattern`](../examples/compression-pattern/) in
+[`compression-data`](../examples/compression-data/):
+
+```text
+itgm instances 1
+i 0 1 2 3 : 1 2 3 4
+i 4 5 2 3 : 6 5 7 4
+i 7 8 9 10 : 10 11 12 13
+```
+
+The colon and the edges can be left out when only one choice of edges fits, which
+is always so without parallel edges. `#` starts a comment, and blank lines are
+ignored. Instances may overlap.
+
+`itgm instances` prints such a file, and `itgm score` and `itgm compress` read one
+with `--instances`. In Python, `read_instances` also takes the data and the
+pattern, to check the instances and fill in their edges:
+
+```pycon
+>>> from itgm.compression import find_instances
+>>> from itgm.io import read_graph, read_instances, write_instances
+>>> d = read_graph("docs/examples/compression-data/compression-data.itgm")
+>>> h = read_graph("docs/examples/compression-pattern/compression-pattern.itgm")
+>>> write_instances(find_instances(d, h), "found.instances")
+>>> read_instances("found.instances", d, h) == find_instances(d, h)
+True
+```
 
 ## Example Graphs
 

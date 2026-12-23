@@ -25,6 +25,10 @@ itgm-info = "itgm.cli.info:main"
 itgm-encode = "itgm.cli.encode:main"
 itgm-length = "itgm.cli.length:main"
 itgm-decode = "itgm.cli.decode:main"
+itgm-score = "itgm.cli.score:main"
+itgm-compress = "itgm.cli.compress:main"
+itgm-decompress = "itgm.cli.decompress:main"
+itgm-instances = "itgm.cli.instances:main"
 
 [project.optional-dependencies]
 networkx = ["networkx>=3.2"]

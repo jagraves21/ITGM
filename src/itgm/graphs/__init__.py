@@ -8,12 +8,12 @@ Module                 Contents
 :mod:`.builder`        ``GraphBuilder`` (mutable workspace)
 :mod:`.graph_type`     ``GraphType``, ``Directedness``, ``Labeling``
 :mod:`.labels`         ``Alphabets``, ``LabelMap``, ``LabelMaps``, ``Part``
-:mod:`.dataset`        ``Dataset``
+:mod:`.dataset`        ``Dataset``, ``match_labels``
 =====================  ====================================================
 """
 
 from itgm.graphs.builder import GraphBuilder
-from itgm.graphs.dataset import Dataset
+from itgm.graphs.dataset import Dataset, match_labels
 from itgm.graphs.edges import DirectedEdge, Edge, UndirectedEdge
 from itgm.graphs.graph import Graph
 from itgm.graphs.graph_type import Directedness, GraphType, Labeling
@@ -33,4 +33,5 @@ __all__ = [
 	"Labeling",
 	"Part",
 	"UndirectedEdge",
+	"match_labels",
 ]

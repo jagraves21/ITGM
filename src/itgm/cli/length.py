@@ -17,17 +17,13 @@ from itgm.cli.options import (
 	add_alphabet_option,
 	add_code_options,
 	add_graph_option,
+	add_precision_option,
 	add_type_options,
 	input_code,
+	table,
 )
 
 DESCRIPTION = __doc__
-
-
-def _precision(text: str) -> int:
-	if not text.isdigit():
-		raise argparse.ArgumentTypeError(f"expected an integer >= 0, got {text!r}")
-	return int(text)
 
 
 def configure(parser: argparse.ArgumentParser) -> None:
@@ -43,24 +39,10 @@ def configure(parser: argparse.ArgumentParser) -> None:
 		action="store_true",
 		help="print only the theoretical length of each graph",
 	)
-	group.add_argument(
-		"--precision",
-		type=_precision,
-		default=3,
-		metavar="N",
-		help="decimal places of the theoretical length (default: %(default)s)",
-	)
+	add_precision_option(group)
 	add_type_options(parser, "the input's minimal type")
 	add_alphabet_option(parser, required=False)
 	add_code_options(parser, canonical=False)
-
-
-def _table(rows: list[tuple[str, ...]]) -> list[str]:
-	widths = [max(len(r[c]) for r in rows) for c in range(len(rows[0]))]
-	return [
-		"  ".join(cell.ljust(w) for cell, w in zip(r, widths, strict=True)).rstrip()
-		for r in rows
-	]
 
 
 def run(args: argparse.Namespace) -> int:
@@ -76,9 +58,9 @@ def run(args: argparse.Namespace) -> int:
 			print(row[column])
 	elif len(rows) == 1:
 		_, exact, theoretical = rows[0]
-		print("\n".join(_table([("exact", exact), ("theoretical", theoretical)])))
+		print("\n".join(table([("exact", exact), ("theoretical", theoretical)])))
 	else:
-		print("\n".join(_table([("graph", "exact", "theoretical"), *rows])))
+		print("\n".join(table([("graph", "exact", "theoretical"), *rows])))
 	return OK
 
 

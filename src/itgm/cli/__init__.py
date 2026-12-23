@@ -8,6 +8,10 @@ Command                Does
 ``encode``             prints each graph's codeword
 ``length``             prints exact and theoretical codeword lengths
 ``decode``             decodes codewords back to graphs
+``score``              prints the MDL score of patterns in a data graph
+``compress``           prints the codeword of a graph compressed by a pattern
+``decompress``         rebuilds graphs from lossless compressed codewords
+``instances``          prints every instance of a pattern in a data graph
 =====================  ====================================================
 
 Run ``itgm <command> --help`` for the options; ``python -m itgm.cli`` runs
@@ -21,11 +25,32 @@ import sys
 from collections.abc import Sequence
 
 from itgm._version import __version__
-from itgm.cli import convert, decode, encode, info, length
+from itgm.cli import (
+	compress,
+	convert,
+	decode,
+	decompress,
+	encode,
+	info,
+	instances,
+	length,
+	score,
+)
 from itgm.cli.command import execute
 
 COMMANDS = {
-	m.__name__.rsplit(".", 1)[1]: m for m in (convert, info, encode, length, decode)
+	m.__name__.rsplit(".", 1)[1]: m
+	for m in (
+		convert,
+		info,
+		encode,
+		length,
+		decode,
+		score,
+		compress,
+		decompress,
+		instances,
+	)
 }
 
 

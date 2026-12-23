@@ -1,7 +1,7 @@
 # Command-Line Tools
 
 Installing ITGM (see the [README](../../README.md#installation)) installs one
-command, `itgm`, with five subcommands. Each subcommand is also installed as its
+command, `itgm`, with nine subcommands. Each subcommand is also installed as its
 own command, so `itgm encode` and `itgm-encode` are the same tool, and
 `python -m itgm.cli` runs `itgm`. The examples use the files in `docs/examples/`
 (see [File Formats](file-formats.md#example-graphs)); run them from the
@@ -14,6 +14,10 @@ repository's root folder.
 | `itgm encode INPUT` | prints each graph's codeword |
 | `itgm length INPUT` | prints each graph's exact and theoretical codeword lengths |
 | `itgm decode CODEWORD...` | decodes codewords back to graphs, and prints or saves them |
+| `itgm score DATA PATTERN` | prints how well a pattern compresses a data graph |
+| `itgm compress DATA PATTERN` | prints the codeword of a data graph compressed by a pattern |
+| `itgm decompress CODEWORD... --pattern FILE` | rebuilds data graphs from lossless compressed codewords |
+| `itgm instances DATA PATTERN` | prints every instance of a pattern in a data graph |
 
 `itgm <command> --help` lists a command's options. An input of `-` means
 standard input, and an output of `-` means standard output. A file with several
@@ -180,6 +184,163 @@ u 2 4 ζ
 u 3 4 ω
 ```
 
+## Scoring a Pattern
+
+`itgm score DATA PATTERN` prints the
+[MDL score](../theory/compression.md) of a pattern $H$ in a data graph $D$: the
+bits to send the pattern, $L(H)$, plus the bits to send the data compressed by the
+pattern's instances, $L(D \mid H)$. The ratio is the total over $L(D)$, the bits to
+send the data by itself, so a ratio below 1 means that the pattern compresses the
+data:
+
+```console
+$ itgm score docs/examples/compression-data/compression-data.itgm docs/examples/compression-pattern/compression-pattern.itgm
+instances  2 of 3 (best set)
+L(H)       51
+L(D|H)     83
+total      134
+L(D)       201
+ratio      0.667
+```
+
+The tool finds every instance of the pattern, here 3, and
+[chooses](../theory/compression.md#choosing-the-instances) disjoint ones that make
+$L(D \mid H)$ short, here 2. In brackets is how: `best set` is proven to be the
+best, and `greedy` or `swaps` names the method that found the set.
+
+`--mode` picks the [compression mode](../theory/compression.md#choosing-a-mode):
+`lossless` (the default), `lossless-ports`, `collapsing` or `non-collapsing`.
+`--mode all` compares them:
+
+```console
+$ itgm score docs/examples/compression-data/compression-data.itgm docs/examples/compression-pattern/compression-pattern.itgm --mode all
+mode            instances  L(H)  L(D|H)  total  L(D)  ratio
+collapsing      2 of 3     51    57      108    201   0.537
+non-collapsing  2 of 3     51    72      123    201   0.612
+lossless        2 of 3     51    83      134    201   0.667
+lossless-ports  2 of 3     51    114     165    201   0.821
+```
+
+A pattern file with several graphs gives one row per pattern, to compare
+patterns, and `--pattern-graph I` picks one. `--theoretical` chooses the instances
+by theoretical lengths and prints those.
+
+The data must be one graph; `--graph I` picks one from a file with several. The
+pattern is sent with the data's code, which is
+[chosen](#choosing-the-code) as in `encode`.
+
+### Label Names
+
+When both files have label names, the pattern's labels are matched to the data's
+by name, so the two files may number them differently, as SUBDUE and gSpan files
+do. Otherwise labels are matched by number. `--pattern-from` and
+`--pattern-labels` are `--from` and `--labels` for the pattern file.
+
+### Instances
+
+`itgm instances` prints every instance as an
+[instance file](file-formats.md#instance-files):
+
+```console
+$ itgm instances docs/examples/compression-data/compression-data.itgm docs/examples/compression-pattern/compression-pattern.itgm
+itgm instances 1
+i 0 1 2 3 : 1 2 3 4
+i 4 5 2 3 : 6 5 7 4
+i 7 8 9 10 : 10 11 12 13
+```
+
+These options of `score` and `compress` control which instances are used:
+
+| Option | Does |
+| --- | --- |
+| `--instances FILE` | reads the instances from an instance file instead of finding them |
+| `--max-instances N` | stops with an error if the pattern has more than `N` instances (1,000,000 by default) |
+| `--method` | how to choose: `auto` (default), `greedy`, `swaps` or `exact` |
+| `--objective` | `length` (default) for the shortest $L(D \mid H)$, or `size` for the most instances |
+| `--limit N` | how many steps the exact search may take |
+| `--no-select` | uses every instance, which must not overlap |
+| `--save-instances FILE` | writes the instances used to an instance file |
+
+## Compressing and Decompressing
+
+`itgm compress DATA PATTERN` prints the codeword of the compressed graph. Its
+length is the $L(D \mid H)$ that `score` prints:
+
+```console
+$ itgm compress docs/examples/compression-data/compression-data.itgm docs/examples/compression-pattern/compression-pattern.itgm
+01101010001110101111100110100001100100000100001011100001111011000001101001010110001
+```
+
+`--save-graph FILE` also saves the compressed graph, in the format that the file's
+extension names. Each instance is one vertex labeled `Λ`:
+
+```console
+$ itgm compress docs/examples/compression-data/compression-data.itgm docs/examples/compression-pattern/compression-pattern.itgm --mode collapsing --save-graph compressed.g
+011011011011011011000001110001100101000101100011110000001
+$ itgm convert compressed.g - --to subdue
+v 1 α
+v 2 β
+v 3 γ
+v 4 Λ
+v 5 Λ
+d 1 2 σ
+d 1 4 σ
+d 2 4 τ
+d 3 5 ω
+```
+
+With `lossless-ports`, the new labels are `bridge` for bridge vertices, `port:x`,
+`tail:x` and `head:x` for the [ports](../theory/compression.md#port-labels) of
+pattern vertex $x$, `edge:k` for pattern edge $k$, and `label:NAME` for copies of
+vertex labels.
+
+`itgm decompress` rebuilds the data from a codeword of a lossless mode. As with
+`decode`, the codeword does not carry its settings: give the pattern, the data's
+type flags and `--alphabets` (from `itgm info`), and the `--mode` and code settings
+used to compress:
+
+```console
+$ itgm info docs/examples/compression-data/compression-data.itgm
+graphs     1
+vertices   11
+edges      1 undirected, 13 directed
+alphabets  3,1,3
+type       --mixed --vertex-labels single --undirected-labels single --directed-labels single
+$ itgm decompress 01101010001110101111100110100001100100000100001011100001111011000001101001010110001 --pattern docs/examples/compression-pattern/compression-pattern.itgm --mixed --vertex-labels single --undirected-labels single --directed-labels single --alphabets 3,1,3
+itgm graph 1
+alphabets 3 1 3
+graph 11
+v 0 0
+v 1 1
+v 2 2
+v 3 0
+v 4 1
+v 5 2
+v 6 0
+v 7 0
+v 8 1
+v 9 2
+v 10 0
+d 3 -> 4 : 0
+d 3 -> 5 : 0
+d 4 -> 6 : 1
+d 5 -> 6 : 1
+d 7 -> 8 : 0
+d 7 -> 9 : 0
+d 8 -> 10 : 1
+d 9 -> 10 : 1
+u 3 6 : 0
+d 0 -> 1 : 0
+d 0 -> 5 : 0
+d 1 -> 6 : 1
+d 2 -> 7 : 2
+d 2 -> 8 : 2
+```
+
+The rebuilt graph is the data with its vertices in another order. Codewords are
+read, and graphs saved, as in `decode`. If the pattern is not a `.itgm` file, its
+label names also need `--labels FILE` with the data's names.
+
 ## Converting Files
 
 `itgm convert` reads and writes the [formats](file-formats.md) below, chosen
@@ -223,8 +384,9 @@ type       --multi --vertex-labels single --undirected-labels single
 ## The C++ Tools
 
 Building the C++ library (see [Using ITGM in C++](cpp.md#building-and-installing))
-also builds C++ versions of the same commands, `itgm` and `itgm-<command>`, in
-the build folder. They take the same options and print the same output, byte for
-byte, as the Python tools; the examples on this page give the same results with
-either. The one difference is that the C++ tools do not read or write GraphML and
-GML, which go through networkx: convert those files with the Python tools.
+also builds C++ versions of `convert`, `info`, `encode`, `length` and `decode`, as
+`itgm` and `itgm-<command>`, in the build folder. They take the same options and
+print the same output, byte for byte, as the Python tools; the examples of these
+commands on this page give the same results with either. The other commands are
+only in the Python tools so far. The C++ tools also do not read or write GraphML
+and GML, which go through networkx: convert those files with the Python tools.

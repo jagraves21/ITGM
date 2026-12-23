@@ -10,7 +10,17 @@ from tests.itgm.cli.run import example, run
 
 
 def test_commands():
-	assert list(COMMANDS) == ["convert", "info", "encode", "length", "decode"]
+	assert list(COMMANDS) == [
+		"convert",
+		"info",
+		"encode",
+		"length",
+		"decode",
+		"score",
+		"compress",
+		"decompress",
+		"instances",
+	]
 
 
 def test_version():

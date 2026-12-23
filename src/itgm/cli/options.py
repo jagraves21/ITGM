@@ -212,13 +212,15 @@ def add_graph_option(parser: argparse.ArgumentParser) -> None:
 	)
 
 
-def select_graphs(data: Dataset, index: int | None) -> list[tuple[int, Graph]]:
+def select_graphs(
+	data: Dataset, index: int | None, option: str = "--graph"
+) -> list[tuple[int, Graph]]:
 	"""``(index, graph)`` pairs: every graph, or only graph ``index``."""
 	if index is None:
 		return list(enumerate(data))
 	if not 0 <= index < len(data):
 		raise GraphError(
-			f"--graph {index} is out of range: the input has {len(data)} graph"
+			f"{option} {index} is out of range: the input has {len(data)} graph"
 			+ ("s" if len(data) != 1 else "")
 		)
 	return [(index, data[index])]
@@ -241,3 +243,31 @@ def input_code(
 	alphabets = args.alphabets or code_alphabets(data, t)
 	code = GraphCode(t, alphabets, config_from_args(args))
 	return code, [(i, g.as_type(t)) for i, g in select_graphs(data, args.graph)]
+
+
+# -- printing numbers ---------------------------------------------------------------
+
+
+def _precision(text: str) -> int:
+	if not text.isdigit():
+		raise argparse.ArgumentTypeError(f"expected an integer >= 0, got {text!r}")
+	return int(text)
+
+
+def add_precision_option(group: argparse._ArgumentGroup) -> None:
+	group.add_argument(
+		"--precision",
+		type=_precision,
+		default=3,
+		metavar="N",
+		help="decimal places of the theoretical length (default: %(default)s)",
+	)
+
+
+def table(rows: list[tuple[str, ...]]) -> list[str]:
+	"""The lines of a table with aligned columns."""
+	widths = [max(len(r[c]) for r in rows) for c in range(len(rows[0]))]
+	return [
+		"  ".join(cell.ljust(w) for cell, w in zip(r, widths, strict=True)).rstrip()
+		for r in rows
+	]

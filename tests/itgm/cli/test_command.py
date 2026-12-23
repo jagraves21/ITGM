@@ -3,13 +3,13 @@
 import argparse
 
 from itgm.cli.command import FAILED, OK, USAGE, execute
-from itgm.errors import CodeError, GraphError
+from itgm.errors import CodeError, CompressionError, GraphError
 from tests.itgm.cli.run import run
 
 
 def _parser():
 	p = argparse.ArgumentParser(prog="tool")
-	p.add_argument("--fail", choices=["graph", "code", "os"])
+	p.add_argument("--fail", choices=["graph", "code", "compression", "os"])
 	return p
 
 
@@ -18,6 +18,8 @@ def _run(args):
 		raise GraphError("bad graph")
 	if args.fail == "code":
 		raise CodeError("bad code")
+	if args.fail == "compression":
+		raise CompressionError("bad instances")
 	if args.fail == "os":
 		raise FileNotFoundError(2, "No such file or directory", "x.itgm")
 	return OK
@@ -37,6 +39,8 @@ def test_errors_become_messages():
 	assert (r.status, r.err) == (FAILED, "tool: error: bad graph\n")
 	r = run(["--fail", "code"], main=main)
 	assert (r.status, r.err) == (FAILED, "tool: error: bad code\n")
+	r = run(["--fail", "compression"], main=main)
+	assert (r.status, r.err) == (FAILED, "tool: error: bad instances\n")
 	r = run(["--fail", "os"], main=main)
 	assert (r.status, r.err) == (
 		FAILED,
