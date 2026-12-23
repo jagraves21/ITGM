@@ -10,12 +10,17 @@ codewords) shared by the Python tests (`tests/`) and the C++ tests
 | `codes/integers.json` | Elias gamma, delta and omega, the quasi-uniform code, and the fixed-length code. |
 | `codes/subsets.json` | Binomials, their logarithms, and subset ranks with their codewords. |
 | `codes/random_graphs.json` | Seeded random graphs of every type with their codewords and lengths, lengths computed from counts alone, and the offsets of type views. |
-| `io/cases.json` | Files in each format, the dataset each holds, what each writer writes for it, and the errors bad input raises. |
+| `compression/examples.json` | The worked examples of Chapter 7 of the thesis compressed in every mode: compressed graphs, codewords and MDL scores. |
+| `compression/random_graphs.json` | The same for seeded random graphs of every type. |
+| `compression/instances.json` | Every instance of a pattern in seeded random graphs. |
+| `compression/selection.json` | The instances each selection method chooses, and how many steps the exact search takes. |
+| `io/cases.json` | Files in each format, the dataset each holds, what each writer writes for it, and the errors bad input raises; and `.instances` files. |
 | `cli/cases.json` | Command lines of the `itgm` tool, with their exit status and output. |
 
 The files are written by Python: `codes/thesis_examples.json` by
 `python -m tests.vectors.codes.make_thesis_examples`, and the rest by
-`python -m tests.vectors.make_vectors`. `test_vectors.py` checks that the files
+`python -m tests.vectors.make_vectors` (those of `compression/` are built in
+`compression_vectors.py`). `test_vectors.py` checks that the files
 are up to date, so a change to what the Python code computes fails the tests until
 the files are regenerated. The inputs read by `io/cases.json` are in `io/inputs/`
 and in `docs/examples/`.

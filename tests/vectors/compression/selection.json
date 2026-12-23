@@ -1,0 +1,8899 @@
+{
+	"description": "The disjoint instances that each method chooses among overlapping candidates, by mode and objective, and L(D|H) with them. steps is the least limit with which the exact search succeeds, and error what it says with one step less.",
+	"cases": [
+		{
+			"data": "itgm graph 1\nalphabets 2 1 1\ngraph 5\nv 0 1\nv 1 0\nv 2 0\nv 3 1\nv 4 0\nd 0 1 -> 3 : 0\nd 0 1 -> 3 : 0\nd 0 -> 1 : 0\nd 3 -> 2 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 2 1 1\ngraph 3\nv 0 1\nv 1 0\nv 2 1\n",
+			"candidates": [
+				"0 4 3 : ",
+				"0 1 3 : ",
+				"0 2 3 : ",
+				"3 1 0 : "
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 20
+					},
+					"swaps": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 20
+					},
+					"exact": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 20
+					},
+					"steps": 4000,
+					"error": "the exact search needs more than 3999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 20
+					},
+					"swaps": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 20
+					},
+					"exact": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 20
+					},
+					"steps": 4000,
+					"error": "the exact search needs more than 3999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 35
+					},
+					"swaps": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 35
+					},
+					"exact": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 35
+					},
+					"steps": 23,
+					"error": "the exact search needs more than 22 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 35
+					},
+					"swaps": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 35
+					},
+					"exact": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 35
+					},
+					"steps": 23,
+					"error": "the exact search needs more than 22 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [],
+						"length": 55
+					},
+					"swaps": {
+						"instances": [],
+						"length": 55
+					},
+					"exact": {
+						"instances": [],
+						"length": 55
+					},
+					"steps": 24,
+					"error": "the exact search needs more than 23 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 57
+					},
+					"swaps": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 57
+					},
+					"exact": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 57
+					},
+					"steps": 24,
+					"error": "the exact search needs more than 23 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [],
+						"length": 68
+					},
+					"swaps": {
+						"instances": [],
+						"length": 68
+					},
+					"exact": {
+						"instances": [],
+						"length": 68
+					},
+					"steps": 4000,
+					"error": "the exact search needs more than 3999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 71
+					},
+					"swaps": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 71
+					},
+					"exact": {
+						"instances": [
+							"0 1 3 : "
+						],
+						"length": 71
+					},
+					"steps": 4000,
+					"error": "the exact search needs more than 3999 steps for 3 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 1\ngraph 10\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nv 8 0\nv 9 0\nu 1 3 7 : 0\nu 2 4 5 : 0\nd 4 -> 1 : 0\nu 0 8 9 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 1 2 1\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nu 0 1 2 : 0\n",
+			"candidates": [
+				"0 8 9 : 3",
+				"1 3 7 : 0",
+				"2 4 5 : 1",
+				"9 8 0 : 3"
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 20
+					},
+					"swaps": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 20
+					},
+					"exact": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 20
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 20
+					},
+					"swaps": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 20
+					},
+					"exact": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 20
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 20
+					},
+					"swaps": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 20
+					},
+					"exact": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 20
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 20
+					},
+					"swaps": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 20
+					},
+					"exact": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 20
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 27
+					},
+					"swaps": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 27
+					},
+					"exact": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 27
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 27
+					},
+					"swaps": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 27
+					},
+					"exact": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 27
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 38
+					},
+					"swaps": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 38
+					},
+					"exact": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 38
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 38
+					},
+					"swaps": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 38
+					},
+					"exact": {
+						"instances": [
+							"0 8 9 : 3",
+							"1 3 7 : 0",
+							"2 4 5 : 1"
+						],
+						"length": 38
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 2\ngraph 11\nv 0 0 1\nv 1 0 1\nv 2 1\nv 3 0\nv 4 0 1\nv 5 0 1\nv 6 1\nv 7 1\nv 8 1\nv 9 1\nv 10 0 1\nd 1 -> 0 4 : 1\nd 7 -> 5 : 0\nd 7 -> 3 : 0\nd 3 8 -> 7 : 1\nd 1 -> 0 : 0\nd 2 9 -> 7 : 0\nd 5 -> 8 10 : 1\nd 1 -> 10 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 2 1 2\ngraph 3\nv 0 1\nv 1 0 1\nv 2 1\n",
+			"candidates": [
+				"0 1 6 : ",
+				"5 4 2 : ",
+				"1 5 0 : ",
+				"0 4 10 : ",
+				"5 10 2 : ",
+				"7 4 0 : ",
+				"9 10 7 : "
+			],
+			"theoretical": true,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"7 4 0 : ",
+							"5 10 2 : "
+						],
+						"length": 104.387011139
+					},
+					"swaps": {
+						"instances": [
+							"0 1 6 : ",
+							"5 4 2 : ",
+							"9 10 7 : "
+						],
+						"length": 66.793221877
+					},
+					"exact": {
+						"instances": [
+							"0 1 6 : ",
+							"5 4 2 : ",
+							"9 10 7 : "
+						],
+						"length": 66.793221877
+					},
+					"steps": 15000,
+					"error": "the exact search needs more than 14999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 6 : ",
+							"5 4 2 : ",
+							"9 10 7 : "
+						],
+						"length": 66.793221877
+					},
+					"swaps": {
+						"instances": [
+							"0 1 6 : ",
+							"5 4 2 : ",
+							"9 10 7 : "
+						],
+						"length": 66.793221877
+					},
+					"exact": {
+						"instances": [
+							"0 1 6 : ",
+							"5 4 2 : ",
+							"9 10 7 : "
+						],
+						"length": 66.793221877
+					},
+					"steps": 15000,
+					"error": "the exact search needs more than 14999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"7 4 0 : ",
+							"5 10 2 : "
+						],
+						"length": 118.964964596
+					},
+					"swaps": {
+						"instances": [
+							"0 1 6 : ",
+							"5 4 2 : ",
+							"9 10 7 : "
+						],
+						"length": 97.242635239
+					},
+					"exact": {
+						"instances": [
+							"0 1 6 : ",
+							"5 4 2 : ",
+							"9 10 7 : "
+						],
+						"length": 97.242635239
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 6 : ",
+							"5 4 2 : ",
+							"9 10 7 : "
+						],
+						"length": 97.242635239
+					},
+					"swaps": {
+						"instances": [
+							"0 1 6 : ",
+							"5 4 2 : ",
+							"9 10 7 : "
+						],
+						"length": 97.242635239
+					},
+					"exact": {
+						"instances": [
+							"0 1 6 : ",
+							"5 4 2 : ",
+							"9 10 7 : "
+						],
+						"length": 97.242635239
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 4 10 : "
+						],
+						"length": 149.766755101
+					},
+					"swaps": {
+						"instances": [
+							"0 4 10 : "
+						],
+						"length": 149.766755101
+					},
+					"exact": {
+						"instances": [
+							"0 4 10 : "
+						],
+						"length": 149.766755101
+					},
+					"steps": 132,
+					"error": "the exact search needs more than 131 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 6 : ",
+							"5 4 2 : ",
+							"9 10 7 : "
+						],
+						"length": 150.160313992
+					},
+					"swaps": {
+						"instances": [
+							"0 1 6 : ",
+							"5 4 2 : ",
+							"9 10 7 : "
+						],
+						"length": 150.160313992
+					},
+					"exact": {
+						"instances": [
+							"0 1 6 : ",
+							"5 4 2 : ",
+							"9 10 7 : "
+						],
+						"length": 150.160313992
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [],
+						"length": 177.575112053
+					},
+					"swaps": {
+						"instances": [],
+						"length": 177.575112053
+					},
+					"exact": {
+						"instances": [],
+						"length": 177.575112053
+					},
+					"steps": 15000,
+					"error": "the exact search needs more than 14999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 6 : ",
+							"5 4 2 : ",
+							"9 10 7 : "
+						],
+						"length": 258.55107202
+					},
+					"swaps": {
+						"instances": [
+							"0 1 6 : ",
+							"5 4 2 : ",
+							"9 10 7 : "
+						],
+						"length": 258.55107202
+					},
+					"exact": {
+						"instances": [
+							"0 1 6 : ",
+							"5 4 2 : ",
+							"9 10 7 : "
+						],
+						"length": 258.55107202
+					},
+					"steps": 15000,
+					"error": "the exact search needs more than 14999 steps for 7 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 2 1\ngraph 7\nv 0 2\nv 1 2\nv 2 2\nv 3 2\nv 4 2\nv 5 2\nv 6 2\n",
+			"pattern": "itgm graph 1\nalphabets 3 2 1\ngraph 2\nv 0 2\nv 1 2\n",
+			"candidates": [
+				"3 6 : ",
+				"0 2 : ",
+				"2 3 : ",
+				"3 4 : ",
+				"4 5 : ",
+				"4 6 : ",
+				"6 0 : "
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"steps": 20000,
+					"error": "the exact search needs more than 19999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"steps": 20000,
+					"error": "the exact search needs more than 19999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 14
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 19
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 19
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 19
+					},
+					"steps": 20000,
+					"error": "the exact search needs more than 19999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 19
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 19
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"3 6 : ",
+							"4 5 : "
+						],
+						"length": 19
+					},
+					"steps": 20000,
+					"error": "the exact search needs more than 19999 steps for 7 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 1\ngraph 8\nd 1 -> 1 : 0\nd 7 -> 7 : 0\nd 6 -> 6 : 0\nd 6 -> 6 : 0\nd 1 -> 1 : 0\nd 2 -> 3 : 0\nd 1 -> 3 : 0\nd 7 -> 7 : 0\nd 5 -> 0 : 0\nd 5 -> 1 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 2 3 1\ngraph 2\nd 0 -> 0 : 0\nd 0 -> 0 : 0\n",
+			"candidates": [
+				"1 2 : 0 4",
+				"1 6 : 0 4",
+				"7 3 : 1 7",
+				"6 3 : 2 3",
+				"6 1 : 2 3",
+				"7 0 : 1 7",
+				"1 2 : 0 4"
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 48
+					},
+					"swaps": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 48
+					},
+					"exact": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 48
+					},
+					"steps": 16000,
+					"error": "the exact search needs more than 15999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 48
+					},
+					"swaps": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 48
+					},
+					"exact": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 48
+					},
+					"steps": 16000,
+					"error": "the exact search needs more than 15999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 48
+					},
+					"swaps": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 48
+					},
+					"exact": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 48
+					},
+					"steps": 22,
+					"error": "the exact search needs more than 21 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 48
+					},
+					"swaps": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 48
+					},
+					"exact": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 48
+					},
+					"steps": 22,
+					"error": "the exact search needs more than 21 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 55
+					},
+					"swaps": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 55
+					},
+					"exact": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 55
+					},
+					"steps": 22,
+					"error": "the exact search needs more than 21 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 55
+					},
+					"swaps": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 55
+					},
+					"exact": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 55
+					},
+					"steps": 22,
+					"error": "the exact search needs more than 21 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 77
+					},
+					"swaps": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 77
+					},
+					"exact": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 77
+					},
+					"steps": 16000,
+					"error": "the exact search needs more than 15999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 77
+					},
+					"swaps": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 77
+					},
+					"exact": {
+						"instances": [
+							"7 0 : 1 7",
+							"1 2 : 0 4",
+							"6 3 : 2 3"
+						],
+						"length": 77
+					},
+					"steps": 16000,
+					"error": "the exact search needs more than 15999 steps for 6 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 2 3\ngraph 10\nv 0 1\nv 1 1\nv 2 0\nv 3 0\nv 4 1\nv 5 1\nv 6 1\nv 7 1\nv 8 0\nv 9 0\nu 3 4 : 1\nu 2 6 : 0\nu 6 8 : 1\nu 5 6 8 : 1\nu 0 1 9 : 1\nu 1 9 : 1\nu 3 4 7 : 1\n",
+			"pattern": "itgm graph 1\nalphabets 3 2 3\ngraph 3\nv 0 1\nv 1 0\nv 2 1\nu 0 1 : 1\nu 0 1 2 : 1\n",
+			"candidates": [
+				"6 8 5 : 2 3",
+				"4 3 7 : 0 6",
+				"1 9 0 : 5 4",
+				"4 3 7 : 0 6"
+			],
+			"theoretical": true,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 24.584962501
+					},
+					"swaps": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 24.584962501
+					},
+					"exact": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 24.584962501
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 24.584962501
+					},
+					"swaps": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 24.584962501
+					},
+					"exact": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 24.584962501
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 24.584962501
+					},
+					"swaps": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 24.584962501
+					},
+					"exact": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 24.584962501
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 24.584962501
+					},
+					"swaps": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 24.584962501
+					},
+					"exact": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 24.584962501
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 28.392317423
+					},
+					"swaps": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 28.392317423
+					},
+					"exact": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 28.392317423
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 28.392317423
+					},
+					"swaps": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 28.392317423
+					},
+					"exact": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 28.392317423
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 34.194602975
+					},
+					"swaps": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 34.194602975
+					},
+					"exact": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 34.194602975
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 34.194602975
+					},
+					"swaps": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 34.194602975
+					},
+					"exact": {
+						"instances": [
+							"1 9 0 : 5 4",
+							"4 3 7 : 0 6",
+							"6 8 5 : 2 3"
+						],
+						"length": 34.194602975
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 2\ngraph 6\nu 0 1 5 : 0 1 2\nu 2 3 4 : 0 1 2\nu 2 3 4 : 0 1 2\nu 2 5 : 2\nu 0 1 5 : 0 1 2\n",
+			"pattern": "itgm graph 1\nalphabets 3 3 2\ngraph 3\nu 0 1 2 : 0 1 2\nu 0 1 2 : 0 1 2\n",
+			"candidates": [
+				"3 4 2 : 2 1",
+				"0 5 1 : 0 4",
+				"2 3 4 : 2 1",
+				"3 2 4 : 2 1",
+				"1 5 0 : 4 0",
+				"3 4 2 : 1 2",
+				"2 4 3 : 2 1"
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 19
+					},
+					"swaps": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 19
+					},
+					"exact": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 19
+					},
+					"steps": 4000,
+					"error": "the exact search needs more than 3999 steps for 2 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 19
+					},
+					"swaps": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 19
+					},
+					"exact": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 19
+					},
+					"steps": 4000,
+					"error": "the exact search needs more than 3999 steps for 2 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 19
+					},
+					"swaps": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 19
+					},
+					"exact": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 19
+					},
+					"steps": 18,
+					"error": "the exact search needs more than 17 steps for 2 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 19
+					},
+					"swaps": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 19
+					},
+					"exact": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 19
+					},
+					"steps": 18,
+					"error": "the exact search needs more than 17 steps for 2 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 27
+					},
+					"swaps": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 27
+					},
+					"exact": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 27
+					},
+					"steps": 18,
+					"error": "the exact search needs more than 17 steps for 2 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 27
+					},
+					"swaps": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 27
+					},
+					"exact": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 27
+					},
+					"steps": 18,
+					"error": "the exact search needs more than 17 steps for 2 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 41
+					},
+					"swaps": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 41
+					},
+					"exact": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 41
+					},
+					"steps": 4000,
+					"error": "the exact search needs more than 3999 steps for 2 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 41
+					},
+					"swaps": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 41
+					},
+					"exact": {
+						"instances": [
+							"0 5 1 : 0 4",
+							"2 3 4 : 2 1"
+						],
+						"length": 41
+					},
+					"steps": 4000,
+					"error": "the exact search needs more than 3999 steps for 2 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 1\ngraph 11\nd 7 -> 7 : 0\nd 8 -> 1 : 0\nd 2 -> 5 : 0\nd 4 -> 4 : 0\nd 5 -> 5 : 0\nd 0 -> 0 : 0\nd 6 -> 4 : 0\nd 3 -> 3 : 0\nd 1 -> 1 : 0\nd 5 -> 7 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 1 3 1\ngraph 3\nd 1 -> 2 : 0\nd 0 -> 0 : 0\nd 2 -> 2 : 0\n",
+			"candidates": [
+				"0 5 7 : 9 5 0",
+				"4 2 5 : 2 3 4",
+				"0 6 4 : 6 5 3",
+				"1 2 5 : 2 8 4",
+				"4 5 7 : 9 3 0",
+				"1 5 7 : 9 8 0",
+				"3 2 5 : 2 7 4"
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 49
+					},
+					"swaps": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 49
+					},
+					"exact": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 49
+					},
+					"steps": 11000,
+					"error": "the exact search needs more than 10999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 49
+					},
+					"swaps": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 49
+					},
+					"exact": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 49
+					},
+					"steps": 11000,
+					"error": "the exact search needs more than 10999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 49
+					},
+					"swaps": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 49
+					},
+					"exact": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 49
+					},
+					"steps": 36,
+					"error": "the exact search needs more than 35 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 49
+					},
+					"swaps": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 49
+					},
+					"exact": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 49
+					},
+					"steps": 36,
+					"error": "the exact search needs more than 35 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 52
+					},
+					"swaps": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 52
+					},
+					"exact": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 52
+					},
+					"steps": 23,
+					"error": "the exact search needs more than 22 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 52
+					},
+					"swaps": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 52
+					},
+					"exact": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 52
+					},
+					"steps": 23,
+					"error": "the exact search needs more than 22 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 79
+					},
+					"swaps": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 79
+					},
+					"exact": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 79
+					},
+					"steps": 11000,
+					"error": "the exact search needs more than 10999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 79
+					},
+					"swaps": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 79
+					},
+					"exact": {
+						"instances": [
+							"0 6 4 : 6 5 3",
+							"3 2 5 : 2 7 4"
+						],
+						"length": 79
+					},
+					"steps": 11000,
+					"error": "the exact search needs more than 10999 steps for 7 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 1\ngraph 11\nv 0 0 1 2\nv 1 2\nv 2 2\nv 3 0\nv 4 0 1\nv 5 0\nv 6 0 1 2\nv 7 0 1 2\nv 8 0 2\nv 9 2\nv 10 0 1 2\nu 6 10\nu 2 7\nu 0 3\nu 0 6\n",
+			"pattern": "itgm graph 1\nalphabets 3 1 1\ngraph 3\nv 0 0\nv 1 2\nv 2 0 1 2\n",
+			"candidates": [
+				"8 10 6 : ",
+				"6 1 10 : ",
+				"5 6 10 : ",
+				"10 2 0 : ",
+				"7 1 6 : ",
+				"0 2 7 : ",
+				"5 9 7 : "
+			],
+			"theoretical": true,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 2 7 : ",
+							"8 10 6 : "
+						],
+						"length": 48.55218876
+					},
+					"swaps": {
+						"instances": [
+							"0 2 7 : ",
+							"8 10 6 : "
+						],
+						"length": 48.55218876
+					},
+					"exact": {
+						"instances": [
+							"0 2 7 : ",
+							"8 10 6 : "
+						],
+						"length": 48.55218876
+					},
+					"steps": 15000,
+					"error": "the exact search needs more than 14999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"10 2 0 : ",
+							"5 9 7 : "
+						],
+						"length": 63.897632779
+					},
+					"swaps": {
+						"instances": [
+							"0 2 7 : ",
+							"8 10 6 : "
+						],
+						"length": 48.55218876
+					},
+					"exact": {
+						"instances": [
+							"0 2 7 : ",
+							"8 10 6 : "
+						],
+						"length": 48.55218876
+					},
+					"steps": 15000,
+					"error": "the exact search needs more than 14999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 2 7 : ",
+							"8 10 6 : "
+						],
+						"length": 58.108172193
+					},
+					"swaps": {
+						"instances": [
+							"0 2 7 : ",
+							"8 10 6 : "
+						],
+						"length": 58.108172193
+					},
+					"exact": {
+						"instances": [
+							"0 2 7 : ",
+							"8 10 6 : "
+						],
+						"length": 58.108172193
+					},
+					"steps": 111,
+					"error": "the exact search needs more than 110 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"10 2 0 : ",
+							"5 9 7 : "
+						],
+						"length": 69.737528813
+					},
+					"swaps": {
+						"instances": [
+							"0 2 7 : ",
+							"8 10 6 : "
+						],
+						"length": 58.108172193
+					},
+					"exact": {
+						"instances": [
+							"0 2 7 : ",
+							"8 10 6 : "
+						],
+						"length": 58.108172193
+					},
+					"steps": 111,
+					"error": "the exact search needs more than 110 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"6 1 10 : ",
+							"5 9 7 : "
+						],
+						"length": 79.100098893
+					},
+					"swaps": {
+						"instances": [
+							"0 2 7 : ",
+							"5 6 10 : "
+						],
+						"length": 73.617947198
+					},
+					"exact": {
+						"instances": [
+							"0 2 7 : ",
+							"5 6 10 : "
+						],
+						"length": 73.617947198
+					},
+					"steps": 142,
+					"error": "the exact search needs more than 141 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"10 2 0 : ",
+							"5 9 7 : "
+						],
+						"length": 83.662341317
+					},
+					"swaps": {
+						"instances": [
+							"0 2 7 : ",
+							"6 1 10 : "
+						],
+						"length": 73.617947198
+					},
+					"exact": {
+						"instances": [
+							"0 2 7 : ",
+							"6 1 10 : "
+						],
+						"length": 73.617947198
+					},
+					"steps": 111,
+					"error": "the exact search needs more than 110 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"6 1 10 : ",
+							"5 9 7 : "
+						],
+						"length": 113.592407248
+					},
+					"swaps": {
+						"instances": [
+							"6 1 10 : ",
+							"5 9 7 : "
+						],
+						"length": 113.592407248
+					},
+					"exact": {
+						"instances": [
+							"5 9 7 : "
+						],
+						"length": 112.562659905
+					},
+					"steps": 15000,
+					"error": "the exact search needs more than 14999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"10 2 0 : ",
+							"5 9 7 : "
+						],
+						"length": 147.326189668
+					},
+					"swaps": {
+						"instances": [
+							"0 2 7 : ",
+							"6 1 10 : "
+						],
+						"length": 116.369844198
+					},
+					"exact": {
+						"instances": [
+							"6 1 10 : ",
+							"5 9 7 : "
+						],
+						"length": 113.592407248
+					},
+					"steps": 15000,
+					"error": "the exact search needs more than 14999 steps for 7 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 2\ngraph 7\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\n",
+			"pattern": "itgm graph 1\nalphabets 1 2 2\ngraph 2\nv 0 0\nv 1 0\n",
+			"candidates": [
+				"0 3 : ",
+				"0 2 : ",
+				"2 6 : ",
+				"1 6 : ",
+				"1 2 : ",
+				"0 4 : ",
+				"0 3 : "
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"exact": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"steps": 14000,
+					"error": "the exact search needs more than 13999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"exact": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"steps": 14000,
+					"error": "the exact search needs more than 13999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"exact": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"steps": 33,
+					"error": "the exact search needs more than 32 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"exact": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"steps": 33,
+					"error": "the exact search needs more than 32 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"exact": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"steps": 33,
+					"error": "the exact search needs more than 32 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"exact": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 11
+					},
+					"steps": 33,
+					"error": "the exact search needs more than 32 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 17
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 17
+					},
+					"exact": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 17
+					},
+					"steps": 14000,
+					"error": "the exact search needs more than 13999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 17
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 17
+					},
+					"exact": {
+						"instances": [
+							"0 3 : ",
+							"1 6 : "
+						],
+						"length": 17
+					},
+					"steps": 14000,
+					"error": "the exact search needs more than 13999 steps for 6 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 3\ngraph 3\nv 0 0\nv 1 0\nv 2 0\n",
+			"pattern": "itgm graph 1\nalphabets 1 2 3\ngraph 2\nv 0 0\nv 1 0\n",
+			"candidates": [
+				"0 1 : ",
+				"1 2 : ",
+				"0 2 : ",
+				"0 1 : "
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"exact": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"steps": 4000,
+					"error": "the exact search needs more than 3999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"exact": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"steps": 4000,
+					"error": "the exact search needs more than 3999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"exact": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"steps": 15,
+					"error": "the exact search needs more than 14 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"exact": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"steps": 15,
+					"error": "the exact search needs more than 14 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"exact": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"steps": 15,
+					"error": "the exact search needs more than 14 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"exact": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 7
+					},
+					"steps": 15,
+					"error": "the exact search needs more than 14 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 10
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 10
+					},
+					"exact": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 10
+					},
+					"steps": 4000,
+					"error": "the exact search needs more than 3999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 10
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 10
+					},
+					"exact": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 10
+					},
+					"steps": 4000,
+					"error": "the exact search needs more than 3999 steps for 3 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 2\ngraph 3\n",
+			"pattern": "itgm graph 1\nalphabets 3 1 2\ngraph 1\n",
+			"candidates": [
+				"0 : ",
+				"2 : ",
+				"1 : ",
+				"2 : "
+			],
+			"theoretical": true,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"steps": 21,
+					"error": "the exact search needs more than 20 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"steps": 16,
+					"error": "the exact search needs more than 15 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"steps": 21,
+					"error": "the exact search needs more than 20 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 11.0
+					},
+					"steps": 16,
+					"error": "the exact search needs more than 15 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 12.965784285
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 12.965784285
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 12.965784285
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 12.965784285
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 12.965784285
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : "
+						],
+						"length": 12.965784285
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 3\ngraph 9\nv 0 0 1\nv 1 1\nv 2 0 1\nv 3 1\nv 4 1\nv 5 1\nv 6 0 1\nv 7 1\nv 8 0 1\nu 3 : 0 2\nu 6 : 1\nu 2 : 0 1 2\nu 4 : 0 2\nu 1 : 1 2\nu 3 : 0 1 2\nu 6 : 0 2\nu 0 : 0 1 2\nu 2 : 2\nu 1 : 0 2\nu 2 : 1\nu 5 7 : 0 1 2\n",
+			"pattern": "itgm graph 1\nalphabets 2 3 3\ngraph 3\nv 0 1\nv 1 0 1\nv 2 1\nu 0 : 0 2\n",
+			"candidates": [
+				"4 8 0 : 3",
+				"6 2 7 : 6",
+				"4 6 8 : 3",
+				"2 0 4 : 2",
+				"4 2 6 : 3",
+				"0 6 7 : 7",
+				"1 0 7 : 9"
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"1 0 7 : 9",
+							"4 6 8 : 3"
+						],
+						"length": 108
+					},
+					"swaps": {
+						"instances": [
+							"4 8 0 : 3",
+							"6 2 7 : 6"
+						],
+						"length": 100
+					},
+					"exact": {
+						"instances": [
+							"4 8 0 : 3",
+							"6 2 7 : 6"
+						],
+						"length": 100
+					},
+					"steps": 11000,
+					"error": "the exact search needs more than 10999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"1 0 7 : 9",
+							"4 6 8 : 3"
+						],
+						"length": 108
+					},
+					"swaps": {
+						"instances": [
+							"4 8 0 : 3",
+							"6 2 7 : 6"
+						],
+						"length": 100
+					},
+					"exact": {
+						"instances": [
+							"4 8 0 : 3",
+							"6 2 7 : 6"
+						],
+						"length": 100
+					},
+					"steps": 11000,
+					"error": "the exact search needs more than 10999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"1 0 7 : 9",
+							"4 6 8 : 3"
+						],
+						"length": 108
+					},
+					"swaps": {
+						"instances": [
+							"4 8 0 : 3",
+							"6 2 7 : 6"
+						],
+						"length": 100
+					},
+					"exact": {
+						"instances": [
+							"4 8 0 : 3",
+							"6 2 7 : 6"
+						],
+						"length": 100
+					},
+					"steps": 83,
+					"error": "the exact search needs more than 82 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"1 0 7 : 9",
+							"4 6 8 : 3"
+						],
+						"length": 108
+					},
+					"swaps": {
+						"instances": [
+							"4 8 0 : 3",
+							"6 2 7 : 6"
+						],
+						"length": 100
+					},
+					"exact": {
+						"instances": [
+							"4 8 0 : 3",
+							"6 2 7 : 6"
+						],
+						"length": 100
+					},
+					"steps": 53,
+					"error": "the exact search needs more than 52 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"4 8 0 : 3",
+							"6 2 7 : 6"
+						],
+						"length": 126
+					},
+					"swaps": {
+						"instances": [
+							"4 8 0 : 3",
+							"6 2 7 : 6"
+						],
+						"length": 126
+					},
+					"exact": {
+						"instances": [
+							"4 8 0 : 3",
+							"6 2 7 : 6"
+						],
+						"length": 126
+					},
+					"steps": 91,
+					"error": "the exact search needs more than 90 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"1 0 7 : 9",
+							"4 6 8 : 3"
+						],
+						"length": 131
+					},
+					"swaps": {
+						"instances": [
+							"4 8 0 : 3",
+							"6 2 7 : 6"
+						],
+						"length": 126
+					},
+					"exact": {
+						"instances": [
+							"4 8 0 : 3",
+							"6 2 7 : 6"
+						],
+						"length": 126
+					},
+					"steps": 55,
+					"error": "the exact search needs more than 54 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"4 8 0 : 3",
+							"6 2 7 : 6"
+						],
+						"length": 178
+					},
+					"swaps": {
+						"instances": [
+							"4 8 0 : 3",
+							"6 2 7 : 6"
+						],
+						"length": 178
+					},
+					"exact": {
+						"instances": [
+							"1 0 7 : 9",
+							"4 6 8 : 3"
+						],
+						"length": 173
+					},
+					"steps": 11000,
+					"error": "the exact search needs more than 10999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"1 0 7 : 9",
+							"4 6 8 : 3"
+						],
+						"length": 173
+					},
+					"swaps": {
+						"instances": [
+							"1 0 7 : 9",
+							"4 6 8 : 3"
+						],
+						"length": 173
+					},
+					"exact": {
+						"instances": [
+							"1 0 7 : 9",
+							"4 6 8 : 3"
+						],
+						"length": 173
+					},
+					"steps": 11000,
+					"error": "the exact search needs more than 10999 steps for 7 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 1\ngraph 10\nu 0 : 0\nu 5 : 0\nd 9 -> 7 : 0\nd 6 -> 8 : 0\nu 7 : 0\nd 9 -> 5 : 0\nu 8 : 0\nd 8 -> 6 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 3 1 1\ngraph 3\nu 1 : 0\n",
+			"candidates": [
+				"2 0 7 : 0",
+				"0 8 3 : 6",
+				"1 7 6 : 4",
+				"3 5 7 : 1",
+				"4 7 5 : 4",
+				"4 0 9 : 0",
+				"4 0 1 : 0"
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 8 3 : 6",
+							"1 7 6 : 4"
+						],
+						"length": 63
+					},
+					"swaps": {
+						"instances": [
+							"0 8 3 : 6",
+							"1 7 6 : 4"
+						],
+						"length": 63
+					},
+					"exact": {
+						"instances": [
+							"4 0 1 : 0",
+							"3 5 7 : 1"
+						],
+						"length": 56
+					},
+					"steps": 13000,
+					"error": "the exact search needs more than 12999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 8 3 : 6",
+							"1 7 6 : 4"
+						],
+						"length": 63
+					},
+					"swaps": {
+						"instances": [
+							"0 8 3 : 6",
+							"1 7 6 : 4"
+						],
+						"length": 63
+					},
+					"exact": {
+						"instances": [
+							"4 0 1 : 0",
+							"3 5 7 : 1"
+						],
+						"length": 56
+					},
+					"steps": 13000,
+					"error": "the exact search needs more than 12999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 8 3 : 6",
+							"1 7 6 : 4"
+						],
+						"length": 63
+					},
+					"swaps": {
+						"instances": [
+							"0 8 3 : 6",
+							"1 7 6 : 4"
+						],
+						"length": 63
+					},
+					"exact": {
+						"instances": [
+							"0 8 3 : 6",
+							"1 7 6 : 4"
+						],
+						"length": 63
+					},
+					"steps": 68,
+					"error": "the exact search needs more than 67 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 8 3 : 6",
+							"1 7 6 : 4"
+						],
+						"length": 63
+					},
+					"swaps": {
+						"instances": [
+							"0 8 3 : 6",
+							"1 7 6 : 4"
+						],
+						"length": 63
+					},
+					"exact": {
+						"instances": [
+							"0 8 3 : 6",
+							"1 7 6 : 4"
+						],
+						"length": 63
+					},
+					"steps": 68,
+					"error": "the exact search needs more than 67 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"4 0 1 : 0",
+							"3 5 7 : 1"
+						],
+						"length": 71
+					},
+					"swaps": {
+						"instances": [
+							"4 0 1 : 0",
+							"3 5 7 : 1"
+						],
+						"length": 71
+					},
+					"exact": {
+						"instances": [
+							"4 0 1 : 0",
+							"3 5 7 : 1"
+						],
+						"length": 71
+					},
+					"steps": 63,
+					"error": "the exact search needs more than 62 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 8 3 : 6",
+							"1 7 6 : 4"
+						],
+						"length": 77
+					},
+					"swaps": {
+						"instances": [
+							"4 0 1 : 0",
+							"3 5 7 : 1"
+						],
+						"length": 71
+					},
+					"exact": {
+						"instances": [
+							"4 0 1 : 0",
+							"3 5 7 : 1"
+						],
+						"length": 71
+					},
+					"steps": 63,
+					"error": "the exact search needs more than 62 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"4 0 1 : 0",
+							"3 5 7 : 1"
+						],
+						"length": 105
+					},
+					"swaps": {
+						"instances": [
+							"4 0 1 : 0",
+							"3 5 7 : 1"
+						],
+						"length": 105
+					},
+					"exact": {
+						"instances": [
+							"4 0 1 : 0",
+							"3 5 7 : 1"
+						],
+						"length": 105
+					},
+					"steps": 13000,
+					"error": "the exact search needs more than 12999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 8 3 : 6",
+							"1 7 6 : 4"
+						],
+						"length": 113
+					},
+					"swaps": {
+						"instances": [
+							"4 0 1 : 0",
+							"3 5 7 : 1"
+						],
+						"length": 105
+					},
+					"exact": {
+						"instances": [
+							"4 0 1 : 0",
+							"3 5 7 : 1"
+						],
+						"length": 105
+					},
+					"steps": 13000,
+					"error": "the exact search needs more than 12999 steps for 7 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 1\ngraph 4\nv 0 0 1\nv 1 0\nv 2 0 1\nv 3 0 1\nd 3 -> 1\nu 2 3 : 0\nd 0 -> 2\n",
+			"pattern": "itgm graph 1\nalphabets 2 1 1\ngraph 1\nv 0 0 1\n",
+			"candidates": [
+				"2 : ",
+				"3 : ",
+				"0 : ",
+				"0 : "
+			],
+			"theoretical": true,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 39.09848964
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 39.09848964
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 39.09848964
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 39.09848964
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 39.09848964
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 39.09848964
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 39.09848964
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 39.09848964
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 39.09848964
+					},
+					"steps": 21,
+					"error": "the exact search needs more than 20 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 39.09848964
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 39.09848964
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 39.09848964
+					},
+					"steps": 16,
+					"error": "the exact search needs more than 15 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 40.09848964
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 40.09848964
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 40.09848964
+					},
+					"steps": 21,
+					"error": "the exact search needs more than 20 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 40.09848964
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 40.09848964
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 40.09848964
+					},
+					"steps": 16,
+					"error": "the exact search needs more than 15 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [],
+						"length": 58.683452141
+					},
+					"swaps": {
+						"instances": [],
+						"length": 58.683452141
+					},
+					"exact": {
+						"instances": [],
+						"length": 58.683452141
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 59.928564638
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 59.928564638
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"2 : ",
+							"3 : "
+						],
+						"length": 59.928564638
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 1\ngraph 8\nv 0 0\nv 1 0\nv 2 2\nv 3 2\nv 4 0\nv 5 2\nv 6 1\nv 7 0\nd 2 -> 4 : 0\nd 2 -> 3 : 0\nd 3 -> 2 : 0\nd 2 -> 7 : 0\nd 6 -> 3 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 3 1 1\ngraph 2\nv 0 2\nv 1 0\n",
+			"candidates": [
+				"3 0 : ",
+				"2 0 : ",
+				"2 1 : ",
+				"5 1 : ",
+				"3 7 : ",
+				"2 4 : ",
+				"3 7 : "
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"5 1 : ",
+							"2 4 : ",
+							"3 7 : "
+						],
+						"length": 40
+					},
+					"swaps": {
+						"instances": [
+							"5 1 : ",
+							"2 4 : ",
+							"3 7 : "
+						],
+						"length": 40
+					},
+					"exact": {
+						"instances": [
+							"5 1 : ",
+							"2 4 : ",
+							"3 7 : "
+						],
+						"length": 40
+					},
+					"steps": 19000,
+					"error": "the exact search needs more than 18999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"5 1 : ",
+							"2 4 : ",
+							"3 7 : "
+						],
+						"length": 40
+					},
+					"swaps": {
+						"instances": [
+							"5 1 : ",
+							"2 4 : ",
+							"3 7 : "
+						],
+						"length": 40
+					},
+					"exact": {
+						"instances": [
+							"5 1 : ",
+							"2 4 : ",
+							"3 7 : "
+						],
+						"length": 40
+					},
+					"steps": 19000,
+					"error": "the exact search needs more than 18999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"5 1 : ",
+							"2 4 : ",
+							"3 7 : "
+						],
+						"length": 54
+					},
+					"swaps": {
+						"instances": [
+							"5 1 : ",
+							"2 4 : ",
+							"3 7 : "
+						],
+						"length": 54
+					},
+					"exact": {
+						"instances": [
+							"5 1 : ",
+							"2 4 : ",
+							"3 7 : "
+						],
+						"length": 54
+					},
+					"steps": 44,
+					"error": "the exact search needs more than 43 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"5 1 : ",
+							"2 4 : ",
+							"3 7 : "
+						],
+						"length": 54
+					},
+					"swaps": {
+						"instances": [
+							"5 1 : ",
+							"2 4 : ",
+							"3 7 : "
+						],
+						"length": 54
+					},
+					"exact": {
+						"instances": [
+							"5 1 : ",
+							"2 4 : ",
+							"3 7 : "
+						],
+						"length": 54
+					},
+					"steps": 44,
+					"error": "the exact search needs more than 43 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"3 0 : ",
+							"5 1 : ",
+							"2 4 : "
+						],
+						"length": 62
+					},
+					"swaps": {
+						"instances": [
+							"3 0 : ",
+							"5 1 : ",
+							"2 4 : "
+						],
+						"length": 62
+					},
+					"exact": {
+						"instances": [
+							"3 0 : ",
+							"5 1 : ",
+							"2 4 : "
+						],
+						"length": 62
+					},
+					"steps": 46,
+					"error": "the exact search needs more than 45 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"5 1 : ",
+							"2 4 : ",
+							"3 7 : "
+						],
+						"length": 63
+					},
+					"swaps": {
+						"instances": [
+							"3 0 : ",
+							"5 1 : ",
+							"2 4 : "
+						],
+						"length": 62
+					},
+					"exact": {
+						"instances": [
+							"3 0 : ",
+							"5 1 : ",
+							"2 4 : "
+						],
+						"length": 62
+					},
+					"steps": 46,
+					"error": "the exact search needs more than 45 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"3 0 : ",
+							"5 1 : ",
+							"2 4 : "
+						],
+						"length": 93
+					},
+					"swaps": {
+						"instances": [
+							"3 0 : ",
+							"5 1 : ",
+							"2 4 : "
+						],
+						"length": 93
+					},
+					"exact": {
+						"instances": [
+							"5 1 : "
+						],
+						"length": 87
+					},
+					"steps": 19000,
+					"error": "the exact search needs more than 18999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"5 1 : ",
+							"2 4 : ",
+							"3 7 : "
+						],
+						"length": 93
+					},
+					"swaps": {
+						"instances": [
+							"5 1 : ",
+							"2 4 : ",
+							"3 7 : "
+						],
+						"length": 93
+					},
+					"exact": {
+						"instances": [
+							"5 1 : ",
+							"2 4 : ",
+							"3 7 : "
+						],
+						"length": 93
+					},
+					"steps": 19000,
+					"error": "the exact search needs more than 18999 steps for 6 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 3\ngraph 7\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nu 1 3\nu 3 5\nu 0 1\nu 2 5\nu 3 5\nu 3 4\n",
+			"pattern": "itgm graph 1\nalphabets 1 1 3\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nu 1 2\n",
+			"candidates": [
+				"6 3 5 : 1",
+				"6 2 5 : 3",
+				"6 1 3 : 0",
+				"5 3 4 : 5",
+				"2 3 5 : 1",
+				"3 2 5 : 3",
+				"3 2 5 : 3"
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"5 3 4 : 5"
+						],
+						"length": 33
+					},
+					"swaps": {
+						"instances": [
+							"5 3 4 : 5"
+						],
+						"length": 33
+					},
+					"exact": {
+						"instances": [
+							"5 3 4 : 5"
+						],
+						"length": 33
+					},
+					"steps": 7000,
+					"error": "the exact search needs more than 6999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"6 1 3 : 0"
+						],
+						"length": 42
+					},
+					"swaps": {
+						"instances": [
+							"5 3 4 : 5"
+						],
+						"length": 33
+					},
+					"exact": {
+						"instances": [
+							"5 3 4 : 5"
+						],
+						"length": 33
+					},
+					"steps": 7000,
+					"error": "the exact search needs more than 6999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"5 3 4 : 5"
+						],
+						"length": 41
+					},
+					"swaps": {
+						"instances": [
+							"5 3 4 : 5"
+						],
+						"length": 41
+					},
+					"exact": {
+						"instances": [
+							"5 3 4 : 5"
+						],
+						"length": 41
+					},
+					"steps": 41,
+					"error": "the exact search needs more than 40 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"6 1 3 : 0"
+						],
+						"length": 42
+					},
+					"swaps": {
+						"instances": [
+							"5 3 4 : 5"
+						],
+						"length": 41
+					},
+					"exact": {
+						"instances": [
+							"5 3 4 : 5"
+						],
+						"length": 41
+					},
+					"steps": 41,
+					"error": "the exact search needs more than 40 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"6 2 5 : 3"
+						],
+						"length": 46
+					},
+					"swaps": {
+						"instances": [
+							"6 2 5 : 3"
+						],
+						"length": 46
+					},
+					"exact": {
+						"instances": [
+							"6 2 5 : 3"
+						],
+						"length": 46
+					},
+					"steps": 30,
+					"error": "the exact search needs more than 29 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"6 1 3 : 0"
+						],
+						"length": 50
+					},
+					"swaps": {
+						"instances": [
+							"6 2 5 : 3"
+						],
+						"length": 46
+					},
+					"exact": {
+						"instances": [
+							"6 2 5 : 3"
+						],
+						"length": 46
+					},
+					"steps": 30,
+					"error": "the exact search needs more than 29 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"6 2 5 : 3"
+						],
+						"length": 68
+					},
+					"swaps": {
+						"instances": [
+							"6 2 5 : 3"
+						],
+						"length": 68
+					},
+					"exact": {
+						"instances": [
+							"6 2 5 : 3"
+						],
+						"length": 68
+					},
+					"steps": 7000,
+					"error": "the exact search needs more than 6999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"6 1 3 : 0"
+						],
+						"length": 70
+					},
+					"swaps": {
+						"instances": [
+							"6 2 5 : 3"
+						],
+						"length": 68
+					},
+					"exact": {
+						"instances": [
+							"6 2 5 : 3"
+						],
+						"length": 68
+					},
+					"steps": 7000,
+					"error": "the exact search needs more than 6999 steps for 6 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 3\ngraph 4\nv 0 0 1\nv 1 0 1\nv 2 0 1\nv 3 0 1\nd 3 -> 2\nd 2 -> 3\nd 3 -> 3\nd 3 -> 3\nd 0 -> 2\nd 2 -> 2\nd 3 -> 2\n",
+			"pattern": "itgm graph 1\nalphabets 2 2 3\ngraph 2\nv 0 0 1\nv 1 0 1\nd 1 -> 1\n",
+			"candidates": [
+				"1 2 : 5",
+				"0 2 : 5",
+				"0 3 : 2",
+				"1 3 : 2",
+				"2 3 : 3",
+				"1 3 : 3",
+				"0 3 : 2"
+			],
+			"theoretical": true,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 31.124484848
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 31.124484848
+					},
+					"exact": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 31.124484848
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 31.124484848
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 31.124484848
+					},
+					"exact": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 31.124484848
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 31.124484848
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 31.124484848
+					},
+					"exact": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 31.124484848
+					},
+					"steps": 21,
+					"error": "the exact search needs more than 20 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 31.124484848
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 31.124484848
+					},
+					"exact": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 31.124484848
+					},
+					"steps": 21,
+					"error": "the exact search needs more than 20 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 3 : 2",
+							"1 2 : 5"
+						],
+						"length": 43.124484848
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : 2",
+							"1 2 : 5"
+						],
+						"length": 43.124484848
+					},
+					"exact": {
+						"instances": [
+							"0 3 : 2",
+							"1 2 : 5"
+						],
+						"length": 43.124484848
+					},
+					"steps": 23,
+					"error": "the exact search needs more than 22 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 43.124484848
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 43.124484848
+					},
+					"exact": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 43.124484848
+					},
+					"steps": 23,
+					"error": "the exact search needs more than 22 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 3 : 2",
+							"1 2 : 5"
+						],
+						"length": 79.916146961
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : 2",
+							"1 2 : 5"
+						],
+						"length": 79.916146961
+					},
+					"exact": {
+						"instances": [
+							"0 3 : 2",
+							"1 2 : 5"
+						],
+						"length": 79.916146961
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 79.916146961
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 79.916146961
+					},
+					"exact": {
+						"instances": [
+							"0 2 : 5",
+							"1 3 : 2"
+						],
+						"length": 79.916146961
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 2\ngraph 11\nd 4 -> 0 : 1\nd 2 -> 5 : 1\nd 10 -> 2 : 1\nd 9 -> 8 : 1\nd 7 -> 4 : 1\nd 8 -> 1 : 1\n",
+			"pattern": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nd 2 -> 1 : 1\nd 1 -> 0 : 1\n",
+			"candidates": [
+				"1 8 9 : 3 5",
+				"0 4 7 : 4 0",
+				"5 2 10 : 2 1",
+				"0 4 7 : 4 0"
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"swaps": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"exact": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"swaps": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"exact": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"swaps": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"exact": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"swaps": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"exact": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"swaps": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"exact": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"swaps": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"exact": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 16
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 17
+					},
+					"swaps": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 17
+					},
+					"exact": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 17
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 17
+					},
+					"swaps": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 17
+					},
+					"exact": {
+						"instances": [
+							"0 4 7 : 4 0",
+							"1 8 9 : 3 5",
+							"5 2 10 : 2 1"
+						],
+						"length": 17
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 3\ngraph 10\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nv 8 0\nv 9 0\nd 1 -> 8 : 2\nd 7 -> 4 : 0 1 2\nu 6 7 : 2\nu 4 8 : 2\nu 0 5 : 2\nu 4 9 : 2\nu 6 8 : 1\nd 5 -> 2 : 0 1 2\nu 6 8 : 1\n",
+			"pattern": "itgm graph 1\nalphabets 1 3 3\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nu 0 2 : 2\n",
+			"candidates": [
+				"6 0 7 : 2",
+				"6 8 7 : 2",
+				"4 3 9 : 5",
+				"5 6 0 : 4",
+				"7 8 6 : 2",
+				"7 1 6 : 2",
+				"7 9 6 : 2"
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"4 3 9 : 5",
+							"6 8 7 : 2"
+						],
+						"length": 72
+					},
+					"swaps": {
+						"instances": [
+							"4 3 9 : 5",
+							"6 8 7 : 2"
+						],
+						"length": 72
+					},
+					"exact": {
+						"instances": [
+							"4 3 9 : 5",
+							"6 8 7 : 2"
+						],
+						"length": 72
+					},
+					"steps": 11000,
+					"error": "the exact search needs more than 10999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"5 6 0 : 4",
+							"4 3 9 : 5"
+						],
+						"length": 89
+					},
+					"swaps": {
+						"instances": [
+							"4 3 9 : 5",
+							"6 8 7 : 2"
+						],
+						"length": 72
+					},
+					"exact": {
+						"instances": [
+							"4 3 9 : 5",
+							"6 8 7 : 2"
+						],
+						"length": 72
+					},
+					"steps": 11000,
+					"error": "the exact search needs more than 10999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"4 3 9 : 5",
+							"6 8 7 : 2"
+						],
+						"length": 85
+					},
+					"swaps": {
+						"instances": [
+							"4 3 9 : 5",
+							"6 8 7 : 2"
+						],
+						"length": 85
+					},
+					"exact": {
+						"instances": [
+							"4 3 9 : 5",
+							"6 8 7 : 2"
+						],
+						"length": 85
+					},
+					"steps": 55,
+					"error": "the exact search needs more than 54 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"5 6 0 : 4",
+							"4 3 9 : 5"
+						],
+						"length": 89
+					},
+					"swaps": {
+						"instances": [
+							"4 3 9 : 5",
+							"6 8 7 : 2"
+						],
+						"length": 85
+					},
+					"exact": {
+						"instances": [
+							"4 3 9 : 5",
+							"6 8 7 : 2"
+						],
+						"length": 85
+					},
+					"steps": 55,
+					"error": "the exact search needs more than 54 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"4 3 9 : 5",
+							"6 8 7 : 2"
+						],
+						"length": 100
+					},
+					"swaps": {
+						"instances": [
+							"4 3 9 : 5",
+							"6 8 7 : 2"
+						],
+						"length": 100
+					},
+					"exact": {
+						"instances": [
+							"4 3 9 : 5",
+							"6 8 7 : 2"
+						],
+						"length": 100
+					},
+					"steps": 55,
+					"error": "the exact search needs more than 54 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"5 6 0 : 4",
+							"4 3 9 : 5"
+						],
+						"length": 102
+					},
+					"swaps": {
+						"instances": [
+							"4 3 9 : 5",
+							"6 8 7 : 2"
+						],
+						"length": 100
+					},
+					"exact": {
+						"instances": [
+							"4 3 9 : 5",
+							"6 8 7 : 2"
+						],
+						"length": 100
+					},
+					"steps": 55,
+					"error": "the exact search needs more than 54 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [],
+						"length": 160
+					},
+					"swaps": {
+						"instances": [],
+						"length": 160
+					},
+					"exact": {
+						"instances": [
+							"5 6 0 : 4",
+							"4 3 9 : 5"
+						],
+						"length": 128
+					},
+					"steps": 11000,
+					"error": "the exact search needs more than 10999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"5 6 0 : 4",
+							"4 3 9 : 5"
+						],
+						"length": 128
+					},
+					"swaps": {
+						"instances": [
+							"5 6 0 : 4",
+							"4 3 9 : 5"
+						],
+						"length": 128
+					},
+					"exact": {
+						"instances": [
+							"5 6 0 : 4",
+							"4 3 9 : 5"
+						],
+						"length": 128
+					},
+					"steps": 11000,
+					"error": "the exact search needs more than 10999 steps for 6 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 2\ngraph 7\nu 1 5\nu 2 3\nd 2 -> 1\nd 4 -> 5\n",
+			"pattern": "itgm graph 1\nalphabets 3 3 2\ngraph 3\nu 0 1\n",
+			"candidates": [
+				"2 3 1 : 1",
+				"1 5 2 : 0",
+				"2 3 0 : 1",
+				"2 3 5 : 1",
+				"1 5 0 : 0",
+				"1 5 3 : 0",
+				"5 1 0 : 0"
+			],
+			"theoretical": true,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"1 5 0 : 0"
+						],
+						"length": 43.906538332
+					},
+					"swaps": {
+						"instances": [
+							"1 5 0 : 0"
+						],
+						"length": 43.906538332
+					},
+					"exact": {
+						"instances": [
+							"2 3 1 : 1"
+						],
+						"length": 37.22881869
+					},
+					"steps": 7000,
+					"error": "the exact search needs more than 6999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"1 5 0 : 0"
+						],
+						"length": 43.906538332
+					},
+					"swaps": {
+						"instances": [
+							"1 5 0 : 0"
+						],
+						"length": 43.906538332
+					},
+					"exact": {
+						"instances": [
+							"2 3 1 : 1"
+						],
+						"length": 37.22881869
+					},
+					"steps": 7000,
+					"error": "the exact search needs more than 6999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"1 5 0 : 0"
+						],
+						"length": 43.906538332
+					},
+					"swaps": {
+						"instances": [
+							"1 5 0 : 0"
+						],
+						"length": 43.906538332
+					},
+					"exact": {
+						"instances": [
+							"1 5 0 : 0"
+						],
+						"length": 43.906538332
+					},
+					"steps": 29,
+					"error": "the exact search needs more than 28 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"1 5 0 : 0"
+						],
+						"length": 43.906538332
+					},
+					"swaps": {
+						"instances": [
+							"1 5 0 : 0"
+						],
+						"length": 43.906538332
+					},
+					"exact": {
+						"instances": [
+							"1 5 0 : 0"
+						],
+						"length": 43.906538332
+					},
+					"steps": 29,
+					"error": "the exact search needs more than 28 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"2 3 0 : 1"
+						],
+						"length": 45.491500833
+					},
+					"swaps": {
+						"instances": [
+							"2 3 0 : 1"
+						],
+						"length": 45.491500833
+					},
+					"exact": {
+						"instances": [
+							"2 3 0 : 1"
+						],
+						"length": 45.491500833
+					},
+					"steps": 18,
+					"error": "the exact search needs more than 17 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"2 3 0 : 1"
+						],
+						"length": 45.491500833
+					},
+					"swaps": {
+						"instances": [
+							"2 3 0 : 1"
+						],
+						"length": 45.491500833
+					},
+					"exact": {
+						"instances": [
+							"2 3 0 : 1"
+						],
+						"length": 45.491500833
+					},
+					"steps": 18,
+					"error": "the exact search needs more than 17 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"2 3 0 : 1"
+						],
+						"length": 62.908496229
+					},
+					"swaps": {
+						"instances": [
+							"2 3 0 : 1"
+						],
+						"length": 62.908496229
+					},
+					"exact": {
+						"instances": [
+							"2 3 0 : 1"
+						],
+						"length": 62.908496229
+					},
+					"steps": 7000,
+					"error": "the exact search needs more than 6999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"2 3 0 : 1"
+						],
+						"length": 62.908496229
+					},
+					"swaps": {
+						"instances": [
+							"2 3 0 : 1"
+						],
+						"length": 62.908496229
+					},
+					"exact": {
+						"instances": [
+							"2 3 0 : 1"
+						],
+						"length": 62.908496229
+					},
+					"steps": 7000,
+					"error": "the exact search needs more than 6999 steps for 6 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 2\ngraph 9\nv 0 1\nv 1 2\nv 2 2\nv 3 0\nv 4 1\nv 5 2\nv 6 1\nv 7 1\nv 8 0\nd 5 -> 5\nd 0 -> 2\nd 1 -> 1\nd 0 -> 3\nd 0 -> 2\nd 7 -> 2\nd 4 -> 1\nd 7 -> 5\nd 4 -> 1\nd 4 -> 4\nd 7 -> 5\nd 4 -> 6\nd 2 -> 2\n",
+			"pattern": "itgm graph 1\nalphabets 3 1 2\ngraph 2\nv 0 2\nv 1 1\nd 1 -> 0\nd 0 -> 0\nd 1 -> 0\n",
+			"candidates": [
+				"1 4 : 6 2 8",
+				"2 0 : 1 12 4",
+				"5 7 : 7 0 10",
+				"1 4 : 6 2 8"
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 52
+					},
+					"swaps": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 52
+					},
+					"exact": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 52
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 52
+					},
+					"swaps": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 52
+					},
+					"exact": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 52
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 52
+					},
+					"swaps": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 52
+					},
+					"exact": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 52
+					},
+					"steps": 22,
+					"error": "the exact search needs more than 21 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 52
+					},
+					"swaps": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 52
+					},
+					"exact": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 52
+					},
+					"steps": 22,
+					"error": "the exact search needs more than 21 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 59
+					},
+					"swaps": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 59
+					},
+					"exact": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 59
+					},
+					"steps": 22,
+					"error": "the exact search needs more than 21 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 59
+					},
+					"swaps": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 59
+					},
+					"exact": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 59
+					},
+					"steps": 22,
+					"error": "the exact search needs more than 21 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 89
+					},
+					"swaps": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 89
+					},
+					"exact": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 89
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 89
+					},
+					"swaps": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 89
+					},
+					"exact": {
+						"instances": [
+							"2 0 : 1 12 4",
+							"1 4 : 6 2 8",
+							"5 7 : 7 0 10"
+						],
+						"length": 89
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 2\ngraph 7\nv 0 1\nv 1 0\nv 2 0\nv 3 1\nv 4 1\nv 5 0\nv 6 1\nu 0 3 : 0\nu 0 2 : 1\nu 4 6 : 0\nu 5 : 1\nu 2 5 : 1\nu 2 6 : 2\nu 1 : 1\nu 0 3 : 0\nu 3 : 1\nu 1 4 : 1\n",
+			"pattern": "itgm graph 1\nalphabets 2 3 2\ngraph 2\nv 0 1\nv 1 1\nu 0 1 : 0\n",
+			"candidates": [
+				"4 6 : 2",
+				"0 3 : 7",
+				"0 3 : 0",
+				"4 6 : 2"
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 77
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 77
+					},
+					"exact": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 77
+					},
+					"steps": 6000,
+					"error": "the exact search needs more than 5999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 77
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 77
+					},
+					"exact": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 77
+					},
+					"steps": 6000,
+					"error": "the exact search needs more than 5999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 77
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 77
+					},
+					"exact": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 77
+					},
+					"steps": 15,
+					"error": "the exact search needs more than 14 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 77
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 77
+					},
+					"exact": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 77
+					},
+					"steps": 15,
+					"error": "the exact search needs more than 14 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 85
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 85
+					},
+					"exact": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 85
+					},
+					"steps": 15,
+					"error": "the exact search needs more than 14 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 85
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 85
+					},
+					"exact": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 85
+					},
+					"steps": 15,
+					"error": "the exact search needs more than 14 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 111
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 111
+					},
+					"exact": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 111
+					},
+					"steps": 6000,
+					"error": "the exact search needs more than 5999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 111
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 111
+					},
+					"exact": {
+						"instances": [
+							"0 3 : 0",
+							"4 6 : 2"
+						],
+						"length": 111
+					},
+					"steps": 6000,
+					"error": "the exact search needs more than 5999 steps for 3 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 2\ngraph 10\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nv 8 0\nv 9 0\nu 8 9 : 2\nu 1 3 : 2\nu 1 5 : 1\nu 7 9 : 1\nu 0 6 : 1\nu 0 2 : 2\n",
+			"pattern": "itgm graph 1\nalphabets 1 3 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nu 0 1 : 2\nu 1 2 : 1\n",
+			"candidates": [
+				"8 9 7 : 0 3",
+				"2 0 6 : 5 4",
+				"3 1 5 : 1 2",
+				"8 9 7 : 0 3"
+			],
+			"theoretical": true,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"swaps": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"exact": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"swaps": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"exact": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"swaps": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"exact": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"swaps": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"exact": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"swaps": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"exact": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"swaps": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"exact": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 10.0
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 13.339850003
+					},
+					"swaps": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 13.339850003
+					},
+					"exact": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 13.339850003
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 13.339850003
+					},
+					"swaps": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 13.339850003
+					},
+					"exact": {
+						"instances": [
+							"2 0 6 : 5 4",
+							"3 1 5 : 1 2",
+							"8 9 7 : 0 3"
+						],
+						"length": 13.339850003
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 2 3\ngraph 6\nu 1 4 : 0\nu 4 5 : 1\nu 1 3 : 1\nu 0 1 : 0 1\nu 2 : 1\nu 2 4 : 0\nu 2 : 1\nu 2 : 0 1\nu 0 5 : 0\nu 0 5 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 3 2 3\ngraph 2\nu 0 1 : 0\n",
+			"candidates": [
+				"0 5 : 9",
+				"5 0 : 8",
+				"1 4 : 0",
+				"0 5 : 8",
+				"1 0 : 3",
+				"4 1 : 0",
+				"1 4 : 0"
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 72
+					},
+					"swaps": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 72
+					},
+					"exact": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 72
+					},
+					"steps": 7000,
+					"error": "the exact search needs more than 6999 steps for 4 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 72
+					},
+					"swaps": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 72
+					},
+					"exact": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 72
+					},
+					"steps": 7000,
+					"error": "the exact search needs more than 6999 steps for 4 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 72
+					},
+					"swaps": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 72
+					},
+					"exact": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 72
+					},
+					"steps": 15,
+					"error": "the exact search needs more than 14 steps for 4 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 72
+					},
+					"swaps": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 72
+					},
+					"exact": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 72
+					},
+					"steps": 15,
+					"error": "the exact search needs more than 14 steps for 4 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 84
+					},
+					"swaps": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 84
+					},
+					"exact": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 84
+					},
+					"steps": 31,
+					"error": "the exact search needs more than 30 steps for 4 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 84
+					},
+					"swaps": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 84
+					},
+					"exact": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 84
+					},
+					"steps": 15,
+					"error": "the exact search needs more than 14 steps for 4 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 110
+					},
+					"swaps": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 110
+					},
+					"exact": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 110
+					},
+					"steps": 7000,
+					"error": "the exact search needs more than 6999 steps for 4 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 110
+					},
+					"swaps": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 110
+					},
+					"exact": {
+						"instances": [
+							"0 5 : 8",
+							"1 4 : 0"
+						],
+						"length": 110
+					},
+					"steps": 7000,
+					"error": "the exact search needs more than 6999 steps for 4 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 2\ngraph 7\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nu 1 2 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 1 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\n",
+			"candidates": [
+				"1 2 3 : ",
+				"0 5 6 : ",
+				"2 3 6 : ",
+				"0 2 5 : ",
+				"1 3 6 : ",
+				"1 4 5 : ",
+				"5 1 4 : "
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 8
+					},
+					"swaps": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 8
+					},
+					"exact": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 8
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"1 4 5 : ",
+							"2 3 6 : "
+						],
+						"length": 18
+					},
+					"swaps": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 8
+					},
+					"exact": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 8
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 15
+					},
+					"swaps": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 15
+					},
+					"exact": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 15
+					},
+					"steps": 42,
+					"error": "the exact search needs more than 41 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"1 4 5 : ",
+							"2 3 6 : "
+						],
+						"length": 18
+					},
+					"swaps": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 15
+					},
+					"exact": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 15
+					},
+					"steps": 42,
+					"error": "the exact search needs more than 41 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 17
+					},
+					"swaps": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 17
+					},
+					"exact": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 17
+					},
+					"steps": 42,
+					"error": "the exact search needs more than 41 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"1 4 5 : ",
+							"2 3 6 : "
+						],
+						"length": 22
+					},
+					"swaps": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 17
+					},
+					"exact": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 17
+					},
+					"steps": 42,
+					"error": "the exact search needs more than 41 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 27
+					},
+					"swaps": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 27
+					},
+					"exact": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 27
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"1 4 5 : ",
+							"2 3 6 : "
+						],
+						"length": 29
+					},
+					"swaps": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 27
+					},
+					"exact": {
+						"instances": [
+							"0 5 6 : ",
+							"1 2 3 : "
+						],
+						"length": 27
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 1\ngraph 4\nv 0 0\nv 1 0\nv 2 0\nv 3 0\n",
+			"pattern": "itgm graph 1\nalphabets 1 2 1\ngraph 2\nv 0 0\nv 1 0\n",
+			"candidates": [
+				"1 2 : ",
+				"0 1 : ",
+				"2 3 : ",
+				"0 2 : ",
+				"0 3 : ",
+				"1 3 : ",
+				"0 2 : "
+			],
+			"theoretical": true,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"steps": 24,
+					"error": "the exact search needs more than 23 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"steps": 24,
+					"error": "the exact search needs more than 23 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"steps": 24,
+					"error": "the exact search needs more than 23 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 7.0
+					},
+					"steps": 24,
+					"error": "the exact search needs more than 23 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 9.169925001
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 9.169925001
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 9.169925001
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 9.169925001
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 9.169925001
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 9.169925001
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 3\ngraph 5\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nu 0 1 2 : 2\nd 2 -> 3 : 0\nu 0 4 : 1\nu 0 1 3 : 2\nu 1 2 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 2 3 3\ngraph 1\nv 0 0\n",
+			"candidates": [
+				"2 : ",
+				"3 : ",
+				"1 : ",
+				"0 : ",
+				"4 : ",
+				"4 : "
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 66
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 66
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 66
+					},
+					"steps": 32000,
+					"error": "the exact search needs more than 31999 steps for 5 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 66
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 66
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 66
+					},
+					"steps": 32000,
+					"error": "the exact search needs more than 31999 steps for 5 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 66
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 66
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 66
+					},
+					"steps": 50,
+					"error": "the exact search needs more than 49 steps for 5 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 66
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 66
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 66
+					},
+					"steps": 31,
+					"error": "the exact search needs more than 30 steps for 5 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 67
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 67
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 67
+					},
+					"steps": 50,
+					"error": "the exact search needs more than 49 steps for 5 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 67
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 67
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 67
+					},
+					"steps": 31,
+					"error": "the exact search needs more than 30 steps for 5 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [],
+						"length": 70
+					},
+					"swaps": {
+						"instances": [],
+						"length": 70
+					},
+					"exact": {
+						"instances": [],
+						"length": 70
+					},
+					"steps": 32000,
+					"error": "the exact search needs more than 31999 steps for 5 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 87
+					},
+					"swaps": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 87
+					},
+					"exact": {
+						"instances": [
+							"0 : ",
+							"1 : ",
+							"2 : ",
+							"3 : ",
+							"4 : "
+						],
+						"length": 87
+					},
+					"steps": 32000,
+					"error": "the exact search needs more than 31999 steps for 5 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 1\ngraph 12\nu 7 9\nu 1 8\nu 1 2 8\nu 0 9\nu 5 6\nu 5 11\nu 5 6 11\nu 0 7 9\nu 1 2\n",
+			"pattern": "itgm graph 1\nalphabets 3 3 1\ngraph 3\nu 0 1 2\nu 0 1\nu 1 2\n",
+			"candidates": [
+				"0 9 7 : 7 3 0",
+				"2 1 8 : 2 8 1",
+				"6 5 11 : 6 4 5",
+				"6 5 11 : 6 4 5"
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 18
+					},
+					"swaps": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 18
+					},
+					"exact": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 18
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 18
+					},
+					"swaps": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 18
+					},
+					"exact": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 18
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 18
+					},
+					"swaps": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 18
+					},
+					"exact": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 18
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 18
+					},
+					"swaps": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 18
+					},
+					"exact": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 18
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 19
+					},
+					"swaps": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 19
+					},
+					"exact": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 19
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 19
+					},
+					"swaps": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 19
+					},
+					"exact": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 19
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 26
+					},
+					"swaps": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 26
+					},
+					"exact": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 26
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 26
+					},
+					"swaps": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 26
+					},
+					"exact": {
+						"instances": [
+							"0 9 7 : 7 3 0",
+							"2 1 8 : 2 8 1",
+							"6 5 11 : 6 4 5"
+						],
+						"length": 26
+					},
+					"steps": 8000,
+					"error": "the exact search needs more than 7999 steps for 3 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 1\ngraph 6\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nd 1 -> 2 : 0\nd 4 -> 5 : 0\nd 3 -> 2 : 0\nd 2 -> 1 : 0\nd 0 -> 0 : 0\nd 1 -> 0 : 0\nd 1 -> 2 : 0\nu 2 3 : 0\nd 5 -> 2 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 1 2 1\ngraph 2\nv 0 0\nv 1 0\n",
+			"candidates": [
+				"0 1 : ",
+				"2 4 : ",
+				"1 5 : ",
+				"3 4 : ",
+				"2 3 : ",
+				"1 3 : ",
+				"5 4 : "
+			],
+			"theoretical": true,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 63.648488428
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 63.648488428
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 63.648488428
+					},
+					"steps": 19000,
+					"error": "the exact search needs more than 18999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 63.648488428
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 63.648488428
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 63.648488428
+					},
+					"steps": 19000,
+					"error": "the exact search needs more than 18999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 63.648488428
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 63.648488428
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 63.648488428
+					},
+					"steps": 24,
+					"error": "the exact search needs more than 23 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 63.648488428
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 63.648488428
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 63.648488428
+					},
+					"steps": 24,
+					"error": "the exact search needs more than 23 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 82.233450928
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 82.233450928
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 82.233450928
+					},
+					"steps": 24,
+					"error": "the exact search needs more than 23 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 82.233450928
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 82.233450928
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 82.233450928
+					},
+					"steps": 24,
+					"error": "the exact search needs more than 23 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [],
+						"length": 118.054668291
+					},
+					"swaps": {
+						"instances": [],
+						"length": 118.054668291
+					},
+					"exact": {
+						"instances": [],
+						"length": 118.054668291
+					},
+					"steps": 19000,
+					"error": "the exact search needs more than 18999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 119.978800689
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 119.978800689
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : ",
+							"5 4 : "
+						],
+						"length": 119.978800689
+					},
+					"steps": 19000,
+					"error": "the exact search needs more than 18999 steps for 7 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 2 1\ngraph 6\nd 2 -> 3\nd 3 -> 5\nd 4 -> 0\nd 1 -> 3\nu 2 5 : 0\nd 3 -> 5\nu 3 5 : 0\nd 1 -> 2\n",
+			"pattern": "itgm graph 1\nalphabets 3 2 1\ngraph 2\nd 0 -> 1\n",
+			"candidates": [
+				"3 5 : 5",
+				"3 5 : 1",
+				"1 2 : 7",
+				"1 3 : 3",
+				"2 3 : 0",
+				"4 0 : 2",
+				"1 2 : 7"
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 35
+					},
+					"swaps": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 35
+					},
+					"exact": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 35
+					},
+					"steps": 16000,
+					"error": "the exact search needs more than 15999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 35
+					},
+					"swaps": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 35
+					},
+					"exact": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 35
+					},
+					"steps": 16000,
+					"error": "the exact search needs more than 15999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 46
+					},
+					"swaps": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 46
+					},
+					"exact": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 46
+					},
+					"steps": 23,
+					"error": "the exact search needs more than 22 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 46
+					},
+					"swaps": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 46
+					},
+					"exact": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 46
+					},
+					"steps": 23,
+					"error": "the exact search needs more than 22 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 54
+					},
+					"swaps": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 54
+					},
+					"exact": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 54
+					},
+					"steps": 23,
+					"error": "the exact search needs more than 22 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 54
+					},
+					"swaps": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 54
+					},
+					"exact": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 54
+					},
+					"steps": 23,
+					"error": "the exact search needs more than 22 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 82
+					},
+					"swaps": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 82
+					},
+					"exact": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 82
+					},
+					"steps": 16000,
+					"error": "the exact search needs more than 15999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 82
+					},
+					"swaps": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 82
+					},
+					"exact": {
+						"instances": [
+							"4 0 : 2",
+							"1 2 : 7",
+							"3 5 : 1"
+						],
+						"length": 82
+					},
+					"steps": 16000,
+					"error": "the exact search needs more than 15999 steps for 6 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 2\ngraph 6\nv 0 0 1\nv 1 0 1\nv 2 1\nv 3 0 1\nv 4 1\nv 5 0 1\nd 0 -> 4 : 0\nd 2 -> 5 : 1\nd 2 -> 5 : 1\nd 4 -> 0 : 1\nd 4 -> 0 : 1\n",
+			"pattern": "itgm graph 1\nalphabets 2 3 2\ngraph 3\nv 0 0 1\nv 1 0 1\nv 2 1\nd 2 -> 1 : 1\nd 2 -> 1 : 1\n",
+			"candidates": [
+				"1 5 2 : 2 1",
+				"0 5 2 : 2 1",
+				"1 0 4 : 4 3",
+				"3 0 4 : 4 3",
+				"3 0 4 : 3 4",
+				"5 0 4 : 3 4",
+				"3 0 4 : 3 4"
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 10
+					},
+					"swaps": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 10
+					},
+					"exact": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 10
+					},
+					"steps": 7000,
+					"error": "the exact search needs more than 6999 steps for 5 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 10
+					},
+					"swaps": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 10
+					},
+					"exact": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 10
+					},
+					"steps": 7000,
+					"error": "the exact search needs more than 6999 steps for 5 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 18
+					},
+					"swaps": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 18
+					},
+					"exact": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 18
+					},
+					"steps": 18,
+					"error": "the exact search needs more than 17 steps for 5 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 18
+					},
+					"swaps": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 18
+					},
+					"exact": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 18
+					},
+					"steps": 18,
+					"error": "the exact search needs more than 17 steps for 5 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 25
+					},
+					"swaps": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 25
+					},
+					"exact": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 25
+					},
+					"steps": 18,
+					"error": "the exact search needs more than 17 steps for 5 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 25
+					},
+					"swaps": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 25
+					},
+					"exact": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 25
+					},
+					"steps": 18,
+					"error": "the exact search needs more than 17 steps for 5 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 31
+					},
+					"swaps": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 31
+					},
+					"exact": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 31
+					},
+					"steps": 7000,
+					"error": "the exact search needs more than 6999 steps for 5 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 31
+					},
+					"swaps": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 31
+					},
+					"exact": {
+						"instances": [
+							"3 0 4 : 3 4",
+							"1 5 2 : 2 1"
+						],
+						"length": 31
+					},
+					"steps": 7000,
+					"error": "the exact search needs more than 6999 steps for 5 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 2\ngraph 4\nu 0 3 : 1\nd 3 -> 0\nd 2 3 -> 1\nu 1 3 : 1\nu 0 2 3 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 1 2 2\ngraph 2\n",
+			"candidates": [
+				"0 1 : ",
+				"0 3 : ",
+				"0 2 : ",
+				"2 3 : ",
+				"1 3 : ",
+				"1 2 : ",
+				"2 0 : "
+			],
+			"theoretical": true,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 24.584962501
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 24.584962501
+					},
+					"exact": {
+						"instances": [
+							"0 3 : ",
+							"1 2 : "
+						],
+						"length": 17.0
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 24.584962501
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 24.584962501
+					},
+					"exact": {
+						"instances": [
+							"0 3 : ",
+							"1 2 : "
+						],
+						"length": 17.0
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 32.076815597
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 32.076815597
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 32.076815597
+					},
+					"steps": 31,
+					"error": "the exact search needs more than 30 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 32.076815597
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 32.076815597
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 32.076815597
+					},
+					"steps": 31,
+					"error": "the exact search needs more than 30 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 48.926440604
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 48.926440604
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 48.926440604
+					},
+					"steps": 42,
+					"error": "the exact search needs more than 41 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 48.926440604
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 48.926440604
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 48.926440604
+					},
+					"steps": 31,
+					"error": "the exact search needs more than 30 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [],
+						"length": 66.674888094
+					},
+					"swaps": {
+						"instances": [],
+						"length": 66.674888094
+					},
+					"exact": {
+						"instances": [],
+						"length": 66.674888094
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 109.367894412
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 109.367894412
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 109.367894412
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 3\ngraph 4\nd 2 3 -> 2 3 : 1\nd 1 3 -> 2 : 0\nd 2 3 -> 0 2 : 1\nd 0 2 -> 2 3 : 0\nd 1 -> 0 : 1\nd 0 3 -> 0 1 : 1\nd 1 2 -> 2 3 : 1\nd 2 3 -> 0 1 : 2\nd 0 2 -> 3 : 2\n",
+			"pattern": "itgm graph 1\nalphabets 1 3 3\ngraph 2\n",
+			"candidates": [
+				"0 2 : ",
+				"0 1 : ",
+				"1 3 : ",
+				"1 2 : ",
+				"2 3 : ",
+				"0 3 : ",
+				"2 0 : "
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 58
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 58
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 58
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 58
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 58
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 58
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 66
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : ",
+							"1 2 : "
+						],
+						"length": 62
+					},
+					"exact": {
+						"instances": [
+							"0 3 : ",
+							"1 2 : "
+						],
+						"length": 62
+					},
+					"steps": 28,
+					"error": "the exact search needs more than 27 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 66
+					},
+					"swaps": {
+						"instances": [
+							"0 3 : ",
+							"1 2 : "
+						],
+						"length": 62
+					},
+					"exact": {
+						"instances": [
+							"0 3 : ",
+							"1 2 : "
+						],
+						"length": 62
+					},
+					"steps": 27,
+					"error": "the exact search needs more than 26 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 117
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 117
+					},
+					"exact": {
+						"instances": [
+							"0 1 : "
+						],
+						"length": 117
+					},
+					"steps": 39,
+					"error": "the exact search needs more than 38 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 119
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 119
+					},
+					"exact": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 119
+					},
+					"steps": 33,
+					"error": "the exact search needs more than 32 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [],
+						"length": 131
+					},
+					"swaps": {
+						"instances": [],
+						"length": 131
+					},
+					"exact": {
+						"instances": [],
+						"length": 131
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 225
+					},
+					"swaps": {
+						"instances": [
+							"0 1 : ",
+							"2 3 : "
+						],
+						"length": 225
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 219
+					},
+					"steps": 10000,
+					"error": "the exact search needs more than 9999 steps for 6 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 2\ngraph 5\nv 0 0 1\nv 1 0 1\nv 2 0 1\nv 3 0 1\nv 4 0 1\nu 1 2 : 0\nd 0 2 -> 1 3 : 0\nd 0 -> 1 : 1\n",
+			"pattern": "itgm graph 1\nalphabets 2 1 2\ngraph 2\nv 0 0 1\nv 1 0 1\n",
+			"candidates": [
+				"0 2 : ",
+				"3 2 : ",
+				"3 1 : ",
+				"4 2 : ",
+				"1 3 : ",
+				"2 1 : ",
+				"4 1 : "
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 43
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 43
+					},
+					"exact": {
+						"instances": [
+							"2 1 : "
+						],
+						"length": 33
+					},
+					"steps": 11000,
+					"error": "the exact search needs more than 10999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 43
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 43
+					},
+					"exact": {
+						"instances": [
+							"4 1 : ",
+							"3 2 : "
+						],
+						"length": 38
+					},
+					"steps": 11000,
+					"error": "the exact search needs more than 10999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 43
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 43
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 43
+					},
+					"steps": 59,
+					"error": "the exact search needs more than 58 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 43
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 43
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 43
+					},
+					"steps": 53,
+					"error": "the exact search needs more than 52 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 57
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 57
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 57
+					},
+					"steps": 68,
+					"error": "the exact search needs more than 67 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 57
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 57
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 57
+					},
+					"steps": 54,
+					"error": "the exact search needs more than 53 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [],
+						"length": 78
+					},
+					"swaps": {
+						"instances": [],
+						"length": 78
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"4 1 : "
+						],
+						"length": 71
+					},
+					"steps": 11000,
+					"error": "the exact search needs more than 10999 steps for 6 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 90
+					},
+					"swaps": {
+						"instances": [
+							"0 2 : ",
+							"1 3 : "
+						],
+						"length": 90
+					},
+					"exact": {
+						"instances": [
+							"0 2 : ",
+							"4 1 : "
+						],
+						"length": 71
+					},
+					"steps": 11000,
+					"error": "the exact search needs more than 10999 steps for 6 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 2\ngraph 5\nu 1 4 : 0\n",
+			"pattern": "itgm graph 1\nalphabets 3 1 2\ngraph 2\n",
+			"candidates": [
+				"3 4 : ",
+				"0 3 : ",
+				"0 4 : ",
+				"0 1 : ",
+				"2 3 : ",
+				"1 2 : ",
+				"3 1 : "
+			],
+			"theoretical": true,
+			"runs": [
+				{
+					"mode": "collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 4 : ",
+							"1 2 : "
+						],
+						"length": 19.584962501
+					},
+					"swaps": {
+						"instances": [
+							"0 4 : ",
+							"1 2 : "
+						],
+						"length": 19.584962501
+					},
+					"exact": {
+						"instances": [
+							"0 4 : ",
+							"1 2 : "
+						],
+						"length": 19.584962501
+					},
+					"steps": 15000,
+					"error": "the exact search needs more than 14999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 4 : ",
+							"1 2 : "
+						],
+						"length": 19.584962501
+					},
+					"swaps": {
+						"instances": [
+							"0 4 : ",
+							"1 2 : "
+						],
+						"length": 19.584962501
+					},
+					"exact": {
+						"instances": [
+							"0 4 : ",
+							"1 2 : "
+						],
+						"length": 19.584962501
+					},
+					"steps": 15000,
+					"error": "the exact search needs more than 14999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 4 : ",
+							"1 2 : "
+						],
+						"length": 19.584962501
+					},
+					"swaps": {
+						"instances": [
+							"0 4 : ",
+							"1 2 : "
+						],
+						"length": 19.584962501
+					},
+					"exact": {
+						"instances": [
+							"0 4 : ",
+							"1 2 : "
+						],
+						"length": 19.584962501
+					},
+					"steps": 36,
+					"error": "the exact search needs more than 35 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 4 : ",
+							"1 2 : "
+						],
+						"length": 19.584962501
+					},
+					"swaps": {
+						"instances": [
+							"0 4 : ",
+							"1 2 : "
+						],
+						"length": 19.584962501
+					},
+					"exact": {
+						"instances": [
+							"0 4 : ",
+							"1 2 : "
+						],
+						"length": 19.584962501
+					},
+					"steps": 36,
+					"error": "the exact search needs more than 35 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 4 : ",
+							"2 3 : "
+						],
+						"length": 20.584962501
+					},
+					"swaps": {
+						"instances": [
+							"0 4 : ",
+							"2 3 : "
+						],
+						"length": 20.584962501
+					},
+					"exact": {
+						"instances": [
+							"0 4 : ",
+							"2 3 : "
+						],
+						"length": 20.584962501
+					},
+					"steps": 37,
+					"error": "the exact search needs more than 36 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 4 : ",
+							"1 2 : "
+						],
+						"length": 21.584962501
+					},
+					"swaps": {
+						"instances": [
+							"0 4 : ",
+							"2 3 : "
+						],
+						"length": 20.584962501
+					},
+					"exact": {
+						"instances": [
+							"0 4 : ",
+							"2 3 : "
+						],
+						"length": 20.584962501
+					},
+					"steps": 37,
+					"error": "the exact search needs more than 36 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 4 : ",
+							"2 3 : "
+						],
+						"length": 27.135709286
+					},
+					"swaps": {
+						"instances": [
+							"0 4 : ",
+							"2 3 : "
+						],
+						"length": 27.135709286
+					},
+					"exact": {
+						"instances": [
+							"0 4 : ",
+							"2 3 : "
+						],
+						"length": 27.135709286
+					},
+					"steps": 15000,
+					"error": "the exact search needs more than 14999 steps for 7 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless-ports",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 4 : ",
+							"1 2 : "
+						],
+						"length": 38.671956502
+					},
+					"swaps": {
+						"instances": [
+							"0 4 : ",
+							"2 3 : "
+						],
+						"length": 27.135709286
+					},
+					"exact": {
+						"instances": [
+							"0 4 : ",
+							"2 3 : "
+						],
+						"length": 27.135709286
+					},
+					"steps": 15000,
+					"error": "the exact search needs more than 14999 steps for 7 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 0 0 0\ngraph 40\nu 0 2\nu 0 3\nu 0 4\nu 0 5\nu 0 7\nu 0 8\nu 0 9\nu 0 11\nu 0 13\nu 0 15\nu 0 16\nu 0 17\nu 1 2\nu 1 10\nu 1 13\nu 1 16\nu 1 17\nu 1 18\nu 1 28\nu 1 37\nu 2 3\nu 2 4\nu 2 5\nu 2 6\nu 2 19\nu 2 27\nu 2 30\nu 2 32\nu 2 37\nu 2 38\nu 3 4\nu 3 8\nu 3 11\nu 3 14\nu 3 33\nu 4 5\nu 4 6\nu 4 7\nu 4 9\nu 4 12\nu 4 20\nu 4 21\nu 4 22\nu 4 23\nu 4 24\nu 4 25\nu 4 26\nu 4 27\nu 4 28\nu 4 29\nu 4 30\nu 4 32\nu 4 33\nu 4 35\nu 4 36\nu 4 38\nu 5 6\nu 5 8\nu 5 24\nu 5 25\nu 5 30\nu 6 13\nu 6 19\nu 6 31\nu 7 15\nu 7 16\nu 7 34\nu 8 9\nu 8 14\nu 8 17\nu 8 19\nu 8 20\nu 8 21\nu 8 24\nu 8 27\nu 8 33\nu 9 11\nu 9 12\nu 9 14\nu 9 22\nu 9 23\nu 9 31\nu 9 36\nu 11 37\nu 12 18\nu 12 39\nu 13 38\nu 14 15\nu 15 18\nu 16 25\nu 17 23\nu 18 22\nu 19 21\nu 19 29\nu 19 35\nu 21 28\nu 21 39\nu 24 32\nu 25 26\nu 25 39\nu 26 31\nu 29 34\nu 30 34\nu 32 35\n",
+			"pattern": "itgm graph 1\nalphabets 0 0 0\ngraph 3\nu 0 1\nu 1 2\nu 0 2\n",
+			"candidates": [
+				"0 2 3 : 0 20 1",
+				"0 2 4 : 0 21 2",
+				"0 2 5 : 0 22 3",
+				"0 3 4 : 1 30 2",
+				"0 3 8 : 1 31 5",
+				"0 3 11 : 1 32 7",
+				"0 4 5 : 2 35 3",
+				"0 4 7 : 2 37 4",
+				"0 4 9 : 2 38 6",
+				"0 5 8 : 3 57 5",
+				"0 7 15 : 4 64 9",
+				"0 7 16 : 4 65 10",
+				"0 8 9 : 5 67 6",
+				"0 8 17 : 5 69 11",
+				"0 9 11 : 6 76 7",
+				"1 2 37 : 12 28 19",
+				"2 3 4 : 20 30 21",
+				"2 4 5 : 21 35 22",
+				"2 4 6 : 21 36 23",
+				"2 4 27 : 21 47 25",
+				"2 4 30 : 21 50 26",
+				"2 4 32 : 21 51 27",
+				"2 4 38 : 21 55 29",
+				"2 5 6 : 22 56 23",
+				"2 5 30 : 22 60 26",
+				"2 6 19 : 23 62 24",
+				"3 4 33 : 30 52 34",
+				"3 8 14 : 31 68 33",
+				"3 8 33 : 31 75 34",
+				"4 5 6 : 35 56 36",
+				"4 5 24 : 35 58 44",
+				"4 5 25 : 35 59 45",
+				"4 5 30 : 35 60 50",
+				"4 9 12 : 38 77 39",
+				"4 9 22 : 38 79 42",
+				"4 9 23 : 38 80 43",
+				"4 9 36 : 38 82 54",
+				"4 21 28 : 41 95 48",
+				"4 24 32 : 44 97 51",
+				"4 25 26 : 45 98 46",
+				"4 32 35 : 51 103 53",
+				"5 8 24 : 57 73 58",
+				"8 9 14 : 67 78 68",
+				"8 19 21 : 70 92 72"
+			],
+			"theoretical": false,
+			"runs": [
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 7 15 : 4 64 9",
+							"1 2 37 : 12 28 19",
+							"3 8 33 : 31 75 34",
+							"4 32 35 : 51 103 53"
+						],
+						"length": 1198
+					},
+					"swaps": {
+						"instances": [
+							"0 7 15 : 4 64 9",
+							"1 2 37 : 12 28 19",
+							"3 8 33 : 31 75 34",
+							"4 32 35 : 51 103 53"
+						],
+						"length": 1198
+					},
+					"exact": {
+						"instances": [
+							"0 7 15 : 4 64 9",
+							"1 2 37 : 12 28 19",
+							"3 8 33 : 31 75 34",
+							"4 32 35 : 51 103 53"
+						],
+						"length": 1198
+					},
+					"steps": 947,
+					"error": "the exact search needs more than 946 steps for 44 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 7 15 : 4 64 9",
+							"1 2 37 : 12 28 19",
+							"4 25 26 : 45 98 46",
+							"8 19 21 : 70 92 72"
+						],
+						"length": 1202
+					},
+					"swaps": {
+						"instances": [
+							"0 7 15 : 4 64 9",
+							"1 2 37 : 12 28 19",
+							"3 8 33 : 31 75 34",
+							"4 32 35 : 51 103 53"
+						],
+						"length": 1198
+					},
+					"exact": {
+						"instances": [
+							"0 7 15 : 4 64 9",
+							"1 2 37 : 12 28 19",
+							"3 8 33 : 31 75 34",
+							"4 32 35 : 51 103 53"
+						],
+						"length": 1198
+					},
+					"steps": 986,
+					"error": "the exact search needs more than 985 steps for 44 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 7 15 : 4 64 9",
+							"1 2 37 : 12 28 19",
+							"4 25 26 : 45 98 46",
+							"8 19 21 : 70 92 72"
+						],
+						"length": 1052
+					},
+					"swaps": {
+						"instances": [
+							"0 7 15 : 4 64 9",
+							"1 2 37 : 12 28 19",
+							"4 25 26 : 45 98 46",
+							"8 19 21 : 70 92 72"
+						],
+						"length": 1052
+					},
+					"exact": {
+						"instances": [
+							"0 7 15 : 4 64 9",
+							"1 2 37 : 12 28 19",
+							"4 25 26 : 45 98 46",
+							"8 19 21 : 70 92 72"
+						],
+						"length": 1052
+					},
+					"steps": 990,
+					"error": "the exact search needs more than 989 steps for 44 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 7 15 : 4 64 9",
+							"1 2 37 : 12 28 19",
+							"4 25 26 : 45 98 46",
+							"8 19 21 : 70 92 72"
+						],
+						"length": 1052
+					},
+					"swaps": {
+						"instances": [
+							"0 7 15 : 4 64 9",
+							"1 2 37 : 12 28 19",
+							"4 25 26 : 45 98 46",
+							"8 19 21 : 70 92 72"
+						],
+						"length": 1052
+					},
+					"exact": {
+						"instances": [
+							"0 7 15 : 4 64 9",
+							"1 2 37 : 12 28 19",
+							"4 25 26 : 45 98 46",
+							"8 19 21 : 70 92 72"
+						],
+						"length": 1052
+					},
+					"steps": 990,
+					"error": "the exact search needs more than 989 steps for 44 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 0 0 0\ngraph 30\nu 0 2\nu 0 3\nu 0 4\nu 0 5\nu 0 6\nu 0 8\nu 0 9\nu 1 3\nu 1 9\nu 1 13\nu 2 4\nu 2 5\nu 2 7\nu 2 10\nu 2 11\nu 2 13\nu 2 22\nu 2 27\nu 4 5\nu 4 6\nu 4 7\nu 4 8\nu 4 10\nu 4 12\nu 4 13\nu 4 19\nu 4 21\nu 4 23\nu 4 24\nu 4 25\nu 4 26\nu 4 27\nu 5 6\nu 5 7\nu 5 8\nu 5 12\nu 5 14\nu 5 28\nu 6 9\nu 6 16\nu 7 10\nu 7 11\nu 7 15\nu 7 18\nu 7 19\nu 7 20\nu 7 25\nu 8 11\nu 8 12\nu 8 22\nu 8 23\nu 8 25\nu 8 26\nu 9 14\nu 10 18\nu 11 17\nu 11 20\nu 12 17\nu 12 19\nu 12 21\nu 13 15\nu 13 16\nu 13 23\nu 13 24\nu 14 17\nu 14 22\nu 15 16\nu 16 18\nu 16 28\nu 16 29\nu 17 21\nu 17 27\nu 18 20\nu 18 26\nu 20 24\nu 20 28\nu 25 29\nu 27 29\n",
+			"pattern": "itgm graph 1\nalphabets 0 0 0\ngraph 3\nu 0 1\nu 1 2\nu 0 2\n",
+			"candidates": [
+				"0 2 4 : 0 10 2",
+				"0 2 5 : 0 11 3",
+				"0 4 5 : 2 18 3",
+				"0 4 6 : 2 19 4",
+				"0 4 8 : 2 21 5",
+				"0 5 6 : 3 32 4",
+				"0 5 8 : 3 34 5",
+				"0 6 9 : 4 38 6",
+				"2 4 5 : 10 18 11",
+				"2 4 7 : 10 20 12",
+				"2 4 10 : 10 22 13",
+				"2 4 13 : 10 24 15",
+				"2 4 27 : 10 31 17",
+				"2 5 7 : 11 33 12",
+				"2 7 10 : 12 40 13",
+				"2 7 11 : 12 41 14",
+				"4 5 6 : 18 32 19",
+				"4 5 7 : 18 33 20",
+				"4 5 8 : 18 34 21",
+				"4 5 12 : 18 35 23",
+				"4 7 10 : 20 40 22",
+				"4 7 19 : 20 44 25",
+				"4 7 25 : 20 46 29",
+				"4 8 12 : 21 48 23",
+				"4 8 23 : 21 50 27",
+				"4 8 25 : 21 51 29",
+				"4 8 26 : 21 52 30",
+				"4 12 19 : 23 58 25",
+				"4 12 21 : 23 59 26",
+				"4 13 23 : 24 62 27",
+				"4 13 24 : 24 63 28",
+				"5 8 12 : 34 48 35",
+				"7 10 18 : 40 54 43",
+				"7 11 20 : 41 56 45",
+				"7 18 20 : 43 72 45",
+				"12 17 21 : 57 70 59",
+				"13 15 16 : 60 66 61"
+			],
+			"theoretical": true,
+			"runs": [
+				{
+					"mode": "lossless",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 6 9 : 4 38 6",
+							"4 8 26 : 21 52 30",
+							"7 10 18 : 40 54 43",
+							"12 17 21 : 57 70 59",
+							"13 15 16 : 60 66 61"
+						],
+						"length": 737.047734225
+					},
+					"swaps": {
+						"instances": [
+							"0 6 9 : 4 38 6",
+							"4 8 26 : 21 52 30",
+							"7 10 18 : 40 54 43",
+							"12 17 21 : 57 70 59",
+							"13 15 16 : 60 66 61"
+						],
+						"length": 737.047734225
+					},
+					"exact": {
+						"instances": [
+							"0 6 9 : 4 38 6",
+							"4 8 26 : 21 52 30",
+							"7 10 18 : 40 54 43",
+							"12 17 21 : 57 70 59",
+							"13 15 16 : 60 66 61"
+						],
+						"length": 737.047734225
+					},
+					"steps": 656,
+					"error": "the exact search needs more than 655 steps for 37 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "lossless",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 6 9 : 4 38 6",
+							"4 8 26 : 21 52 30",
+							"7 11 20 : 41 56 45",
+							"12 17 21 : 57 70 59",
+							"13 15 16 : 60 66 61"
+						],
+						"length": 738.632696726
+					},
+					"swaps": {
+						"instances": [
+							"0 6 9 : 4 38 6",
+							"4 8 26 : 21 52 30",
+							"7 10 18 : 40 54 43",
+							"12 17 21 : 57 70 59",
+							"13 15 16 : 60 66 61"
+						],
+						"length": 737.047734225
+					},
+					"exact": {
+						"instances": [
+							"0 6 9 : 4 38 6",
+							"4 8 26 : 21 52 30",
+							"7 10 18 : 40 54 43",
+							"12 17 21 : 57 70 59",
+							"13 15 16 : 60 66 61"
+						],
+						"length": 737.047734225
+					},
+					"steps": 656,
+					"error": "the exact search needs more than 655 steps for 37 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "length",
+					"greedy": {
+						"instances": [
+							"0 6 9 : 4 38 6",
+							"4 8 26 : 21 52 30",
+							"7 11 20 : 41 56 45",
+							"12 17 21 : 57 70 59",
+							"13 15 16 : 60 66 61"
+						],
+						"length": 637.19509668
+					},
+					"swaps": {
+						"instances": [
+							"0 6 9 : 4 38 6",
+							"4 8 26 : 21 52 30",
+							"7 11 20 : 41 56 45",
+							"12 17 21 : 57 70 59",
+							"13 15 16 : 60 66 61"
+						],
+						"length": 637.19509668
+					},
+					"exact": {
+						"instances": [
+							"0 6 9 : 4 38 6",
+							"4 8 26 : 21 52 30",
+							"7 11 20 : 41 56 45",
+							"12 17 21 : 57 70 59",
+							"13 15 16 : 60 66 61"
+						],
+						"length": 637.19509668
+					},
+					"steps": 677,
+					"error": "the exact search needs more than 676 steps for 37 instances; raise limit, or use method 'swaps'"
+				},
+				{
+					"mode": "non-collapsing",
+					"objective": "size",
+					"greedy": {
+						"instances": [
+							"0 6 9 : 4 38 6",
+							"4 8 26 : 21 52 30",
+							"7 11 20 : 41 56 45",
+							"12 17 21 : 57 70 59",
+							"13 15 16 : 60 66 61"
+						],
+						"length": 637.19509668
+					},
+					"swaps": {
+						"instances": [
+							"0 6 9 : 4 38 6",
+							"4 8 26 : 21 52 30",
+							"7 11 20 : 41 56 45",
+							"12 17 21 : 57 70 59",
+							"13 15 16 : 60 66 61"
+						],
+						"length": 637.19509668
+					},
+					"exact": {
+						"instances": [
+							"0 6 9 : 4 38 6",
+							"4 8 26 : 21 52 30",
+							"7 11 20 : 41 56 45",
+							"12 17 21 : 57 70 59",
+							"13 15 16 : 60 66 61"
+						],
+						"length": 637.19509668
+					},
+					"steps": 677,
+					"error": "the exact search needs more than 676 steps for 37 instances; raise limit, or use method 'swaps'"
+				}
+			]
+		}
+	]
+}

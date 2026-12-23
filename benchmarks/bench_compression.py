@@ -4,6 +4,7 @@ instances.
 Usage::
 
     python benchmarks/bench_compression.py --out compression.csv
+    python benchmarks/bench_compression.py --write benchmarks/graphs/planted
     python benchmarks/bench_compression.py --summary compression.csv
 
 Each data graph is a random simple graph with ``n`` vertices and ``2n`` edges in
@@ -13,6 +14,9 @@ the compressed graph), ``length`` (``compressed_length`` with ``check=False``,
 which only counts) and ``checked length`` (the same with the instances
 checked); for the lossless mode it also times ``decompress``. Each time is the
 median of ``--repeat`` runs (default 5).
+
+``--write`` times nothing and writes the graphs, for the C++ runner
+``itgm-bench-compression``.
 """
 
 from __future__ import annotations
@@ -29,12 +33,15 @@ from pathlib import Path
 import itgm
 from itgm import Graph, GraphBuilder, UndirectedEdge
 from itgm.compression import Instance, Mode, compress, compressed_length
+from itgm.io import write_graph, write_instances
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from timing import median  # noqa: E402
 
 COLUMNS = ("backend", "operation", "mode", "vertices", "edges", "seconds")
 PATTERN_EDGES = [(0, 1), (1, 2), (2, 3), (0, 3), (3, 4)]
+PATH = Graph(3, [UndirectedEdge((0, 1)), UndirectedEdge((1, 2))])
+"""The pattern of ``bench_selection.py``."""
 BACKEND = "python" if itgm.backend == "python" else "python+cpp"
 
 
@@ -103,6 +110,17 @@ def bench(sizes: list[int], repeat: int) -> list[dict]:
 	return rows
 
 
+def write(sizes: list[int], folder: Path) -> None:
+	"""Write the graphs, the planted instances and the patterns to a folder."""
+	folder.mkdir(parents=True, exist_ok=True)
+	write_graph(PATH, folder / "path.itgm")
+	for n in sizes:
+		data, pattern, instances = planted(n)
+		write_graph(pattern, folder / "pattern.itgm")
+		write_graph(data, folder / f"planted-n{n}.itgm")
+		write_instances(instances, folder / f"planted-n{n}.instances")
+
+
 def summary(paths: list[Path]) -> str:
 	"""A Markdown table: one row per graph size and mode, one column per
 	operation and backend."""
@@ -137,7 +155,11 @@ def main(argv: list[str] | None = None) -> None:
 	parser.add_argument("--repeat", type=int, default=5)
 	parser.add_argument("--out", type=Path, help="CSV file (default: stdout)")
 	parser.add_argument("--summary", type=Path, nargs="+", metavar="CSV")
+	parser.add_argument("--write", type=Path, metavar="FOLDER")
 	args = parser.parse_args(argv)
+	if args.write:
+		write(args.sizes, args.write)
+		return
 	if args.summary:
 		print(summary(args.summary))
 		return

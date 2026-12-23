@@ -1,6 +1,7 @@
 # C++ test suite. Test files mirror the library sources:
 #   cpp/src/itgm/<path>/<name>.cpp  ->  cpp/tests/itgm/<path>/test_<name>.cpp
-#   cpp/tools/cli/<name>.cpp     ->  cpp/tests/itgm/cli/test_<name>.cpp
+#   cpp/tools/cli/args.cpp       ->  cpp/tests/itgm/cli/test_args.cpp
+#   the other cpp/tools/cli files ->  cpp/tests/itgm/cli/test_cli.cpp
 # Each test file becomes its own executable and ctest entry. Tests read the
 # shared JSON test vectors (also used by pytest) from ITGM_TEST_VECTORS_DIR, with
 # nlohmann/json; only the tests use it, never the library.
@@ -49,6 +50,7 @@ foreach(test_source IN LISTS ITGM_TEST_SOURCES)
 	target_compile_definitions(${test_name} PRIVATE
 		ITGM_REPO_ROOT="${ITGM_REPO_ROOT}"
 		ITGM_TEST_VECTORS_DIR="${ITGM_REPO_ROOT}/tests/vectors"
+		ITGM_TEST_OUTPUT_DIR="${CMAKE_CURRENT_BINARY_DIR}"
 	)
 	add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()

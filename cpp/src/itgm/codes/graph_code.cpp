@@ -372,6 +372,29 @@ Graph GraphCode::decode(const std::string& bits) const {
 	return decode(Bits(bits));
 }
 
+namespace {
+
+// The checks and the m of a multi-label component.
+std::uint64_t
+multi_label_bits(const std::vector<std::pair<std::uint64_t, std::uint64_t>>& pairs,
+                 int size, Part part) {
+	std::uint64_t largest = 1;
+	if (!pairs.empty()) {
+		largest = pairs.back().first;
+		if (pairs.front().first < 1) {
+			throw CodeError("a " + pname(part) + " label set is empty");
+		}
+		if (largest > static_cast<std::uint64_t>(size)) {
+			throw CodeError("a set of " + std::to_string(largest) + " " + pname(part) +
+			                " labels does not fit an alphabet of size " +
+			                std::to_string(size));
+		}
+	}
+	return ceil_lg(largest);
+}
+
+} // namespace
+
 std::uint64_t GraphCode::component_length(const Component& c,
                                           const GraphStats& s) const {
 	using K = Component::Kind;
@@ -400,50 +423,25 @@ std::uint64_t GraphCode::component_length(const Component& c,
 		}
 		return count * ceil_lg(static_cast<std::uint64_t>(size));
 	}
-	case K::multi_labels:
-		break;
-	}
-	return 0;
-}
-
-namespace {
-
-// The checks and the m of a multi-label component.
-std::uint64_t
-multi_label_bits(const std::vector<std::pair<std::uint64_t, std::uint64_t>>& pairs,
-                 int size, Part part) {
-	std::uint64_t largest = 1;
-	if (!pairs.empty()) {
-		largest = pairs.back().first;
-		if (pairs.front().first < 1) {
-			throw CodeError("a " + pname(part) + " label set is empty");
-		}
-		if (largest > static_cast<std::uint64_t>(size)) {
-			throw CodeError("a set of " + std::to_string(largest) + " " + pname(part) +
-			                " labels does not fit an alphabet of size " +
-			                std::to_string(size));
-		}
-	}
-	return ceil_lg(largest);
-}
-
-} // namespace
-
-std::uint64_t GraphCode::length_of(const GraphStats& stats) const {
-	std::uint64_t total = 0;
-	for (const Component& c : components_) {
-		if (c.kind != Component::Kind::multi_labels) {
-			total += component_length(c, stats);
-			continue;
-		}
+	case K::multi_labels: {
 		const int size = alphabets_.size(c.part);
-		const auto& pairs = stats.label_sizes[static_cast<int>(c.part)];
+		const auto& pairs = s.label_sizes[static_cast<int>(c.part)];
 		const std::uint64_t m = multi_label_bits(pairs, size, c.part);
-		total += integer_length(config_.integer_code, m + 1);
+		std::uint64_t total = integer_length(ic, m + 1);
 		for (auto [k, count] : pairs) {
 			total +=
 			    count * (m + ceil_lg_binomial(static_cast<std::uint64_t>(size), k));
 		}
+		return total;
+	}
+	}
+	return 0;
+}
+
+std::uint64_t GraphCode::length_of(const GraphStats& stats) const {
+	std::uint64_t total = 0;
+	for (const Component& c : components_) {
+		total += component_length(c, stats);
 	}
 	return total;
 }

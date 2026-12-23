@@ -48,3 +48,28 @@ TEST_CASE("bad datasets") {
 	      }) == "graph 1 has alphabets Alphabets(vertex=0, undirected=0, directed=0), "
 	            "but graph 0 has Alphabets(vertex=1, undirected=0, directed=0)");
 }
+
+TEST_CASE("matching labels to another dataset's") {
+	LabelMaps mine, theirs;
+	mine.set(Part::vertex, LabelMap({"H", "C"}));
+	mine.set(Part::undirected, LabelMap({"double"}));
+	theirs.set(Part::vertex, LabelMap({"C", "H", "O"}));
+	theirs.set(Part::undirected, LabelMap({"single", "double"}));
+	const Dataset pattern(
+	    Graph(2, {Edge::undirected({0, 1}, {0})}, std::vector<IntSet>{{0}, {1}}), mine);
+	const Alphabets a(3, 2, 0);
+	CHECK(match_labels(pattern, a, theirs) ==
+	      std::vector<Graph>{Graph(2, {Edge::undirected({0, 1}, {1})},
+	                               std::vector<IntSet>{{1}, {0}}, a)});
+	// Without names on both sides, labels keep their numbers.
+	CHECK(match_labels(pattern, a, {})[0].vertex_labels() ==
+	      std::vector<IntSet>{{0}, {1}});
+
+	LabelMaps fewer;
+	fewer.set(Part::vertex, LabelMap({"H"}));
+	CHECK_THROWS_WITH_AS(match_labels(pattern, a, fewer),
+	                     "no vertex label named 'C' in the data", GraphError);
+	CHECK_THROWS_WITH_AS(match_labels(pattern, Alphabets(1, 1, 0), {}),
+	                     "vertex label 1 is outside the data's alphabet of size 1",
+	                     GraphError);
+}

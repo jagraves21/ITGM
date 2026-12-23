@@ -1,0 +1,7 @@
+3 instances, 2 chosen
+collapsing 51 + 57 bits, not 201
+non-collapsing 51 + 72 bits, not 201
+lossless 51 + 83 bits, not 201
+lossless-ports 51 + 114 bits, not 201
+5 vertices, 6 edges
+83 bits, true

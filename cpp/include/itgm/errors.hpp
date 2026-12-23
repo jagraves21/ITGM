@@ -42,6 +42,12 @@ public:
 	using CodeError::CodeError;
 };
 
+// Instances, a pattern or a compressed graph do not fit the compression.
+class CompressionError : public Error {
+public:
+	using Error::Error;
+};
+
 // A file cannot be opened or read (Python's OSError). what() is the reason, such
 // as "No such file or directory"; filename() is the file.
 class FileError : public Error {

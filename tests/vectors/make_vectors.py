@@ -53,73 +53,25 @@ from itgm.codes.subsets import (
 	rank_subset,
 	subset_encode,
 )
+from itgm.compression import Mode
 from itgm.errors import CodeError, GraphError
+from tests.itgm.compression.helpers import thesis_data, thesis_pattern
+from tests.vectors import compression_vectors
+from tests.vectors.forms import (
+	config_name,
+	dataset_json,
+	graph_json,
+	real,
+	type_json,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 VECTORS = Path(__file__).resolve().parent
 INPUTS = VECTORS / "io" / "inputs"
-DIGITS = 9
 
 
 def rel(path: Path) -> str:
 	return path.relative_to(ROOT).as_posix()
-
-
-def real(x: float) -> float:
-	return round(x, DIGITS)
-
-
-# -- JSON forms -----------------------------------------------------------------------
-
-
-def type_json(t: GraphType) -> dict:
-	return {
-		"directedness": t.directedness.name,
-		"hyper": t.hyper,
-		"multi": t.multi,
-		"loops": t.loops,
-		"vertex_labeling": t.vertex_labeling.name,
-		"undirected_labeling": t.undirected_labeling.name,
-		"directed_labeling": t.directed_labeling.name,
-	}
-
-
-def graph_json(g: Graph) -> dict:
-	edges = []
-	for e in g.edges:
-		if isinstance(e, UndirectedEdge):
-			edges.append({"vertices": sorted(e.vertices), "labels": sorted(e.labels)})
-		else:
-			edges.append(
-				{
-					"tail": sorted(e.tail),
-					"head": sorted(e.head),
-					"labels": sorted(e.labels),
-				}
-			)
-	a = g.alphabets
-	return {
-		"num_vertices": g.num_vertices,
-		"vertex_labels": [sorted(s) for s in g.vertex_labels],
-		"edges": edges,
-		"alphabets": [a.vertex, a.undirected, a.directed],
-	}
-
-
-def dataset_json(d: Dataset) -> dict:
-	maps = {}
-	for part in Part:
-		m = d.label_maps.get(part)
-		maps[part.value] = None if m is None else [str(n) for n in m]
-	return {
-		"single": d.is_single,
-		"graphs": [graph_json(g) for g in d],
-		"label_maps": maps,
-	}
-
-
-def config_name(c: CodeConfig) -> str:
-	return f"{c.integer_code.name} {c.count_code.name} {c.canonical_form}"
 
 
 # -- integers --------------------------------------------------------------------------
@@ -527,9 +479,12 @@ def io_cases() -> dict:
 	add("tu", INPUTS / "TOY", {}, itgm_io.read_tudataset(INPUTS / "TOY"))
 	return {
 		"description": "Files in each format, the dataset each holds, and what each "
-		"writer writes for that dataset (or the error it raises).",
+		"writer writes for that dataset (or the error it raises); and .instances "
+		"files for one data graph and pattern, with the text written for the "
+		"instances they hold, or the error.",
 		"reads": reads,
 		"errors": read_errors(),
+		"instances": instance_files(),
 	}
 
 
@@ -616,6 +571,54 @@ def read_errors() -> list[dict]:
 			else:
 				raise AssertionError(f"no error reading {fmt}: {text!r}")
 	return out
+
+
+INSTANCE_FILES = [
+	"",
+	"i 0 1 2 3\n",
+	*(
+		f"itgm instances 1\n{rest}"
+		for rest in (
+			"",
+			"i 0 1 2 3 : 1 2 3 4\ni 7 8 9 10 : 10 11 12 13\n",
+			"\n# two\ni 0 1 2 3 # first\ni 7 8 9 10",
+			"i 0 1 2 3:1 2 3 4\r\ni 4 5 2 3\r\n",
+			"x 0\n",
+			"i 0 1 a 3\n",
+			"i 0 1 2 3 :\n",
+			"i 0 1 2 3 : 1 : 2\n",
+			"i 0 1 2 3 : 1 2 3 -4\n",
+			"i 0 1 2 99\n",
+			"i 0 1 2\n",
+			"i 0 1 2 : 1 2 3 4\n",
+			"i 0 1 2 3 : 1 2 3\n",
+			"i 0 1 2 4\n",
+			"i 0 1 2 0 : 1 2 3 4\n",
+			"i 0 1 2 3 : 1 2 3 5\n",
+			"i 0 1 2 3 : 1 2 3 99\n",
+			"i 0 1 2 3\ni 0 2 1 3 : 2 1 4 3\n",
+		)
+	),
+]
+
+
+def instance_files() -> dict:
+	data, pattern = thesis_data(), thesis_pattern()
+	cases = []
+	for text in INSTANCE_FILES:
+		try:
+			found = itgm_io.read_instances(io.StringIO(text), data, pattern)
+		except GraphError as exc:
+			cases.append({"text": text, "error": str(exc)})
+		else:
+			buf = io.StringIO()
+			itgm_io.write_instances(found, buf)
+			cases.append({"text": text, "written": buf.getvalue()})
+	return {
+		"data": itgm_io.native.format_dataset(Dataset(data)),
+		"pattern": itgm_io.native.format_dataset(Dataset(pattern)),
+		"cases": cases,
+	}
 
 
 # -- command-line tools ----------------------------------------------------------------
@@ -712,6 +715,7 @@ def cli_arguments() -> list[tuple[list[str], str]]:
 		(["encode", g, "--directed", "--loops", "--hyper", "--multi"], ""),
 		(["length", g, "--prec", "1"], ""),
 	]
+	cases += compression_arguments()
 	# Command-line errors: only the exit status is compared.
 	cases += [
 		([], ""),
@@ -727,7 +731,107 @@ def cli_arguments() -> list[tuple[list[str], str]]:
 		(["decode", word], ""),
 		(["encode", g, "--parts=yes"], ""),
 		(["convert", g], ""),
+		(["score", g], ""),
+		(["score", g, g, "--limit", "-1"], ""),
+		(["score", g, g, "--mode", "most"], ""),
+		(["compress", g, g, "--mode", "all"], ""),
+		(["compress", g, g, "--method", "best"], ""),
+		(["compress", g, g, "--theoretical"], ""),
+		(["decompress", word, "--alphabets", "0,0,0"], ""),
+		(["decompress", word, "--pattern", g], ""),
+		(["instances", g, g, "--max-instances", "x"], ""),
+		(["instances", g, g, "--pattern-graph", "x"], ""),
 	]
+	return cases
+
+
+def compression_arguments() -> list[tuple[list[str], str]]:
+	"""Command lines of ``score``, ``compress``, ``decompress`` and ``instances``."""
+	docs = ROOT / "docs" / "examples"
+	cli = ROOT / "tests" / "itgm" / "cli" / "examples"
+	data = rel(docs / "compression-data" / "compression-data.itgm")
+	pattern = rel(docs / "compression-pattern" / "compression-pattern.itgm")
+	path, labeled = rel(cli / "path.itgm"), rel(cli / "labeled-path.itgm")
+	multi = rel(docs / "multigraph" / "multigraph.itgm")
+	dataset, subdue = rel(INPUTS / "dataset.itgm"), rel(INPUTS / "sample.g")
+	both = [data, pattern]
+	modes = [m.value for m in Mode]
+	cases = [
+		(["score", *both], ""),
+		(["score", *both, "--mode", "all"], ""),
+		(["score", *both, "--mode", "all", "--theoretical", "--precision", "6"], ""),
+		(["score", *both, "--general"], ""),
+		(["score", *both, "--hyper", "--loops", "--integer-code", "gamma"], ""),
+		(["score", *both, "--count-code", "k", "--alphabets", "5,4,9"], ""),
+		(["score", *both, "--method", "greedy", "--objective", "size"], ""),
+		(["score", *both, "--method", "swaps", "--save-instances", "-"], ""),
+		(["score", *both, "--method", "exact", "--limit", "0"], ""),
+		(["score", *both, "--limit", "0"], ""),
+		(["score", *both, "--limit", "9" * 30], ""),
+		(["score", *both, "--no-select"], ""),
+		(["score", *both, "--max-instances", "2"], ""),
+		(["score", *both, "--max-instances", "3"], ""),
+		(["score", *both, "--mode", "all", "--save-instances", "x"], ""),
+		(["score", *both, "--instances", "missing.instances"], ""),
+		(["score", *both, "--pattern-graph", "1"], ""),
+		(["score", data, "-"], (ROOT / pattern).read_text(encoding="utf-8")),
+		(["score", "-", "-"], ""),
+		(["score", data, "missing.itgm"], ""),
+		(["score", data, path], ""),
+		(["score", data, subdue], ""),
+		(["score", path, path], ""),
+		(["score", path, path, "--no-select"], ""),
+		(["score", path, path, "--vertex-labels", "single"], ""),
+		(["score", path, labeled], ""),
+		(["score", path, labeled, "--alphabets", "2,2,0"], ""),
+		(["score", labeled, path], ""),
+		(["score", multi, path], ""),
+		(["score", dataset, path], ""),
+		(["score", dataset, dataset, "--graph", "0", "--pattern-graph", "0"], ""),
+		(["score", dataset, dataset, "--graph", "0"], ""),
+		(["score", dataset, dataset, "--graph", "0", "--instances", "x"], ""),
+		(["score", dataset, dataset, "--graph", "5"], ""),
+		(["score", subdue, "-", "--graph", "0", "--pattern-from", "gspan"], "t # 0\n"),
+		(["instances", *both], ""),
+		(["instances", *both, "--max-instances", "2"], ""),
+		(["instances", *both, "--general"], ""),
+		(["instances", path, path], ""),
+		(["instances", multi, "-"], "itgm graph 1\ngraph 2\nu 0 1\n"),
+		(["instances", multi, "-"], "itgm graph 1\ngraph 1\n"),
+		(["instances", dataset, dataset, "--graph", "0"], ""),
+		(["compress", *both, "--save-graph", "-"], ""),
+		(["compress", *both, "--save-instances", "-"], ""),
+		(["compress", *both, "--save-graph", "x.unknown"], ""),
+		(["compress", *both, "--canonical", "lexmin"], ""),
+		(["compress", *both, "--no-select"], ""),
+	]
+	flags = "--mixed --multi --vertex-labels single".split()
+	flags += "--undirected-labels single --directed-labels single".split()
+	flags += ["--alphabets", "3,1,3"]
+	names = ["--labels", data.replace(".itgm", ".labels")]
+	for mode in modes:
+		compress = ["compress", *both, "--mode", mode]
+		word = run_cli(compress, "")["stdout"].strip()
+		rebuild = ["decompress", "--pattern", pattern, "--mode", mode, *flags, *names]
+		cases += [
+			(compress, ""),
+			([*compress, "--general", "--integer-code", "omega"], ""),
+			([*rebuild, word], ""),
+			([*rebuild, "--to", "subdue"], f"# compressed\n{word}\n"),
+		]
+		if mode == "lossless":
+			plain = [x for x in rebuild if x not in names]
+			untyped = ["decompress", "--pattern", pattern]
+			cases += [
+				([*plain, word], ""),
+				([*rebuild, word + "0"], ""),
+				([*rebuild, word, word[:-1]], ""),
+				([*rebuild, word, word], ""),
+				([*rebuild, "012"], ""),
+				([*untyped, word, "--alphabets", "3,1,3"], ""),
+				([*untyped, word, "--alphabets", "0,0,0"], ""),
+				(["decompress", "--pattern", "-", "--alphabets", "3,1,3"], ""),
+			]
 	return cases
 
 
@@ -764,6 +868,10 @@ FILES: dict[str, Callable[[], dict]] = {
 	"codes/integers.json": integers,
 	"codes/subsets.json": subsets,
 	"codes/random_graphs.json": random_graphs,
+	"compression/examples.json": compression_vectors.examples,
+	"compression/random_graphs.json": compression_vectors.random_graphs,
+	"compression/instances.json": compression_vectors.instances,
+	"compression/selection.json": compression_vectors.selection,
 	"io/cases.json": io_cases,
 	"cli/cases.json": cli_cases,
 }

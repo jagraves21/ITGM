@@ -95,14 +95,16 @@ public:
 	// The codeword length of a graph with these counts (no canonical form).
 	std::uint64_t length_of(const GraphStats& stats) const;
 	double theoretical_length_of(const GraphStats& stats) const;
+	// One component's share of these lengths.
+	std::uint64_t component_length(const Component& c, const GraphStats& stats) const;
+	double component_theoretical_length(const Component& c,
+	                                    const GraphStats& stats) const;
 	// The codeword length of g.
 	std::uint64_t length(const Graph& g) const;
 	double theoretical_length(const Graph& g) const;
 
 private:
 	void encode_component(const Component& c, BitWriter& w, const Graph& g) const;
-	std::uint64_t component_length(const Component& c, const GraphStats& s) const;
-	double component_theoretical_length(const Component& c, const GraphStats& s) const;
 
 	GraphType type_;
 	Alphabets alphabets_;

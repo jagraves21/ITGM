@@ -384,9 +384,8 @@ type       --multi --vertex-labels single --undirected-labels single
 ## The C++ Tools
 
 Building the C++ library (see [Using ITGM in C++](cpp.md#building-and-installing))
-also builds C++ versions of `convert`, `info`, `encode`, `length` and `decode`, as
-`itgm` and `itgm-<command>`, in the build folder. They take the same options and
-print the same output, byte for byte, as the Python tools; the examples of these
-commands on this page give the same results with either. The other commands are
-only in the Python tools so far. The C++ tools also do not read or write GraphML
-and GML, which go through networkx: convert those files with the Python tools.
+also builds C++ versions of every command, as `itgm` and `itgm-<command>`, in the
+build folder. They take the same options and print the same output, byte for byte,
+as the Python tools; the examples on this page give the same results with either.
+The C++ tools do not read or write GraphML and GML, which go through networkx:
+convert those files with the Python tools.

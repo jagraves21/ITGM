@@ -1,5 +1,6 @@
 #include "itgm/graphs/dataset.hpp"
 
+#include "itgm/detail/text.hpp"
 #include "itgm/errors.hpp"
 
 namespace itgm {
@@ -68,6 +69,48 @@ void Dataset::validate(const GraphType& t) const {
 			throw GraphError("graph " + std::to_string(i) + ": " + exc.what());
 		}
 	}
+}
+
+std::vector<Graph> match_labels(const Dataset& data, const Alphabets& alphabets,
+                                const LabelMaps& label_maps) {
+	const auto renumber = [&](Part part, const IntSet& labels) {
+		const LabelMap* mine = data.label_maps().get(part);
+		const LabelMap* theirs = label_maps.get(part);
+		const std::string kind = part_name(part);
+		IntSet out;
+		for (int label : labels) {
+			int renamed = label;
+			if (mine && theirs) {
+				const std::string& name = mine->name(label);
+				if (!theirs->contains(name)) {
+					throw GraphError("no " + kind + " label named " +
+					                 detail::py_repr(name) + " in the data");
+				}
+				renamed = theirs->index(name);
+			}
+			if (renamed >= alphabets.size(part)) {
+				throw GraphError(kind + " label " + std::to_string(label) +
+				                 " is outside the data's alphabet of size " +
+				                 std::to_string(alphabets.size(part)));
+			}
+			out.push_back(renamed);
+		}
+		return make_int_set(std::move(out), "labels");
+	};
+	std::vector<Graph> graphs;
+	for (const Graph& g : data) {
+		std::vector<Edge> edges;
+		for (const Edge& e : g.edges()) {
+			edges.push_back(e.with_labels(renumber(e.part(), e.labels())));
+		}
+		std::vector<IntSet> vertex_labels;
+		for (const IntSet& labels : g.vertex_labels()) {
+			vertex_labels.push_back(renumber(Part::vertex, labels));
+		}
+		graphs.emplace_back(g.num_vertices(), std::move(edges),
+		                    std::move(vertex_labels), alphabets);
+	}
+	return graphs;
 }
 
 } // namespace itgm
