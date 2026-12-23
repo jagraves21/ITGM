@@ -217,7 +217,9 @@ lossless-ports Score(pattern=51, data=114, uncompressed=201)
 ```
 
 The instances may not share vertices or edges, and `check_instances` says why
-they are rejected. The [three modes](../theory/compression.md#choosing-a-mode)
+they are rejected. With `check=False`, which is faster, the caller promises that they
+are right: only their numbers of vertices and edges and the range of these are
+checked. The [three modes](../theory/compression.md#choosing-a-mode)
 differ in what they keep: collapsing compression replaces each instance by one
 vertex, non-collapsing compression keeps every edge, and lossless compression
 (the default) also sends where each edge was attached, so the data graph can be
@@ -320,9 +322,11 @@ of the shortest length. See
 When the C++ extension was built (see the
 [README](../../README.md#installation)), `itgm.backend` is `"cpp"` and the
 expensive work runs in the C++ library: the canonical form and
-`is_isomorphic`, encoding, decoding, codeword lengths, and the ranks of
-subsets. Everything else, and the whole API, stays the same Python; results,
-codewords and error messages are identical on both backends.
+`is_isomorphic`, encoding, decoding, codeword lengths, the ranks of subsets,
+`find_instances`, `select_instances`, `compressed_length` and `mdl_score`.
+Everything else, and the whole API, stays the same Python; results, codewords and
+error messages are identical on both backends. Building and rebuilding graphs, with
+`compress` and `decompress`, also stays in Python.
 
 A graph is copied to C++ the first time it is used and the copy is kept with
 the graph, so later calls on the same graph skip that step. Long C++

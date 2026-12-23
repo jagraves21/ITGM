@@ -14,6 +14,7 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from itgm import _backend
 from itgm.codes.components import GraphStats
 from itgm.codes.config import CodeConfig
 from itgm.codes.graph_code import GraphCode
@@ -28,6 +29,7 @@ from itgm.compression.compress import (
 from itgm.compression.header import header_length
 from itgm.compression.instances import Instance
 from itgm.compression.scheme import Mode, Scheme
+from itgm.errors import CompressionError
 from itgm.graphs.edges import UndirectedEdge
 from itgm.graphs.graph import Graph
 from itgm.graphs.graph_type import GraphType, Labeling
@@ -67,6 +69,10 @@ class _Counts:
 		self.sizes[e.part][size] += sign
 
 	def stats(self) -> GraphStats:
+		# Unchecked instances that overlap can take out more than there is.
+		sizes = (c for part in self.sizes.values() for c in part.values())
+		if self.n < 1 or min(self.nu, self.nd, self.plus, self.minus, *sizes) < 0:
+			raise CompressionError("the instances overlap")
 		return GraphStats(
 			num_vertices=self.n,
 			num_undirected=self.nu,
@@ -186,8 +192,31 @@ def compressed_length(
 	by the same number of bits for every pattern and every choice of instances,
 	except in the ``collapsing`` mode, which drops what the type forbids.
 	"""
+	return _backend.active().compressed_length(
+		data,
+		pattern,
+		tuple(instances),
+		mode,
+		graph_type,
+		config or CodeConfig(),
+		theoretical,
+		check,
+	)
+
+
+def _compressed_length(
+	data: Graph,
+	pattern: Graph,
+	instances: tuple[Instance, ...],
+	mode: Mode | str,
+	graph_type: GraphType | None,
+	config: CodeConfig,
+	theoretical: bool,
+	check: bool,
+) -> int | float:
+	"""The pure-Python :func:`compressed_length`."""
 	scheme, instances = _prepare(data, pattern, instances, mode, graph_type, check)
-	return _data_length(data, instances, scheme, config or CodeConfig(), theoretical)
+	return _data_length(data, instances, scheme, config, theoretical)
 
 
 @dataclass(frozen=True)
@@ -227,11 +256,14 @@ def mdl_score(
 	The pattern and the data are both sent with the code of the data's type and
 	alphabets.
 	"""
-	scheme, instances = _prepare(data, pattern, instances, mode, graph_type, check)
 	config = config or CodeConfig()
-	data_code = GraphCode(scheme.data_type, data.alphabets, config)
+	compressed = compressed_length(
+		data, pattern, instances, mode, graph_type, config, theoretical, check
+	)
+	data_type = data.minimal_type() if graph_type is None else graph_type
+	data_code = GraphCode(data_type, data.alphabets, config)
 	return Score(
 		pattern=data_code.length_of(_stats(pattern), theoretical),
-		data=_data_length(data, instances, scheme, config, theoretical),
+		data=compressed,
 		uncompressed=data_code.length_of(_stats(data), theoretical),
 	)

@@ -2,6 +2,7 @@
 #include <doctest/doctest.h>
 
 #include "itgm/compression/instances.hpp"
+#include "itgm/compression/select.hpp"
 
 #include "compression_support.hpp"
 
@@ -46,6 +47,40 @@ TEST_CASE("bad instances") {
 	const Instance other({4, 5, 2, 3}, {6, 5, 7, 4});
 	CHECK(error({good[1], other}) == "no error");
 	CHECK(contains_text(error({good[0], other}), "instances 0 and 1"));
+}
+
+TEST_CASE("check_shapes finds numbers outside the data") {
+	const itgm_test::Case c = itgm_test::thesis_case();
+	const Graph& d = c.data;
+	const Graph& h = c.pattern;
+	check_shapes(d, h, c.instances);
+	const auto error = [&](const Instance& x) {
+		return itgm_test::compression_error([&] { check_shapes(d, h, {x}); });
+	};
+	CHECK(error(Instance({0, 1}, {1, 2, 3, 4})) ==
+	      "instance 0 maps 2 vertices, but the pattern has 4");
+	CHECK(error(Instance({0, 1, 2, 3}, {1})) ==
+	      "instance 0 maps 1 edges, but the pattern has 4");
+	CHECK(error(Instance({0, 1, 2, 99}, {1, 2, 3, 4})) ==
+	      "instance 0: no vertex 99 in the data");
+	CHECK(error(Instance({0, 1, 2, 3}, {1, 2, 3, 99})) ==
+	      "instance 0: no edge 99 in the data");
+	Instance negative;
+	negative.vertices = {0, 1, 2, -1};
+	negative.edges = {1, 2, 3, 4};
+	CHECK(error(negative) == "instance vertices must be ints >= 0, got -1");
+	// The functions with a check option call it without that option too.
+	LengthOptions options;
+	options.check = false;
+	const Instance bad({0, 1, 2, 99}, {1, 2, 3, 4});
+	CHECK(itgm_test::compression_error([&] {
+		      compressed_length(d, h, {bad}, options);
+	      }) == "instance 0: no vertex 99 in the data");
+	SelectOptions select;
+	select.check = false;
+	CHECK(itgm_test::compression_error([&] {
+		      select_instances(d, h, {bad}, select);
+	      }) == "candidate 0: instance 0: no vertex 99 in the data");
 }
 
 TEST_CASE("multi-labeled elements may have more labels than the pattern's") {

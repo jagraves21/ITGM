@@ -52,6 +52,12 @@ void check_instances(const Graph& data, const Graph& pattern,
                      const std::vector<Instance>& instances,
                      const GraphType& data_type);
 
+// The part of check_instances that keeps numbers in range: throws CompressionError
+// unless every instance has as many vertices and edges as the pattern, all of them
+// in data. The functions with a check option do this even without it.
+void check_shapes(const Graph& data, const Graph& pattern,
+                  const std::vector<Instance>& instances);
+
 namespace detail {
 
 // Whether a data element's labels match a pattern element's: a superset if the

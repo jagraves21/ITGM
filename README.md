@@ -109,7 +109,8 @@ pip install git+https://github.com/jagraves21/ITGM.git
 During installation pip tries to compile the C++ extension (C++17: GCC 8+, Clang 7+ or
 Visual Studio 2019+; on macOS, 10.15 or later). If that fails, ITGM installs anyway and uses its pure-Python
 backend, which is slower. With the extension, the canonical form, encoding,
-decoding and codeword lengths run in C++ behind the same Python API; see
+decoding, codeword lengths, $L(D \mid H)$, and finding and choosing a pattern's
+instances run in C++ behind the same Python API; see
 [Backends](docs/guide/python.md#backends).
 
 ```python
@@ -203,7 +204,7 @@ Layout and conventions:
 | 10 | Errata B: Worked Examples from Chapter 7 | Done |
 | 11 | Python Tools for Compression and Scoring, and Instance Finding | Done |
 | 12 | C++ Port of Phases 8–11 | Done |
-| 13 | Python Bindings for Phase 12 | Planned |
+| 13 | Python Bindings for Phase 12 | Done |
 | 14 | Base MDL Miner (Level-Wise Search with Hooks) | Planned |
 | 15 | Miner C++ Port and Bindings | Planned |
 | 16 | Miner Extensions: Hooks, DFS, Beam Search, Branch and Bound | Planned |

@@ -45,6 +45,14 @@ class Instance:
 		object.__setattr__(self, "vertices", _int_tuple(vertices, "instance vertices"))
 		object.__setattr__(self, "edges", _int_tuple(edges, "instance edges"))
 
+	@classmethod
+	def _of(cls, vertices: tuple[int, ...], edges: tuple[int, ...]) -> Instance:
+		"""An instance of tuples known to hold ints >= 0, without checking them."""
+		self = object.__new__(cls)
+		object.__setattr__(self, "vertices", vertices)
+		object.__setattr__(self, "edges", edges)
+		return self
+
 	def __repr__(self) -> str:
 		return f"Instance(vertices={list(self.vertices)}, edges={list(self.edges)})"
 
@@ -83,6 +91,41 @@ def check_pattern(pattern: Graph, data: Graph, data_type: GraphType) -> None:
 			)
 
 
+def _check_sizes(i: int, inst: Instance, pattern: Graph) -> None:
+	if not isinstance(inst, Instance):
+		raise CompressionError(f"instance {i} is not an Instance: {inst!r}")
+	if len(inst.vertices) != pattern.num_vertices:
+		raise CompressionError(
+			f"instance {i} maps {len(inst.vertices)} vertices, "
+			f"but the pattern has {pattern.num_vertices}"
+		)
+	if len(inst.edges) != pattern.num_edges():
+		raise CompressionError(
+			f"instance {i} maps {len(inst.edges)} edges, "
+			f"but the pattern has {pattern.num_edges()}"
+		)
+
+
+def check_shapes(data: Graph, pattern: Graph, instances: Sequence[Instance]) -> None:
+	"""The part of :func:`check_instances` that keeps numbers in range.
+
+	Raise :class:`CompressionError` unless every instance has as many vertices and
+	edges as the pattern, all of them in ``data``. The functions with a ``check``
+	argument do this even with ``check=False``.
+	"""
+	if not isinstance(pattern, Graph):
+		raise CompressionError(f"the pattern must be a Graph, got {pattern!r}")
+	n, m = data.num_vertices, data.num_edges()
+	for i, inst in enumerate(instances):
+		_check_sizes(i, inst, pattern)
+		for v in inst.vertices:
+			if v >= n:
+				raise CompressionError(f"instance {i}: no vertex {v} in the data")
+		for e in inst.edges:
+			if e >= m:
+				raise CompressionError(f"instance {i}: no edge {e} in the data")
+
+
 def check_instances(
 	data: Graph,
 	pattern: Graph,
@@ -97,22 +140,10 @@ def check_instances(
 	map onto a data edge of the same kind with exactly the mapped vertices, and
 	no data vertex or edge may be used twice.
 	"""
-	n, p = data.num_vertices, pattern.num_vertices
-	m = data.num_edges()
+	n, m = data.num_vertices, data.num_edges()
 	used_vertices: dict[int, int] = {}
 	for i, inst in enumerate(instances):
-		if not isinstance(inst, Instance):
-			raise CompressionError(f"instance {i} is not an Instance: {inst!r}")
-		if len(inst.vertices) != p:
-			raise CompressionError(
-				f"instance {i} maps {len(inst.vertices)} vertices, "
-				f"but the pattern has {p}"
-			)
-		if len(inst.edges) != pattern.num_edges():
-			raise CompressionError(
-				f"instance {i} maps {len(inst.edges)} edges, "
-				f"but the pattern has {pattern.num_edges()}"
-			)
+		_check_sizes(i, inst, pattern)
 		for x, v in enumerate(inst.vertices):
 			if v >= n:
 				raise CompressionError(f"instance {i}: no vertex {v} in the data")

@@ -5,22 +5,29 @@ errors with the same messages, in both backends. The tests are skipped when the
 C++ extension was not built, unless ITGM_REQUIRE_CPP=1.
 """
 
+import copy
 import os
+import pickle
 import random
+import signal
+import threading
+from dataclasses import replace
 
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from itgm import GraphType, _backend, _pure
+from itgm import GraphType, Labeling, _backend, _pure
 from itgm.codes.bits import BitReader
 from itgm.codes.canonical import CANONICAL_FORMS, relabel
 from itgm.codes.config import CodeConfig
 from itgm.codes.graph_code import GraphCode
 from itgm.codes.integers import INTEGER_CODES
 from itgm.codes.matrix import COUNT_CODES
-from itgm.errors import DecodeError
-from tests.strategies import graphs
+from itgm.compression import Instance, Method, Mode, Objective
+from itgm.compression.find import count_distinct
+from itgm.errors import CompressionError, DecodeError
+from tests.strategies import compression_cases, graphs
 
 try:
 	cpp = _backend.load("cpp")
@@ -200,3 +207,183 @@ def test_lengths_move_to_cpp_on_the_second_call():
 	assert "_core_graph" not in g.__dict__
 	assert cpp.code_length(code, g, False) == first
 	assert "_core_graph" in g.__dict__
+
+
+# -- compression ------------------------------------------------------------------
+
+COMPRESSION_CONFIGS = [CodeConfig(), *CONFIGS[:4]]
+
+
+def data_types(d):
+	"""``None`` (the minimal type) and a type with every flag the data allows."""
+	general = GraphType.general()
+	yield None
+	yield replace(
+		general,
+		**{
+			name: Labeling.NONE
+			for name in ("vertex_labeling", "undirected_labeling", "directed_labeling")
+			if getattr(d.minimal_type(), name) is Labeling.NONE
+		},
+	)
+
+
+@given(compression_cases())
+def test_find_instances(case):
+	d, h, _ = case
+	found = same_outcome("find_instances", d, h, None)[1]
+	assert all(type(x.vertices) is tuple and type(x.edges) is tuple for x in found)
+	for limit in (0, len(found) - 1, len(found), 2**70):
+		same_outcome("find_instances", d, h, max(0, limit))
+
+
+def same_length(*args):
+	d, h, instances, mode, t, config, check = args
+	cpp._graph(d)  # so that the C++ code finds the length
+	exact = same_outcome("compressed_length", *args[:6], False, check)
+	if exact[0] == "ok":
+		assert type(exact[1]) is int
+		lengths = [
+			b.compressed_length(d, h, instances, mode, t, config, True, check)
+			for b in (_pure, cpp)
+		]
+		assert lengths[1] == pytest.approx(lengths[0], rel=1e-12)
+	return exact
+
+
+@pytest.mark.parametrize("mode", Mode)
+@given(compression_cases(), st.sampled_from(COMPRESSION_CONFIGS))
+def test_compressed_length(mode, case, config):
+	d, h, instances = case
+	for t in data_types(d):
+		for check in (True, False):
+			for some in ((), tuple(instances[:1]), tuple(instances)):
+				args = (d, h, some, mode, t, config, check)
+				assert same_length(*args)[0] == "ok"
+
+
+@given(compression_cases(), st.data())
+def test_compressed_length_of_bad_instances(case, data):
+	# Any numbers in range or a little out of it, in instances that may overlap.
+	d, h, _ = case
+	vertices = st.integers(0, d.num_vertices)
+	edges = st.integers(0, d.num_edges())
+	sizes = st.sampled_from([0, 0, 0, 0, 1])
+	bad = st.builds(
+		Instance,
+		sizes.flatmap(
+			lambda more: st.lists(
+				vertices,
+				min_size=h.num_vertices + more,
+				max_size=h.num_vertices + more,
+			)
+		),
+		st.lists(edges, min_size=h.num_edges(), max_size=h.num_edges()),
+	)
+	instances = tuple(data.draw(st.lists(bad, min_size=1, max_size=4)))
+	same_length(d, h, instances, Mode.LOSSLESS, None, CodeConfig(), True)
+
+
+def test_bad_compression_arguments():
+	from itgm import Graph, UndirectedEdge
+
+	d = Graph(4, [UndirectedEdge({0, 1}), UndirectedEdge({2, 3})])
+	h = Graph(2, [UndirectedEdge({0, 1})])
+	good = Instance([0, 1], [0])
+	labeled = Graph(2, [UndirectedEdge({0, 1})], [0, 0])
+	rest = (CodeConfig(), False)
+	cpp._graph(d)
+	for args in [
+		("d", h, (good,), "lossless", None),
+		(d, "h", (good,), "lossless", None),
+		(d, h, ("x",), "lossless", None),
+		(d, h, (good,), "best", None),
+		(d, h, (good,), "lossless", "simple"),
+		(labeled, h, (good,), "lossless", GraphType()),
+		(d, labeled, (good,), "lossless", None),
+		(d, h, (good, good), "lossless", None),
+		(d, h, (Instance([0, 2], [0]),), "lossless", None),
+		(d, h, (Instance([2**31, 0], [0]),), "lossless", None),
+		(d, h, (Instance([0, 1], [2**64]),), "lossless", None),
+	]:
+		for check in (True, False):
+			outcome = same_outcome("compressed_length", *args, *rest, check)
+			if check:
+				assert outcome[0] is CompressionError
+			same_outcome(
+				"select_instances",
+				*(*args, *rest, check, Method.AUTO, Objective.LENGTH, 1000),
+			)
+
+
+@pytest.mark.parametrize("mode", Mode)
+@given(
+	compression_cases(max_extra_edges=5),
+	st.sampled_from(Method),
+	st.sampled_from(Objective),
+	st.sampled_from([0, 5, 3000, 2**70]),
+	st.booleans(),
+)
+def test_select_instances(mode, case, method, objective, limit, check):
+	d, h, instances = case
+	candidates = (*instances, *_pure.find_instances(d, h, None)[:8])
+	if count_distinct(candidates) > 8:
+		limit = min(limit, 3000)
+	for t in data_types(d):
+		args = (d, h, candidates, mode, t, CodeConfig(), False, check)
+		outcome = same_outcome("select_instances", *args, method, objective, limit)
+		if outcome[0] == "ok":
+			assert type(outcome[1].length) is int
+
+
+@given(compression_cases())
+def test_select_instances_by_theoretical_length(case):
+	# Sets whose lengths tie can come out differently, so only lengths are compared.
+	d, h, instances = case
+	lengths = [
+		backend.select_instances(
+			*(d, h, tuple(instances), Mode.LOSSLESS, None, CodeConfig(), True, True),
+			*(Method.EXACT, Objective.LENGTH, 10**6),
+		).length
+		for backend in (_pure, cpp)
+	]
+	assert type(lengths[1]) is float
+	assert lengths[1] == pytest.approx(lengths[0], abs=1e-5)
+
+
+def test_the_first_compressed_length_is_found_in_python():
+	from itgm import Graph, UndirectedEdge
+
+	d = Graph(4, [UndirectedEdge({0, 1}), UndirectedEdge({2, 3})])
+	h = Graph(2, [UndirectedEdge({0, 1})])
+	args = (d, h, (Instance([0, 1], [0]),), "lossless", None, CodeConfig(), False, True)
+	first = cpp.compressed_length(*args)
+	assert "_core_graph" not in d.__dict__
+	assert cpp.compressed_length(*args) == first
+	assert "_core_graph" in d.__dict__
+
+
+def test_graphs_with_a_cpp_copy_can_be_pickled_and_copied():
+	from itgm import Graph, UndirectedEdge
+
+	g = Graph(3, [UndirectedEdge({0, 1})])
+	cpp._graph(g)
+	for other in (pickle.loads(pickle.dumps(g)), copy.copy(g), copy.deepcopy(g)):
+		assert other == g
+		assert "_core_graph" not in other.__dict__
+		assert cpp.is_isomorphic(g, other)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="os.kill ends the process on Windows")
+def test_ctrl_c_stops_the_finder():
+	from itgm import Graph, UndirectedEdge
+
+	n = 60  # millions of paths: far more than a second of work
+	d = Graph(n, [UndirectedEdge({u, v}) for u in range(n) for v in range(u)])
+	h = Graph(6, [UndirectedEdge({x, x + 1}) for x in range(5)])
+	cpp._graph(d)
+	timer = threading.Timer(0.2, os.kill, (os.getpid(), signal.SIGINT))
+	timer.start()
+	with pytest.raises(KeyboardInterrupt):
+		cpp.find_instances(d, h, 10**7)  # the limit is for when this test fails
+	timer.join()

@@ -11,10 +11,13 @@
 // A Graph is immutable. Use GraphBuilder to build or change one.
 #pragma once
 
+#include <array>
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "itgm/graphs/edges.hpp"
@@ -60,6 +63,20 @@ public:
 	const std::vector<int>& incident_edges(int v) const;
 	// The label sets of one part's elements, in order.
 	std::vector<IntSet> label_sets(Part part) const;
+	// (label set size, how many elements) pairs of one part, sorted. These counts and
+	// the two below are found once, when the graph is built.
+	const std::vector<std::pair<std::uint64_t, std::uint64_t>>&
+	label_sizes(Part part) const {
+		return label_sizes_[static_cast<std::size_t>(part)];
+	}
+	// The sizes of all heads and undirected edges, added up.
+	std::uint64_t total_plus() const {
+		return total_plus_;
+	}
+	// The sizes of all tails, added up.
+	std::uint64_t total_minus() const {
+		return total_minus_;
+	}
 
 	// The most restrictive GraphType this graph satisfies. A graph with no edges
 	// reports undirected.
@@ -101,6 +118,9 @@ private:
 	std::vector<int> directed_;
 	std::vector<std::vector<int>> incidence_;
 	std::vector<Edge> edge_multiset_; // edges, sorted
+	std::array<std::vector<std::pair<std::uint64_t, std::uint64_t>>, 3> label_sizes_;
+	std::uint64_t total_plus_ = 0;
+	std::uint64_t total_minus_ = 0;
 	GraphType minimal_type_;
 	std::size_t hash_ = 0;
 };
