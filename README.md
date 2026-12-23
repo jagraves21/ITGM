@@ -187,7 +187,7 @@ Layout and conventions:
 | 7 | Python Bindings for the C++ Library | Done |
 | 8 | Lossless Compression, Decompression and $L(D \mid H)$ | Done |
 | 9 | Disjoint Instance Selection | Done |
-| 10 | Errata B: Worked Examples from Chapter 7 | Planned |
+| 10 | Errata B: Worked Examples from Chapter 7 | Done |
 | 11 | Python Tools for Compression and Scoring | Planned |
 | 12 | C++ Port of Phases 8–11 | Planned |
 | 13 | Python Bindings for Phase 12 | Planned |

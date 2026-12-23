@@ -16,9 +16,14 @@ from itgm.codes.canonical import relabel
 from itgm.compression import Instance, Mode, compress
 from itgm.errors import CompressionError
 from tests.itgm.compression.helpers import (
+	DELTA,
 	OMEGA,
+	PSI,
 	SIGMA,
 	TAU,
+	choice_example,
+	hypergraph_example,
+	multi_labeled_example,
 	thesis_data,
 	thesis_instances,
 	thesis_pattern,
@@ -79,13 +84,81 @@ def test_thesis_non_collapsing():
 
 
 def test_thesis_lossless():
-	"""Example 7.3: the non-collapsing graph, plus the attachments."""
+	"""Example 7.4: the non-collapsing graph, plus the attachments."""
 	args = thesis_data(), thesis_pattern(), thesis_instances()
 	c = compress(*args)
 	assert c.graph == compress(*args, "non-collapsing").graph
 	assert c.graph_type == compress(*args, "non-collapsing").graph_type
 	assert c.attachments is not None
 	assert c.original_order == (4, 5, 6, 0, 1, 2, 3, 7, 8, 9, 10)
+
+
+def test_thesis_choice():
+	"""Example 7.2: the four compressed graphs, with v last and Λ = 2."""
+	d, h, instances = choice_example()
+	s, t = SIGMA, TAU
+	expected = [  # Figure 7.3, with the labels of d and e corrected in (b)
+		([1, 0, 1], [(0, 1, s), (2, 1, s), (3, 0, t), *2 * [(3, 1, s)], (3, 2, t)]),
+		([0, 1, 1], [(1, 3, s), (2, 3, s), *2 * [(3, 0, s)], (3, 1, t), (3, 2, t)]),
+		(
+			[0, 1, 1],
+			[(1, 0, s), (1, 2, t), (1, 3, s), (2, 3, s), (3, 0, s), (3, 1, t)],
+		),
+		(
+			[0, 1, 1],
+			[(1, 0, s), (1, 2, t), (1, 3, s), (1, 3, t), (2, 3, s), (3, 0, s)],
+		),
+	]
+	for instance, (labels, arcs) in zip(instances, expected, strict=True):
+		c = compress(d, h, [instance], "non-collapsing")
+		assert c.graph.vertex_labels == tuple({x} for x in [*labels, 2])
+		assert edge_set(c.graph) == edge_set(
+			Graph(4, [DirectedEdge(*arc) for arc in arcs])
+		)
+		lossless = compress(d, h, [instance])
+		order = lossless.original_order
+		assert lossless.decompress() == relabel(d, order, range(d.num_edges()))
+
+
+def test_thesis_hypergraph():
+	"""Example 7.3: compressing by abc keeps the hyperedge, by ade makes it a loop."""
+	d, h, instances = hypergraph_example()
+	for instance, omega in zip(instances, ({0, 1, 2}, {2}), strict=True):
+		c = compress(d, h, [instance], "non-collapsing")
+		assert c.graph.vertex_labels == ({1}, {2}, {3})
+		assert edge_set(c.graph) == edge_set(
+			Graph(
+				3,
+				[
+					UndirectedEdge({0, 1}, SIGMA),
+					UndirectedEdge({0, 2}, TAU),
+					UndirectedEdge({1, 2}, TAU),
+					UndirectedEdge(omega, OMEGA),
+				],
+			)
+		)
+
+
+def test_thesis_multi_labeled():
+	"""Example 7.5: every edge at g goes to x, and delta and psi are left over."""
+	d, h, instances = multi_labeled_example()
+	c = compress(d, h, instances)
+	g, v1, v2 = range(3)
+	x, z = 0, 2
+	assert c.graph.vertex_labels == ({DELTA}, {4}, {4})
+	assert ends_of(c) == sorted(
+		[
+			(UndirectedEdge({g, v1}, 0).sort_key(), (((v1, frozenset({x})),),)),
+			(UndirectedEdge({g, v2}, 0).sort_key(), (((v2, frozenset({x})),),)),
+			(UndirectedEdge(v1, 0).sort_key(), (((v1, frozenset({x, z})),),)),
+		]
+	)
+	none = frozenset()
+	assert c.attachments.extra == {  # x, y, z, then yx, yz, zx
+		v1: (none, none, frozenset({DELTA}), none, none, none),
+		v2: (none, none, none, none, frozenset({PSI}), none),
+	}
+	assert c.decompress() == relabel(d, c.original_order, range(d.num_edges()))
 
 
 def undirected(n, edges, labels=None):

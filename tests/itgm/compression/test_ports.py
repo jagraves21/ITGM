@@ -1,5 +1,7 @@
 """Tests for src/itgm/compression/ports.py: the lossless-ports mode."""
 
+from dataclasses import replace
+
 import pytest
 from hypothesis import given, settings
 
@@ -28,9 +30,12 @@ from itgm.compression import (
 )
 from itgm.errors import CompressionError
 from tests.itgm.compression.helpers import (
+	DELTA,
 	OMEGA,
+	PSI,
 	SIGMA,
 	TAU,
+	multi_labeled_example,
 	thesis_data,
 	thesis_instances,
 	thesis_pattern,
@@ -66,7 +71,7 @@ def test_thesis_layout():
 
 
 def test_thesis_compression():
-	"""Example 7.3, with separate tail and head ports for the arcs."""
+	"""Example 7.4, with separate tail and head ports for the arcs."""
 	c = compress(thesis_data(), thesis_pattern(), thesis_instances(), PORTS)
 	e, f, g, v1, v3 = range(5)
 	w, x, y, z = range(4)
@@ -94,6 +99,54 @@ def test_thesis_length():
 	d, h, inst = thesis_data(), thesis_pattern(), thesis_instances()
 	assert compressed_length(d, h, inst, PORTS) == 114
 	assert compressed_length(d, h, inst, PORTS) > compressed_length(d, h, inst)
+
+
+def test_thesis_multi_labeled():
+	"""Example 7.5 with the four fixes: c goes with its instance, and its delta
+	and the psi of ef are loops that name what they were left over from."""
+	d, h, instances = multi_labeled_example()
+	c = compress(d, h, instances, PORTS)
+	g, v1, v2 = range(3)
+	x, z, yz = 0, 2, 1
+	layout = c.scheme.ports
+	port = layout.port
+	host, copies = layout.copies
+	assert host is Part.UNDIRECTED
+	_, yz_label = layout.pattern_edge_index[yz]
+	u = Part.UNDIRECTED
+	assert c.graph.vertex_labels == ({DELTA}, {4}, {4})
+	assert edge_set(c.graph) == edge_set(
+		Graph(
+			3,
+			[
+				UndirectedEdge({g, v1}, {0, port(u, x)}),
+				UndirectedEdge({g, v2}, {0, port(u, x)}),
+				UndirectedEdge(v1, {0, port(u, x), port(u, z)}),
+				UndirectedEdge(v1, {copies + DELTA, port(u, z)}),
+				DirectedEdge(v2, v2, {PSI, yz_label}),
+			],
+		)
+	)
+	assert c.decompress() == expected(d, c)
+
+
+def test_thesis_multi_labeled_look_alikes():
+	"""As printed, Example 7.5's loop {psi, y, z} on v2 also stands for a separate
+	arc ef or fe labeled psi. With the fixes, the three graphs differ."""
+	e, f = 4, 5
+	results = []
+	for case in (
+		multi_labeled_example(),
+		multi_labeled_example({TAU}, [DirectedEdge(e, f, PSI)]),
+		multi_labeled_example({TAU}, [DirectedEdge(f, e, PSI)]),
+	):
+		# One type for all three, so that they share the same labels.
+		d, h, instances = case
+		t = multi_labeled_example()[0].minimal_type()
+		c = compress(d, h, instances, PORTS, graph_type=replace(t, multi=True))
+		assert c.decompress() == expected(d, c)
+		results.append(tuple(edge_set(c.graph)))
+	assert len(set(results)) == 3
 
 
 def test_edge_between_instances_with_different_ports_uses_a_bridge():
