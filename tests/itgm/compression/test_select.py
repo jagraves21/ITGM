@@ -7,7 +7,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from itgm import Alphabets, Graph, Labeling, UndirectedEdge
+from itgm import Alphabets, Graph, Labeling, UndirectedEdge, _backend
 from itgm.codes import CodeConfig
 from itgm.codes.integers import EliasGamma
 from itgm.codes.matrix import COUNT_CODES
@@ -17,6 +17,8 @@ from itgm.compression import (
 	Mode,
 	Objective,
 	compressed_length,
+	find_instances,
+	select,
 	select_instances,
 )
 from itgm.compression.candidates import Candidates, add
@@ -272,6 +274,43 @@ def test_limit():
 		assert auto.method is Method.SWAPS
 		assert not auto.optimal
 		assert auto == select_instances(d, TRIANGLE, found, mode, method="swaps")
+
+
+@pytest.mark.parametrize("mode", Mode)
+def test_auto_stops_swaps_at_its_limit(mode, monkeypatch):
+	"""However few steps it may take, the set is valid and no worse than greedy's."""
+	monkeypatch.setattr(_backend, "_active", _backend.load("python"))
+	d = hub_graph(60, seed=5)
+	found = triangles(d)
+	greedy = select_instances(d, TRIANGLE, found, mode, method="greedy")
+	swaps = select_instances(d, TRIANGLE, found, mode, method="swaps")
+	if mode is Mode.LOSSLESS:
+		assert swaps.length < greedy.length
+	lengths = []
+	for limit in (0, 1, 10, 100, 1000, 10**6):
+		monkeypatch.setattr(select, "AUTO_SWAPS_LIMIT", limit)
+		auto = select_instances(d, TRIANGLE, found, mode, limit=0)
+		assert auto.method is Method.SWAPS and not auto.optimal
+		assert auto.length == compressed_length(d, TRIANGLE, auto.instances, mode)
+		lengths.append(auto.length)
+	assert lengths[0] == greedy.length
+	assert max(lengths) == greedy.length
+	assert lengths[-1] == swaps.length
+
+
+@pytest.mark.slow
+def test_both_backends_stop_swaps_at_the_same_step():
+	"""Paths of 4 edges in a dense graph, which take more steps than the limit."""
+	r = random.Random(1)
+	pairs = sorted(r.sample([(a, b) for b in range(16) for a in range(b)], 48))
+	d = Graph(16, [UndirectedEdge(p) for p in pairs])
+	path = Graph(5, [UndirectedEdge((i, i + 1)) for i in range(4)])
+	found = tuple(find_instances(d, path))
+	args = (d, path, found, Mode.LOSSLESS, None, CodeConfig(), False, False)
+	how = (Method.AUTO, Objective.LENGTH, 0)
+	backends = [_backend.load(name) for name in _backend.available()]
+	results = [b.select_instances(*args, *how) for b in backends]
+	assert all(result == results[0] for result in results)
 
 
 @pytest.mark.parametrize("mode", [Mode.COLLAPSING, Mode.LOSSLESS_PORTS])

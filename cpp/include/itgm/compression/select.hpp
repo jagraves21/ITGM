@@ -16,10 +16,12 @@
 
 namespace itgm::compression {
 
-// The default limits of the exact and auto_ methods' exact search, in steps, and
-// the steps that one set counts for in the modes where every set is measured.
+// The default limits of the exact and auto_ methods' exact search, in steps; the
+// limit of auto_'s swaps, in steps of their own kind; and the steps that one set
+// counts for in the modes where every set is measured.
 inline constexpr std::uint64_t exact_limit = 20'000'000;
 inline constexpr std::uint64_t auto_limit = 200'000;
+inline constexpr std::uint64_t auto_swaps_limit = 5'000'000;
 inline constexpr std::uint64_t steps_per_set = 1'000;
 
 // How to search for the instances.
@@ -31,7 +33,8 @@ enum class Method {
 	swaps,
 	// A best set, or an error if the search takes too many steps.
 	exact,
-	// exact if it takes few steps, and swaps otherwise ("auto").
+	// exact if it takes few steps, and otherwise what swaps finds in a limited number
+	// of steps ("auto").
 	auto_,
 };
 
@@ -65,7 +68,7 @@ struct SelectOptions : LengthOptions {
 	Method method = Method::auto_;
 	Objective objective = Objective::length;
 	// The steps the exact search may take (methods exact and auto_). When it is
-	// reached, exact throws and auto_ returns what swaps finds. Steps are
+	// reached, exact throws and auto_ returns what its swaps found. Steps are
 	// counted, not timed, so results are repeatable. The default is exact_limit or
 	// auto_limit.
 	std::optional<std::uint64_t> limit;

@@ -744,8 +744,11 @@ fast methods without a guarantee and an exact one that can take too long:
   finish is no better than the set found by `swaps` are dropped. When the search
   exceeds its `limit` on steps it raises an error instead of returning a set that
   may not be the best.
-- **`auto`**, the default, tries `exact` with a small limit and returns the
-  `swaps` set if that is not enough. The result's `optimal` says which happened.
+- **`auto`**, the default, runs `swaps` for at most 5,000,000 steps, then tries
+  `exact` with a small limit and returns the `swaps` set if that is not enough.
+  The result's `optimal` says which happened. Only patterns with thousands of
+  heavily overlapping instances reach the limit on `swaps`, and most of the
+  improvement comes long before it.
 
 Limits count steps, not seconds, and ties are broken by vertex numbers, so the
 same input always gives the same set. How far `exact` reaches depends on how much

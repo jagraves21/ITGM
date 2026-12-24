@@ -1,0 +1,75 @@
+"""Tests for src/itgm/mining/duplicates.py."""
+
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+
+from itgm import Alphabets, Graph, _backend
+from itgm.codes import canonical_graph
+from itgm.codes.canonical import relabel
+from itgm.mining.duplicates import CHECKS, _counts, _same_pattern
+from tests.itgm.mining.helpers import (
+	bipartite,
+	cycle,
+	single_label_graphs,
+	star,
+	undirected,
+)
+
+
+@st.composite
+def shuffled(draw, g):
+	return relabel(
+		g,
+		draw(st.permutations(range(g.num_vertices))),
+		draw(st.permutations(range(g.num_edges()))),
+	)
+
+
+@pytest.mark.parametrize("name", CHECKS)
+@given(st.data())
+def test_only_the_first_of_isomorphic_graphs_is_new(name, data):
+	graphs = data.draw(
+		st.lists(single_label_graphs(max_vertices=4, max_edges=3), max_size=6)
+	)
+	# The patterns of one search share the data's alphabets.
+	graphs = [
+		Graph(g.num_vertices, g.edges, g.vertex_labels, Alphabets(2, 2, 2))
+		for g in graphs
+	]
+	graphs += [data.draw(shuffled(g)) for g in graphs]
+	check, forms = CHECKS[name](), set()
+	for g in data.draw(st.permutations(graphs)):
+		form = canonical_graph(g)
+		assert check.add(g) == (form not in forms)
+		forms.add(form)
+		assert not check.add(g)
+
+
+def test_same_pattern_needs_a_search_when_the_counts_agree(backend, monkeypatch):
+	monkeypatch.setattr(_backend, "_active", backend)
+	two_triangles = undirected(6, [(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (3, 5)])
+	assert _counts(two_triangles) == _counts(cycle(6))
+	assert not _same_pattern(two_triangles, cycle(6))
+	moved = relabel(cycle(6), (3, 1, 5, 0, 2, 4), range(6))
+	assert _same_pattern(moved, cycle(6))
+
+
+def test_same_pattern_with_parallel_edges(backend, monkeypatch):
+	monkeypatch.setattr(_backend, "_active", backend)
+	double = undirected(4, [(0, 1), (0, 1), (2, 3), (2, 3)])
+	square = cycle(4)
+	assert _counts(double) == _counts(square)
+	assert not _same_pattern(double, square)
+	assert not _same_pattern(square, double)
+	assert _same_pattern(double, undirected(4, [(0, 2), (1, 3), (2, 0), (1, 3)]))
+
+
+def test_very_symmetric_patterns(backend, monkeypatch):
+	monkeypatch.setattr(_backend, "_active", backend)
+	for g in (star(12), bipartite(5, 5)):
+		n = g.num_vertices
+		moved = relabel(g, [*range(1, n), 0], range(g.num_edges()))
+		for check in (CHECKS["isomorphism"](), CHECKS["canonical"]()):
+			assert check.add(g)
+			assert not check.add(moved)

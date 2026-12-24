@@ -6,6 +6,7 @@ from itgm.errors import (
 	FormatError,
 	GraphError,
 	GraphTypeError,
+	MiningError,
 )
 
 
@@ -15,3 +16,4 @@ def test_hierarchy():
 	assert issubclass(FormatError, GraphError)
 	assert issubclass(CodeError, ValueError)
 	assert issubclass(DecodeError, CodeError)
+	assert issubclass(MiningError, ValueError)

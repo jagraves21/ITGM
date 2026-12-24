@@ -145,7 +145,8 @@ From single runs in December 2026 on one Linux machine:
 | 10,000 | 81,849 | no instances |  |  | 0 | 559,264 |
 | 10,000 | 81,849 | greedy | 16 s | 1.4 s | 3,088 | 393,919 |
 | 10,000 | 81,849 | swaps | 32 s | 2.5 s | 3,235 | 387,688 |
-| 10,000 | 81,849 | auto | 36 s | 3.0 s | 3,235 | 387,688 |
+| 10,000 | 81,849 | auto | 29 s | 3.2 s | 3,234 | 387,715 |
 
-Here `auto` gives up on the exact search and returns the `swaps` set. Computing the
+Here `auto` gives up on the exact search and returns what its `swaps` found, which at
+10,000 vertices stops at its limit of 5,000,000 steps. Computing the
 parts of the length that belong to each candidate takes most of the time of `greedy`.

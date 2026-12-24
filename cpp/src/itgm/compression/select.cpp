@@ -88,7 +88,8 @@ public:
 	virtual ~Search() = default;
 	virtual double length(const std::vector<int>& chosen) = 0;
 	virtual std::vector<int> greedy() = 0;
-	virtual std::vector<int> swaps() = 0;
+	// Stops at the first change after limit steps, with the best set so far.
+	virtual std::vector<int> swaps(std::uint64_t limit) = 0;
 	// A best set, given a set to beat. Throws detail::LimitReached.
 	virtual std::vector<int> exact(std::vector<int> start, std::uint64_t limit) = 0;
 };
@@ -140,8 +141,9 @@ public:
 
 	// Improves greedy's set until no single change does. A change adds an instance,
 	// removes the one or two it overlaps, and adds further instances in the room this
-	// leaves while each one helps; or it drops an instance.
-	std::vector<int> swaps() override {
+	// leaves while each one helps; or it drops an instance. Each change tried is a
+	// step, and so is each instance looked at to fill the room.
+	std::vector<int> swaps(std::uint64_t limit) override {
 		std::set<int> chosen;
 		Total state = c_.zero();
 		std::fill(owner_.begin(), owner_.end(), -1);
@@ -151,10 +153,14 @@ public:
 			c_.add(state, i);
 		}
 		SetScore current = score(state);
+		std::uint64_t steps = 0;
 		for (bool improved = true; improved;) {
 			improved = false;
 			for (int i : order_) {
 				itgm::detail::poll_interrupt();
+				if (steps++ >= limit) {
+					return {chosen.begin(), chosen.end()};
+				}
 				Total changed = state;
 				IntSet out;
 				std::vector<int> into;
@@ -177,7 +183,7 @@ public:
 					c_.add(changed, i);
 					into.push_back(i);
 					if (!out.empty()) {
-						refill(changed, out, into);
+						steps += refill(changed, out, into);
 					}
 				}
 				const SetScore s = score(changed);
@@ -240,8 +246,9 @@ private:
 		}
 	}
 
-	// Adds instances at the vertices that removing out freed.
-	void refill(Total& state, const IntSet& out, std::vector<int>& into) {
+	// Adds instances at the vertices that removing out freed. Returns how many were
+	// looked at.
+	std::uint64_t refill(Total& state, const IntSet& out, std::vector<int>& into) {
 		using itgm::detail::contains;
 		std::vector<int> taken = c_.vertices(into[0]);
 		const auto is_taken = [&](int v) {
@@ -281,6 +288,7 @@ private:
 				taken.insert(taken.end(), vertices.begin(), vertices.end());
 			}
 		}
+		return near.size();
 	}
 
 	detail::Candidates c_;
@@ -320,8 +328,8 @@ public:
 		return best({{}, proxy_.greedy()});
 	}
 
-	std::vector<int> swaps() override {
-		return best({{}, proxy_.greedy(), proxy_.swaps()});
+	std::vector<int> swaps(std::uint64_t limit) override {
+		return best({{}, proxy_.greedy(), proxy_.swaps(limit)});
 	}
 
 	std::vector<int> exact(std::vector<int> start, std::uint64_t limit) override {
@@ -443,7 +451,9 @@ Selection select_instances(const Graph& data, const Graph& pattern,
 		chosen = search->greedy();
 	} else {
 		out.method = Method::swaps;
-		chosen = search->swaps();
+		chosen = search->swaps(options.method == Method::auto_
+		                           ? auto_swaps_limit
+		                           : std::numeric_limits<std::uint64_t>::max());
 		if (options.method != Method::swaps) {
 			try {
 				chosen = search->exact(chosen, limit);

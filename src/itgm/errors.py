@@ -23,3 +23,7 @@ class DecodeError(CodeError):
 
 class CompressionError(ValueError):
 	"""Instances, a pattern or a compressed graph do not fit the compression."""
+
+
+class MiningError(ValueError):
+	"""A mining option is invalid, or a search cannot be finished."""

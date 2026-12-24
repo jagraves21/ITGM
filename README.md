@@ -164,6 +164,7 @@ Layout and conventions:
 | `src/itgm/io/` | file formats and converters: `.itgm`, `.labels`, `.instances`, networkx, SUBDUE, gSpan, edge lists, TU Dortmund |
 | `src/itgm/codes/` | codes: bit I/O, Elias $\gamma$, $\delta$ and $\omega$, subsets, the matrix code $\Gamma$, graph codes, canonical forms |
 | `src/itgm/compression/` | compression by a pattern's instances: `Instance`, the compression modes, decompression, $L(D \mid H)$, the MDL score, and finding and choosing instances |
+| `src/itgm/mining/` | the pattern miner (being built): extending patterns with all their instances, automorphisms, recognizing duplicates, and scoring |
 | `src/itgm/cli/` | command-line tools: `itgm` and one module per subcommand |
 | `src/itgm/_pure/`, `src/itgm/_cpp/` | the two backends behind the API: pure Python, and the C++ extension `itgm._core` |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources), with the same areas as `src/itgm/` |
@@ -182,8 +183,8 @@ Layout and conventions:
   files before committing; CI checks all three.
 - Every folder under `tests/` has an `__init__.py`.
 - Code is grouped into subpackages by area (`itgm.graphs`, `itgm.io`,
-  `itgm.codes`, `itgm.compression` and `itgm.cli` now; later `itgm.mining`), never
-  flat modules in `src/itgm/`.
+  `itgm.codes`, `itgm.compression`, `itgm.mining` and `itgm.cli`), never flat
+  modules in `src/itgm/`.
 - New functionality is written in pure Python first, then ported to C++, then bound
   to Python; both backends must pass the same tests.
 

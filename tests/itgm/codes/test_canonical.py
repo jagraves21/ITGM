@@ -10,6 +10,7 @@ from hypothesis import strategies as st
 from itgm import Alphabets, DirectedEdge, Graph, UndirectedEdge
 from itgm.codes.canonical import (
 	CANONICAL_FORMS,
+	automorphism_generators,
 	canonical_graph,
 	canonical_order,
 	is_isomorphic,
@@ -126,3 +127,11 @@ def test_refined_scales():
 	petersen += [(5 + i, 5 + (i + 2) % 5) for i in range(5)]
 	g = Graph(10, [UndirectedEdge(set(e)) for e in petersen])
 	assert canonical_graph(g) == canonical_graph(shuffled(g, 4))
+
+
+@given(graphs())
+def test_automorphism_generators_are_automorphisms(g):
+	for a in automorphism_generators(g):
+		assert sorted(a) == list(range(g.num_vertices))
+		order = sorted(range(g.num_vertices), key=a.__getitem__)
+		assert relabel(g, order, range(g.num_edges())) == g
