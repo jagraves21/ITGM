@@ -14,13 +14,16 @@ class MinedPattern:
 
 	graph: Graph
 	size: int
-	"""Its number of edges."""
+	"""Its number of edges, plus the labels beyond the first of each vertex and
+	edge."""
 	mdl: int | float
 	""":math:`L(H) + L(D \\mid H)`, in bits."""
 	bits_saved: int | float
 	""":math:`L(D)` minus ``mdl``."""
 	num_instances: int
-	"""How many instances it has in the data, overlapping ones included."""
+	"""How many instances it has in the data, overlapping ones included. In
+	multi-labeled data, two that use different labels of the same vertices and edges
+	count as two."""
 	instances: tuple[Instance, ...]
 	"""The disjoint instances that ``mdl`` compresses the data by."""
 	optimal: bool
@@ -36,7 +39,7 @@ class MiningResult:
 	uncompressed: int | float
 	""":math:`L(D)`, in bits."""
 	largest_size: int
-	"""The largest pattern size that was searched, in edges."""
+	"""The largest pattern size that was searched."""
 	complete: bool
 	"""Whether every pattern that ``max_size`` and ``min_instances`` allow was
 	searched. ``False`` when the search stopped by itself because the next size

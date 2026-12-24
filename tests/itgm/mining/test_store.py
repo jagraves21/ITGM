@@ -13,7 +13,6 @@ def test_instance_list():
 	assert x[1] == x[-1] == list(x)[1]
 	assert x[:1] == [x[0]]
 	assert list(x.rows())[1] == x.row(1) == ((7, 5, 6), (3, 2))
-	assert x.smallest() == (1, 9)
 	for i in (2, -3):
 		with pytest.raises(IndexError, match="no instance"):
 			x[i]
@@ -22,7 +21,6 @@ def test_instance_list():
 def test_instance_list_without_edges():
 	x = InstanceList(1, 0, [(3,), (5,)])
 	assert list(x) == [Instance([3]), Instance([5])]
-	assert x.smallest() == (3,)
 	assert len(InstanceList(2, 1)) == 0
 
 

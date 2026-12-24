@@ -1,8 +1,8 @@
 """The search for the patterns that compress a graph best.
 
 :class:`Miner` searches one pattern size at a time (breadth-first search):
-:meth:`Miner.step` extends every pattern of the last size by one edge, in every
-way that occurs in the data, and scores the new patterns. :func:`mine` runs it to
+:meth:`Miner.step` extends every pattern of the last size by one edge or label, in
+every way that occurs in the data, and scores the new patterns. :func:`mine` runs it to
 the end.
 """
 
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass
+from itertools import chain
 
 from itgm.codes.config import CodeConfig
 from itgm.compression import Method, Mode, Selection
@@ -17,7 +18,7 @@ from itgm.errors import MiningError
 from itgm.graphs.graph import Graph
 from itgm.graphs.graph_type import GraphType
 from itgm.mining.duplicates import CHECKS
-from itgm.mining.extend import Extender, Extension
+from itgm.mining.extend import Extender, Parent
 from itgm.mining.places import (
 	AUTOMORPHISMS,
 	Permutation,
@@ -76,10 +77,10 @@ def _check_name(name: str, value: object, names) -> None:
 class Miner:
 	"""A breadth-first search, one pattern size at a time.
 
-	The first :meth:`step` searches size 0, the single vertices, the next one the
-	single edges, and so on. The miner never decides how far to go: call
-	:meth:`step` while :attr:`finished` is ``False``, and :meth:`result` at any
-	time. The arguments are those of :func:`mine`.
+	The first :meth:`step` searches size 0, the single vertices, the next one size 1,
+	the single edges and the vertices with two labels, and so on. The miner never
+	decides how far to go: call :meth:`step` while :attr:`finished` is ``False``, and
+	:meth:`result` at any time. The arguments are those of :func:`mine`.
 	"""
 
 	def __init__(
@@ -114,7 +115,7 @@ class Miner:
 		self._best: list[_Scored] = []
 		self._numbers = 0
 		self.size = -1
-		"""The last size searched, in edges, or -1 before the first step."""
+		"""The last size searched, or -1 before the first step."""
 
 	@property
 	def finished(self) -> bool:
@@ -129,7 +130,8 @@ class Miner:
 		if size == 0:
 			new = self._smallest(self._extender.single_vertices())
 		elif size == 1:
-			new = self._smallest(self._extender.single_edges())
+			edges = self._smallest(self._extender.single_edges())
+			new = chain(self._extended(), edges)
 		else:
 			new = self._extended()
 		level, scored = [], []
@@ -141,24 +143,19 @@ class Miner:
 			level.append(_Known(number, graph, generators))
 			scored.append(self._score(number, graph, size, instances))
 		self._keep_best(scored)
-		if size == 0:  # larger patterns grow from edges
-			for known in level:
-				self._store.drop(known.number)
-			level = []
 		self._level, self.size = level, size
 
 	def count_next(self) -> int:
 		"""The most instances that the patterns of the next size can have together.
 
-		It is the number of ways to add one edge to an instance of the last size. An
-		instance with ``N + 1`` edges is counted between 1 and ``N + 1`` times.
+		It is the number of ways to add one edge or label to an instance of the last
+		size, so it can count an instance once for each step back from it.
 		"""
 		if self.size < 0:
-			return self.data.num_vertices
-		if self.size == 0:
-			return self.data.num_edges()
-		return sum(
-			self._extender.count(self._store.load(known.number))
+			return sum(map(len, self._extender.vertex_labels))
+		first = self._extender.count_edges() if self.size == 0 else 0
+		return first + sum(
+			self._extender.count(known.graph, self._store.load(known.number))
 			for known in self._level
 		)
 
@@ -196,18 +193,18 @@ class Miner:
 			instances = self._store.load(known.number)
 			if known.generators is None:
 				known.generators = canonical_generators(known.graph)
-			extensions = self._extender.extensions(
-				known.graph, instances, known.generators
-			)
-			for extension in extensions:
-				if check.add(extension.graph):
-					yield self._collect(extension)
+			parent = Parent(self._extender, known.graph, instances, known.generators)
+			check.start(parent)
+			for extension in self._extender.extensions(parent):
+				if check.is_known(extension):
+					continue
+				found = extension.collect()
+				if check.add(extension, found):
+					generators = (
+						extension.lookup_generators(found) if self._lookup else None
+					)
+					yield extension.graph, found, generators
 			self._store.drop(known.number)
-
-	def _collect(self, extension: Extension) -> tuple:
-		instances = extension.collect()
-		generators = extension.lookup_generators(instances) if self._lookup else None
-		return extension.graph, instances, generators
 
 	# -- scoring ------------------------------------------------------------------
 
@@ -225,7 +222,7 @@ class Miner:
 			graph=graph,
 			size=size,
 			mdl=self._scorer.pattern_length(graph) + selection.length,
-			smallest=instances.smallest(),
+			smallest=self._extender.key(graph, *instances.row(0)),
 			num_instances=len(instances),
 			selection=selection,
 		)
@@ -259,8 +256,9 @@ def mine(
 ) -> MiningResult:
 	"""The ``top_k`` patterns with the smallest :math:`L(H) + L(D \\mid H)`.
 
-	Every connected pattern of up to ``max_size`` edges with at least
-	``min_instances`` disjoint instances is scored on its own. Without a
+	Every connected pattern of size up to ``max_size`` with at least
+	``min_instances`` disjoint instances is scored on its own. A pattern's size is its
+	number of edges, plus the labels beyond the first of each vertex and edge. Without a
 	``max_size``, the search goes on while the next size is sure to have at most
 	:data:`MAX_INSTANCES` instances; the result says how far it got. Ties go to the
 	smaller pattern, then to the one with the smallest instance.
@@ -278,8 +276,7 @@ def mine(
 	``mode``, ``graph_type``, ``config`` and ``theoretical`` say how lengths are
 	measured, as in :func:`~itgm.compression.length.mdl_score`.
 
-	Raises :class:`~itgm.errors.MiningError` for bad arguments, for multi-labeled
-	data (not supported yet), and if memory runs out.
+	Raises :class:`~itgm.errors.MiningError` for bad arguments and if memory runs out.
 	"""
 	if max_size is not None:
 		_check_int("max_size", max_size, 0)
@@ -302,7 +299,7 @@ def mine(
 			miner.step()
 	except MemoryError:
 		raise MiningError(
-			f"out of memory while searching patterns with {miner.size + 1} edges; "
+			f"out of memory while searching patterns of size {miner.size + 1}; "
 			f"use a max_size of at most {max(miner.size, 0)}"
 		) from None
 	return miner.result(complete=True)

@@ -18,8 +18,8 @@ class InstanceList(Sequence[Instance]):
 
 	Every instance takes the same room: its data vertices in the order of the
 	pattern's vertices, then its data edges in the order of the pattern's edges.
-	They are sorted by their edges (as sorted lists), or by their vertex for a
-	pattern without edges, so the first one is the pattern's smallest instance.
+	They are sorted by their keys (see :meth:`~itgm.mining.extend.Extender.key`), so
+	the first one is the pattern's smallest instance.
 	"""
 
 	def __init__(
@@ -61,11 +61,6 @@ class InstanceList(Sequence[Instance]):
 	def __iter__(self) -> Iterator[Instance]:
 		for vertices, edges in self.rows():
 			yield Instance._of(vertices, edges)
-
-	def smallest(self) -> tuple[int, ...]:
-		"""The first instance as a sorted list of edges, or its vertex."""
-		vertices, edges = self.row(0)
-		return tuple(sorted(edges)) or vertices
 
 
 class MemoryStore:
