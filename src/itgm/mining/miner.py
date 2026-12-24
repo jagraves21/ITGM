@@ -274,8 +274,7 @@ def mine(
 	pattern with ``greedy`` and the best 10 of each size (or ``top_k``, if larger)
 	again with ``auto``. Only ``"exact"`` guarantees the true best patterns; it
 	raises :class:`~itgm.errors.CompressionError` if a choice takes too many steps.
-	Choosing instances takes most of the time: with tens of thousands of instances
-	in one pattern, ``auto`` can take minutes where ``greedy`` takes a second.
+	Choosing instances takes most of the time; ``greedy`` is the fastest.
 	``mode``, ``graph_type``, ``config`` and ``theoretical`` say how lengths are
 	measured, as in :func:`~itgm.compression.length.mdl_score`.
 

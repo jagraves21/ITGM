@@ -10,6 +10,7 @@ docs/theory/compression.md.
 from __future__ import annotations
 
 import enum
+import math
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
@@ -31,6 +32,9 @@ EXACT_LIMIT = 20_000_000
 """The default ``limit`` of the ``exact`` method, in steps."""
 AUTO_LIMIT = 200_000
 """The default ``limit`` of the ``auto`` method's exact search, in steps."""
+AUTO_SWAPS_LIMIT = 5_000_000
+"""The most steps the ``auto`` method spends on ``swaps``: changes tried, and
+instances looked at to fill the room that a change leaves."""
 STEPS_PER_SET = 1_000
 """Steps that one set counts for in the modes where every set is measured."""
 
@@ -48,7 +52,7 @@ class Method(enum.Enum):
 	and again. ``SWAPS``: start from ``GREEDY``, then add, drop or exchange
 	instances while that improves the result. ``EXACT``: a best set, or an error
 	if the search takes too many steps. ``AUTO``: ``EXACT`` if it takes few steps,
-	and ``SWAPS`` otherwise.
+	and otherwise what ``SWAPS`` finds in a limited number of steps.
 	"""
 
 	GREEDY = "greedy"
@@ -124,8 +128,9 @@ def select_instances(
 
 	``limit`` bounds the steps of the exact search (methods ``exact`` and
 	``auto``). When it is reached, ``exact`` raises
-	:class:`~itgm.errors.CompressionError` and ``auto`` returns what ``swaps``
-	finds. Steps are counted, not timed, so results are repeatable.
+	:class:`~itgm.errors.CompressionError` and ``auto`` returns what its ``swaps``
+	found, which stops after :data:`AUTO_SWAPS_LIMIT` steps of its own. Steps are
+	counted, not timed, so results are repeatable.
 
 	In the ``collapsing`` and ``lossless-ports`` modes instances affect each
 	other's cost. The exact search then measures every disjoint set, which is
@@ -193,7 +198,7 @@ def _select_instances(
 	if method is Method.GREEDY:
 		chosen = search.greedy()
 	else:
-		chosen = search.swaps()
+		chosen = search.swaps(AUTO_SWAPS_LIMIT if method is Method.AUTO else math.inf)
 		used = Method.SWAPS
 		if method is not Method.SWAPS:
 			try:
@@ -278,12 +283,14 @@ class _AdditiveSearch:
 				best, size = score, k
 		return sorted(taken[:size])
 
-	def swaps(self) -> list[int]:
+	def swaps(self, limit: float = math.inf) -> list[int]:
 		"""Improve :meth:`greedy`'s set until no single change does.
 
 		A change adds an instance, removes the one or two it overlaps, and adds
 		further instances in the room this leaves while each one helps; or it
-		drops an instance.
+		drops an instance. Each change tried is a step, and so is each instance
+		looked at to fill the room. After ``limit`` steps, the best set so far is
+		returned.
 		"""
 		c = self.c
 		order = self.order()
@@ -297,10 +304,14 @@ class _AdditiveSearch:
 			return self.objective.score(k, c.graph_length(k, change) + cost)
 
 		current = score(state)
+		steps = 0
 		improved = True
 		while improved:
 			improved = False
 			for i in order:
+				if steps >= limit:
+					return sorted(chosen)
+				steps += 1
 				if i in chosen:
 					new, out, into = c.total_with(state, (i,), ()), {i}, []
 				else:
@@ -310,7 +321,10 @@ class _AdditiveSearch:
 						continue
 					new, into = c.total_with(state, out, (i,)), [i]
 					if out:
-						new, into = self._refill(new, out, into, owner, rank, score)
+						new, into, looked = self._refill(
+							new, out, into, owner, rank, score
+						)
+						steps += looked
 				if score(new) < current:
 					for j in out:
 						for v in c.instances[j].vertices:
@@ -323,7 +337,8 @@ class _AdditiveSearch:
 		return sorted(chosen)
 
 	def _refill(self, state, out, into, owner, rank, score: Callable):
-		"""Add instances at the vertices that removing ``out`` freed."""
+		"""Add instances at the vertices that removing ``out`` freed. Also returns
+		how many were looked at."""
 		c = self.c
 		taken = set(c.instances[into[0]].vertices)
 		freed = {v for j in out for v in c.instances[j].vertices} - taken
@@ -338,7 +353,7 @@ class _AdditiveSearch:
 				state, best = new, s
 				into.append(j)
 				taken.update(vertices)
-		return state, into
+		return state, into, len(near)
 
 	def exact(self, start: list[int], limit: int) -> list[int]:
 		"""A best set, given a set to beat."""
@@ -384,8 +399,8 @@ class _MeasuredSearch:
 	def greedy(self) -> list[int]:
 		return min([], self.proxy.greedy(), key=self.score)
 
-	def swaps(self) -> list[int]:
-		return min([], self.proxy.greedy(), self.proxy.swaps(), key=self.score)
+	def swaps(self, limit: float = math.inf) -> list[int]:
+		return min([], self.proxy.greedy(), self.proxy.swaps(limit), key=self.score)
 
 	def exact(self, start: list[int], limit: int) -> list[int]:
 		limit //= STEPS_PER_SET
