@@ -200,6 +200,8 @@ class _Refined:
 		self.adj = [tuple(sorted(a)) for a in adj]
 		self.best: tuple | None = None
 		self.automorphisms: list[list[int]] = []
+		self.twins: set[tuple[int, int]] = set()
+		"""Pairs of vertices in exactly the same edges, which can be swapped."""
 
 		keys = [(0, k) for k in vkey] + [
 			(1 + k, lk) for k, lk in zip(kind, ekey, strict=True)
@@ -321,7 +323,8 @@ class _Refined:
 	def run(self) -> tuple[tuple, list[int], list[int]]:
 		"""Search the tree; returns the best leaf's (certificate, vertex order,
 		edge order). The search keeps its own stack, so deep trees are fine."""
-		# A frame: partition, prefix, target cell, next index, explored, twins,
+		# A frame: partition, prefix, target cell, next index, explored, twins
+		# (the explored vertices by their neighbors),
 		# and the orbit roots with the number of automorphisms they were built from.
 		stack: list[list] = []
 
@@ -330,7 +333,7 @@ class _Refined:
 			if target is None:
 				self._leaf(part[0])
 			else:
-				stack.append([part, prefix, target, 0, [], set(), None, -1])
+				stack.append([part, prefix, target, 0, [], {}, None, -1])
 
 		enter(self.root, [])
 		while stack:
@@ -342,6 +345,7 @@ class _Refined:
 			frame[3] = i + 1
 			w = target[i]
 			if self.adj[w] in twins:
+				self.twins.add((twins[self.adj[w]], w))
 				continue
 			if explored:
 				if frame[7] != len(self.automorphisms):
@@ -351,7 +355,7 @@ class _Refined:
 				if any(roots[v] == roots[w] for v in explored):
 					continue
 			explored.append(w)
-			twins.add(self.adj[w])
+			twins[self.adj[w]] = w
 			lab, cell, end = part[0][:], part[1][:], part[2][:]
 			c = cell[w]
 			j = lab.index(w, c, end[c])
@@ -368,23 +372,26 @@ class _Refined:
 		return self.best
 
 
-def _refined(g: Graph) -> tuple[tuple, tuple[int, ...], tuple[int, ...]]:
-	"""The refined canonical form: (certificate, vertex order, edge order).
+class _Elements:
+	"""A graph's vertices and edges as the refined search takes them."""
 
-	Each connected component gets its own search; the components are ordered by
-	their certificates (ties by their smallest vertex), and the edges by their
-	columns, as at a leaf.
-	"""
+	def __init__(self, g: Graph) -> None:
+		rows = _cells(g)
+		self.columns: list[list[tuple[int, int]]] = [[] for _ in g.edges]
+		for v in range(g.num_vertices):
+			for e, rel in rows[v].items():
+				self.columns[e].append((v, rel))
+		self.kind = [0 if isinstance(e, UndirectedEdge) else 1 for e in g.edges]
+		self.vkey = [label_key(s) for s in g.vertex_labels]
+		self.ekey = [label_key(e.labels) for e in g.edges]
+
+
+def _search_components(g: Graph, x: _Elements) -> list[tuple]:
+	"""The finished search of each connected component, ordered by certificate (ties
+	by smallest vertex): (certificate, vertex order, vertices, search). The search
+	numbers the component's vertices by their place in ``vertices``."""
 	n = g.num_vertices
-	rows = _cells(g)
-	columns: list[list[tuple[int, int]]] = [[] for _ in g.edges]
-	for v in range(n):
-		for e, rel in rows[v].items():
-			columns[e].append((v, rel))
-	kind = [0 if isinstance(e, UndirectedEdge) else 1 for e in g.edges]
-	vkey = [label_key(s) for s in g.vertex_labels]
-	ekey = [label_key(e.labels) for e in g.edges]
-
+	columns, kind, vkey, ekey = x.columns, x.kind, x.vkey, x.ekey
 	parent = list(range(n))
 
 	def find(x: int) -> int:
@@ -408,16 +415,31 @@ def _refined(g: Graph) -> tuple[tuple, tuple[int, ...], tuple[int, ...]]:
 	comps = []
 	for vs, es in members.values():
 		local = {v: i for i, v in enumerate(vs)}
-		cert, vorder, _ = _Refined(
+		search = _Refined(
 			[vkey[v] for v in vs],
 			[kind[e] for e in es],
 			[ekey[e] for e in es],
 			[[(local[v], rel) for v, rel in columns[e]] for e in es],
-		).run()
-		comps.append((cert, [vs[v] for v in vorder]))
+		)
+		cert, vorder, _ = search.run()
+		comps.append((cert, [vs[v] for v in vorder], vs, search))
 	comps.sort(key=lambda c: c[0])
+	return comps
 
-	vorder = [v for _cert, vs in comps for v in vs]
+
+def _refined(g: Graph) -> tuple[tuple, tuple[int, ...], tuple[int, ...]]:
+	"""The refined canonical form: (certificate, vertex order, edge order).
+
+	Each connected component gets its own search; the components are ordered by
+	their certificates (ties by their smallest vertex), and the edges by their
+	columns, as at a leaf.
+	"""
+	n = g.num_vertices
+	x = _Elements(g)
+	columns, kind, vkey, ekey = x.columns, x.kind, x.vkey, x.ekey
+	comps = _search_components(g, x)
+
+	vorder = [v for comp in comps for v in comp[1]]
 	row = [0] * n
 	for i, v in enumerate(vorder):
 		row[v] = i
@@ -429,6 +451,37 @@ def _refined(g: Graph) -> tuple[tuple, tuple[int, ...], tuple[int, ...]]:
 		tuple(ekey[e] for e in eorder),
 	)
 	return cert, tuple(vorder), tuple(eorder)
+
+
+def automorphism_generators(g: Graph) -> list[tuple[int, ...]]:
+	"""Automorphisms of ``g`` that generate all of them, as vertex permutations.
+
+	An automorphism ``a`` sends vertex ``v`` to ``a[v]`` and keeps labels, edge
+	kinds, directions and the number of parallel edges. There can be a factorial
+	number of them, but few generators: the ones the ``"refined"`` search finds.
+
+	They suffice because the search skips a branch only when an automorphism it
+	found maps the branch to one already explored. So for every prefix of the best
+	leaf, the vertices that automorphisms fixing the prefix can put next are either
+	explored, which gives a leaf equal to the best one and so an automorphism, or
+	are reached by the automorphisms found.
+	"""
+	n = g.num_vertices
+	comps = _search_components(g, _Elements(g))
+	found = []
+
+	def add(moves: dict[int, int]) -> None:
+		found.append(tuple(moves.get(v, v) for v in range(n)))
+
+	for i, (cert, order, vs, search) in enumerate(comps):
+		for perm in search.automorphisms:
+			add({vs[v]: vs[w] for v, w in enumerate(perm)})
+		for v, w in sorted(search.twins):
+			add({vs[v]: vs[w], vs[w]: vs[v]})
+		if i and comps[i - 1][0] == cert:  # swap two equal components
+			pairs = list(zip(comps[i - 1][1], order, strict=True))
+			add({v: w for a, b in pairs for v, w in ((a, b), (b, a))})
+	return found
 
 
 def refined_order(g: Graph) -> Order:

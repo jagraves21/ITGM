@@ -1,0 +1,267 @@
+"""Tests for src/itgm/mining/miner.py and result.py."""
+
+import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+from itgm import Directedness, Graph, Labeling, Part
+from itgm.codes import canonical_graph, canonical_order, length
+from itgm.compression import (
+	Instance,
+	Method,
+	Mode,
+	check_instances,
+	compressed_length,
+	mdl_score,
+	select_instances,
+)
+from itgm.errors import GraphTypeError, MiningError
+from itgm.graphs.graph_type import GraphType
+from itgm.mining import Miner, MiningResult, mine, miner
+from itgm.mining.duplicates import CHECKS
+from itgm.mining.places import AUTOMORPHISMS
+from itgm.mining.scoring import SELECTIONS
+from tests.itgm.compression.helpers import hypergraph_example, thesis_data
+from tests.itgm.mining.helpers import (
+	brute_force,
+	complete,
+	cycle,
+	edge_subgraph,
+	most_disjoint,
+	single_label_graphs,
+	star,
+	touched,
+	undirected,
+)
+
+
+def expected_scores(data, max_size, minimum, mode=Mode.LOSSLESS):
+	"""The (score, size, smallest instance) of every pattern that saves bits, best
+	first, by brute force and exact selection."""
+	out = []
+	uncompressed = length(data)
+
+	def add(graph, instances, size, smallest):
+		chosen = select_instances(data, graph, instances, mode, method="exact")
+		total = mdl_score(data, graph, chosen.instances, mode).total
+		if total < uncompressed:
+			out.append((total, size, smallest))
+
+	labels = {}
+	for v, label in enumerate(data.vertex_labels):
+		labels.setdefault(label, []).append(v)
+	for label, vs in labels.items():
+		if len(vs) >= minimum:
+			graph = Graph(1, (), [label], data.alphabets)
+			add(graph, [Instance([v]) for v in vs], 0, (vs[0],))
+	for sets in brute_force(data, max_size).values():
+		if most_disjoint([touched(data, s) for s in sets]) < minimum:
+			continue
+		smallest = min(tuple(sorted(s)) for s in sets)
+		graph = edge_subgraph(data, smallest)[0]
+		instances = []
+		for s in sets:
+			sub, used = edge_subgraph(data, sorted(s))
+			instances.append(lay(graph, sub, used, sorted(s)))
+		add(graph, instances, len(smallest), smallest)
+	return sorted(out)
+
+
+def lay(graph, sub, used, edges):
+	"""``graph`` laid over an isomorphic subgraph of the data."""
+	(a, ea), (b, eb) = canonical_order(graph), canonical_order(sub)
+	vertices, chosen = [0] * len(a), [0] * len(ea)
+	for x, y in zip(a, b, strict=True):
+		vertices[x] = used[y]
+	for j, k in zip(ea, eb, strict=True):
+		chosen[j] = edges[k]
+	return Instance(vertices, chosen)
+
+
+def scores(result):
+	return [
+		(
+			p.mdl,
+			p.size,
+			p.graph.num_vertices,
+			canonical_graph(p.graph),
+			p.num_instances,
+			{frozenset(x.edges or x.vertices) for x in p.instances},
+		)
+		for p in result.patterns
+	]
+
+
+@settings(max_examples=100)
+@given(single_label_graphs(max_vertices=8, max_edges=8), st.integers(1, 3))
+def test_the_top_k_is_right_with_exact_selection(data, minimum):
+	expected = expected_scores(data, 3, minimum)
+	for k in (1, 3, 1000):
+		result = mine(
+			data, top_k=k, max_size=3, min_instances=minimum, selection="exact"
+		)
+		assert result.complete
+		assert result.uncompressed == length(data)
+		assert [(p.mdl, p.size) for p in result.patterns] == [
+			(total, size) for total, size, _ in expected[:k]
+		]
+
+
+@settings(max_examples=60)
+@given(single_label_graphs(max_vertices=8, max_edges=10), st.sampled_from(Mode))
+def test_every_setting_gives_the_same_patterns(data, mode):
+	results = [
+		mine(data, max_size=4, mode=mode, duplicates=d, automorphisms=a)
+		for d in CHECKS
+		for a in AUTOMORPHISMS
+	]
+	for result in results[1:]:
+		assert [p.graph.edges for p in result.patterns] == [
+			p.graph.edges for p in results[0].patterns
+		]
+		assert scores(result) == scores(results[0])
+
+
+@settings(max_examples=60)
+@given(single_label_graphs(max_vertices=8, max_edges=10), st.sampled_from(SELECTIONS))
+def test_reported_patterns_are_what_they_say(data, selection):
+	result = mine(data, selection=selection, max_size=4)
+	t = data.minimal_type()
+	assert isinstance(result, MiningResult)
+	for p in result.patterns:
+		assert p.size == p.graph.num_edges()
+		check_instances(data, p.graph, p.instances, t)
+		assert p.mdl == mdl_score(data, p.graph, p.instances).total
+		assert p.bits_saved == result.uncompressed - p.mdl > 0
+		assert len(p.instances) <= p.num_instances
+	keys = [(p.mdl, p.size) for p in result.patterns]
+	assert keys == sorted(keys)
+
+
+@settings(max_examples=60)
+@given(
+	single_label_graphs(max_vertices=7, max_edges=8),
+	st.sampled_from([Mode.NON_COLLAPSING, Mode.LOSSLESS, Mode.LOSSLESS_PORTS]),
+	st.data(),
+)
+def test_the_declared_type_does_not_change_the_ranking(data, mode, draw):
+	least = data.minimal_type()
+	more = st.booleans()
+	t = GraphType(
+		least.directedness | draw.draw(st.sampled_from(Directedness)),
+		*(getattr(least, x) or draw.draw(more) for x in ("hyper", "multi", "loops")),
+		*(max(least.labeling(p), draw.draw(st.sampled_from(Labeling))) for p in Part),
+	)
+	how = {"top_k": 1000, "max_size": 3, "mode": mode, "selection": "exact"}
+	ours, theirs = mine(data, **how), mine(data, graph_type=t, **how)
+	# The more general code makes L(H) and L(D) longer by the same constant, and
+	# L(D | H) by one that no pattern changes, so every pattern saves the same
+	# number of bits less.
+	vertex = Graph(1, (), data.vertex_labels[:1], data.alphabets)
+	less = compressed_length(
+		data.as_type(t), vertex.as_type(t), (), mode, t
+	) - compressed_length(data, vertex, (), mode)
+	assert [(p.size, p.num_instances, p.bits_saved) for p in theirs.patterns] == [
+		(p.size, p.num_instances, p.bits_saved - less)
+		for p in ours.patterns
+		if p.bits_saved > less
+	]
+
+
+def test_the_thesis_example():
+	result = mine(thesis_data(), max_size=5)
+	assert result.complete
+	assert result.largest_size <= 5
+	mixed = mine(hypergraph_example()[0], min_instances=1, max_size=3)
+	assert mixed.complete
+
+
+def test_repeated_triangles():
+	"""Six triangles in a ring: the triangle is the best pattern."""
+	edges = []
+	for i in range(0, 18, 3):
+		edges += [(i, i + 1), (i + 1, i + 2), (i, i + 2), (i + 2, (i + 3) % 18)]
+	result = mine(undirected(18, edges), max_size=5)
+	best = result.patterns[0]
+	assert canonical_graph(best.graph) == canonical_graph(cycle(3))
+	assert (best.size, best.num_instances, len(best.instances)) == (3, 6, 6)
+	assert best.optimal
+
+
+def test_steps():
+	m = Miner(cycle(6), min_instances=1)
+	assert m.size == -1
+	for size, bound in ((0, 6), (1, 6), (2, 12), (3, 12), (4, 12), (5, 12), (6, 6)):
+		assert not m.finished
+		assert m.count_next() == bound
+		m.step()
+		assert m.size == size
+		assert not m.result().complete
+	m.step()
+	assert m.finished
+	assert m.result().complete
+	assert m.count_next() == 0
+	with pytest.raises(MiningError, match="finished"):
+		m.step()
+
+
+def test_the_store_is_emptied():
+	m = Miner(star(6), min_instances=1)
+	while not m.finished:
+		m.step()
+		assert len(m._store._lists) == len(m._level)
+	assert m._store._lists == {}
+
+
+def test_choosing_the_largest_size(monkeypatch):
+	data = complete(6)
+	full = mine(data, min_instances=1, max_size=4, selection="greedy")
+	assert full.complete
+	assert full.largest_size == 4
+	monkeypatch.setattr(miner, "MAX_INSTANCES", 100)
+	part = mine(data, min_instances=1, selection="greedy")
+	assert not part.complete
+	assert part.largest_size == 1  # 15 edges, each next to 8 others: 120 ways
+
+
+def test_max_size_zero_and_data_without_edges():
+	assert mine(cycle(5), max_size=0).largest_size == 0
+	result = mine(Graph(3))
+	assert result.complete
+	assert result.largest_size == 1
+
+
+def test_running_out_of_memory(monkeypatch):
+	def fail(self):
+		raise MemoryError
+
+	monkeypatch.setattr(Miner, "step", fail)
+	with pytest.raises(MiningError, match="out of memory"):
+		mine(cycle(5), max_size=3)
+
+
+def test_two_stage_scores_the_best_again():
+	data = complete(7)
+	two, greedy, auto = (
+		mine(data, max_size=3, selection=s) for s in ("two-stage", "greedy", "auto")
+	)
+	assert scores(two) == scores(auto)
+	assert all(not p.optimal for p in greedy.patterns)
+
+
+def test_bad_arguments():
+	data = cycle(4)
+	for how, message in (
+		({"top_k": 0}, "top_k must be an int >= 1"),
+		({"min_instances": True}, "min_instances must be"),
+		({"max_size": -1}, "max_size must be an int >= 0"),
+		({"duplicates": "x"}, "unknown duplicates 'x'.*'canonical', 'isomorphism'"),
+		({"automorphisms": "x"}, "unknown automorphisms 'x'"),
+		({"selection": Method.AUTO}, "unknown selection"),
+	):
+		with pytest.raises(MiningError, match=message):
+			mine(data, **how)
+	with pytest.raises(MiningError, match="data must be a Graph"):
+		mine("x")
+	with pytest.raises(GraphTypeError):
+		mine(data, graph_type=GraphType(directedness=Directedness.DIRECTED))
