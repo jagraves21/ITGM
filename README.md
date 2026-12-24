@@ -210,7 +210,8 @@ Layout and conventions:
 | 16 | Miner Extensions: Hooks, DFS, Beam Search, Branch and Bound | Planned |
 | 17 | Seeded Mining and Faster Instance Finding | Planned |
 | 18 | Transaction Setting (Collections of Graphs) | Planned |
-| 19 | SUBDUE Codes and Errata C | To Be Planned |
+| 19 | Graph-Based Anomaly Detection (GBAD) with the New Codes | To Be Planned |
+| 20 | SUBDUE Codes and Errata C | To Be Planned |
 
 ## Background
 
