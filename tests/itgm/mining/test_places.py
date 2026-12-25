@@ -27,7 +27,7 @@ from tests.itgm.mining.helpers import (
 	cycle,
 	edge_subgraph,
 	is_connected,
-	single_label_graphs,
+	mining_graphs,
 	star,
 	undirected,
 )
@@ -63,6 +63,7 @@ def from_lookups(g):
 	"""Generators of the automorphisms of ``g`` as the miner finds them: one edge at
 	a time, each time looking up the graph without one edge."""
 	m = g.num_edges()
+	kinds = [(type(e), e.labels) for e in g.edges]
 	steps = [0]
 	while len(steps) < m:
 		steps.append(
@@ -83,7 +84,7 @@ def from_lookups(g):
 			)
 			inside = tuple(sorted((at[v], role) for v, role in ends if v in at))
 			outside = tuple((role, label) for role, label, _ in new)
-			kind = (type(g.edges[e]).__name__, g.edges[e].labels)
+			kind = kinds.index((type(g.edges[e]), g.edges[e].labels))
 			return (kind, inside, outside), [v for *_, v in new]
 
 		place, new = read(chosen[-1], names)
@@ -108,14 +109,14 @@ def from_lookups(g):
 
 
 @settings(max_examples=200)
-@given(single_label_graphs())
+@given(mining_graphs())
 def test_canonical_generators_give_every_automorphism(g):
 	found = canonical_generators(g)
 	assert group(found, g.num_vertices) == brute_force(g)
 
 
 @settings(max_examples=200)
-@given(single_label_graphs(connected=True))
+@given(mining_graphs(connected=True))
 def test_lookup_generators_give_every_automorphism(g):
 	if not g.num_edges():
 		return

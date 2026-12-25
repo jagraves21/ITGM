@@ -13,8 +13,8 @@ from itgm.mining.scoring import Scorer, _two_disjoint
 from itgm.mining.store import InstanceList
 from tests.itgm.mining.helpers import (
 	complete,
+	mining_graphs,
 	most_disjoint,
-	single_label_graphs,
 	undirected,
 )
 
@@ -35,7 +35,7 @@ def test_two_disjoint_when_every_pair_meets_without_a_common_vertex():
 	assert _two_disjoint([*lines, frozenset({1, 2, 3}), frozenset({4, 5, 6})])
 
 
-@given(single_label_graphs(max_vertices=8), st.integers(1, 4))
+@given(mining_graphs(max_vertices=8), st.integers(1, 4))
 def test_has_disjoint(data, minimum):
 	scorer, x = Scorer(data), Extender(data)
 	for graph, instances in (*x.single_vertices(), *x.single_edges()):

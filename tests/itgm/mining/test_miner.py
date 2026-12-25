@@ -1,5 +1,7 @@
 """Tests for src/itgm/mining/miner.py and result.py."""
 
+from pathlib import Path
+
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -17,6 +19,7 @@ from itgm.compression import (
 )
 from itgm.errors import GraphTypeError, MiningError
 from itgm.graphs.graph_type import GraphType
+from itgm.io import read_graph
 from itgm.mining import Miner, MiningResult, mine, miner
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.places import AUTOMORPHISMS
@@ -26,45 +29,38 @@ from tests.itgm.mining.helpers import (
 	brute_force,
 	complete,
 	cycle,
-	edge_subgraph,
+	identities,
+	mining_graphs,
 	most_disjoint,
-	single_label_graphs,
+	multi_label_graphs,
 	star,
-	touched,
 	undirected,
 )
 
+EXAMPLES = Path(__file__).parents[3] / "docs" / "examples"
+TOY = "toy-multi-labeled-graph-pattern"
+
 
 def expected_scores(data, max_size, minimum, mode=Mode.LOSSLESS):
-	"""The (score, size, smallest instance) of every pattern that saves bits, best
-	first, by brute force and exact selection."""
+	"""The score and size of every pattern that saves bits, best first, by brute force
+	and exact selection."""
 	out = []
 	uncompressed = length(data)
-
-	def add(graph, instances, size, smallest):
+	for found in brute_force(data, max_size, vertices=True).values():
+		if most_disjoint([frozenset(used) for _, used, _ in found.values()]) < minimum:
+			continue
+		graph = next(iter(found.values()))[0]
+		instances = [lay(graph, *x) for x in found.values()]
 		chosen = select_instances(data, graph, instances, mode, method="exact")
 		total = mdl_score(data, graph, chosen.instances, mode).total
 		if total < uncompressed:
-			out.append((total, size, smallest))
-
-	labels = {}
-	for v, label in enumerate(data.vertex_labels):
-		labels.setdefault(label, []).append(v)
-	for label, vs in labels.items():
-		if len(vs) >= minimum:
-			graph = Graph(1, (), [label], data.alphabets)
-			add(graph, [Instance([v]) for v in vs], 0, (vs[0],))
-	for sets in brute_force(data, max_size).values():
-		if most_disjoint([touched(data, s) for s in sets]) < minimum:
-			continue
-		smallest = min(tuple(sorted(s)) for s in sets)
-		graph = edge_subgraph(data, smallest)[0]
-		instances = []
-		for s in sets:
-			sub, used = edge_subgraph(data, sorted(s))
-			instances.append(lay(graph, sub, used, sorted(s)))
-		add(graph, instances, len(smallest), smallest)
+			out.append((total, size_of(graph)))
 	return sorted(out)
+
+
+def size_of(graph):
+	sets = [*graph.vertex_labels, *(e.labels for e in graph.edges)]
+	return graph.num_edges() + sum(max(len(x) - 1, 0) for x in sets)
 
 
 def lay(graph, sub, used, edges):
@@ -86,14 +82,17 @@ def scores(result):
 			p.graph.num_vertices,
 			canonical_graph(p.graph),
 			p.num_instances,
-			{frozenset(x.edges or x.vertices) for x in p.instances},
+			identities(p.graph, p.instances),
 		)
 		for p in result.patterns
 	]
 
 
 @settings(max_examples=100)
-@given(single_label_graphs(max_vertices=8, max_edges=8), st.integers(1, 3))
+@given(
+	st.one_of(mining_graphs(max_vertices=8, max_edges=8), multi_label_graphs(5, 4)),
+	st.integers(1, 3),
+)
 def test_the_top_k_is_right_with_exact_selection(data, minimum):
 	expected = expected_scores(data, 3, minimum)
 	for k in (1, 3, 1000):
@@ -102,13 +101,14 @@ def test_the_top_k_is_right_with_exact_selection(data, minimum):
 		)
 		assert result.complete
 		assert result.uncompressed == length(data)
-		assert [(p.mdl, p.size) for p in result.patterns] == [
-			(total, size) for total, size, _ in expected[:k]
-		]
+		assert [(p.mdl, p.size) for p in result.patterns] == expected[:k]
 
 
 @settings(max_examples=60)
-@given(single_label_graphs(max_vertices=8, max_edges=10), st.sampled_from(Mode))
+@given(
+	st.one_of(mining_graphs(max_vertices=8, max_edges=10), multi_label_graphs(5, 5)),
+	st.sampled_from(Mode),
+)
 def test_every_setting_gives_the_same_patterns(data, mode):
 	results = [
 		mine(data, max_size=4, mode=mode, duplicates=d, automorphisms=a)
@@ -123,13 +123,16 @@ def test_every_setting_gives_the_same_patterns(data, mode):
 
 
 @settings(max_examples=60)
-@given(single_label_graphs(max_vertices=8, max_edges=10), st.sampled_from(SELECTIONS))
+@given(
+	st.one_of(mining_graphs(max_vertices=8, max_edges=10), multi_label_graphs(5, 5)),
+	st.sampled_from(SELECTIONS),
+)
 def test_reported_patterns_are_what_they_say(data, selection):
 	result = mine(data, selection=selection, max_size=4)
 	t = data.minimal_type()
 	assert isinstance(result, MiningResult)
 	for p in result.patterns:
-		assert p.size == p.graph.num_edges()
+		assert p.size == size_of(p.graph)
 		check_instances(data, p.graph, p.instances, t)
 		assert p.mdl == mdl_score(data, p.graph, p.instances).total
 		assert p.bits_saved == result.uncompressed - p.mdl > 0
@@ -140,7 +143,7 @@ def test_reported_patterns_are_what_they_say(data, selection):
 
 @settings(max_examples=60)
 @given(
-	single_label_graphs(max_vertices=7, max_edges=8),
+	st.one_of(mining_graphs(max_vertices=7, max_edges=8), multi_label_graphs(5, 4)),
 	st.sampled_from([Mode.NON_COLLAPSING, Mode.LOSSLESS, Mode.LOSSLESS_PORTS]),
 	st.data(),
 )
@@ -174,6 +177,40 @@ def test_the_thesis_example():
 	assert result.largest_size <= 5
 	mixed = mine(hypergraph_example()[0], min_instances=1, max_size=3)
 	assert mixed.complete
+
+
+@pytest.mark.parametrize(
+	"multi, largest",
+	[(False, 3), (True, 2), pytest.param(True, 3, marks=pytest.mark.slow)],
+)
+def test_the_toy_graph(multi, largest):
+	"""The thesis's toy graph, with all labels and with only each person's gender."""
+	toy = read_graph(EXAMPLES / TOY / f"{TOY}.itgm")
+	if not multi:
+		gender = frozenset({8, 9})
+		toy = Graph(
+			toy.num_vertices,
+			toy.edges,
+			[x & gender for x in toy.vertex_labels],
+			toy.alphabets,
+		)
+	found = brute_force(toy, largest, vertices=True)
+	results = []
+	for duplicates in CHECKS:
+		m = Miner(
+			toy,
+			min_instances=1,
+			duplicates=duplicates,
+			automorphisms="lookup",
+			selection="greedy",
+		)
+		numbers = []
+		for size in range(largest + 1):
+			m.step()
+			numbers.append(len(m._level))
+			assert numbers[-1] == sum(size_of(g) == size for g in found)
+		results.append(scores(m.result()))
+	assert all(result == results[0] for result in results)
 
 
 def test_repeated_triangles():
@@ -255,7 +292,7 @@ def test_bad_arguments():
 		({"top_k": 0}, "top_k must be an int >= 1"),
 		({"min_instances": True}, "min_instances must be"),
 		({"max_size": -1}, "max_size must be an int >= 0"),
-		({"duplicates": "x"}, "unknown duplicates 'x'.*'canonical', 'isomorphism'"),
+		({"duplicates": "x"}, "unknown duplicates 'x'.*'canonical', .*'backward'"),
 		({"automorphisms": "x"}, "unknown automorphisms 'x'"),
 		({"selection": Method.AUTO}, "unknown selection"),
 	):

@@ -1,7 +1,8 @@
 """Places to extend a pattern at, and the automorphisms that make them equivalent.
 
 A *place* on a pattern describes one new edge: its kind (directedness and
-labels), the pattern vertices at its ends, and the new vertices it brings in.
+labels), the pattern vertices at its ends, and the new vertices it brings in. In
+multi-labeled data it can also describe one more label for a vertex or an edge.
 Two places are *equivalent* when an automorphism of the pattern turns one into
 the other, and the places equivalent to one are its *orbit*. Extending an
 instance list keeps it complete only if a whole orbit is extended together: the
@@ -21,7 +22,7 @@ two sources, which give the same group:
   edge, and so comes from an automorphism of the old pattern that fixes ``d``
   (:func:`stabilizer`), or moves it to another edge. For each edge it can move to,
   one automorphism is enough, and looking up one instance without that edge finds
-  it.
+  it. The same holds for an added label.
 """
 
 from __future__ import annotations
@@ -40,16 +41,24 @@ AUTOMORPHISMS = ("canonical", "lookup")
 Permutation = tuple[int, ...]
 """``a[x]`` is where vertex ``x`` goes."""
 
+EDGE_LABEL, VERTEX_LABEL = -1, -2
+"""The kinds of the places that add a label."""
+
 # What a vertex is to an edge.
 MEMBER, TAIL, HEAD, BOTH = 0, 1, 2, 3
 
 Ends = tuple[tuple[int, int], ...]
 """An edge's ``(vertex, role)`` pairs, sorted."""
 
-Place = tuple[int, Ends, tuple[tuple[int, int], ...]]
-"""``(kind, inside, outside)``: the new edge's kind, a number that stands for its
-directedness and labels; its ends in the pattern; and the sorted ``(role, label
-number)`` pairs of the new vertices."""
+Place = tuple[int, Ends, tuple]
+"""``(kind, inside, outside)``.
+
+For a new edge: its kind, a number from 0 that stands for its directedness and
+labels; its ends in the pattern; and the sorted ``(role, label number)`` pairs of the
+new vertices. For a new label on a vertex: ``VERTEX_LABEL``, the vertex as the only
+end, and ``(label,)``. For one on an edge: ``EDGE_LABEL``, the edge's ends, and
+``(directed, the edge's labels, label)``, which parallel edges with the same labels
+share. An automorphism moves only ``inside``."""
 
 T = TypeVar("T", bound=Hashable)
 
@@ -185,18 +194,18 @@ def lookup_generators(
 	embedding: Sequence[int],
 	others: Iterable[tuple[Place, Sequence[int], Sequence[int]]],
 ) -> list[Permutation]:
-	"""Generators of the automorphisms of the pattern ``Q`` made by adding an edge at
-	``place`` to a pattern ``P`` with ``n`` vertices.
+	"""Generators of the automorphisms of the pattern ``Q`` made by adding an edge or a
+	label at ``place`` to a pattern ``P`` with ``n`` vertices.
 
 	``reached`` is the :func:`orbit` of ``place`` under ``generators``, those of
 	``P``. The new vertices of ``Q`` are numbered from ``n`` in the order ``place``
 	lists them. ``embedding`` lays ``Q`` over one of its instances, ``C``. Each of
-	``others`` is an edge ``e`` of ``C`` for which ``C`` without ``e`` is an instance
-	of ``P``: the place of ``e`` read through the stored embedding of that instance,
-	the embedding itself, and the ends of ``e`` outside the instance in the order the
-	place lists them. Edges at places outside the orbit are ignored.
+	``others`` is an edge or label ``e`` of ``C`` for which ``C`` without ``e`` is an
+	instance of ``P``: the place of ``e`` read through the stored embedding of that
+	instance, the embedding itself, and the ends of ``e`` outside the instance in the
+	order the place lists them. Those at places outside the orbit are ignored.
 	"""
-	outside = place[2]
+	outside = place[2] if place[0] >= 0 else ()
 	size = n + len(outside)
 	new = tuple(range(n, size))
 	found = [(*a, *new) for a in stabilizer(reached, generators, n, move_place)]

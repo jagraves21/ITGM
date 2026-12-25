@@ -9,6 +9,7 @@ from itgm.codes import canonical_graph
 from tests.strategies import label_sets
 
 SINGLE = (Labeling.NONE, Labeling.SINGLE)
+ANY = tuple(Labeling)
 
 
 def undirected(n, pairs, labels=None):
@@ -32,14 +33,14 @@ def bipartite(a, b):
 
 
 @st.composite
-def single_label_graphs(draw, max_vertices=6, max_edges=7, connected=False):
-	"""A random graph of any type without multi-labels.
+def mining_graphs(draw, max_vertices=6, max_edges=7, connected=False, labelings=SINGLE):
+	"""A random graph of any type, without multi-labels unless ``labelings`` says so.
 
 	Half of them have only simple edges between two vertices, and the rest can have
 	loops, hyperedges and parallel edges.
 	"""
 	n = draw(st.integers(1, max_vertices))
-	vl, ul, dl = (draw(st.sampled_from(SINGLE)) for _ in range(3))
+	vl, ul, dl = (draw(st.sampled_from(labelings)) for _ in range(3))
 	# An unlabeled part has no alphabet, so that viewing it as labeled costs the
 	# same for every graph.
 	sizes = [draw(st.integers(1, 2)) if x else 0 for x in (vl, ul, dl)]
@@ -74,13 +75,7 @@ def subgraph(n, edges, labels, alphabets):
 	"""The graph of ``edges`` and the vertices they touch, renumbered in order."""
 	used = sorted({v for e in edges for v in e.all_vertices()}) or [0]
 	new = {v: i for i, v in enumerate(used)}
-	moved = [
-		UndirectedEdge({new[v] for v in e.vertices}, e.labels)
-		if isinstance(e, UndirectedEdge)
-		else DirectedEdge({new[v] for v in e.tail}, {new[v] for v in e.head}, e.labels)
-		for e in edges
-	]
-	return Graph(len(used), moved, [labels[v] for v in used], alphabets)
+	return relabel_ends(edges, new, [labels[v] for v in used], alphabets)
 
 
 def edge_subgraph(g, chosen):
@@ -102,16 +97,91 @@ def is_connected(g, chosen):
 	return True
 
 
-def brute_force(data, max_size):
-	"""Every pattern with 1 to ``max_size`` edges, by trying every edge set:
-	``{canonical graph: set of its instances, as sets of edges}``."""
+def multi_label_graphs(max_vertices=4, max_edges=4, connected=False):
+	return mining_graphs(max_vertices, max_edges, connected, ANY)
+
+
+def identity(pattern, vertices, edges):
+	"""An instance as a set of edges and a set of the labels it uses."""
+	return (
+		frozenset(edges),
+		frozenset(
+			[
+				(v, label)
+				for v, x in zip(vertices, pattern.vertex_labels, strict=True)
+				for label in (x or [None])
+			]
+		),
+		frozenset(
+			(e, label)
+			for e, h in zip(edges, pattern.edges, strict=True)
+			for label in h.labels
+		),
+	)
+
+
+def identities(pattern, instances):
+	return {identity(pattern, x.vertices, x.edges) for x in instances}
+
+
+def _choices(sets, extra):
+	"""Every way to pick a non-empty part of each non-empty set, with ``extra``
+	members more than one of each: ``(the parts, how many extra are left)``."""
+	if not sets:
+		yield (), extra
+		return
+	first, *rest = sets
+	most = min(len(first), extra + 1)
+	for k in range(1, most + 1) if first else [0]:
+		for part in combinations(sorted(first), k):
+			for parts, left in _choices(rest, extra - max(k - 1, 0)):
+				yield (frozenset(part), *parts), left
+
+
+def brute_force(data, max_size, vertices=False):
+	"""Every pattern with at least one edge and size at most ``max_size``, by trying
+	every edge set and every choice of labels: ``{canonical graph: {identity: (the
+	instance's own graph, its vertices, its edges)}}``. With ``vertices``, the
+	patterns without edges too."""
 	found = {}
+
+	def add(chosen, used):
+		sets = [data.vertex_labels[v] for v in used]
+		sets += [data.edges[e].labels for e in chosen]
+		for parts, _ in _choices(sets, max_size - len(chosen)):
+			labels = dict(zip(used, parts, strict=False))
+			edges = [
+				UndirectedEdge(e.vertices, x)
+				if isinstance(e, UndirectedEdge)
+				else DirectedEdge(e.tail, e.head, x)
+				for e, x in zip(
+					[data.edges[e] for e in chosen], parts[len(used) :], strict=True
+				)
+			]
+			new = {v: i for i, v in enumerate(used)}
+			g = relabel_ends(edges, new, [labels[v] for v in used], data.alphabets)
+			mine = found.setdefault(canonical_graph(g), {})
+			mine[identity(g, used, chosen)] = (g, used, chosen)
+
+	if vertices:
+		for v in range(data.num_vertices):
+			add((), [v])
 	for size in range(1, max_size + 1):
 		for chosen in combinations(range(data.num_edges()), size):
 			if is_connected(data, chosen):
-				form = canonical_graph(edge_subgraph(data, chosen)[0])
-				found.setdefault(form, set()).add(frozenset(chosen))
+				add(chosen, sorted(touched(data, chosen)))
 	return found
+
+
+def relabel_ends(edges, new, labels, alphabets):
+	"""The graph of ``edges`` with each vertex ``v`` renamed ``new[v]``."""
+	moved = [
+		UndirectedEdge({new[v] for v in e.vertices}, e.labels)
+		if isinstance(e, UndirectedEdge)
+		else DirectedEdge({new[v] for v in e.tail}, {new[v] for v in e.head}, e.labels)
+		for e in edges
+	]
+	return Graph(len(new), moved, labels, alphabets)
 
 
 def most_disjoint(sets):
