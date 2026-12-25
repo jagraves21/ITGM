@@ -1,0 +1,80 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{../preamble}
+\begin{document}
+\begin{tikzpicture}[scale=0.8, every node/.style={scale=0.9}]
+	\tikzstyle{vertex}=[draw,ellipse,minimum size=1.5em,inner sep=0pt]
+	\tikzstyle{undirected}=[draw,inner sep=0pt]
+	\tikzstyle{edge-label}=[fill=white,inner sep=1pt]
+	\node[vertex] (Paul) at (0,0) {Person};
+		\node[vertex, below left= 1.05 and 1.05 of Paul] (Paul_Age) {20s};
+		\node[vertex, below left= 0.021 and 2.1 of Paul] (Paul_Gender) {Male};
+		\node[vertex, below right= 1.05 and -0.525 of Paul] (Paul_Income) {Medium};
+	\node[vertex] (James) at (-2,7) {Person};
+		\node[vertex, above right= 1.05 and -0.105 of James] (James_Age) {30s};
+		\node[vertex, above left= 0.84 and 0.525 of James] (James_Gender) {Male};
+		\node[vertex, above left= 0.042 and 2.1 of James] (James_Income) {High};
+	\node[vertex] (Mary) at (11,-1) {Person};
+		\node[vertex, below right= 0.105 and 1.58 of Mary] (Mary_Age) {30s};
+		\node[vertex, below right= 1.58 and 0.735 of Mary] (Mary_Gender) {Female};
+		\node[vertex, below left= 1.16 and 0 of Mary] (Mary_Income) {Low};
+	\node[vertex] (David) at (6.5,5.5) {Person};
+		\node[vertex, below right= 1.58 and -0.525 of David] (David_Age) {20s};
+		\node[vertex, below left= 0.021 and 2.1 of David] (David_Gender) {Male};
+		\node[vertex, below left= 1.16 and 0.525 of David] (David_Income) {Medium};
+	\node[vertex] (Lisa) at (10,10) {Person};
+		\node[vertex, above left= 0.105 and 1.58 of Lisa] (Lisa_Age) {30s};
+		\node[vertex, above left= 1.05 and 0.525 of Lisa] (Lisa_Gender) {Female};
+		\node[vertex, above right= 1.58 and -0.21 of Lisa] (Lisa_Income) {High};
+	\node[vertex] (Amy) at (17,13) {Person};
+		\node[vertex, above right= 1.37 and 1.37 of Amy] (Amy_Age) {20s};
+		\node[vertex, above right= 0 and 2.1 of Amy] (Amy_Gender) {Female};
+		\node[vertex, above left= 1.58 and 0 of Amy] (Amy_Income) {Low};
+	\node[vertex] (Brian) at (16,6) {Person};
+		\node[vertex, below left= 1.05 and 0 of Brian] (Brian_Age) {20s};
+		\node[vertex, below right= 1.58 and 0.525 of Brian] (Brian_Gender) {Male};
+		\node[vertex, below right= 0.525 and 2.1 of Brian] (Brian_Income) {High};
+	\node[vertex] (John) at (24,9) {Person};
+		\node[vertex, below right= 1.58 and 0 of John] (John_Age) {20s};
+		\node[vertex, below right= 0.21 and 1.99 of John] (John_Gender) {Male};
+		\node[vertex, above right= 0.525 and 1.58 of John] (John_Income) {Medium};
+
+	\path[undirected]
+	(Lisa) edge node[edge-label] {Friend} (David)
+		edge node[edge-label] {Friend} (James)
+		edge node[edge-label] {Friend} (Mary)
+		edge node[edge-label] {Friend} (Amy)
+		edge node[edge-label] {Friend} (Brian)
+	(James) edge node[edge-label] {Friend} (Paul)
+		edge node[edge-label] {Friend} (David)
+	(Paul) edge node[edge-label] {Friend} (Mary)
+	(Mary) edge node[edge-label] {Friend} (David)
+	(Amy) edge node[edge-label] {Friend} (John)
+		edge node[edge-label] {Friend} (Brian)
+	(John) edge node[edge-label] {Friend} (Brian)
+
+	(Lisa) edge node[edge-label] {Age} (Lisa_Age)
+		edge node[edge-label] {Gender} (Lisa_Gender)
+		edge node[edge-label] {Income} (Lisa_Income)
+	(James) edge node[edge-label] {Age} (James_Age)
+		edge node[edge-label] {Gender} (James_Gender)
+		edge node[edge-label] {Income} (James_Income)
+	(Paul) edge node[edge-label] {Age} (Paul_Age)
+		edge node[edge-label] {Gender} (Paul_Gender)
+		edge node[edge-label] {Income} (Paul_Income)
+	(Mary) edge node[edge-label] {Age} (Mary_Age)
+		edge node[edge-label] {Gender} (Mary_Gender)
+		edge node[edge-label] {Income} (Mary_Income)
+	(David) edge node[edge-label] {Age} (David_Age)
+		edge node[edge-label] {Gender} (David_Gender)
+		edge node[edge-label] {Income} (David_Income)
+	(Amy) edge node[edge-label] {Age} (Amy_Age)
+		edge node[edge-label] {Gender} (Amy_Gender)
+		edge node[edge-label] {Income} (Amy_Income)
+	(John) edge node[edge-label] {Age} (John_Age)
+		edge node[edge-label] {Gender} (John_Gender)
+		edge node[edge-label] {Income} (John_Income)
+	(Brian) edge node[edge-label] {Age} (Brian_Age)
+		edge node[edge-label] {Gender} (Brian_Gender)
+		edge node[edge-label] {Income} (Brian_Income);
+\end{tikzpicture}
+\end{document}

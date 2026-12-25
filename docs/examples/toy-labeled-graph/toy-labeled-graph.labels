@@ -1,0 +1,15 @@
+itgm labels 1
+[vertex]
+0 Person
+1 20s
+2 30s
+3 Male
+4 Female
+5 Low
+6 Medium
+7 High
+[undirected]
+0 Friend
+1 Age
+2 Gender
+3 Income

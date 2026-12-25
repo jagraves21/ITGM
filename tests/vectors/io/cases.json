@@ -1463,6 +1463,486 @@
 		},
 		{
 			"reader": "itgm",
+			"path": "docs/examples/toy-labeled-graph/toy-labeled-graph.itgm",
+			"options": {
+				"labels": "docs/examples/toy-labeled-graph/toy-labeled-graph.labels"
+			},
+			"dataset": {
+				"single": true,
+				"graphs": [
+					{
+						"num_vertices": 32,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								0
+							],
+							[
+								0
+							],
+							[
+								0
+							],
+							[
+								0
+							],
+							[
+								0
+							],
+							[
+								0
+							],
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								3
+							],
+							[
+								6
+							],
+							[
+								2
+							],
+							[
+								3
+							],
+							[
+								7
+							],
+							[
+								2
+							],
+							[
+								4
+							],
+							[
+								5
+							],
+							[
+								1
+							],
+							[
+								3
+							],
+							[
+								6
+							],
+							[
+								2
+							],
+							[
+								4
+							],
+							[
+								7
+							],
+							[
+								1
+							],
+							[
+								4
+							],
+							[
+								5
+							],
+							[
+								1
+							],
+							[
+								3
+							],
+							[
+								7
+							],
+							[
+								1
+							],
+							[
+								3
+							],
+							[
+								6
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									0,
+									2
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									3
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									4
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									2,
+									4
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									3,
+									4
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									4,
+									5
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									4,
+									6
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									5,
+									6
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									5,
+									7
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									6,
+									7
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									0,
+									8
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									0,
+									9
+								],
+								"labels": [
+									2
+								]
+							},
+							{
+								"vertices": [
+									0,
+									10
+								],
+								"labels": [
+									3
+								]
+							},
+							{
+								"vertices": [
+									1,
+									11
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									1,
+									12
+								],
+								"labels": [
+									2
+								]
+							},
+							{
+								"vertices": [
+									1,
+									13
+								],
+								"labels": [
+									3
+								]
+							},
+							{
+								"vertices": [
+									2,
+									14
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									2,
+									15
+								],
+								"labels": [
+									2
+								]
+							},
+							{
+								"vertices": [
+									2,
+									16
+								],
+								"labels": [
+									3
+								]
+							},
+							{
+								"vertices": [
+									3,
+									17
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									3,
+									18
+								],
+								"labels": [
+									2
+								]
+							},
+							{
+								"vertices": [
+									3,
+									19
+								],
+								"labels": [
+									3
+								]
+							},
+							{
+								"vertices": [
+									4,
+									20
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									4,
+									21
+								],
+								"labels": [
+									2
+								]
+							},
+							{
+								"vertices": [
+									4,
+									22
+								],
+								"labels": [
+									3
+								]
+							},
+							{
+								"vertices": [
+									5,
+									23
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									5,
+									24
+								],
+								"labels": [
+									2
+								]
+							},
+							{
+								"vertices": [
+									5,
+									25
+								],
+								"labels": [
+									3
+								]
+							},
+							{
+								"vertices": [
+									6,
+									26
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									6,
+									27
+								],
+								"labels": [
+									2
+								]
+							},
+							{
+								"vertices": [
+									6,
+									28
+								],
+								"labels": [
+									3
+								]
+							},
+							{
+								"vertices": [
+									7,
+									29
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									7,
+									30
+								],
+								"labels": [
+									2
+								]
+							},
+							{
+								"vertices": [
+									7,
+									31
+								],
+								"labels": [
+									3
+								]
+							}
+						],
+						"alphabets": [
+							8,
+							4,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"Person",
+						"20s",
+						"30s",
+						"Male",
+						"Female",
+						"Low",
+						"Medium",
+						"High"
+					],
+					"undirected": [
+						"Friend",
+						"Age",
+						"Gender",
+						"Income"
+					],
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm graph 1\nalphabets 8 4 0\ngraph 32\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nv 8 1\nv 9 3\nv 10 6\nv 11 2\nv 12 3\nv 13 7\nv 14 2\nv 15 4\nv 16 5\nv 17 1\nv 18 3\nv 19 6\nv 20 2\nv 21 4\nv 22 7\nv 23 1\nv 24 4\nv 25 5\nv 26 1\nv 27 3\nv 28 7\nv 29 1\nv 30 3\nv 31 6\nu 0 1 : 0\nu 0 2 : 0\nu 1 3 : 0\nu 1 4 : 0\nu 2 3 : 0\nu 2 4 : 0\nu 3 4 : 0\nu 4 5 : 0\nu 4 6 : 0\nu 5 6 : 0\nu 5 7 : 0\nu 6 7 : 0\nu 0 8 : 1\nu 0 9 : 2\nu 0 10 : 3\nu 1 11 : 1\nu 1 12 : 2\nu 1 13 : 3\nu 2 14 : 1\nu 2 15 : 2\nu 2 16 : 3\nu 3 17 : 1\nu 3 18 : 2\nu 3 19 : 3\nu 4 20 : 1\nu 4 21 : 2\nu 4 22 : 3\nu 5 23 : 1\nu 5 24 : 2\nu 5 25 : 3\nu 6 26 : 1\nu 6 27 : 2\nu 6 28 : 3\nu 7 29 : 1\nu 7 30 : 2\nu 7 31 : 3\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 Person\n1 20s\n2 30s\n3 Male\n4 Female\n5 Low\n6 Medium\n7 High\n[undirected]\n0 Friend\n1 Age\n2 Gender\n3 Income\n"
+				},
+				"subdue": {
+					"text": "v 1 Person\nv 2 Person\nv 3 Person\nv 4 Person\nv 5 Person\nv 6 Person\nv 7 Person\nv 8 Person\nv 9 20s\nv 10 Male\nv 11 Medium\nv 12 30s\nv 13 Male\nv 14 High\nv 15 30s\nv 16 Female\nv 17 Low\nv 18 20s\nv 19 Male\nv 20 Medium\nv 21 30s\nv 22 Female\nv 23 High\nv 24 20s\nv 25 Female\nv 26 Low\nv 27 20s\nv 28 Male\nv 29 High\nv 30 20s\nv 31 Male\nv 32 Medium\nu 1 2 Friend\nu 1 3 Friend\nu 2 4 Friend\nu 2 5 Friend\nu 3 4 Friend\nu 3 5 Friend\nu 4 5 Friend\nu 5 6 Friend\nu 5 7 Friend\nu 6 7 Friend\nu 6 8 Friend\nu 7 8 Friend\nu 1 9 Age\nu 1 10 Gender\nu 1 11 Income\nu 2 12 Age\nu 2 13 Gender\nu 2 14 Income\nu 3 15 Age\nu 3 16 Gender\nu 3 17 Income\nu 4 18 Age\nu 4 19 Gender\nu 4 20 Income\nu 5 21 Age\nu 5 22 Gender\nu 5 23 Income\nu 6 24 Age\nu 6 25 Gender\nu 6 26 Income\nu 7 27 Age\nu 7 28 Gender\nu 7 29 Income\nu 8 30 Age\nu 8 31 Gender\nu 8 32 Income\n"
+				},
+				"gspan": {
+					"text": "t # 0\nv 0 Person\nv 1 Person\nv 2 Person\nv 3 Person\nv 4 Person\nv 5 Person\nv 6 Person\nv 7 Person\nv 8 20s\nv 9 Male\nv 10 Medium\nv 11 30s\nv 12 Male\nv 13 High\nv 14 30s\nv 15 Female\nv 16 Low\nv 17 20s\nv 18 Male\nv 19 Medium\nv 20 30s\nv 21 Female\nv 22 High\nv 23 20s\nv 24 Female\nv 25 Low\nv 26 20s\nv 27 Male\nv 28 High\nv 29 20s\nv 30 Male\nv 31 Medium\ne 0 1 Friend\ne 0 2 Friend\ne 1 3 Friend\ne 1 4 Friend\ne 2 3 Friend\ne 2 4 Friend\ne 3 4 Friend\ne 4 5 Friend\ne 4 6 Friend\ne 5 6 Friend\ne 5 7 Friend\ne 6 7 Friend\ne 0 8 Age\ne 0 9 Gender\ne 0 10 Income\ne 1 11 Age\ne 1 12 Gender\ne 1 13 Income\ne 2 14 Age\ne 2 15 Gender\ne 2 16 Income\ne 3 17 Age\ne 3 18 Gender\ne 3 19 Income\ne 4 20 Age\ne 4 21 Gender\ne 4 22 Income\ne 5 23 Age\ne 5 24 Gender\ne 5 25 Income\ne 6 26 Age\ne 6 27 Gender\ne 6 28 Income\ne 7 29 Age\ne 7 30 Gender\ne 7 31 Income\n"
+				},
+				"edgelist": {
+					"error": "an edge list has no vertex labels"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
 			"path": "docs/examples/toy-multi-labeled-graph-pattern/toy-multi-labeled-graph-pattern.itgm",
 			"options": {
 				"labels": "docs/examples/toy-multi-labeled-graph-pattern/toy-multi-labeled-graph-pattern.labels"

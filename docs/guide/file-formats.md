@@ -2,9 +2,10 @@
 
 ITGM's own files are plain text: a graph file (`.itgm`) holds graphs with
 integer labels, and a separate label file (`.labels`) holds the names behind
-them. An instance file (`.instances`) lists where a pattern occurs in a graph. Other formats are read and written by converters. This page describes the
-files, lists the example graphs in `docs/examples/`, and shows the converters in
-Python; [Command-Line Tools](command-line.md#converting-files) shows them with
+them. An instance file (`.instances`) lists where a pattern occurs in a graph. The
+miner saves a folder of text and binary files. Other formats are read and written by
+converters. This page describes the files, lists the example graphs in `docs/examples/`,
+and shows the converters in Python; [Command-Line Tools](command-line.md#converting-files) shows them with
 `itgm convert`.
 
 ## Graph Files
@@ -100,6 +101,82 @@ pattern, to check the instances and fill in their edges:
 True
 ```
 
+## Results Folders
+
+`itgm mine --output FOLDER` saves these files (see
+[Finding Patterns](mining.md#saved-results)). `itgm results` and
+`itgm.mining.open_run` read them, so most programs need nothing below.
+
+| File | Holds |
+| --- | --- |
+| `data.itgm`, `data.labels` | the data graph, and its label names if it has any |
+| `patterns.itgm` | the graph of every saved pattern, as one dataset |
+| `patterns.bin` | a record for each pattern, with its scores |
+| `chosen.instances.bin` | the disjoint instances behind each score |
+| `size-0001.instances.bin`, ... or `all.instances.bin` | with `--save-instances all`, every instance of each pattern: one file for each size, or a single one with `--combine` |
+| `children.bin`, `parents.bin` | with `--extension-graph`, which patterns grow into which |
+| `run.txt` | the settings, how far the search got and why it ended |
+
+A pattern keeps its ID, `0, 1, 2, ...` in the order the patterns were found, in every
+file. While a search runs, or after it stopped early, the folder also has a
+`checkpoint.txt` that says what is finished, and one file of chosen instances for each
+size.
+
+### Binary Files
+
+The `.bin` files hold fixed-width numbers. Each starts with the same 40-byte header:
+
+| Field | Bytes |
+| --- | --- |
+| name of the format: `ITGMINST`, `ITGMPATT`, `ITGMCHLD` or `ITGMPRNT` | 8 |
+| byte-order mark, the number `0x01020304` | 4 |
+| format version, 1 | 2 |
+| bytes per instance number: 2 or 4, or 0 in a file without instances | 2 |
+| number of records | 8 |
+| position of the first record | 8 |
+| run number, a checksum of the data graph and the settings, also in `run.txt` | 8 |
+
+Numbers are written in the byte order of the machine that writes the file. A machine with
+the other order sees the mark's bytes reversed, and swaps the bytes of each number as it
+reads. Files with different run numbers do not belong together.
+
+All records in a file have the same length and are sorted by their first number, so a
+program can find one by binary search without reading the rest.
+
+| File | Fields of a record (bytes) |
+| --- | --- |
+| `patterns.bin` | pattern ID (8), position (8) and length (8) of its text in `patterns.itgm`, number of instances (8), $L(H)$ (8) and $L(D \mid H)$ (8) as floating-point numbers, size (4), and 1 if its chosen instances are proven to be the best, otherwise 0 (4) |
+| `children.bin` | ID of a parent (8), ID of a child (8) |
+| `parents.bin` | ID of a child (8), ID of a parent (8) |
+| `.instances.bin` files | pattern ID (8), number of instances (8), position of the first one (8), numbers per instance (4), CRC-32 checksum of the instances (4) |
+
+In an instance file, the instances come between the header and the records, one pattern
+after another, each starting at a multiple of 8 bytes. An instance is the data vertices
+that play pattern vertices $0, 1, 2, \ldots$. The data edges that play pattern edges
+$0, 1, 2, \ldots$ follow only if some instance of the pattern has parallel edges to choose
+from; the numbers per instance tell. The pattern's labels are not repeated. In
+multi-labeled data they say which labels an instance uses.
+
+For example, this reads the first pattern's instances without ITGM's reader:
+
+```pycon
+>>> from itgm.mining import mine
+>>> data = read_graph("docs/examples/toy-labeled-graph/toy-labeled-graph.itgm")
+>>> result = mine(data, top_k=1, max_size=3, output="people")
+>>> from pathlib import Path
+>>> from struct import unpack_from
+>>> file = Path("people/chosen.instances.bin").read_bytes()
+>>> name, mark, version, width, count, first, run = unpack_from("=8sIHHQQQ", file)
+>>> name, mark == 0x01020304, version, width, count
+(b'ITGMINST', True, 1, 2, 1)
+>>> number, instances, position, per_instance, checksum = unpack_from("=QQQII", file, first)
+>>> number, instances, per_instance
+(48, 4, 4)
+>>> numbers = unpack_from(f"={instances * per_instance}H", file, position)
+>>> [numbers[i : i + per_instance] for i in range(0, len(numbers), per_instance)]
+[(0, 1, 8, 9), (3, 2, 17, 18), (6, 4, 26, 27), (7, 5, 29, 30)]
+```
+
 ## Example Graphs
 
 The [example graphs](../theory/graph-types.md#example-graphs) are in
@@ -117,6 +194,7 @@ vertices are numbered $0, 1, 2, \ldots$ in the order the theory lists them.
 | [`multigraph`](../examples/multigraph/) | [A directed multigraph](../theory/graph-types.md#multigraph-a-directed-multigraph) |  |
 | [`graph-labeling`](../examples/graph-labeling/) | [A labeled graph](../theory/graph-types.md#graph-labeling-a-labeled-graph) | yes |
 | [`multigraph-labeling`](../examples/multigraph-labeling/) | [A labeled multigraph](../theory/graph-types.md#multigraph-labeling-a-labeled-multigraph) | yes |
+| [`toy-labeled-graph`](../examples/toy-labeled-graph/) | [A labeled graph of people](../theory/graph-types.md#toy-labeled-graph-a-labeled-graph-of-people) | yes |
 | [`toy-multi-labeled-graph-pattern`](../examples/toy-multi-labeled-graph-pattern/) | [A multi-labeled graph](../theory/graph-types.md#toy-multi-labeled-graph-pattern-a-multi-labeled-graph) | yes |
 | [`compression-data`](../examples/compression-data/) | [A graph to compress](../theory/compression.md#the-example) | yes |
 | [`compression-pattern`](../examples/compression-pattern/) | [A pattern with two instances in it](../theory/compression.md#the-example) | yes |

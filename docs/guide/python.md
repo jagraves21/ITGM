@@ -317,6 +317,8 @@ otherwise; `optimal` says which. `method` picks a search (`"greedy"`, `"swaps"`,
 of the shortest length. See
 [Choosing the Instances](../theory/compression.md#choosing-the-instances).
 
+`itgm.mining` finds the patterns themselves; see [Finding Patterns](mining.md#in-python).
+
 ## Backends
 
 When the C++ extension was built (see the

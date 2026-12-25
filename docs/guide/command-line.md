@@ -343,6 +343,11 @@ The rebuilt graph is the data with its vertices in another order. Codewords are
 read, and graphs saved, as in `decode`. If the pattern is not a `.itgm` file, its
 label names also need `--labels FILE` with the data's names.
 
+## Finding Patterns
+
+`itgm mine` finds the patterns that compress a data graph best, and `itgm results` reads
+the folders it saves. [Finding Patterns](mining.md) describes both.
+
 ## Converting Files
 
 `itgm convert` reads and writes the [formats](file-formats.md) below, chosen
@@ -386,8 +391,9 @@ type       --multi --vertex-labels single --undirected-labels single
 ## The C++ Tools
 
 Building the C++ library (see [Using ITGM in C++](cpp.md#building-and-installing))
-also builds C++ versions of every command except `mine` and `results`, as `itgm`
-and `itgm-<command>`, in the build folder. They take the same options and print the same output, byte for byte,
-as the Python tools; the examples on this page give the same results with either.
+also builds C++ versions of every command except `mine` and `results`, as `itgm` and
+`itgm-<command>`, in the build folder. They take the same options and print the same
+output, byte for byte, as the Python tools; the examples on this page give the same
+results with either.
 The C++ tools do not read or write GraphML and GML, which go through networkx:
 convert those files with the Python tools.
