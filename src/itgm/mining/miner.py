@@ -361,11 +361,11 @@ class Miner:
 					found = extension.collect()
 					i = check.add(extension, found)
 					if i == len(ids):
-						generators = (
-							extension.lookup_generators(found) if lookup else None
-						)
-						graph = extension.graph
-						ids.append(self._add(new, size, graph, found, generators))
+						number = self._add(new, size, extension.graph, found, None)
+						ids.append(number)
+						if lookup and number is not None:
+							generators = extension.lookup_generators(found)
+							new.known[-1].generators = generators
 				if links and ids[i] is not None:
 					new.links.add((known.number, ids[i]))
 			self._store.drop(known.number)
@@ -455,7 +455,9 @@ def mine(
 
 	``duplicates`` is how a pattern reached before is recognized (see
 	:mod:`~itgm.mining.duplicates`), and ``automorphisms`` where the symmetries of a
-	pattern come from (see :mod:`~itgm.mining.places`). Neither changes the result.
+	pattern come from (see :mod:`~itgm.mining.places`). Neither changes the result,
+	except that the vertices of an instance of a symmetric pattern can be listed in
+	another order that fits the pattern as well.
 
 	``selection`` is how the disjoint instances behind a score are chosen: a
 	:class:`~itgm.compression.select.Method`, or ``"two-stage"``, which scores every

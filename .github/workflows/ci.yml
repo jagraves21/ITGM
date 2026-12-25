@@ -209,6 +209,8 @@ jobs:
           python benchmarks/bench_compression.py --sizes 100 --repeat 1 --out compression.csv
           python benchmarks/bench_compression.py --summary compression.csv
           python benchmarks/bench_selection.py --sizes 40 --repeat 1
+          python benchmarks/bench_mining.py --graphs tiny --repeat 1 --out mining.csv
+          python benchmarks/bench_mining.py --summary mining.csv
       - name: C++ runner
         run: |
           cmake -S cpp -B build-cpp -DCMAKE_BUILD_TYPE=Release \

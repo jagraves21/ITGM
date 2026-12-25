@@ -209,11 +209,23 @@ Each pair of parallel edges has two different labels.
 
 ![The labeled multigraph multigraph-labeling](../examples/multigraph-labeling/multigraph-labeling.svg)
 
+### `toy-labeled-graph`: A Labeled Graph of People
+
+The dissertation's toy example. Eight people, Paul, James, Mary, David, Lisa, Amy,
+Brian and John, are vertices $0, \ldots, 7$ labeled Person. An undirected edge
+labeled Friend joins each pair of friends. With one label on each vertex, a person's
+age, gender and income have to be vertices of their own, joined to the person by
+edges labeled Age, Gender and Income. So there are $8 + 24 = 32$ vertices and
+$12 + 24 = 36$ edges, with
+
+$$\Sigma_V = \lbrace \text{Person}, \text{20s}, \text{30s}, \text{Male}, \text{Female}, \text{Low}, \text{Medium}, \text{High} \rbrace, \qquad \Sigma_E = \lbrace \text{Friend}, \text{Age}, \text{Gender}, \text{Income} \rbrace.$$
+
+![The labeled graph toy-labeled-graph](../examples/toy-labeled-graph/toy-labeled-graph.svg)
+
 ### `toy-multi-labeled-graph-pattern`: A Multi-Labeled Graph
 
-Eight people, in the order Paul, James, Mary, David, Lisa, Amy, Brian and John,
-with an undirected edge labeled Friend between each pair of friends. Each
-person's label set holds four labels, one for each attribute: their name,
+The same eight people as in `toy-labeled-graph`, in the same order, with an
+undirected edge labeled Friend between each pair of friends. Each person's label set holds four labels, one for each attribute: their name,
 gender, age group and income, so
 
 $$\Sigma_V = \lbrace \text{Name: Paul}, \ldots, \text{Name: John}, \text{Gender: Male}, \text{Gender: Female}, \text{Age: 20s}, \text{Age: 30s}, \text{Income: Low}, \text{Income: Medium}, \text{Income: High} \rbrace$$

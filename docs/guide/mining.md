@@ -1,0 +1,330 @@
+# Finding Patterns
+
+`itgm mine` finds the patterns that compress a data graph best, and `itgm results`
+reads what it saved. This page shows both, and the same in Python, on two versions of
+the dissertation's toy example. Run the examples from the repository's root folder.
+[Mining](../theory/mining.md) explains how the search works, but nothing here needs it.
+
+A pattern $H$ is scored by $L(H) + L(D \mid H)$: the bits to send the pattern, plus the
+bits to send the data graph $D$ compressed by the pattern's instances (see
+[Scoring a Pattern](command-line.md#scoring-a-pattern)). The bits it saves are $L(D)$,
+the bits to send the data by itself, minus that total. Each pattern is scored on its
+own. The search does not look for patterns that work well together.
+
+## The Toy Example with Single Labels
+
+The graph [`toy-labeled-graph`](../examples/toy-labeled-graph/) describes eight people
+and their friendships. Each vertex has one label, so a person's age, gender and income
+are vertices of their own, joined to the person:
+
+![The labeled graph toy-labeled-graph](../examples/toy-labeled-graph/toy-labeled-graph.svg)
+
+The three best patterns with up to 3 edges:
+
+```console
+$ itgm mine docs/examples/toy-labeled-graph/toy-labeled-graph.itgm --max-size 3 --top 3
+L(D) = 583
+rank  pattern  size  instances  L(H)  L(D|H)  total  saved
+1     48       3     10         43    441     484    99
+2     71       3     3          43    448     491    92
+3     24       2     4          29    481     510    73
+searched up to size 3: it reached max_size 3
+```
+
+The columns are the pattern's rank, its number in this search, its size, how many
+instances it has in the data, $L(H)$, $L(D \mid H)$, their total and the bits saved.
+Instances may overlap. The data is compressed by a set of them that does not. Only
+patterns that save bits are listed, so there can be fewer than `--top` asks for.
+
+To see the patterns themselves, save the search in a folder with `--output`. The folder
+must be new or empty:
+
+```console
+$ itgm mine docs/examples/toy-labeled-graph/toy-labeled-graph.itgm --max-size 3 --top 3 --output people
+L(D) = 583
+rank  pattern  size  instances  L(H)  L(D|H)  total  saved
+1     48       3     10         43    441     484    99
+2     71       3     3          43    448     491    92
+3     24       2     4          29    481     510    73
+searched up to size 3: it reached max_size 3
+$ itgm results show people 48
+pattern  size  instances  L(H)  L(D|H)  total  saved
+48       3     10         43    441     484    99
+
+graph 4
+v 0 0
+v 1 0
+v 2 1
+v 3 3
+u 0 1 : 0
+u 0 2 : 1
+u 0 3 : 2
+
+chosen instances (4 of 4):
+i 0 1 8 9 : 0 12 13
+i 3 2 17 18 : 4 21 22
+i 6 4 26 27 : 8 30 31
+i 7 5 29 30 : 10 33 34
+$ itgm results show people 71
+pattern  size  instances  L(H)  L(D|H)  total  saved
+71       3     3          43    448     491    92
+
+graph 4
+v 0 0
+v 1 1
+v 2 3
+v 3 6
+u 0 1 : 1
+u 0 2 : 2
+u 0 3 : 3
+
+chosen instances (3 of 3):
+i 0 8 9 10 : 12 13 14
+i 3 17 18 19 : 21 22 23
+i 7 29 30 31 : 33 34 35
+```
+
+Label numbers are those of the data file, and its [label
+file](../examples/toy-labeled-graph/toy-labeled-graph.labels) gives their names. Pattern
+48 is a person (label 0) in their 20s (1) and male (3), with a friend. Pattern 71 is a
+person in their 20s who is male with a medium income (6). Pattern 24 is pattern 48
+without the friend.
+
+These are the same three patterns that the dissertation reports for SUBDUE, in another
+order. SUBDUE put the one with the friendship last, below two patterns made only of
+attributes. Under ITGM's lossless score it comes first.
+
+Larger patterns save more. Without `--max-size`, the search goes on until no larger
+pattern has two instances that do not overlap, or until the next size may not fit in
+memory. On this graph it ends after size 12 in about 10 seconds. The best pattern then
+has 12 edges and saves 183 bits: four people, with three friendships and nine
+attributes, whose two instances cover everyone.
+
+## The Toy Example with Multi-Labels
+
+In [`toy-multi-labeled-graph-pattern`](../examples/toy-multi-labeled-graph-pattern/),
+the same people have their name, gender, age group and income as labels, and every edge
+is a friendship:
+
+![The multi-labeled graph toy-multi-labeled-graph-pattern](../examples/toy-multi-labeled-graph-pattern/toy-multi-labeled-graph-pattern.svg)
+
+A pattern may use any of these labels, but at least one for each vertex. Its **size** is
+its number of edges plus its labels beyond the first on each vertex and edge, so a path
+of 2 edges with 3 vertices and 4 labels has size 3.
+
+```console
+$ itgm mine docs/examples/toy-multi-labeled-graph-pattern/toy-multi-labeled-graph-pattern.itgm --max-size 4 --top 4 --output friends --extension-graph --save-instances all
+L(D) = 207
+rank  pattern  size  instances  L(H)  L(D|H)  total  saved
+1     317      4     3          46    154     200    7
+2     318      4     3          46    154     200    7
+3     397      4     2          46    154     200    7
+4     398      4     2          46    154     200    7
+searched up to size 4: it reached max_size 4
+$ itgm results show friends 317
+pattern  size  instances  L(H)  L(D|H)  total  saved
+317      4     3          46    154     200    7
+
+graph 4
+v 0 8
+v 1 8
+v 2 9
+v 3 10
+u 0 1 : 0
+u 0 2 : 0
+u 1 3 : 0
+u 2 3 : 0
+
+parents: 133 135 137 180
+children: none
+
+instances (3 of 3):
+i 0 1 2 3 : 0 1 2 4
+i 3 1 2 0 : 2 4 0 1
+i 6 7 4 5 : 11 8 10 7
+```
+
+Pattern 317 is a ring of four friends in which two neighbors are male (8), one is
+female (9) and one is in their 20s (10). Every pattern here saves few bits, because the
+data has 15 labels and little repeats. No two people share a name, for one.
+
+An instance says which data vertex plays each pattern vertex, and so which of the
+vertex's labels the pattern uses. The first two instances above are on the same four
+people and use different labels, so the search counts both. (`itgm score` counts the
+places instead, 2.) They overlap, so at most one of them is used to compress.
+
+## Saved Results
+
+The folder that `--output` names holds the data graph, the patterns with their scores,
+and their instances. [Results Folders](file-formats.md#results-folders) lists the
+files. By default these are the best patterns and the instances chosen for their scores.
+
+| Option | Saves |
+| --- | --- |
+| `--save-instances none`, `chosen` or `all` | no instances, those chosen for the score (the default), or every one |
+| `--extension-graph` | every pattern that was searched, not only the best, and which ones grow into which |
+| `--combine` | all instances in one file, instead of one for each size |
+
+`itgm results` has six actions. `show`, above, prints one pattern. `list` prints a table
+of all of them, which `--sort` orders by `saved`, `total`, `size`, `instances` or `id`:
+
+```console
+$ itgm results list friends --sort instances --limit 3
+pattern  size  instances  L(H)  L(D|H)  total  saved
+49       2     11         29    192     221    -14
+66       2     11         29    198     227    -20
+135      3     11         42    165     207    0
+```
+
+`info` prints the settings and the sizes that were searched:
+
+```console
+$ itgm results info people
+state              finished: it reached max_size 3
+run number         acf7408cebad049a
+L(D)               583
+patterns saved     3
+directedness       undirected
+hyper              no
+multi              no
+loops              no
+vertex labels      single
+undirected labels  single
+directed labels    none
+top k              3
+min instances      2
+duplicates         canonical
+automorphisms      canonical
+selection          two-stage
+mode               lossless
+integer code       delta
+count code         k-n+1
+canonical form     refined
+theoretical        no
+save instances     chosen
+extension graph    no
+max size           3
+max disk           none
+combine            no
+
+size  patterns  instances
+0     8         32
+1     8         36
+2     15        117
+3     41        435
+```
+
+`export` writes a pattern and its instances to files that the other commands read:
+
+```console
+$ itgm results export friends 317 -o ring
+ring.itgm
+ring.instances
+ring.labels
+$ itgm score docs/examples/toy-multi-labeled-graph-pattern/toy-multi-labeled-graph-pattern.itgm ring.itgm
+instances  2 of 2 (best set)
+L(H)       46
+L(D|H)     154
+total      200
+L(D)       207
+ratio      0.966
+```
+
+`combine` joins the files of all sizes later, and `check` compares every checksum:
+
+```console
+$ itgm results combine friends
+combined into all.instances.bin
+$ itgm results check friends
+no problems found
+```
+
+## Long Searches
+
+The number of instances grows quickly with the size of the patterns, often 5 to 9 times
+with each edge. These options keep a search within bounds:
+
+| Option | Does |
+| --- | --- |
+| `--max-size N` | searches no pattern larger than `N` |
+| `--min-instances N` | skips patterns with fewer than `N` instances that do not overlap, and everything larger that contains them (2 by default) |
+| `--output FOLDER` | keeps the instances on the disk instead of in memory |
+| `--max-disk SIZE` | the most that the folder may take up, such as `20GB` (by default 10 GB, or less if the disk has little space) |
+| `--selection greedy` | scores every pattern with the fastest method only, see [Choosing the Instances](../theory/compression.md#choosing-the-instances) |
+
+Without `--max-size`, the search stops by itself before a size that may not fit: more
+than 1,000,000 instances in memory, or more than `--max-disk` allows. The last line says
+so. A search with a folder can be interrupted at any time, even by a crash, and goes on
+from the last size it finished:
+
+```bash
+itgm mine --resume results --max-disk 50GB
+```
+
+Only `--max-size` and `--max-disk` can be changed then. A search that did all it was
+asked cannot be resumed.
+
+`--duplicates` and `--automorphisms` choose between ways to do the same work. They change
+the time and memory a search takes, not what it finds; see
+[Mining](../theory/mining.md#comparison). `--mode` and the
+[options of the code](command-line.md#choosing-the-code) work as in `itgm score`.
+
+## In Python
+
+`mine` takes the same settings and returns a `MiningResult`:
+
+```pycon
+>>> from itgm.io import read_dataset
+>>> from itgm.mining import mine
+>>> folder = "docs/examples/toy-labeled-graph/toy-labeled-graph"
+>>> data = read_dataset(folder + ".itgm", labels=folder + ".labels")
+>>> result = mine(data, top_k=3, max_size=3)
+>>> result.uncompressed, result.largest_size, result.stopped
+(583, 3, 'it reached max_size 3')
+>>> for p in result.patterns:
+... 	names = [data.label_maps.vertex.name(x) for v in p.graph.vertex_labels for x in v]
+... 	print(p.id, p.size, p.num_instances, p.bits_saved, names)
+48 3 10 99 ['Person', 'Person', '20s', 'Male']
+71 3 3 92 ['Person', '20s', 'Male', 'Medium']
+24 2 4 73 ['Person', '20s', 'Male']
+```
+
+`complete` says whether everything that the settings allow was searched, and `optimal`
+whether a pattern's instances are proven to be the best choice:
+
+```pycon
+>>> best = result.patterns[0]
+>>> result.complete, best.optimal, best.pattern_length, best.data_length, best.mdl
+(True, True, 43, 441, 484)
+>>> best.instances[0]
+Instance(vertices=[0, 1, 8, 9], edges=[0, 12, 13])
+```
+
+With `output`, the search uses the disk, `resume(folder)` goes on with a stopped search,
+and `open_run` reads a folder without loading its instances. A search in memory can be
+saved afterwards with `save`:
+
+```pycon
+>>> from itgm.mining import open_run
+>>> result = mine(data, max_size=3, extension_graph=True, save_instances="all")
+>>> result.save("saved")
+>>> with open_run("saved") as run:
+... 	best = run.top[0]
+... 	print(best.id, len(run.instances(best.id)), run.parents(best.id))
+48 10 [17, 19, 24]
+```
+
+`Miner` searches one size at a time, for programs that decide how far to go:
+
+```pycon
+>>> from itgm.mining import Miner
+>>> miner = Miner(data, top_k=1)
+>>> while miner.size < 3 and not miner.finished:
+... 	miner.step()
+... 	best = miner.result().patterns
+... 	print(miner.size, [(p.id, p.bits_saved) for p in best])
+0 []
+1 [(9, 26)]
+2 [(24, 73)]
+3 [(48, 99)]
+```

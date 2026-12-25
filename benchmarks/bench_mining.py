@@ -1,0 +1,379 @@
+"""Compare the duplicate checks of the miner.
+
+Usage::
+
+    python benchmarks/bench_mining.py --out mining.csv
+    python benchmarks/bench_mining.py --summary mining.csv
+
+Every search runs in a process of its own, with one of the five ``duplicates`` checks,
+in memory or with a results folder. It finds the same patterns whichever check it uses,
+which is verified, and scores them with ``greedy``. The CSV columns, one row per
+search, are:
+
+``graph``, ``size``
+    The data graph, by its name in ``GRAPHS``, and the largest pattern size searched.
+``check``, ``automorphisms``, ``store``
+    What is compared. ``store`` is ``memory`` or ``disk``.
+``seconds``
+    The whole search.
+``check_seconds``
+    Recognizing duplicates: the work of the check itself, building the graph and
+    collecting the instances of patterns that turn out to be known, and for
+    ``backward``, making the table of the instances of each pattern being extended.
+``automorphism_seconds``, ``scoring_seconds``
+    Finding automorphisms, and choosing instances and measuring lengths.
+``peak_mb``
+    The most memory the process used, less what it used before the search. Empty on
+    Windows.
+``read_mb``, ``written_mb``
+    What the search read from files and wrote to them. Empty except on Linux.
+``patterns``, ``instances``
+    What the search found, over all sizes.
+``built``
+    How many extensions were new patterns. Those without two disjoint instances are
+    then dropped.
+``duplicates``, ``caught_early``
+    How many extensions were known patterns, and how many of them were recognized
+    before their instances were collected.
+``answer``
+    A checksum of the patterns, the instances chosen for each, and the scores.
+
+``--summary`` prints Markdown tables of the medians over ``--repeat`` runs.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import random
+import subprocess
+import sys
+import tempfile
+import time
+import zlib
+from collections import defaultdict
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
+from pathlib import Path
+
+from itgm import Alphabets, Graph
+from itgm.io import read_graph
+from itgm.mining import Miner, duplicates, miner
+from itgm.mining.duplicates import CHECKS, GraphCheck, LookupCheck
+from itgm.mining.extend import Extension
+from itgm.mining.places import AUTOMORPHISMS
+
+try:
+	import resource
+except ImportError:  # Windows
+	resource = None
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from make_graphs import make, simple  # noqa: E402
+from timing import median  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+EXAMPLES = HERE.parent / "docs" / "examples"
+STORES = ("memory", "disk")
+RESULTS = (
+	"seconds",
+	"check_seconds",
+	"automorphism_seconds",
+	"scoring_seconds",
+	"peak_mb",
+	"read_mb",
+	"written_mb",
+	"patterns",
+	"instances",
+	"built",
+	"duplicates",
+	"caught_early",
+	"answer",
+)
+COLUMNS = ("graph", "size", "check", "automorphisms", "store", *RESULTS)
+MB = 10**6
+
+
+def karate() -> Graph:
+	"""Zachary's karate club: a small real graph with a few vertices of high degree."""
+	import networkx as nx
+
+	from itgm.io import from_networkx
+
+	edges = nx.Graph(nx.karate_club_graph().edges())
+	return from_networkx(edges)[0]
+
+
+def random_graph(n: int, m: int, labels: int = 0, most: int = 1) -> Graph:
+	"""A random simple graph, with 1 to ``most`` of ``labels`` labels on each vertex."""
+	rng = random.Random(f"mining-{n}-{m}-{labels}-{most}")
+	g = simple(rng, n, m)
+	if not labels:
+		return g
+	sets = [rng.sample(range(labels), rng.randint(1, most)) for _ in range(n)]
+	return Graph(n, g.edges, sets, Alphabets(labels, 0, 0))
+
+
+def example(name: str) -> Graph:
+	return read_graph(EXAMPLES / name / f"{name}.itgm")
+
+
+GRAPHS: dict[str, tuple[Callable[[], Graph], int]] = {
+	"tiny": (lambda: random_graph(12, 16, 2), 3),
+	"karate": (karate, 5),
+	"small-labeled": (lambda: random_graph(100, 200, 4), 5),
+	"toy-labeled": (lambda: example("toy-labeled-graph"), 13),
+	"toy-multi-labeled": (lambda: example("toy-multi-labeled-graph-pattern"), 9),
+	"large": (lambda: random_graph(3_000, 4_000), 4),
+	"large-labeled": (lambda: random_graph(5_000, 10_000, 4), 3),
+	"large-multi-labeled": (lambda: random_graph(1_000, 1_500, 6, 3), 3),
+	"general": (lambda: make("general", 100, 2), 2),
+}
+"""The data graphs, and how large the patterns get."""
+
+
+class Clock:
+	"""Adds up the time spent in some functions."""
+
+	def __init__(self) -> None:
+		self.total = 0.0
+
+	def wrap(self, function: Callable) -> Callable:
+		def timed(*args):
+			start = time.perf_counter()
+			try:
+				return function(*args)
+			finally:
+				self.total += time.perf_counter() - start
+
+		return timed
+
+
+class Watch:
+	"""A duplicate check that measures another one."""
+
+	seconds = 0.0
+	new = 0
+	known = 0
+	early = 0
+
+	def __init__(self, check: duplicates.DuplicateCheck) -> None:
+		self._check = check
+		self._collected = 0.0
+
+	def start(self, parent) -> None:
+		start = time.perf_counter()
+		self._check.start(parent)
+		Watch.seconds += time.perf_counter() - start
+
+	def find(self, extension) -> int | None:
+		start = time.perf_counter()
+		if isinstance(self._check, (GraphCheck, LookupCheck)):
+			extension.graph  # noqa: B018
+		built = time.perf_counter()
+		number = self._check.find(extension)
+		end = time.perf_counter()
+		# A new pattern needs its graph whatever the check is.
+		Watch.seconds += end - (built if number is None else start)
+		Watch.known += number is not None
+		Watch.early += number is not None
+		self._collecting = end
+		return number
+
+	def add(self, extension, instances) -> int:
+		start, count = time.perf_counter(), self._check.count
+		number = self._check.add(extension, instances)
+		Watch.seconds += time.perf_counter() - start
+		if number < count:
+			Watch.seconds += start - self._collecting
+			Watch.known += 1
+		else:
+			Watch.new += 1
+		return number
+
+
+class Answer:
+	"""A checksum of everything that a search finds, taken as it finishes each size."""
+
+	def __init__(self, store) -> None:
+		self.value, self.seconds = 0, 0.0
+		self._commit = store.commit
+		store.commit = self._add
+
+	def _add(self, level) -> None:
+		start = time.perf_counter()
+		for p in level.patterns:
+			text = f"{p.id} {p.graph} {p.num_instances} {p.mdl} {self._chosen(p)}"
+			self.value = zlib.crc32(text.encode(), self.value)
+		self.seconds += time.perf_counter() - start
+		self._commit(level)
+
+	@staticmethod
+	def _chosen(p) -> list:
+		"""The chosen instances, whichever way a symmetric pattern lies on them."""
+		labels = [sorted(x) for x in p.graph.vertex_labels]
+		return sorted(
+			(sorted(x.edges), sorted(zip(x.vertices, labels, strict=True)))
+			for x in p.instances
+		)
+
+
+def _file_bytes() -> tuple[int, int] | None:
+	try:
+		text = Path("/proc/self/io").read_text()
+	except OSError:
+		return None
+	values = dict(line.split(": ") for line in text.splitlines())
+	return int(values["rchar"]), int(values["wchar"])
+
+
+def _peak() -> float | None:
+	if resource is None:
+		return None
+	peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+	return peak / MB if sys.platform == "darwin" else peak * 1024 / MB
+
+
+def search(graph: str, size: int, check: str, automorphisms: str, store: str) -> dict:
+	"""Run one search in this process and measure it."""
+	data = GRAPHS[graph][0]()
+	symmetry, scoring = Clock(), Clock()
+	miner.CHECKS = {check: lambda: Watch(CHECKS[check]())}
+	miner.canonical_generators = symmetry.wrap(miner.canonical_generators)
+	Extension.lookup_generators = symmetry.wrap(Extension.lookup_generators)
+	for name in ("select", "has_disjoint", "pattern_length"):
+		setattr(miner.Scorer, name, scoring.wrap(getattr(miner.Scorer, name)))
+	with tempfile.TemporaryDirectory() as folder:
+		m = Miner(
+			data,
+			duplicates=check,
+			automorphisms=automorphisms,
+			selection="greedy",
+			output=Path(folder) / "run" if store == "disk" else None,
+		)
+		answer = Answer(m._store)
+		scoring.total = 0.0
+		before, files = _peak(), _file_bytes()
+		start = time.perf_counter()
+		while m.size < size and not m.finished:
+			m.step()
+		seconds = time.perf_counter() - start - answer.seconds
+		peak, after = _peak(), _file_bytes()
+		result = m.result()
+		m._store.close()
+	return {
+		"seconds": seconds,
+		"check_seconds": Watch.seconds,
+		"automorphism_seconds": symmetry.total,
+		"scoring_seconds": scoring.total,
+		"peak_mb": None if peak is None else peak - before,
+		"read_mb": files and (after[0] - files[0]) / MB,
+		"written_mb": files and (after[1] - files[1]) / MB,
+		"patterns": sum(x.patterns for x in result.sizes),
+		"instances": sum(x.instances for x in result.sizes),
+		"built": Watch.new,
+		"duplicates": Watch.known,
+		"caught_early": Watch.early,
+		"answer": f"{answer.value:08x}",
+	}
+
+
+def in_new_process(how: tuple[str, int, str, str, str]) -> dict:
+	command = [sys.executable, __file__, "--one", *map(str, how)]
+	out = subprocess.run(command, stdout=subprocess.PIPE, text=True, check=True).stdout
+	return dict(zip(COLUMNS, how, strict=False)) | json.loads(out)
+
+
+def compare(
+	graphs: list[str], sources: list[str], stores: list[str], repeat: int, jobs: int
+) -> list[dict]:
+	"""Run every search ``repeat`` times, ``jobs`` at a time."""
+	searches = [
+		(graph, GRAPHS[graph][1], check, source, store)
+		for _ in range(repeat)
+		for graph in graphs
+		for store in stores
+		for source in sources
+		for check in CHECKS
+	]
+	with ThreadPoolExecutor(jobs) as pool:
+		rows = list(pool.map(in_new_process, searches))
+	for graph in graphs:
+		same = ("patterns", "instances", "built", "duplicates", "answer")
+		found = {tuple(r[x] for x in same) for r in rows if r["graph"] == graph}
+		if len(found) != 1:
+			raise SystemExit(f"the searches of {graph} do not agree: {found}")
+	return rows
+
+
+def summary(rows: list[dict]) -> str:
+	"""A Markdown table for each graph, store and source of automorphisms."""
+	groups: dict[tuple, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
+	for r in rows:
+		key = (r["graph"], r["size"], r["store"], r["automorphisms"])
+		groups[key][r["check"]].append(r)
+	titles = ("total (s)", "check (s)", "automorphisms (s)", "scoring (s)")
+	head = ["check", *titles, "peak (MB)", "read (MB)", "written (MB)", "caught early"]
+	lines = []
+	for (graph, size, store, source), checks in groups.items():
+		one = next(iter(checks.values()))[0]
+		lines += [
+			f"### {graph}, up to size {size}, {store}, automorphisms from {source}",
+			"",
+			f"{int(one['patterns']):,} patterns, {int(one['instances']):,} instances, "
+			f"{int(one['built']):,} extensions built, {int(one['duplicates']):,} "
+			"duplicates",
+			"",
+			"| " + " | ".join(head) + " |",
+			"|" + " --- |" * len(head),
+		]
+		for check, runs in checks.items():
+			cells = [check]
+			for name, digits in zip(RESULTS[:7], (2, 2, 2, 2, 0, 1, 1), strict=True):
+				values = [float(r[name]) for r in runs if r[name] not in (None, "")]
+				cells.append(f"{median(values):.{digits}f}" if values else "")
+			cells.append(f"{int(runs[0]['caught_early']):,}")
+			lines.append("| " + " | ".join(cells) + " |")
+		lines.append("")
+	return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> None:
+	parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+	parser.add_argument(
+		"--graphs", nargs="+", choices=list(GRAPHS), default=list(GRAPHS)[1:]
+	)
+	parser.add_argument(
+		"--automorphisms", nargs="+", choices=AUTOMORPHISMS, default=["canonical"]
+	)
+	parser.add_argument("--stores", nargs="+", choices=STORES, default=list(STORES))
+	parser.add_argument("--repeat", type=int, default=3)
+	parser.add_argument(
+		"--jobs", type=int, default=1, help="how many searches to run at a time"
+	)
+	parser.add_argument("--out", type=Path, help="write the CSV here, not to stdout")
+	parser.add_argument("--summary", type=Path, nargs="+", metavar="CSV")
+	parser.add_argument("--one", nargs=5, help=argparse.SUPPRESS)
+	args = parser.parse_args(argv)
+	if args.one:
+		graph, size, *how = args.one
+		print(json.dumps(search(graph, int(size), *how)))
+		return
+	if args.summary:
+		rows = []
+		for path in args.summary:
+			with path.open(newline="") as f:
+				rows += list(csv.DictReader(f))
+		print(summary(rows))
+		return
+	rows = compare(args.graphs, args.automorphisms, args.stores, args.repeat, args.jobs)
+	with open(args.out, "w", newline="") if args.out else nullcontext(sys.stdout) as f:
+		writer = csv.DictWriter(f, COLUMNS)
+		writer.writeheader()
+		writer.writerows(rows)
+
+
+if __name__ == "__main__":
+	main()

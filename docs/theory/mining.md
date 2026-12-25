@@ -1,0 +1,270 @@
+# Mining
+
+Mining looks for the patterns $H$ that make $L(H) + L(D \mid H)$ smallest (see
+[Graph Compression](compression.md)). ITGM's miner builds every pattern that occurs in
+the data graph $D$, one step larger at a time, and scores each one. This page describes
+the search, proves that it misses nothing, and compares five ways to recognize a
+pattern that was built before. [Finding Patterns](../guide/mining.md) shows how to use
+it.
+
+## Patterns and Instances
+
+A **pattern** is a connected graph that has at least one [instance](compression.md#instances)
+in $D$. Two isomorphic graphs are the same pattern.
+
+Without multi-labels, an instance with edges is determined by its set of data edges. The
+vertices are those that the edges touch, and the data gives their labels. A set of
+vertices would not be enough: a triangle and a path of two edges can lie on the same
+three vertices, but not on the same edges.
+
+In multi-labeled data, a pattern may use only some of an element's labels. An instance
+is then a pair $C = (S, \lambda)$: a set $S$ of data edges and a choice $\lambda$ of a
+non-empty subset of the labels of each vertex and edge. In both cases, an instance $C$
+determines a graph, written $D[C]$, and $C$ is an instance of the pattern $P$ exactly
+when $D[C] \cong P$. The set of all instances of $P$ is $I(P)$. (A pattern with one
+vertex and no edges has data vertices as its instances. Such patterns are scored and can
+gain labels, but larger patterns grow from edges.)
+
+An **embedding** of $P$ onto an instance $C$ is an isomorphism from $P$ to $D[C]$. The
+miner stores one embedding $f_C$ for each instance. The others are $f_C \circ \alpha$
+for the automorphisms $\alpha$ of $P$.
+
+## Size, Steps and Places
+
+The **size** of a pattern is its number of edges, plus its number of labels beyond the
+first on each vertex and edge. A **step** makes an instance, or a pattern, larger by 1.
+It adds either
+
+- one edge that touches the instance, with one label on it and on each vertex that it
+  brings in (none in an unlabeled part), or
+- one more label to a vertex or an edge that has one already.
+
+A hyperedge is added whole. $C + s$ is the instance $C$ after step $s$, and $C - s$ undoes
+a step. Undoing a step must leave an instance: the last label of an element stays, an
+edge can go only if it and the vertices that only it touches have at most one label
+each, and what is left must be connected.
+
+A **place** $d$ on $P$ describes a step without saying where in the data it is taken: the
+new edge's kind, direction and label, and for each end either a vertex of $P$ or a new
+vertex with a given label; or the vertex or edge of $P$ that gets a label, and the label.
+$P \oplus d$ is the pattern after the step. Reading a step in the data through $f_C$ gives
+its place on $P$.
+
+Two places are **equivalent** if an automorphism of $P$ turns one into the other. The
+places equivalent to $d$ are its **orbit**. For example, the two ends of an unlabeled
+path are equivalent, so adding an edge at one end or at the other gives the same
+pattern.
+
+## Building Patterns
+
+**Theorem 1 (a shared instance decides).** For patterns $P$ and $Q$, these are
+equivalent: $P \cong Q$; $I(P) = I(Q)$; $I(P)$ and $I(Q)$ have an instance in common.
+
+*Proof.* If $P \cong Q$, then $D[C] \cong P$ exactly when $D[C] \cong Q$, so
+$I(P) = I(Q)$. A pattern has at least one instance, so equal sets share one. If $C$ is in
+both, then $P \cong D[C] \cong Q$. $\blacksquare$
+
+**Theorem 2 (one orbit gives every instance).** Let $O$ be the orbit of a place $d$ on
+$P$, and let $X(O)$ be the set of all $C + s$ with $C \in I(P)$ and the place of $s$, read
+through $f_C$, in $O$. Then $X(O) = I(P \oplus d)$.
+
+*Proof.* Write $Q = P \oplus d$. If $C + s$ is in $X(O)$, the place of $s$ is $\alpha(d)$
+for some automorphism $\alpha$ of $P$. Adding equivalent places gives isomorphic
+patterns, so $D[C + s] \cong Q$.
+
+Conversely, let $g$ be an embedding of $Q$ onto an instance $T$, and let $s$ be the image
+of the step that $d$ adds. If that is a label, its element has another label in $P$. If it
+is an edge, its new vertices touch no other edge, and it and they have at most one label
+each. So $C = T - s$ is valid, and $g$ restricted to $P$ is an embedding onto it. That is
+$f_C \circ \alpha$ for some automorphism $\alpha$, so the place of $s$ read through $f_C$
+is $\alpha(d)$, which is in $O$. $\blacksquare$
+
+A single place instead of its orbit can miss instances. In the path $a - b - c - d$ with
+edges $0 = ab$, $1 = bc$ and $2 = cd$, let the single edges be stored as $a \to b$,
+$c \to b$ and $c \to d$. Extending only at the second vertex finds only $\lbrace 0, 1
+\rbrace$, and only at the first one, $\lbrace 1, 2 \rbrace$.
+
+**Theorem 3 (every pattern is reached).** Every pattern of size at least $2$ with an edge
+is $P \oplus d$ for a pattern $P$ with an edge that is one smaller.
+
+*Proof.* If some element of an instance has two or more labels, remove one. Otherwise
+there are at least two edges. Join two edges of the instance when they share a vertex.
+The result is a connected graph on the edges, so one of them can be removed and leave it
+connected. Remove that edge, with the vertices that only it touches. $\blacksquare$
+
+**Theorem 4 (too few instances).** If $P \oplus d$ has $t$ instances of which no two
+share a vertex, so does $P$.
+
+*Proof.* Each instance of $P \oplus d$ contains one of $P$. $\blacksquare$
+
+## The Search
+
+The miner searches **breadth first**. From all patterns of size $N$, with all their
+instances, it builds all patterns of size $N + 1$:
+
+```text
+for each pattern P of size N
+    find every step around the instances of P, and group the places into orbits
+    for each orbit O
+        if the pattern that O gives is known: skip it
+        collect its instances X(O)
+        if fewer than min_instances of them are disjoint: drop the pattern
+        score the pattern, and keep it with its instances for size N + 1
+    let go of the instances of P
+```
+
+By Theorem 2, each new list of instances is complete, which the next size relies on. By
+Theorems 3 and 4, every pattern with enough disjoint instances is reached through
+patterns that also have enough. A place that no instance shows is never tried, so every
+pattern built occurs in the data.
+
+A pattern usually has several patterns one step smaller, so it is built more than once.
+Something has to recognize it, before its instances are collected if possible.
+
+### Recognizing Duplicates
+
+There are five **duplicate checks**. All give the same answers.
+
+| `duplicates` | Decides by | Keeps for each known pattern | Collects the instances of duplicates |
+| --- | --- | --- | --- |
+| `canonical` | comparing [canonical forms](encoding.md#canonical-forms) | its canonical form | no |
+| `isomorphism` | an isomorphism test with each known pattern that has the same counts, labels and degrees | its graph | no |
+| `smallest` | comparing smallest instances | one instance | yes |
+| `lookup` | looking up one instance of the new pattern | all its instances | no |
+| `backward` | taking one step back from known patterns | one instance | no |
+
+The last three need neither isomorphism tests nor canonical forms, because the data
+decides for them. By Theorem 1, two patterns are the same if their instance lists have
+the same smallest member in some fixed order (`smallest`), or if any one instance of the
+new pattern is an instance of the known one (`lookup`). The backward test rests on this:
+
+**Theorem 5 (the backward test).** Let $C$ be any one instance of a pattern $Q$ that is
+one step larger than $P$. An orbit $O$ of places on $P$ gives $Q$ exactly when $C$ has a
+step $s$ such that $C - s \in I(P)$ and the place of $s$, read through the stored embedding
+of $C - s$, is in $O$.
+
+*Proof.* If $O$ gives $Q$, then $C \in X(O)$ by Theorem 2, so $C = C' + s$ with
+$C' \in I(P)$ and the place of $s$ in $O$. Conversely, if there is such a step, $C$ is in
+$X(O)$. So the pattern that $O$ gives shares the instance $C$ with $Q$, and by Theorem 1
+they are the same. $\blacksquare$
+
+So before $P$ is extended, the miner marks the places on $P$ that lead to known patterns.
+It takes one step back from one instance of each known pattern, in every way, and looks
+up what is left in $I(P)$. A marked place is skipped before its pattern is even built.
+
+### Automorphisms
+
+Every check needs the automorphisms of the patterns, to find the orbits. A star with 10
+equal leaves has $10! = 3{,}628{,}800$ of them, so the miner stores a small set that
+generates the group. The generators come from ITGM's search for the canonical form
+(`automorphisms="canonical"`) or from the instances (`"lookup"`):
+
+**Theorem 6 (automorphisms from instances).** Let $Q = P \oplus d$, let $O$ be the orbit
+of $d$, and let $g_0$ be an embedding of $Q$ onto an instance $C$. The automorphisms of
+$Q$ are generated by
+
+1. the automorphisms of $P$ that fix $d$, extended to leave the new vertices in place;
+2. the swaps of two new vertices with the same role in the new edge and the same label;
+3. for each step $s$ of $C$ with $C - s \in I(P)$ at a place in $O$, one automorphism
+   $g_0^{-1} \circ g$, where $g$ is an embedding of $Q$ onto $C$ that sends the added step
+   to $s$.
+
+*Proof.* All of these are automorphisms of $Q$. For the third kind, choose an automorphism
+$\alpha$ of $P$ that turns $d$ into the place of $s$. Then $f_{C - s} \circ \alpha$,
+extended by sending the added step to $s$, is such a $g$.
+
+Now let $\beta$ be any automorphism of $Q$. The embedding $g_0 \circ \beta$ sends the
+added step to some step $s$ of $C$. As in the proof of Theorem 2, $C - s \in I(P)$ and the
+place of $s$ is in $O$. So the third list has an automorphism $\gamma = g_0^{-1} \circ g$
+for this $s$, and $\gamma^{-1} \circ \beta$ fixes the added step. Restricted to $P$, it is
+an automorphism that fixes $d$. On the new vertices, it only exchanges vertices with the
+same role and label. So it is a product of the first two kinds, and $\beta$ is a product
+of all three. $\blacksquare$
+
+Generators of the automorphisms that fix $d$ come from Schreier's lemma, and Sims' filter
+keeps at most $n(n - 1)/2$ of them for a pattern with $n$ vertices. Swapping parallel
+edges with the same labels moves no vertex, so such swaps are left out. The search starts
+from single edges, whose automorphisms are swaps of vertices with the same role and
+label.
+
+### Scoring
+
+A pattern's score depends on which disjoint instances compress the data, and
+[choosing them](compression.md#choosing-the-instances) well is hard. By default the miner
+scores every pattern with the `greedy` method, then scores the best 10 of each size, or
+the best $k$ if more are asked for, again with `auto`. A pattern that `greedy` rates far
+too low can be missed. Only `selection="exact"` guarantees the true best patterns.
+
+Whether a pattern has 2 disjoint instances is decided exactly. For a larger minimum, the
+miner accepts a pattern as soon as it finds enough instances greedily and otherwise
+searches exactly, within a limit on the steps. If that gives no answer, it keeps the
+pattern, so none is dropped wrongly.
+
+Growing a pattern can make its score better or worse, so a poor score is no reason to
+drop a pattern: it may lead to a good one.
+
+### Memory and Disk
+
+The instance lists grow the fastest with the size of the patterns. A search with a
+results folder keeps them in files, one for each size, and has only the list it is
+extending and those it is building from it in memory. The patterns, the best scores and
+what the duplicate check keeps stay in memory, so with `lookup`, which keeps every
+instance of the new size, the disk saves less.
+
+Without a `max_size`, the search decides before each size whether it is sure to fit. Let
+$t$ be the number of steps that can be taken from the instances of size $N$, summed over
+all of them. Every instance of size $N + 1$ is reached by at least one of these, so there
+are at most $t$. The search goes on if $t$ instances fit. Counting $t$ is much faster than
+building the next size.
+
+## Comparison
+
+The five checks searched eight graphs, with the same results on each. The full tables,
+and how to run the comparison, are in
+[the benchmarks](../../benchmarks/README.md#duplicate-checks). Recognizing duplicates
+took these times, in seconds, with everything in memory:
+
+| Graph | `canonical` | `isomorphism` | `smallest` | `lookup` | `backward` |
+| --- | --- | --- | --- | --- | --- |
+| `karate` | 0.01 | 0.01 | 1.78 | 0.53 | 0.05 |
+| `small-labeled` | 3.46 | 3.71 | 1.62 | 1.06 | 0.74 |
+| `toy-labeled` | 5.50 | 4.57 | 0.83 | 1.40 | 1.72 |
+| `toy-multi-labeled` | 2.32 | 1.45 | 0.34 | 0.90 | 1.22 |
+| `large` | 0.00 | 0.00 | 0.47 | 0.26 | 0.05 |
+| `large-labeled` | 0.07 | 0.07 | 0.73 | 0.38 | 0.07 |
+| `large-multi-labeled` | 0.49 | 0.54 | 2.11 | 1.08 | 0.26 |
+| `general` | 1.74 | 1.51 | 0.16 | 0.49 | 0.95 |
+
+These include building the graphs and collecting the instances of duplicates. What
+matters is how many patterns there are and how many instances each has:
+
+- **Many instances** (`karate`, `large-labeled`, `large-multi-labeled`): `smallest`
+  collects every duplicate's instances before it throws them away, and `lookup` puts
+  every instance in a table. The other three look at patterns only, or at one instance
+  of each, and take almost no time.
+- **Many patterns with few instances** (`toy-labeled`, `toy-multi-labeled`, `general`):
+  here most patterns that are built have too few instances and are dropped, but they
+  still have to be remembered. `canonical` and `isomorphism` work on the graph of every
+  one of them, and are the slowest. Collecting a few instances is cheap, so `smallest`
+  is the fastest.
+- **Both** (`small-labeled`): `backward` is the fastest.
+
+`backward` was within 0.9 seconds of the fastest on every graph. The checks that keep
+graphs also take the most memory when there are many patterns, up to 202 MB against 7 MB
+for `smallest`, and `lookup` when there are many instances.
+
+The disk changes none of this: a search reads and writes the same instances whichever
+check it uses. On these small searches it lowered the peak memory by at most 10 MB.
+Where the automorphisms come from matters little too: finding them took at most 0.7
+seconds with either source on the four graphs compared.
+
+## Prior Work
+
+Recognizing a pattern by a shared instance (Theorem 1, and the checks `lookup` and
+`smallest` in slightly different forms) was published by C. Borgelt and M. Fiedler,
+[Graph Mining: Repository vs. Canonical Form](https://borgelt.net/papers/gfkl_07.pdf)
+(2007). They keep one instance of each known pattern and compare it with all instances of
+the new one. That equivalent places have to be extended together (Theorem 2) is used by
+M. Kuramochi and G. Karypis in SIGRAM, *Finding Frequent Patterns in a Large Sparse Graph*
+(2005). A literature search did not find the backward test (Theorem 5) or automorphisms
+from lookups (Theorem 6), but it could not follow every paper that cites these two.

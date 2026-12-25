@@ -37,6 +37,10 @@ gives each codeword.
 
 ![multigraph-labeling](multigraph-labeling/multigraph-labeling.svg)
 
+## [`toy-labeled-graph`](toy-labeled-graph/): A Labeled Graph of People
+
+![toy-labeled-graph](toy-labeled-graph/toy-labeled-graph.svg)
+
 ## [`toy-multi-labeled-graph-pattern`](toy-multi-labeled-graph-pattern/): A Multi-Labeled Graph
 
 ![toy-multi-labeled-graph-pattern](toy-multi-labeled-graph-pattern/toy-multi-labeled-graph-pattern.svg)

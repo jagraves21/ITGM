@@ -6,7 +6,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from itgm import Directedness, Graph, Labeling, Part
+from itgm import Directedness, Graph, Labeling, Part, UndirectedEdge
 from itgm.codes import canonical_graph, canonical_order, length
 from itgm.compression import (
 	Instance,
@@ -38,7 +38,7 @@ from tests.itgm.mining.helpers import (
 )
 
 EXAMPLES = Path(__file__).parents[3] / "docs" / "examples"
-TOY = "toy-multi-labeled-graph-pattern"
+TOY, SINGLE_LABEL_TOY = "toy-multi-labeled-graph-pattern", "toy-labeled-graph"
 
 
 def expected_scores(data, max_size, minimum, mode=Mode.LOSSLESS):
@@ -180,13 +180,19 @@ def test_the_thesis_example():
 
 
 @pytest.mark.parametrize(
-	"multi, largest",
-	[(False, 3), (True, 2), pytest.param(True, 3, marks=pytest.mark.slow)],
+	"name, gender_only, largest",
+	[
+		(SINGLE_LABEL_TOY, False, 3),
+		(TOY, True, 3),
+		(TOY, False, 2),
+		pytest.param(TOY, False, 3, marks=pytest.mark.slow),
+	],
 )
-def test_the_toy_graph(multi, largest):
-	"""The thesis's toy graph, with all labels and with only each person's gender."""
-	toy = read_graph(EXAMPLES / TOY / f"{TOY}.itgm")
-	if not multi:
+def test_the_toy_graph(name, gender_only, largest):
+	"""Both versions of the thesis's toy graph, and the multi-labeled one with only
+	each person's gender."""
+	toy = read_graph(EXAMPLES / name / f"{name}.itgm")
+	if gender_only:
 		gender = frozenset({8, 9})
 		toy = Graph(
 			toy.num_vertices,
@@ -211,6 +217,43 @@ def test_the_toy_graph(multi, largest):
 			assert numbers[-1] == sum(size_of(g) == size for g in found)
 		results.append(scores(m.result()))
 	assert all(result == results[0] for result in results)
+
+
+def test_the_toy_graph_gives_the_patterns_of_the_thesis():
+	"""The three patterns that the thesis reports for SUBDUE are the best three with up
+	to 3 edges. The one with a friendship, last for SUBDUE, comes first."""
+	toy = read_graph(EXAMPLES / SINGLE_LABEL_TOY / f"{SINGLE_LABEL_TOY}.itgm")
+	person, twenties, male, medium = 0, 1, 3, 6
+	friend, age, gender, income = range(4)
+
+	def around_a_person(*others):
+		edges = [UndirectedEdge({0, i}, {e}) for i, (e, _) in enumerate(others, 1)]
+		labels = [person, *(v for _, v in others)]
+		return Graph(len(labels), edges, labels, toy.alphabets)
+
+	attributes = (age, twenties), (gender, male)
+	expected = [
+		around_a_person((friend, person), *attributes),
+		around_a_person(*attributes, (income, medium)),
+		around_a_person(*attributes),
+	]
+	found = mine(toy, top_k=3, max_size=3).patterns
+	assert [canonical_graph(p.graph) for p in found] == [
+		canonical_graph(g) for g in expected
+	]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(
+	"name, size, saved", [(SINGLE_LABEL_TOY, 12, 183), (TOY, 4, 7)]
+)
+def test_a_whole_search_of_the_toy_graph(name, size, saved):
+	"""What the guide says about searching without a largest size."""
+	result = mine(read_graph(EXAMPLES / name / f"{name}.itgm"), top_k=1)
+	best = result.patterns[0]
+	assert result.complete
+	assert (best.size, best.bits_saved) == (size, saved)
+	assert len(best.instances) == 2
 
 
 def test_repeated_triangles():
