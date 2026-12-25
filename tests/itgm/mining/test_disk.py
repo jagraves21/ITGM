@@ -1,5 +1,6 @@
 """Tests for src/itgm/mining/disk.py."""
 
+import gc
 import os
 import shutil
 from collections import namedtuple
@@ -13,7 +14,7 @@ from itgm import Dataset, Graph, LabelMap, LabelMaps
 from itgm.errors import DiskError, MiningError
 from itgm.mining import Miner, check_run, mine, open_run, resume
 from itgm.mining import disk as disk_module
-from itgm.mining.disk import GB, Disk, DiskStore, disk_limit
+from itgm.mining.disk import GB, Disk, disk_limit
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.settings import SAVE_INSTANCES
 from tests.itgm.mining.helpers import (
@@ -37,13 +38,6 @@ KEEP = [
 	{"save_instances": "all", "combine": True, "extension_graph": True},
 	{"save_instances": "all", "extension_graph": True},
 ]
-
-
-@pytest.fixture(autouse=True)
-def no_waiting(monkeypatch):
-	"""Do not wait for the disk. These tests stop runs but never the computer, so the
-	files are the same, and waiting thousands of times is slow, above all on Windows."""
-	monkeypatch.setattr(os, "fsync", lambda fd: None)
 
 
 def contents(folder):
@@ -110,14 +104,6 @@ class Power:
 
 	def __init__(self, monkeypatch, last=None):
 		self.count, self.last = 0, last
-		self.stores = []
-		real = DiskStore.__init__
-
-		def init(store, *args):
-			self.stores.append(store)
-			real(store, *args)
-
-		monkeypatch.setattr(DiskStore, "__init__", init)
 		for owner, name in (
 			(Disk, "write"),
 			(os, "replace"),
@@ -126,13 +112,6 @@ class Power:
 			(Path, "unlink"),
 		):
 			self.wrap(monkeypatch, owner, name)
-
-	def close_files(self):
-		"""Close what the run left open: Windows cannot remove open files."""
-		for store in self.stores:
-			store.close()
-			if store._new is not None:
-				store._new.abandon()
 
 	def wrap(self, monkeypatch, owner, name):
 		real = getattr(owner, name)
@@ -144,6 +123,12 @@ class Power:
 			return real(*args, **kwargs)
 
 		monkeypatch.setattr(owner, name, action)
+
+
+def close_files():
+	"""Close what a crashed run left open: Windows cannot remove open files."""
+	if os.name == "nt":
+		gc.collect()
 
 
 @pytest.mark.parametrize(
@@ -178,10 +163,10 @@ def test_a_run_stopped_at_any_moment_can_be_resumed(
 	for last in range(power.count):
 		folder = tmp_path / str(last)
 		with monkeypatch.context() as patch:
-			power_cut = Power(patch, last)
+			Power(patch, last)
 			with pytest.raises(Crash):
 				mine(DATA, output=folder, **how)
-		power_cut.close_files()
+		close_files()
 		if not (folder / "checkpoint.txt").exists():
 			# It had only just started, or removed the checkpoint as its last act.
 			if "run.txt" in contents(folder) and last > power.count // 2:
@@ -209,19 +194,19 @@ def test_resuming_can_itself_be_stopped(tmp_path, monkeypatch):
 	result = mine(DATA, output=tmp_path / "whole", **how)
 	folder, last, tries = tmp_path / "run", 45, 0
 	with monkeypatch.context() as patch:
-		power = Power(patch, last)
+		Power(patch, last)
 		with pytest.raises(Crash):
 			mine(DATA, output=folder, **how)
-	power.close_files()
+	close_files()
 	while True:
 		tries += 1
 		with monkeypatch.context() as patch:
-			power = Power(patch, 10 * tries)
+			Power(patch, 10 * tries)
 			try:
 				again = resume(folder)
 				break
 			except Crash:
-				power.close_files()
+				close_files()
 	assert tries > 1
 	assert again == result
 	assert contents(folder) == contents(tmp_path / "whole")
