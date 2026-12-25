@@ -335,7 +335,7 @@ def test_bad_arguments():
 		({"top_k": 0}, "top_k must be an int >= 1"),
 		({"min_instances": True}, "min_instances must be"),
 		({"max_size": -1}, "max_size must be an int >= 0"),
-		({"duplicates": "x"}, "unknown duplicates 'x'.*'canonical', .*'backward'"),
+		({"duplicates": "x"}, "unknown duplicates 'x'.*'auto', .*'backward'"),
 		({"automorphisms": "x"}, "unknown automorphisms 'x'"),
 		({"selection": Method.AUTO}, "unknown selection"),
 	):

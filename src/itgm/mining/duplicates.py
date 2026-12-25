@@ -8,6 +8,8 @@ the same answers; they differ in time and memory.
 =================  ==========================================================
 ``duplicates=``    How it decides
 =================  ==========================================================
+``"auto"``         picks ``"smallest"`` or ``"backward"`` for each new
+                   pattern, whichever should take less time
 ``"canonical"``    compares canonical forms
 ``"isomorphism"``  tests the new pattern against the known patterns with the
                    same counts, labels and degrees, one at a time
@@ -19,11 +21,11 @@ the same answers; they differ in time and memory.
                    the pattern being extended
 =================  ==========================================================
 
-The last three use no isomorphism test. Every instance belongs to exactly one
-pattern, so two patterns that share an instance are the same. Recognizing a pattern
-by a shared instance was published by C. Borgelt and M. Fiedler, "Graph Mining:
-Repository vs. Canonical Form" (2007), https://borgelt.net/papers/gfkl_07.pdf. They
-rely on complete instance lists, which :mod:`~itgm.mining.extend` keeps.
+The last three, and so ``"auto"``, use no isomorphism test. Every instance belongs to
+exactly one pattern, so two patterns that share an instance are the same. Recognizing a
+pattern by a shared instance was published by C. Borgelt and M. Fiedler, "Graph Mining:
+Repository vs. Canonical Form" (2007), https://borgelt.net/papers/gfkl_07.pdf. They rely
+on complete instance lists, which :mod:`~itgm.mining.extend` keeps.
 """
 
 from __future__ import annotations
@@ -199,6 +201,44 @@ class BackwardCheck(DuplicateCheck):
 				self._marked[parent.place_of(step, i)] = number
 
 
+class AutoCheck(SmallestCheck):
+	"""Picks a check for each extension.
+
+	Collecting a few instances is the fastest way to recognize a pattern, so an
+	extension with fewer than :attr:`many` steps goes to the smallest-instance check.
+	One with more is first given to the backward check, which only gets ready for a
+	parent, and only remembers a pattern, when such an extension needs it. What it does
+	not know may still be a pattern that was found with few steps, so the
+	smallest-instance check, which remembers every pattern, always has the last word.
+	"""
+
+	many = 5
+	"""From how many steps the backward check is asked first. Of 3, 5, 7, 10 and 15,
+	none was much better on the graphs of ``benchmarks/bench_mining.py``."""
+
+	def __init__(self) -> None:
+		super().__init__()
+		self._backward = BackwardCheck()
+		self._ready = False
+
+	def start(self, parent: Parent) -> None:
+		self._ready = False
+
+	def find(self, extension: Extension) -> int | None:
+		if extension.num_found < self.many:
+			return None
+		if not self._ready:
+			self._backward.start(extension.parent)
+			self._ready = True
+		return self._backward.find(extension)
+
+	def add(self, extension: Extension, instances: InstanceList) -> int:
+		number = super().add(extension, instances)
+		if extension.num_found >= self.many:
+			self._backward._remember(extension, instances, number)
+		return number
+
+
 def _counts(g: Graph) -> tuple:
 	"""What isomorphic graphs have in common: how many edges there are of each kind,
 	size and label, and how many vertices with each label and numbers of edges."""
@@ -239,6 +279,7 @@ def _same_pattern(g: Graph, h: Graph) -> bool:
 
 
 CHECKS: dict[str, type[DuplicateCheck]] = {
+	"auto": AutoCheck,
 	"canonical": CanonicalCheck,
 	"isomorphism": IsomorphismCheck,
 	"smallest": SmallestCheck,

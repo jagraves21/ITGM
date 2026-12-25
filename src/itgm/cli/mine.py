@@ -99,7 +99,7 @@ def configure(parser: argparse.ArgumentParser) -> None:
 	group.add_argument(
 		"--duplicates",
 		choices=list(CHECKS),
-		default="canonical",
+		default="auto",
 		help="how to recognize a pattern found before; does not change the result "
 		"(default: %(default)s)",
 	)

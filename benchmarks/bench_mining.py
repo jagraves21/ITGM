@@ -5,7 +5,7 @@ Usage::
     python benchmarks/bench_mining.py --out mining.csv
     python benchmarks/bench_mining.py --summary mining.csv
 
-Every search runs in a process of its own, with one of the five ``duplicates`` checks,
+Every search runs in a process of its own, with one of the ``duplicates`` checks,
 in memory or with a results folder. It finds the same patterns whichever check it uses,
 which is verified, and scores them with ``greedy``. The CSV columns, one row per
 search, are:

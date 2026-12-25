@@ -437,11 +437,22 @@ class Extension:
 			vertex_labels += [x.labels[label] for _, label in outside]
 		return Graph(len(vertex_labels), edges, vertex_labels, parent.alphabets)
 
+	@property
+	def _width(self) -> int:
+		"""How many numbers a record of a found place takes."""
+		kind, _, outside = self.place
+		return {VERTEX_LABEL: 1, EDGE_LABEL: 2}.get(kind, 2 + len(outside))
+
+	@property
+	def num_found(self) -> int:
+		"""How many steps give an instance, which is what :meth:`collect` goes through.
+		There are at least as many as instances."""
+		return sum(map(len, self._found.values())) // self._width
+
 	def _rows(self) -> Iterator[tuple[tuple[int, ...], tuple[int, ...]]]:
 		"""The vertices and edges of the instances, some of them more than once."""
 		parent = self.parent
-		kind, _, outside = self.place
-		width = {VERTEX_LABEL: 1, EDGE_LABEL: 2}.get(kind, 2 + len(outside))
+		kind, width = self.place[0], self._width
 		for place, records in self._found.items():
 			a = self.reached[place]
 			moved = parent.moved_edges(a)
