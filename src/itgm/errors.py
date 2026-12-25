@@ -27,3 +27,7 @@ class CompressionError(ValueError):
 
 class MiningError(ValueError):
 	"""A mining option is invalid, or a search cannot be finished."""
+
+
+class DiskError(MiningError):
+	"""A search reached its disk limit, or could not write to its folder."""

@@ -20,6 +20,8 @@ def test_commands():
 		"compress",
 		"decompress",
 		"instances",
+		"mine",
+		"results",
 	]
 
 

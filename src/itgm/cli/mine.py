@@ -1,0 +1,269 @@
+"""Find the patterns that compress a data graph best.
+
+Every connected pattern is grown one edge or label at a time and scored by
+L(H) + L(D|H), as itgm score does. The best ones are printed, next to L(D), if
+they save bits. Without --max-size the search stops by itself before a size that
+may not fit. With --output the search uses the disk and saves its results to a
+new folder, which itgm results reads; a run that was stopped goes on with
+--resume.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import warnings
+
+from itgm.cli.command import OK, script
+from itgm.cli.formats import add_input_options, read_input
+from itgm.cli.options import (
+	add_alphabet_option,
+	add_code_options,
+	add_graph_option,
+	add_precision_option,
+	add_type_options,
+	code_alphabets,
+	config_from_args,
+	table,
+	type_from_args,
+)
+from itgm.cli.patterns import add_mode_option, count, one_graph
+from itgm.errors import MiningError
+from itgm.graphs import Dataset, Graph, UndirectedEdge
+from itgm.mining import MiningResult, mine, resume
+from itgm.mining.duplicates import CHECKS
+from itgm.mining.places import AUTOMORPHISMS
+from itgm.mining.scoring import SELECTIONS
+from itgm.mining.settings import SAVE_INSTANCES
+
+DESCRIPTION = __doc__
+
+_WITH_RESUME = {"resume", "max_size", "max_disk", "precision"}
+"""The options that can be given with ``--resume``."""
+
+_UNITS = {"KB": 10**3, "MB": 10**6, "GB": 10**9, "TB": 10**12}
+
+
+def size_in_bytes(text: str) -> int:
+	"""Parse a number of bytes such as ``500MB`` for ``argparse``."""
+	number, unit = text.strip().upper(), 1
+	if number[-2:] in _UNITS:
+		number, unit = number[:-2].strip(), _UNITS[number[-2:]]
+	try:
+		value = int(float(number) * unit)
+	except (ValueError, OverflowError):
+		value = 0
+	if value < 1:
+		raise argparse.ArgumentTypeError(
+			f"expected a size such as 2000000, 500MB or 20GB, got {text!r}"
+		)
+	return value
+
+
+def configure(parser: argparse.ArgumentParser) -> None:
+	add_input_options(parser, "data", "data graph file, TU dataset folder, or -")
+	for action in parser._actions:
+		if action.dest == "input":
+			action.nargs, action.required = "?", False
+	add_graph_option(parser)
+
+	group = parser.add_argument_group("search")
+	group.add_argument(
+		"--top",
+		type=count,
+		default=10,
+		metavar="K",
+		help="how many patterns to report (default: %(default)s)",
+	)
+	group.add_argument(
+		"--max-size",
+		type=count,
+		metavar="N",
+		help="largest pattern: its edges, plus its labels beyond the first on each "
+		"vertex and edge (default: as far as fits)",
+	)
+	group.add_argument(
+		"--min-instances",
+		type=count,
+		default=2,
+		metavar="N",
+		help="disjoint instances that a pattern must have (default: %(default)s)",
+	)
+	group.add_argument(
+		"--selection",
+		choices=list(SELECTIONS),
+		default=SELECTIONS[0],
+		help="how to choose the instances behind a score; two-stage uses greedy, "
+		"then auto for the best of each size (default: %(default)s)",
+	)
+	group.add_argument(
+		"--duplicates",
+		choices=list(CHECKS),
+		default="canonical",
+		help="how to recognize a pattern found before; does not change the result "
+		"(default: %(default)s)",
+	)
+	group.add_argument(
+		"--automorphisms",
+		choices=list(AUTOMORPHISMS),
+		default="canonical",
+		help="where a pattern's symmetries come from; does not change the result "
+		"(default: %(default)s)",
+	)
+	add_mode_option(parser)
+
+	group = parser.add_argument_group("results")
+	group.add_argument(
+		"-o",
+		"--output",
+		metavar="FOLDER",
+		help="search on the disk and save the results in this new folder "
+		"(default: search in memory and save nothing)",
+	)
+	group.add_argument(
+		"--save-instances",
+		choices=SAVE_INSTANCES,
+		default="chosen",
+		help="which instances of the saved patterns to save (default: %(default)s)",
+	)
+	group.add_argument(
+		"--extension-graph",
+		action="store_true",
+		help="save every pattern searched, not only the best, and which ones grow "
+		"into which",
+	)
+	group.add_argument(
+		"--combine",
+		action="store_true",
+		help="join the files that --save-instances all writes for each size",
+	)
+	group.add_argument(
+		"--max-disk",
+		type=size_in_bytes,
+		metavar="SIZE",
+		help="the most that the folder may take up, such as 500MB or 20GB "
+		"(default: 10GB, or less if the disk has little space)",
+	)
+	group.add_argument(
+		"--resume",
+		metavar="FOLDER",
+		help="go on with the stopped run in this folder, without DATA; only "
+		"--max-size and --max-disk can be changed",
+	)
+	group.add_argument(
+		"--theoretical",
+		action="store_true",
+		help="score by theoretical lengths, and print those",
+	)
+	add_precision_option(group)
+	add_type_options(parser, "the data's minimal type")
+	add_alphabet_option(parser, required=False)
+	add_code_options(parser, canonical=False)
+	parser.set_defaults(
+		options={
+			a.dest: (a.default, a.option_strings[-1] if a.option_strings else "DATA")
+			for a in parser._actions
+			if a.dest != "help"
+		}
+	)
+
+
+def _data(args: argparse.Namespace):
+	"""The data graph with its label names, and the type that the options give."""
+	source = read_input(args)
+	graph = one_graph(source, args.graph)
+	undirected = any(isinstance(e, UndirectedEdge) for e in graph.edges)
+	t = type_from_args(args, graph.minimal_type(), undirected)
+	alphabets = args.alphabets or code_alphabets(source, t)
+	graph = graph.as_type(t)
+	graph = Graph(graph.num_vertices, graph.edges, graph.vertex_labels, alphabets)
+	return Dataset(graph, source.label_maps), t
+
+
+def _search(args: argparse.Namespace) -> MiningResult:
+	if args.resume is not None:
+		for dest, (default, name) in args.options.items():
+			if dest not in _WITH_RESUME and getattr(args, dest) != default:
+				raise MiningError(
+					f"{name} cannot be given with --resume: the folder has the data "
+					"and the settings"
+				)
+		return resume(args.resume, args.max_size, args.max_disk)
+	if args.input is None:
+		raise MiningError("give a DATA file, or --resume with a folder")
+	if args.output is None:
+		for dest in ("save_instances", "extension_graph", "combine", "max_disk"):
+			default, name = args.options[dest]
+			if getattr(args, dest) != default:
+				raise MiningError(f"{name} needs a folder to save to; add --output")
+	data, t = _data(args)
+	return mine(
+		data,
+		top_k=args.top,
+		max_size=args.max_size,
+		min_instances=args.min_instances,
+		duplicates=args.duplicates,
+		automorphisms=args.automorphisms,
+		selection=args.selection,
+		mode=args.mode,
+		graph_type=t,
+		config=config_from_args(args),
+		theoretical=args.theoretical,
+		save_instances=args.save_instances,
+		extension_graph=args.extension_graph,
+		output=args.output,
+		max_disk=args.max_disk,
+		combine=args.combine,
+	)
+
+
+def pattern_table(patterns, precision: int, ranks: bool = False) -> list[str]:
+	"""A table of patterns and their scores."""
+
+	def bits(x: int | float) -> str:
+		return str(x) if isinstance(x, int) else f"{x:.{precision}f}"
+
+	header = ("pattern", "size", "instances", "L(H)", "L(D|H)", "total", "saved")
+	rows = [
+		(
+			str(p.id),
+			str(p.size),
+			str(p.num_instances),
+			bits(p.pattern_length),
+			bits(p.data_length),
+			bits(p.mdl),
+			bits(p.bits_saved),
+		)
+		for p in patterns
+	]
+	if ranks:
+		header = ("rank", *header)
+		rows = [(str(i), *row) for i, row in enumerate(rows, 1)]
+	return table([header, *rows])
+
+
+def run(args: argparse.Namespace) -> int:
+	folder = args.resume or args.output
+	with warnings.catch_warnings(record=True) as caught:
+		warnings.simplefilter("always")
+		try:
+			result = _search(args)
+		except KeyboardInterrupt:
+			hint = f"; go on with --resume {folder}" if folder else ""
+			raise MiningError(f"interrupted{hint}") from None
+	for w in caught:
+		print(f"{args.prog}: warning: {w.message}", file=sys.stderr)
+	total = result.uncompressed
+	bits = total if isinstance(total, int) else f"{total:.{args.precision}f}"
+	print(f"L(D) = {bits}")
+	if result.patterns:
+		print("\n".join(pattern_table(result.patterns, args.precision, ranks=True)))
+	else:
+		print("no pattern saves bits")
+	print(f"searched up to size {result.largest_size}: {result.stopped}")
+	if folder and not result.complete:
+		print(f"go on with: itgm mine --resume {folder} --max-disk SIZE")
+	return OK
+
+
+main = script(sys.modules[__name__])

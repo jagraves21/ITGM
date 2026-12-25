@@ -26,7 +26,7 @@ use them.
 
 - [Using ITGM in Python](docs/guide/python.md): graphs, graph types, getting, measuring and decoding codewords, and finding a pattern's instances and compressing a graph by them.
 - [Using ITGM in C++](docs/guide/cpp.md): building and installing the C++ library and tools, and using the library from C++.
-- [Command-line tools](docs/guide/command-line.md): `itgm convert`, `info`, `encode`, `length` and `decode`, and `score`, `compress`, `decompress` and `instances` for compressing a graph by a pattern.
+- [Command-line tools](docs/guide/command-line.md): `itgm convert`, `info`, `encode`, `length` and `decode`, and `score`, `compress`, `decompress` and `instances` for compressing a graph by a pattern, and `mine` and `results` for finding patterns.
 - [File formats](docs/guide/file-formats.md): the `.itgm`, `.labels` and `.instances` files, the example graphs, and the converters.
 
 **Theory**
@@ -164,7 +164,7 @@ Layout and conventions:
 | `src/itgm/io/` | file formats and converters: `.itgm`, `.labels`, `.instances`, networkx, SUBDUE, gSpan, edge lists, TU Dortmund |
 | `src/itgm/codes/` | codes: bit I/O, Elias $\gamma$, $\delta$ and $\omega$, subsets, the matrix code $\Gamma$, graph codes, canonical forms |
 | `src/itgm/compression/` | compression by a pattern's instances: `Instance`, the compression modes, decompression, $L(D \mid H)$, the MDL score, and finding and choosing instances |
-| `src/itgm/mining/` | the pattern miner (being built): extending patterns with all their instances, automorphisms, recognizing duplicates, and scoring |
+| `src/itgm/mining/` | the pattern miner (being built): extending patterns with all their instances, automorphisms, recognizing duplicates, scoring, and saving and resuming a search |
 | `src/itgm/cli/` | command-line tools: `itgm` and one module per subcommand |
 | `src/itgm/_pure/`, `src/itgm/_cpp/` | the two backends behind the API: pure Python, and the C++ extension `itgm._core` |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources), with the same areas as `src/itgm/` |

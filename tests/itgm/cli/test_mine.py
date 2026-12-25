@@ -1,0 +1,134 @@
+"""Tests for src/itgm/cli/mine.py."""
+
+import argparse
+
+import pytest
+
+from itgm.cli import mine as command
+from itgm.codes import CodeConfig, EliasGamma
+from itgm.compression import Mode
+from itgm.io import read_dataset
+from itgm.mining import mine, open_run
+from tests.itgm.cli.run import doc_example, run
+
+DATA = doc_example("compression-data")
+
+
+def ok(*argv, **kwargs):
+	r = run(["mine", *map(str, argv)], **kwargs)
+	assert (r.status, r.err) == (0, "")
+	return r.out
+
+
+def fails(*argv, status=1):
+	r = run(["mine", *map(str, argv)])
+	assert (r.status, r.out) == (status, "")
+	return r.err
+
+
+def test_example():
+	assert ok(DATA, "--top", 3) == (
+		"L(D) = 201\n"
+		"rank  pattern  size  instances  L(H)  L(D|H)  total  saved\n"
+		"1     15       4     3          51    83      134    67\n"
+		"2     11       3     3          43    112     155    46\n"
+		"3     12       3     3          43    112     155    46\n"
+		"searched up to size 5: no larger pattern has enough instances\n"
+	)
+
+
+def test_theoretical():
+	out = ok(DATA, "--top", 1, "--theoretical", "--precision", 1)
+	assert out.splitlines()[0] == "L(D) = 190.5"
+	assert out.splitlines()[2].split()[-1] == "63.8"
+
+
+def test_nothing_saves_bits():
+	out = ok("-", stdin="itgm graph 1\ngraph 2\nu 0 1\n")
+	assert out.splitlines()[1] == "no pattern saves bits"
+
+
+def test_every_option_reaches_the_search(tmp_path):
+	folder = tmp_path / "run"
+	options = "--top 4 --max-size 3 --min-instances 3 --selection greedy"
+	options += " --duplicates backward --automorphisms lookup --mode collapsing"
+	options += " --save-instances all --extension-graph --combine --max-disk 20MB"
+	options += " --multi --integer-code gamma"
+	ok(DATA, "-o", folder, *options.split())
+	data = read_dataset(DATA)
+	with open_run(folder) as saved:
+		t = saved.settings.graph_type
+		assert t.multi
+		assert saved.settings.max_disk == 20_000_000
+		assert (folder / "all.instances.bin").exists()
+		names = DATA.removesuffix("itgm") + "labels"
+		assert saved.label_maps == read_dataset(DATA, names).label_maps
+		assert saved.result() == mine(
+			data,
+			top_k=4,
+			max_size=3,
+			min_instances=3,
+			selection="greedy",
+			duplicates="backward",
+			automorphisms="lookup",
+			mode=Mode.COLLAPSING,
+			graph_type=t,
+			config=CodeConfig(integer_code=EliasGamma()),
+			save_instances="all",
+			extension_graph=True,
+		)
+
+
+def test_stopping_and_resuming(tmp_path):
+	folder = tmp_path / "run"
+	out = ok(DATA, "-o", folder, "--max-disk", 4000)
+	assert f"go on with: itgm mine --resume {folder}" in out
+	assert ok("--resume", folder, "--max-disk", "1MB") == ok(DATA)
+	assert "is finished" in fails("--resume", folder)
+
+
+def test_interrupting(tmp_path, monkeypatch):
+	def interrupt(*args, **kwargs):
+		raise KeyboardInterrupt
+
+	monkeypatch.setattr(command, "mine", interrupt)
+	assert fails(DATA) == "itgm mine: error: interrupted\n"
+	err = fails(DATA, "-o", "x")
+	assert err == "itgm mine: error: interrupted; go on with --resume x\n"
+
+
+def test_warnings_are_printed(monkeypatch):
+	def warn(*args, **kwargs):
+		import warnings
+
+		warnings.warn("careful", stacklevel=1)
+		return mine(read_dataset(DATA), max_size=1)
+
+	monkeypatch.setattr(command, "mine", warn)
+	assert run(["mine", DATA]).err == "itgm mine: warning: careful\n"
+
+
+def test_errors(tmp_path):
+	assert "give a DATA file, or --resume" in fails()
+	assert "DATA cannot be given with --resume" in fails(DATA, "--resume", tmp_path)
+	assert "--top cannot be given" in fails("--resume", tmp_path, "--top", 3)
+	assert "holds no saved run" in fails("--resume", tmp_path)
+	assert "--extension-graph needs a folder" in fails(DATA, "--extension-graph")
+	assert "top_k must be an int >= 1" in fails(DATA, "--top", 0)
+	(tmp_path / "x").write_text("")
+	assert "is not empty" in fails(DATA, "-o", tmp_path)
+	assert "expected a size such as" in fails(DATA, "--max-disk", "lots", status=2)
+
+
+@pytest.mark.parametrize(
+	"text, value",
+	[("12", 12), ("500MB", 5 * 10**8), ("1.5 gb", 15 * 10**8), ("2kb", 2000)],
+)
+def test_size_in_bytes(text, value):
+	assert command.size_in_bytes(text) == value
+
+
+@pytest.mark.parametrize("text", ["", "0", "-3", "GB", "nan", "inf", "3XB"])
+def test_bad_sizes(text):
+	with pytest.raises(argparse.ArgumentTypeError):
+		command.size_in_bytes(text)

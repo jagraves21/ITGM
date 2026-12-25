@@ -12,6 +12,8 @@ Command                Does
 ``compress``           prints the codeword of a graph compressed by a pattern
 ``decompress``         rebuilds graphs from lossless compressed codewords
 ``instances``          prints every instance of a pattern in a data graph
+``mine``               finds the patterns that compress a data graph best
+``results``            reads a results folder that ``mine`` saved
 =====================  ====================================================
 
 Run ``itgm <command> --help`` for the options; ``python -m itgm.cli`` runs
@@ -34,6 +36,8 @@ from itgm.cli import (
 	info,
 	instances,
 	length,
+	mine,
+	results,
 	score,
 )
 from itgm.cli.command import execute
@@ -50,6 +54,8 @@ COMMANDS = {
 		compress,
 		decompress,
 		instances,
+		mine,
+		results,
 	)
 }
 

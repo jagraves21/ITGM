@@ -2,32 +2,129 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import os
+from bisect import bisect_left
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+from functools import cached_property
+from typing import TYPE_CHECKING, NamedTuple
 
 from itgm.compression import Instance
+from itgm.errors import MiningError
 from itgm.graphs.graph import Graph
+
+if TYPE_CHECKING:
+	from itgm.graphs import Dataset
+	from itgm.mining.settings import Settings
 
 
 @dataclass(frozen=True)
 class MinedPattern:
-	"""A pattern that compresses the data."""
+	"""A pattern and its score."""
 
+	id: int
+	"""Patterns are numbered ``0, 1, 2, ...`` in the order they are found."""
 	graph: Graph
 	size: int
 	"""Its number of edges, plus the labels beyond the first of each vertex and
 	edge."""
-	mdl: int | float
-	""":math:`L(H) + L(D \\mid H)`, in bits."""
-	bits_saved: int | float
-	""":math:`L(D)` minus ``mdl``."""
+	pattern_length: int | float
+	""":math:`L(H)`, in bits."""
+	data_length: int | float
+	""":math:`L(D \\mid H)`, in bits."""
+	uncompressed: int | float
+	""":math:`L(D)`, in bits."""
 	num_instances: int
 	"""How many instances it has in the data, overlapping ones included. In
 	multi-labeled data, two that use different labels of the same vertices and edges
 	count as two."""
-	instances: tuple[Instance, ...]
-	"""The disjoint instances that ``mdl`` compresses the data by."""
 	optimal: bool
-	"""Whether ``instances`` are proven to be a best choice."""
+	"""Whether the disjoint instances behind the score are proven to be a best
+	choice."""
+	instances: tuple[Instance, ...] | None
+	"""The disjoint instances that the score compresses the data by. ``None`` for a
+	pattern read from a folder: see :meth:`~itgm.mining.saved.Run.chosen`."""
+
+	@property
+	def mdl(self) -> int | float:
+		""":math:`L(H) + L(D \\mid H)`, in bits."""
+		return self.pattern_length + self.data_length
+
+	@property
+	def bits_saved(self) -> int | float:
+		""":math:`L(D)` minus :attr:`mdl`."""
+		return self.uncompressed - self.mdl
+
+
+class SizeCount(NamedTuple):
+	"""How many patterns of one size were searched, and their instances."""
+
+	patterns: int
+	instances: int
+
+
+@dataclass(frozen=True)
+class Progress:
+	"""How far a search has come."""
+
+	uncompressed: int | float
+	sizes: tuple[SizeCount, ...]
+	"""The patterns of size ``0, 1, 2, ...``."""
+	top: tuple[int, ...]
+	"""The IDs of the best patterns, best first."""
+
+
+class ExtensionGraph:
+	"""Every pattern searched, and which ones grow into which.
+
+	A child is a parent with one more edge or label. A single edge has no parent.
+	"""
+
+	def __init__(
+		self, patterns: Sequence[MinedPattern], links: Sequence[tuple[int, int]]
+	) -> None:
+		self.patterns = tuple(patterns)
+		"""The patterns, by ID."""
+		self.links = tuple(links)
+		"""``(parent, child)`` IDs, sorted."""
+
+	def __eq__(self, other: object) -> bool:
+		if not isinstance(other, ExtensionGraph):
+			return NotImplemented
+		return (self.patterns, self.links) == (other.patterns, other.links)
+
+	__hash__ = None  # type: ignore[assignment]
+
+	@cached_property
+	def _by_child(self) -> list[tuple[int, int]]:
+		return sorted((child, parent) for parent, child in self.links)
+
+	def children(self, number: int) -> list[int]:
+		"""The IDs of the patterns one step larger."""
+		return _second(self.links, number)
+
+	def parents(self, number: int) -> list[int]:
+		"""The IDs of the patterns one step smaller."""
+		return _second(self._by_child, number)
+
+
+def _second(pairs: Sequence[tuple[int, int]], first: int) -> list[int]:
+	start = bisect_left(pairs, (first,))
+	stop = bisect_left(pairs, (first + 1,))
+	return [y for _, y in pairs[start:stop]]
+
+
+@dataclass(frozen=True)
+class Origin:
+	"""Where a result comes from, to save it or read more of it."""
+
+	data: Dataset
+	settings: Settings
+	progress: Progress
+	folder: str | os.PathLike | None
+	"""The results folder, or ``None`` if the search ran in memory."""
+	load: Callable[[int], Sequence[Instance]]
+	"""Every instance of a pattern."""
 
 
 @dataclass(frozen=True)
@@ -42,5 +139,34 @@ class MiningResult:
 	"""The largest pattern size that was searched."""
 	complete: bool
 	"""Whether every pattern that ``max_size`` and ``min_instances`` allow was
-	searched. ``False`` when the search stopped by itself because the next size
-	could have had too many instances."""
+	searched. ``False`` when the search stopped because the next size could have had
+	too many instances, or did not fit on the disk."""
+	stopped: str
+	"""Why the search ended."""
+	sizes: tuple[SizeCount, ...]
+	"""How many patterns and instances of size ``0, 1, 2, ...`` were searched."""
+	extension_graph: ExtensionGraph | None
+	"""Every pattern searched and the steps between them, if asked for."""
+	_origin: Origin = field(repr=False, compare=False)
+
+	def instances(self, number: int) -> Sequence[Instance]:
+		"""Every instance of the pattern with this ID, overlapping ones included. The
+		search must have kept them, with ``save_instances="all"``."""
+		if self._origin.settings.save_instances != "all":
+			raise MiningError(
+				'the search did not keep every instance; use save_instances="all"'
+			)
+		graph = self.extension_graph
+		saved = self.patterns if graph is None else graph.patterns
+		if not any(p.id == number for p in saved):
+			raise MiningError(f"no pattern {number} was saved")
+		return self._origin.load(number)
+
+	def save(self, folder: str | os.PathLike) -> None:
+		"""Save the result of a search in memory to a new folder, as if the search had
+		run there. See :func:`~itgm.mining.saved.open_run`."""
+		from itgm.mining.saved import save_result
+
+		if self._origin.folder is not None:
+			raise MiningError(f"the result is already saved in {self._origin.folder}")
+		save_result(self, folder)

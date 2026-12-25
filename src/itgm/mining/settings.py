@@ -1,0 +1,155 @@
+"""The settings of a search, and how a results folder writes them down."""
+
+from __future__ import annotations
+
+import zlib
+from collections.abc import Mapping
+from dataclasses import dataclass, fields, replace
+
+from itgm.codes import COUNT_CODES, INTEGER_CODES
+from itgm.codes.config import CodeConfig
+from itgm.compression import Mode
+from itgm.errors import FormatError, MiningError
+from itgm.graphs.graph_type import Directedness, GraphType, Labeling
+from itgm.graphs.labels import Part
+from itgm.mining.duplicates import CHECKS
+from itgm.mining.places import AUTOMORPHISMS
+from itgm.mining.scoring import SELECTIONS
+
+SAVE_INSTANCES = ("none", "chosen", "all")
+"""Which instances of the saved patterns are kept after the search."""
+
+LIMITS = ("max_size", "max_disk", "combine")
+"""The settings that do not change what a run finds, only how far it gets and in how
+many files. They are not part of the run number."""
+
+_CODES = {"integer_code": INTEGER_CODES, "count_code": COUNT_CODES}
+
+
+def check_int(name: str, value: object, least: int) -> None:
+	if isinstance(value, bool) or not isinstance(value, int) or value < least:
+		raise MiningError(f"{name} must be an int >= {least}, got {value!r}")
+
+
+def check_name(name: str, value: object, names) -> None:
+	if value not in tuple(names):
+		raise MiningError(
+			f"unknown {name} {value!r}; expected one of {', '.join(map(repr, names))}"
+		)
+
+
+@dataclass(frozen=True)
+class Settings:
+	"""What :func:`~itgm.mining.miner.mine` was asked for."""
+
+	graph_type: GraphType
+	top_k: int = 10
+	min_instances: int = 2
+	duplicates: str = "canonical"
+	automorphisms: str = "canonical"
+	selection: str = "two-stage"
+	mode: Mode = Mode.LOSSLESS
+	config: CodeConfig = CodeConfig()
+	theoretical: bool = False
+	save_instances: str = "chosen"
+	extension_graph: bool = False
+	max_size: int | None = None
+	max_disk: int | None = None
+	combine: bool = False
+
+	def __post_init__(self) -> None:
+		check_int("top_k", self.top_k, 1)
+		check_int("min_instances", self.min_instances, 1)
+		check_name("duplicates", self.duplicates, CHECKS)
+		check_name("automorphisms", self.automorphisms, AUTOMORPHISMS)
+		check_name("selection", self.selection, SELECTIONS)
+		check_name("save_instances", self.save_instances, SAVE_INSTANCES)
+		if self.max_size is not None:
+			check_int("max_size", self.max_size, 0)
+		if self.max_disk is not None:
+			check_int("max_disk", self.max_disk, 1)
+
+	def values(self) -> dict[str, str]:
+		"""The settings as text, by the names that ``run.txt`` gives them."""
+		out: dict[str, str] = {}
+		for f in fields(self):
+			value = getattr(self, f.name)
+			if f.name == "graph_type":
+				out["directedness"] = value.directedness.value
+				for name in ("hyper", "multi", "loops"):
+					out[name] = _text(getattr(value, name))
+				for part in Part:
+					out[f"{part.value}-labels"] = value.labeling(part).name.lower()
+			elif f.name == "config":
+				for name, codes in _CODES.items():
+					code = getattr(value, name)
+					if code not in codes:
+						raise MiningError(
+							f"a run with the {name} {code!r} cannot be saved: "
+							"it is not one of ITGM's own"
+						)
+					out[name.replace("_", "-")] = code.name
+				out["canonical-form"] = value.canonical_form
+			elif f.name == "mode":
+				out["mode"] = value.value
+			else:
+				out[f.name.replace("_", "-")] = _text(value)
+		return out
+
+	@classmethod
+	def parse(cls, values: Mapping[str, str]) -> Settings:
+		"""The settings that :meth:`values` wrote."""
+		try:
+			graph_type = GraphType(
+				directedness=Directedness(values["directedness"]),
+				**{x: _FLAGS[values[x]] for x in ("hyper", "multi", "loops")},
+				**{
+					f"{part.value}_labeling": Labeling[
+						values[f"{part.value}-labels"].upper()
+					]
+					for part in Part
+				},
+			)
+			codes = {
+				name: {c.name: c for c in known}[values[name.replace("_", "-")]]
+				for name, known in _CODES.items()
+			}
+			rest = {}
+			for f in fields(cls):
+				if f.name in ("graph_type", "config", "mode"):
+					continue
+				text = values[f.name.replace("_", "-")]
+				if f.type == "bool":
+					rest[f.name] = _FLAGS[text]
+				elif f.type == "str":
+					rest[f.name] = text
+				else:
+					rest[f.name] = None if text == "none" else int(text)
+			return cls(
+				graph_type=graph_type,
+				config=CodeConfig(canonical_form=values["canonical-form"], **codes),
+				mode=Mode(values["mode"]),
+				**rest,
+			)
+		except KeyError as exc:
+			raise FormatError(f"a setting is missing or unknown: {exc}") from None
+		except ValueError as exc:
+			raise FormatError(f"a setting is wrong: {exc}") from None
+
+	def run_number(self, data_text: str) -> int:
+		"""A number that tells runs apart: a checksum of the data graph, as an ``.itgm``
+		file, and of the settings other than the :data:`LIMITS`. Its upper half is a
+		CRC-32 and its lower half an Adler-32."""
+		plain = replace(self, max_size=None, max_disk=None, combine=False)
+		text = "".join(f"{k} {v}\n" for k, v in plain.values().items()) + data_text
+		data = text.encode()
+		return zlib.crc32(data) << 32 | zlib.adler32(data)
+
+
+_FLAGS = {"yes": True, "no": False}
+
+
+def _text(value: object) -> str:
+	if isinstance(value, bool):
+		return "yes" if value else "no"
+	return "none" if value is None else str(value)

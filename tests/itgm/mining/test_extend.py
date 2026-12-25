@@ -40,9 +40,10 @@ def grow(data, max_size, lookup=False, vertices=False):
 		for graph, instances, generators in level:
 			total += x.count(graph, instances)
 			for extension in x.extensions(Parent(x, graph, instances, generators)):
-				if not check.add_graph(extension.graph):
+				if check.find(extension) is not None:
 					continue
 				found = extension.collect()
+				check.add(extension, found)
 				assert extension.one_key() in keys(x, extension.graph, found)
 				generators_new = (
 					extension.lookup_generators(found)
