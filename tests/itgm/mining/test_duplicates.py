@@ -7,7 +7,7 @@ from hypothesis import strategies as st
 from itgm import Alphabets, Graph, _backend
 from itgm.codes import canonical_graph
 from itgm.codes.canonical import relabel
-from itgm.mining.duplicates import CHECKS, _counts, _same_pattern
+from itgm.mining.duplicates import CHECKS, AutoCheck, _counts, _same_pattern
 from itgm.mining.extend import Extender, Parent
 from itgm.mining.places import edge_generators
 from tests.itgm.mining.helpers import (
@@ -82,6 +82,12 @@ def test_very_symmetric_patterns(backend, monkeypatch):
 			assert check.find_graph(moved) == 0
 
 
+def auto(many):
+	check = AutoCheck()
+	check.many = many
+	return check
+
+
 @settings(max_examples=100)
 @given(st.one_of(mining_graphs(max_edges=6), multi_label_graphs()), st.data())
 def test_every_check_answers_like_canonical_forms(data, draw):
@@ -90,6 +96,8 @@ def test_every_check_answers_like_canonical_forms(data, draw):
 	level = [Parent(x, g, found, edge_generators(g)) for g, found in x.single_edges()]
 	for _ in range(3):
 		checks = {name: make() for name, make in CHECKS.items()}
+		# These graphs are small, so also switch between checks at smaller numbers.
+		checks |= {f"auto, {many}": auto(many) for many in (1, 2, 3)}
 		forms, new = {}, []
 		for parent in level:
 			for check in checks.values():
@@ -116,7 +124,7 @@ def test_every_check_answers_like_canonical_forms(data, draw):
 
 
 def test_which_checks_need_the_instances_of_a_duplicate():
-	"""Only the smallest-instance check has to collect them."""
+	"""Only the smallest-instance check always has to collect them."""
 	x = Extender(cycle(5))
 	((edge, instances),) = x.single_edges()
 	parent = Parent(x, edge, instances, edge_generators(edge))
@@ -132,3 +140,37 @@ def test_which_checks_need_the_instances_of_a_duplicate():
 		if name == "smallest":
 			assert check.add(path, path.collect()) == 0
 	assert early == {name: name != "smallest" for name in CHECKS}
+
+
+def test_auto_picks_a_check_by_the_number_of_steps():
+	x = Extender(cycle(5))
+	((edge, instances),) = x.single_edges()
+	parent = Parent(x, edge, instances, edge_generators(edge))
+	(path,) = x.extensions(parent)
+	assert path.num_found == 10  # each of the 5 paths is found from both of its edges
+	found = path.collect()
+	for many, early in ((10, True), (11, False)):
+		check = auto(many)
+		check.start(parent)
+		assert check.find(path) is None
+		assert check.add(path, found) == 0
+		check.start(parent)
+		assert check.find(path) == (0 if early else None)
+		assert check.add(path, found) == 0
+		assert check.count == 1
+
+
+def test_auto_recognizes_a_pattern_first_found_with_few_steps():
+	"""The backward check does not know it the first time, and does from then on."""
+	x = Extender(cycle(5))
+	((edge, instances),) = x.single_edges()
+	parent = Parent(x, edge, instances, edge_generators(edge))
+	(path,) = x.extensions(parent)
+	check, found = auto(11), path.collect()
+	check.start(parent)
+	assert check.find(path) is None
+	assert check.add(path, found) == 0
+	check.many = 10
+	assert check.find(path) is None
+	assert check.add(path, found) == 0
+	assert check.find(path) == 0

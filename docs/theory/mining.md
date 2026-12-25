@@ -123,7 +123,8 @@ Something has to recognize it, before its instances are collected if possible.
 
 ### Recognizing Duplicates
 
-There are five **duplicate checks**. All give the same answers.
+There are five **duplicate checks**. All give the same answers. By default, the miner
+[picks between two of them](#picking-a-check) for each pattern it builds.
 
 | `duplicates` | Decides by | Keeps for each known pattern | Collects the instances of duplicates |
 | --- | --- | --- | --- |
@@ -151,6 +152,31 @@ they are the same. $\blacksquare$
 So before $P$ is extended, the miner marks the places on $P$ that lead to known patterns.
 It takes one step back from one instance of each known pattern, in every way, and looks
 up what is left in $I(P)$. A marked place is skipped before its pattern is even built.
+
+#### Picking a Check
+
+The time that two of the checks take depends on different things:
+
+- `smallest` collects the instances of the new pattern, so it takes time for every
+  instance. With only a few, nothing is faster.
+- `backward` takes about the same time for a pattern with a million instances as for one
+  with two. But for each known pattern it has to take every step back, and for each
+  pattern being extended it has to make a table of all its instances.
+
+The default, `duplicates="auto"`, chooses between them for each orbit. How many steps
+the orbit has in the data is known before anything is built, and is what collecting the
+instances costs. With fewer than 5 steps, `auto` uses `smallest`. With 5 or more, it asks
+`backward` first, and `smallest` only if that finds nothing. The table of the pattern
+being extended is made when the first such orbit needs it, and only patterns found with 5
+or more steps are remembered for `backward`.
+
+This misses no duplicate. If `backward` finds a known pattern, the answer is right by
+Theorem 5. If it finds none, the pattern may still be one that it was not told about, but
+then its instances are collected and `smallest`, which remembers every pattern, decides.
+
+`auto` never uses the other three. `canonical` and `isomorphism` are fast only when there
+are few patterns, and then `backward` is fast too. `lookup` has to remember every
+instance, and was never the fastest.
 
 ### Automorphisms
 
@@ -219,21 +245,21 @@ building the next size.
 
 ## Comparison
 
-The five checks searched eight graphs, with the same results on each. The full tables,
+The five checks and `auto` searched eight graphs, with the same results on each. The full tables,
 and how to run the comparison, are in
 [the benchmarks](../../benchmarks/README.md#duplicate-checks). Recognizing duplicates
 took these times, in seconds, with everything in memory:
 
-| Graph | `canonical` | `isomorphism` | `smallest` | `lookup` | `backward` |
-| --- | --- | --- | --- | --- | --- |
-| `karate` | 0.01 | 0.01 | 1.78 | 0.53 | 0.05 |
-| `small-labeled` | 3.46 | 3.71 | 1.62 | 1.06 | 0.74 |
-| `toy-labeled` | 5.50 | 4.57 | 0.83 | 1.40 | 1.72 |
-| `toy-multi-labeled` | 2.32 | 1.45 | 0.34 | 0.90 | 1.22 |
-| `large` | 0.00 | 0.00 | 0.47 | 0.26 | 0.05 |
-| `large-labeled` | 0.07 | 0.07 | 0.73 | 0.38 | 0.07 |
-| `large-multi-labeled` | 0.49 | 0.54 | 2.11 | 1.08 | 0.26 |
-| `general` | 1.74 | 1.51 | 0.16 | 0.49 | 0.95 |
+| Graph | `auto` | `canonical` | `isomorphism` | `smallest` | `lookup` | `backward` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `karate` | 0.03 | 0.01 | 0.00 | 1.21 | 0.38 | 0.04 |
+| `small-labeled` | 0.67 | 2.53 | 3.15 | 1.11 | 0.70 | 0.60 |
+| `toy-labeled` | 0.86 | 4.56 | 3.38 | 0.88 | 1.06 | 1.41 |
+| `toy-multi-labeled` | 0.43 | 1.66 | 1.06 | 0.25 | 0.54 | 0.97 |
+| `large` | 0.05 | 0.00 | 0.00 | 0.55 | 0.25 | 0.05 |
+| `large-labeled` | 0.06 | 0.05 | 0.05 | 0.53 | 0.27 | 0.06 |
+| `large-multi-labeled` | 0.23 | 0.40 | 0.44 | 1.81 | 0.90 | 0.21 |
+| `general` | 0.17 | 1.38 | 1.24 | 0.11 | 0.39 | 0.73 |
 
 These include building the graphs and collecting the instances of duplicates. What
 matters is how many patterns there are and how many instances each has:
@@ -249,7 +275,9 @@ matters is how many patterns there are and how many instances each has:
   is the fastest.
 - **Both** (`small-labeled`): `backward` is the fastest.
 
-`backward` was within 0.9 seconds of the fastest on every graph. The checks that keep
+`auto` was within 0.2 seconds of the fastest on every graph, and `backward`, the best
+single check, within 0.8 seconds. `auto` used at most 17 MB on the graphs with many
+patterns and few instances, where `backward` used up to 26 MB. The checks that keep
 graphs also take the most memory when there are many patterns, up to 202 MB against 7 MB
 for `smallest`, and `lookup` when there are many instances.
 

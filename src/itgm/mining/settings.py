@@ -45,7 +45,7 @@ class Settings:
 	graph_type: GraphType
 	top_k: int = 10
 	min_instances: int = 2
-	duplicates: str = "canonical"
+	duplicates: str = "auto"
 	automorphisms: str = "canonical"
 	selection: str = "two-stage"
 	mode: Mode = Mode.LOSSLESS

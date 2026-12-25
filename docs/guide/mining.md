@@ -181,7 +181,7 @@ pattern  size  instances  L(H)  L(D|H)  total  saved
 ```console
 $ itgm results info people
 state              finished: it reached max_size 3
-run number         acf7408cebad049a
+run number         731a95cd5eab02ab
 L(D)               583
 patterns saved     3
 directedness       undirected
@@ -193,7 +193,7 @@ undirected labels  single
 directed labels    none
 top k              3
 min instances      2
-duplicates         canonical
+duplicates         auto
 automorphisms      canonical
 selection          two-stage
 mode               lossless
