@@ -1,16 +1,23 @@
 """Instance lists, and where the search keeps them.
 
 The search saves, loads and drops the instance list of each pattern through a
-store, and does not know where the lists are. :class:`MemoryStore` keeps them in
-memory.
+:class:`Store`, and does not know where the lists are. :class:`MemoryStore` keeps them
+in memory, and :class:`~itgm.mining.disk.DiskStore` in a results folder.
 """
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from array import array
 from collections.abc import Iterable, Iterator, Sequence
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from itgm.compression import Instance
+from itgm.graphs.graph import Graph
+
+if TYPE_CHECKING:
+	from itgm.mining.result import MinedPattern, Progress
 
 
 class InstanceList(Sequence[Instance]):
@@ -29,6 +36,13 @@ class InstanceList(Sequence[Instance]):
 		self.numbers = array("i")
 		for row in rows:
 			self.numbers.extend(row)
+
+	@classmethod
+	def of(cls, num_vertices: int, num_edges: int, numbers: array) -> InstanceList:
+		"""The list whose rows, one after another, are ``numbers``."""
+		self = cls(num_vertices, num_edges)
+		self.numbers = numbers
+		return self
 
 	@property
 	def width(self) -> int:
@@ -63,19 +77,78 @@ class InstanceList(Sequence[Instance]):
 			yield Instance._of(vertices, edges)
 
 
-class MemoryStore:
-	"""Keeps the instance lists in memory."""
+@dataclass(frozen=True)
+class Level:
+	"""What the search knows when it has finished a size."""
 
-	def __init__(self) -> None:
+	size: int
+	patterns: list[MinedPattern]
+	"""The patterns of this size, by ID."""
+	links: list[tuple[int, int]]
+	"""``(parent, child)`` for every step that leads to one of them, sorted. Empty
+	unless the extension graph is wanted."""
+	generators: dict[int, list[tuple[int, ...]]]
+	"""The automorphisms of those whose generators are known already."""
+	next_id: int
+	progress: Progress
+	"""How far the whole search has come."""
+	smallest: dict[int, tuple[int, ...]]
+	"""The key of the smallest instance of each of the best patterns."""
+
+
+class Store(ABC):
+	"""Keeps the instance lists of the size being built and of the one before."""
+
+	@abstractmethod
+	def start(self, size: int) -> None:
+		"""Get ready for the patterns of the next size."""
+
+	@abstractmethod
+	def save(self, number: int, pattern: Graph, instances: InstanceList) -> None:
+		"""Keep the instance list of the pattern with this ID."""
+
+	@abstractmethod
+	def load(self, number: int, pattern: Graph) -> InstanceList:
+		"""The instance list of a pattern of the size being built or the one before."""
+
+	def drop(self, number: int) -> None:  # noqa: B027
+		"""The list of this pattern is not needed to search further."""
+
+	def commit(self, level: Level) -> None:  # noqa: B027
+		"""The size being built is finished."""
+
+	def abandon(self) -> None:  # noqa: B027
+		"""The size being built cannot be finished."""
+
+	def close(self) -> None:  # noqa: B027
+		"""Close any open files."""
+
+
+class MemoryStore(Store):
+	"""Keeps the instance lists in memory.
+
+	``keep`` says whether lists are kept after the search is done with them:
+	``"none"``, those of the ``"best"`` patterns so far, or ``"all"``.
+	"""
+
+	def __init__(self, keep: str = "none") -> None:
+		self._keep = keep
 		self._lists: dict[int, InstanceList] = {}
 
-	def save(self, pattern: int, instances: InstanceList) -> None:
-		"""Keep the instance list of the pattern with this number."""
-		self._lists[pattern] = instances
+	def start(self, size: int) -> None:
+		pass
 
-	def load(self, pattern: int) -> InstanceList:
-		return self._lists[pattern]
+	def save(self, number: int, pattern: Graph, instances: InstanceList) -> None:
+		self._lists[number] = instances
 
-	def drop(self, pattern: int) -> None:
-		"""Forget a list that is no longer needed."""
-		del self._lists[pattern]
+	def load(self, number: int, pattern: Graph | None = None) -> InstanceList:
+		return self._lists[number]
+
+	def drop(self, number: int) -> None:
+		if self._keep == "none":
+			del self._lists[number]
+
+	def commit(self, level: Level) -> None:
+		if self._keep == "best":
+			wanted = {*level.progress.top, *(p.id for p in level.patterns)}
+			self._lists = {i: x for i, x in self._lists.items() if i in wanted}

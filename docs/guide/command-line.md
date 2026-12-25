@@ -1,7 +1,7 @@
 # Command-Line Tools
 
 Installing ITGM (see the [README](../../README.md#installation)) installs one
-command, `itgm`, with nine subcommands. Each subcommand is also installed as its
+command, `itgm`, with eleven subcommands. Each subcommand is also installed as its
 own command, so `itgm encode` and `itgm-encode` are the same tool, and
 `python -m itgm.cli` runs `itgm`. The examples use the files in `docs/examples/`
 (see [File Formats](file-formats.md#example-graphs)); run them from the
@@ -18,6 +18,8 @@ repository's root folder.
 | `itgm compress DATA PATTERN` | prints the codeword of a data graph compressed by a pattern |
 | `itgm decompress CODEWORD... --pattern FILE` | rebuilds data graphs from lossless compressed codewords |
 | `itgm instances DATA PATTERN` | prints every instance of a pattern in a data graph |
+| `itgm mine DATA` | finds the patterns that compress a data graph best |
+| `itgm results ACTION FOLDER` | reads the results that `itgm mine` saved |
 
 `itgm <command> --help` lists a command's options. An input of `-` means
 standard input, and an output of `-` means standard output. A file with several
@@ -384,8 +386,8 @@ type       --multi --vertex-labels single --undirected-labels single
 ## The C++ Tools
 
 Building the C++ library (see [Using ITGM in C++](cpp.md#building-and-installing))
-also builds C++ versions of every command, as `itgm` and `itgm-<command>`, in the
-build folder. They take the same options and print the same output, byte for byte,
+also builds C++ versions of every command except `mine` and `results`, as `itgm`
+and `itgm-<command>`, in the build folder. They take the same options and print the same output, byte for byte,
 as the Python tools; the examples on this page give the same results with either.
 The C++ tools do not read or write GraphML and GML, which go through networkx:
 convert those files with the Python tools.

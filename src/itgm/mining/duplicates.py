@@ -41,37 +41,49 @@ from itgm.mining.store import InstanceList
 
 
 class DuplicateCheck(ABC):
-	"""The patterns of one size found so far.
+	"""The patterns of one size found so far, numbered ``0, 1, 2, ...`` in the order
+	they were added.
 
 	For each pattern being extended, the search calls :meth:`start`. For each of its
-	extensions it calls :meth:`is_known`, and unless that is ``True``, collects the
-	instances and calls :meth:`add`. The pattern is new if :meth:`add` returns
-	``True``. That includes patterns that the search then drops, so that they are not
-	built again.
+	extensions it calls :meth:`find`, and if that gives ``None``, collects the
+	instances and calls :meth:`add`. That includes patterns that the search then
+	drops, so that they are not built again.
 	"""
+
+	def __init__(self) -> None:
+		self.count = 0
+		"""How many patterns are known."""
 
 	def start(self, parent: Parent) -> None:  # noqa: B027
 		"""Get ready for the extensions of ``parent``."""
 
 	@abstractmethod
-	def is_known(self, extension: Extension) -> bool:
-		"""Whether the pattern is known, as far as can be told without its instances.
-		A check that can tell now may remember the pattern."""
+	def find(self, extension: Extension) -> int | None:
+		"""The number of the pattern, or ``None`` if it is new as far as can be told
+		without its instances. A check that can tell may already remember it."""
 
-	def add(self, extension: Extension, instances: InstanceList) -> bool:
-		"""Remember a pattern, given all its instances. Whether it was new."""
-		return True
+	def add(self, extension: Extension, instances: InstanceList) -> int:
+		"""The number of a pattern that :meth:`find` did not know, given all its
+		instances. If it is new, it gets the next number."""
+		self._remember(extension, instances, self.count)
+		self.count += 1
+		return self.count - 1
+
+	def _remember(  # noqa: B027
+		self, extension: Extension, instances: InstanceList, number: int
+	) -> None:
+		"""Keep what is needed to recognize a new pattern."""
 
 
 class GraphCheck(DuplicateCheck):
 	"""A check that looks only at the pattern's graph."""
 
-	def is_known(self, extension: Extension) -> bool:
-		return not self.add_graph(extension.graph)
+	def find(self, extension: Extension) -> int | None:
+		return self.find_graph(extension.graph)
 
 	@abstractmethod
-	def add_graph(self, graph: Graph) -> bool:
-		"""Remember ``graph``. Whether it was new."""
+	def find_graph(self, graph: Graph) -> int | None:
+		"""The number of ``graph``. If it is new, remember it as the next one."""
 
 
 class CanonicalCheck(GraphCheck):
@@ -82,32 +94,32 @@ class CanonicalCheck(GraphCheck):
 	"""
 
 	def __init__(self) -> None:
-		self._built: set[Graph] = set()
-		self._forms: set[Graph] = set()
+		super().__init__()
+		self._built: dict[Graph, int] = {}
+		self._forms: dict[Graph, int] = {}
 
-	def add_graph(self, graph: Graph) -> bool:
-		if graph in self._built:
-			return False
-		self._built.add(graph)
-		form = canonical_graph(graph)
-		if form in self._forms:
-			return False
-		self._forms.add(form)
-		return True
+	def find_graph(self, graph: Graph) -> int | None:
+		known = self._built.get(graph)
+		if known is None:
+			known = self._forms.setdefault(canonical_graph(graph), self.count)
+			self._built[graph] = known
+		return None if known == self.count else known
 
 
 class IsomorphismCheck(GraphCheck):
 	"""Tests for an isomorphism with each known pattern that could have one."""
 
 	def __init__(self) -> None:
-		self._known: dict[tuple, list[Graph]] = defaultdict(list)
+		super().__init__()
+		self._known: dict[tuple, list[tuple[Graph, int]]] = defaultdict(list)
 
-	def add_graph(self, graph: Graph) -> bool:
+	def find_graph(self, graph: Graph) -> int | None:
 		alike = self._known[_counts(graph)]
-		if any(_same_pattern(graph, other) for other in alike):
-			return False
-		alike.append(graph)
-		return True
+		for other, number in alike:
+			if _same_pattern(graph, other):
+				return number
+		alike.append((graph, self.count))
+		return None
 
 
 class SmallestCheck(DuplicateCheck):
@@ -115,18 +127,18 @@ class SmallestCheck(DuplicateCheck):
 	has to collect the instances of every duplicate."""
 
 	def __init__(self) -> None:
-		self._smallest: set[Key] = set()
+		super().__init__()
+		self._smallest: dict[Key, int] = {}
 
-	def is_known(self, extension: Extension) -> bool:
-		return False
+	def find(self, extension: Extension) -> int | None:
+		return None
 
-	def add(self, extension: Extension, instances: InstanceList) -> bool:
+	def add(self, extension: Extension, instances: InstanceList) -> int:
 		# Instance lists are sorted by key.
 		key = extension.parent.extender.key(extension.graph, *instances.row(0))
-		if key in self._smallest:
-			return False
-		self._smallest.add(key)
-		return True
+		number = self._smallest.setdefault(key, self.count)
+		self.count += number == self.count
+		return number
 
 
 class LookupCheck(DuplicateCheck):
@@ -134,15 +146,17 @@ class LookupCheck(DuplicateCheck):
 	known pattern."""
 
 	def __init__(self) -> None:
-		self._instances: set[Key] = set()
+		super().__init__()
+		self._instances: dict[Key, int] = {}
 
-	def is_known(self, extension: Extension) -> bool:
-		return extension.one_key() in self._instances
+	def find(self, extension: Extension) -> int | None:
+		return self._instances.get(extension.one_key())
 
-	def add(self, extension: Extension, instances: InstanceList) -> bool:
+	def _remember(
+		self, extension: Extension, instances: InstanceList, number: int
+	) -> None:
 		key = KeyMaker(extension.parent.extender, extension.graph)
-		self._instances.update(key(*row) for row in instances.rows())
-		return True
+		self._instances.update((key(*row), number) for row in instances.rows())
 
 
 class BackwardCheck(DuplicateCheck):
@@ -156,30 +170,33 @@ class BackwardCheck(DuplicateCheck):
 	"""
 
 	def __init__(self) -> None:
-		self._rests: dict[Key, list[Step]] = defaultdict(list)
-		self._marked: set[Place] = set()
+		super().__init__()
+		self._rests: dict[Key, list[tuple[Step, int]]] = defaultdict(list)
+		self._marked: dict[Place, int] = {}
 
 	def start(self, parent: Parent) -> None:
 		lookup, rests = parent.lookup, self._rests
 		shared = lookup.keys() & rests.keys()
 		self._marked = {
-			parent.place_of(step, lookup[rest])
+			parent.place_of(step, lookup[rest]): number
 			for rest in shared
-			for step in rests[rest]
+			for step, number in rests[rest]
 		}
 
-	def is_known(self, extension: Extension) -> bool:
-		return not self._marked.isdisjoint(extension.reached)
+	def find(self, extension: Extension) -> int | None:
+		shared = self._marked.keys() & extension.reached.keys()
+		return self._marked[shared.pop()] if shared else None
 
-	def add(self, extension: Extension, instances: InstanceList) -> bool:
+	def _remember(
+		self, extension: Extension, instances: InstanceList, number: int
+	) -> None:
 		parent = extension.parent
 		steps = parent.extender.undo(extension.graph, *instances.row(0))
 		for rest, step in steps:
-			self._rests[rest].append(step)
+			self._rests[rest].append((step, number))
 			i = parent.lookup.get(rest)
 			if i is not None:  # another place of this parent can lead here too
-				self._marked.add(parent.place_of(step, i))
-		return True
+				self._marked[parent.place_of(step, i)] = number
 
 
 def _counts(g: Graph) -> tuple:

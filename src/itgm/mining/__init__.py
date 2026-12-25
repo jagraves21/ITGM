@@ -3,24 +3,39 @@
 =====================  ====================================================
 Module                 Contents
 =====================  ====================================================
-:mod:`.miner`          ``mine`` and ``Miner``, the search one size at a time
-:mod:`.result`         ``MiningResult`` and ``MinedPattern``
+:mod:`.miner`          ``mine``, ``resume`` and ``Miner``, the search one size at
+                       a time
+:mod:`.result`         ``MiningResult``, ``MinedPattern`` and ``ExtensionGraph``
 :mod:`.scoring`        choosing the instances that score a pattern, and the
                        minimum number of disjoint instances
 :mod:`.extend`         extending a pattern by an edge, with its instances
 :mod:`.places`         extension places, orbits and automorphisms
 :mod:`.duplicates`     recognizing a pattern that was reached before
-:mod:`.store`          instance lists, and where they are kept
+:mod:`.store`          instance lists, and keeping them in memory
+:mod:`.disk`           searching with a results folder, which can be resumed
+:mod:`.saved`          results folders: writing, reading, combining, checking
+:mod:`.binary`         the ``.bin`` files in them
+:mod:`.settings`       the settings of a search
 =====================  ====================================================
 """
 
-from itgm.mining.miner import MAX_INSTANCES, Miner, mine
-from itgm.mining.result import MinedPattern, MiningResult
+from itgm.mining.miner import MAX_INSTANCES, Miner, mine, resume
+from itgm.mining.result import ExtensionGraph, MinedPattern, MiningResult, SizeCount
+from itgm.mining.saved import Run, check_run, combine_run, open_run
+from itgm.mining.settings import Settings
 
 __all__ = [
 	"MAX_INSTANCES",
+	"ExtensionGraph",
 	"MinedPattern",
 	"Miner",
 	"MiningResult",
+	"Run",
+	"Settings",
+	"SizeCount",
+	"check_run",
+	"combine_run",
 	"mine",
+	"open_run",
+	"resume",
 ]

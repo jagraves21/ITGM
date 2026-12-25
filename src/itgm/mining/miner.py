@@ -8,26 +8,33 @@ the end.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Iterator
-from dataclasses import dataclass
-from itertools import chain
+from dataclasses import dataclass, replace
+from pathlib import Path
 
 from itgm.codes.config import CodeConfig
 from itgm.compression import Method, Mode, Selection
-from itgm.errors import MiningError
+from itgm.errors import DiskError, MiningError
+from itgm.graphs import Dataset
 from itgm.graphs.graph import Graph
 from itgm.graphs.graph_type import GraphType
+from itgm.mining.disk import DiskStore, open_stopped
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.extend import Extender, Parent
-from itgm.mining.places import (
-	AUTOMORPHISMS,
-	Permutation,
-	canonical_generators,
-	edge_generators,
+from itgm.mining.places import Permutation, canonical_generators, edge_generators
+from itgm.mining.result import (
+	ExtensionGraph,
+	MinedPattern,
+	MiningResult,
+	Origin,
+	Progress,
+	SizeCount,
 )
-from itgm.mining.result import MinedPattern, MiningResult
+from itgm.mining.saved import Run
 from itgm.mining.scoring import RESCORED, TWO_STAGE, Scorer
-from itgm.mining.store import InstanceList, MemoryStore
+from itgm.mining.settings import Settings, check_int
+from itgm.mining.store import InstanceList, Level, MemoryStore
 
 MAX_INSTANCES = 1_000_000
 """How many instances one size may have, in memory, when :func:`mine` chooses the
@@ -44,34 +51,27 @@ class _Known:
 	"""``None`` until they are needed, if they come from the canonical search."""
 
 
-@dataclass
-class _Scored:
+@dataclass(frozen=True)
+class _Ranked:
 	"""A pattern in the running for the top k."""
 
-	number: int
-	graph: Graph
-	size: int
-	mdl: int | float
+	pattern: MinedPattern
 	smallest: tuple[int, ...]
-	num_instances: int
-	selection: Selection
+	"""The key of its smallest instance."""
 
 	@property
 	def rank(self) -> tuple:
 		"""Lower is better. Lengths are rounded so that theoretical ones can tie."""
-		return (round(self.mdl, 6), self.size, self.smallest)
+		return (round(self.pattern.mdl, 6), self.pattern.size, self.smallest)
 
 
-def _check_int(name: str, value: object, least: int) -> None:
-	if isinstance(value, bool) or not isinstance(value, int) or value < least:
-		raise MiningError(f"{name} must be an int >= {least}, got {value!r}")
+class _NewLevel:
+	"""The size being built."""
 
-
-def _check_name(name: str, value: object, names) -> None:
-	if value not in tuple(names):
-		raise MiningError(
-			f"unknown {name} {value!r}; expected one of {', '.join(map(repr, names))}"
-		)
+	def __init__(self) -> None:
+		self.known: list[_Known] = []
+		self.ranked: list[_Ranked] = []
+		self.links: set[tuple[int, int]] = set()
 
 
 class Miner:
@@ -79,13 +79,13 @@ class Miner:
 
 	The first :meth:`step` searches size 0, the single vertices, the next one size 1,
 	the single edges and the vertices with two labels, and so on. The miner never
-	decides how far to go: call :meth:`step` while :attr:`finished` is ``False``, and
-	:meth:`result` at any time. The arguments are those of :func:`mine`.
-	"""
+	decides how far to go: call :meth:`step` while :attr:`finished` is ``False``,
+	:meth:`result` at any time, and :meth:`finish` at the end. The arguments are those
+	of :func:`mine`; ``max_size`` is only written down for :func:`resume`."""
 
 	def __init__(
 		self,
-		data: Graph,
+		data: Graph | Dataset,
 		top_k: int = 10,
 		min_instances: int = 2,
 		duplicates: str = "canonical",
@@ -95,27 +95,100 @@ class Miner:
 		graph_type: GraphType | None = None,
 		config: CodeConfig | None = None,
 		theoretical: bool = False,
+		save_instances: str = "chosen",
+		extension_graph: bool = False,
+		output: str | os.PathLike | None = None,
+		max_disk: int | None = None,
+		combine: bool = False,
+		max_size: int | None = None,
 	) -> None:
-		if not isinstance(data, Graph):
-			raise MiningError(f"the data must be a Graph, got {data!r}")
-		_check_int("top_k", top_k, 1)
-		_check_int("min_instances", min_instances, 1)
-		_check_name("duplicates", duplicates, CHECKS)
-		_check_name("automorphisms", automorphisms, AUTOMORPHISMS)
-		if graph_type is not None:
-			data = data.as_type(graph_type)
-		self.data = data
-		self.top_k, self.min_instances = top_k, min_instances
-		self._new_check = CHECKS[duplicates]
-		self._lookup = automorphisms == "lookup"
-		self._extender = Extender(data)
-		self._scorer = Scorer(data, mode, graph_type, config, theoretical, selection)
-		self._store = MemoryStore()
+		if isinstance(data, Graph):
+			data = Dataset(data)
+		elif not isinstance(data, Dataset) or len(data) != 1:
+			raise MiningError(
+				f"the data must be a Graph, or a Dataset with one graph, got {data!r}"
+			)
+		graph = data[0]
+		if graph_type is None:
+			graph_type = graph.minimal_type()
+		else:
+			graph = graph.as_type(graph_type)
+			data = Dataset(graph, data.label_maps)
+		settings = Settings(
+			graph_type=graph_type,
+			top_k=top_k,
+			min_instances=min_instances,
+			duplicates=duplicates,
+			automorphisms=automorphisms,
+			selection=selection,
+			mode=Mode.of(mode),
+			config=config or CodeConfig(),
+			theoretical=theoretical,
+			save_instances=save_instances,
+			extension_graph=extension_graph,
+			max_size=max_size,
+			max_disk=max_disk,
+			combine=combine,
+		)
+		self._prepare(data, settings)
+		if output is None:
+			keep = "none"
+			if save_instances == "all":
+				keep = "all" if extension_graph else "best"
+			self._store = MemoryStore(keep)
+		else:
+			self._folder = Path(output)
+			self._store = DiskStore.create(self._folder, data, settings)
+
+	def _prepare(self, data: Dataset, settings: Settings) -> None:
+		self.data, self.settings = data[0], settings
+		self._dataset = data
+		self._extender = Extender(self.data)
+		self._scorer = Scorer(
+			self.data,
+			settings.mode,
+			settings.graph_type,
+			settings.config,
+			settings.theoretical,
+			settings.selection,
+		)
+		self._folder: Path | None = None
 		self._level: list[_Known] = []
-		self._best: list[_Scored] = []
-		self._numbers = 0
-		self.size = -1
+		self._best: list[_Ranked] = []
+		self._patterns: list[MinedPattern] = []
+		self._links: list[tuple[int, int]] = []
+		self._sizes: tuple[SizeCount, ...] = ()
+		self._next = 0
+
+	@classmethod
+	def _resumed(cls, run: Run, settings: Settings) -> Miner:
+		"""Go on with a stopped run."""
+		self = cls.__new__(cls)
+		self._prepare(run.dataset, settings)
+		self._folder, checkpoint = run.folder, run.checkpoint
+		self._sizes, self._next = run.sizes, checkpoint.next_id
+		if self._sizes:
+			# A theoretical length can differ in its last digit when worked out again.
+			self._scorer.uncompressed = run.uncompressed
+		self._best = [
+			_Ranked(run.with_instances(p), checkpoint.smallest[p.id]) for p in run.top
+		]
+		if settings.extension_graph:
+			self._patterns = [run.with_instances(p) for p in run.patterns()]
+			self._links = run.links()
+		if self._sizes:
+			count = self._sizes[-1].patterns
+			self._level = [
+				_Known(p.id, p.graph, checkpoint.generators.get(p.id))
+				for p in run.last_patterns(count)
+			]
+		self._store = DiskStore.resume(run.folder, run.dataset, settings, run)
+		return self
+
+	@property
+	def size(self) -> int:
 		"""The last size searched, or -1 before the first step."""
+		return len(self._sizes) - 1
 
 	@property
 	def finished(self) -> bool:
@@ -123,27 +196,65 @@ class Miner:
 		return self.size >= 1 and not self._level
 
 	def step(self) -> None:
-		"""Search the next size."""
+		"""Search the next size. With an output folder, what was found is safe on the
+		disk when this returns, and if it raises, the search is where it was before."""
 		if self.finished:
 			raise MiningError("the search is finished")
-		size = self.size + 1
+		try:
+			self._step()
+		except BaseException:
+			self._store.abandon()
+			raise
+
+	def _step(self) -> None:
+		size, new = self.size + 1, _NewLevel()
+		self._store.start(size)
 		if size == 0:
-			new = self._smallest(self._extender.single_vertices())
-		elif size == 1:
-			edges = self._smallest(self._extender.single_edges())
-			new = chain(self._extended(), edges)
+			for graph, instances in self._extender.single_vertices():
+				self._add(new, size, graph, instances, edge_generators(graph))
 		else:
-			new = self._extended()
-		level, scored = [], []
-		for graph, instances, generators in new:
-			if not self._scorer.has_disjoint(graph, instances, self.min_instances):
-				continue
-			number, self._numbers = self._numbers, self._numbers + 1
-			self._store.save(number, instances)
-			level.append(_Known(number, graph, generators))
-			scored.append(self._score(number, graph, size, instances))
-		self._keep_best(scored)
-		self._level, self.size = level, size
+			self._extend(new, size)
+		if size == 1:
+			for graph, instances in self._extender.single_edges():
+				self._add(new, size, graph, instances, edge_generators(graph))
+		best = self._rank(new)
+		patterns = [x.pattern for x in new.ranked]
+		links = sorted(new.links)
+		counts = SizeCount(len(patterns), sum(p.num_instances for p in patterns))
+		sizes = (*self._sizes, counts)
+		next_id = self._next + len(patterns)
+		self._store.commit(
+			Level(
+				size=size,
+				patterns=patterns,
+				links=links,
+				generators={
+					x.number: x.generators
+					for x in new.known
+					if x.generators is not None
+				},
+				next_id=next_id,
+				progress=self._progress(sizes, best),
+				smallest={x.pattern.id: x.smallest for x in best},
+			)
+		)
+		if self.settings.extension_graph:
+			self._patterns += patterns
+			self._links += links
+		self._sizes, self._next = sizes, next_id
+		self._level, self._best = new.known, best
+
+	def _next_counts(self) -> Iterator[tuple[Graph | None, int]]:
+		"""The most instances of the next size that come from each pattern of the last
+		one, and from the single edges."""
+		if self.size < 0:
+			yield None, sum(map(len, self._extender.vertex_labels))
+			return
+		if self.size == 0:
+			yield None, self._extender.count_edges()
+		for known in self._level:
+			instances = self._store.load(known.number, known.graph)
+			yield known.graph, self._extender.count(known.graph, instances)
 
 	def count_next(self) -> int:
 		"""The most instances that the patterns of the next size can have together.
@@ -151,98 +262,171 @@ class Miner:
 		It is the number of ways to add one edge or label to an instance of the last
 		size, so it can count an instance once for each step back from it.
 		"""
-		if self.size < 0:
-			return sum(map(len, self._extender.vertex_labels))
-		first = self._extender.count_edges() if self.size == 0 else 0
-		return first + sum(
-			self._extender.count(known.graph, self._store.load(known.number))
-			for known in self._level
+		return sum(count for _, count in self._next_counts())
+
+	def next_fits(self) -> bool:
+		"""Whether there is sure to be room for the instances of the next size: within
+		the disk limit, or without an output folder, :data:`MAX_INSTANCES`."""
+		if self._folder is None:
+			return self.count_next() <= MAX_INSTANCES
+		# An instance takes a number for each vertex, and in the worst case, one for
+		# each edge.
+		most = max(map(len, self._extender.ends), default=1)
+		parallel = self.data.minimal_type().multi
+		numbers = 0
+		for graph, count in self._next_counts():
+			n, m = (0, 0) if graph is None else (graph.num_vertices, len(graph.edges))
+			numbers += count * (max(n + most - 1, most) + (m + 1) * parallel)
+		return self._store.fits(numbers)
+
+	def _progress(self, sizes=None, best=None) -> Progress:
+		return Progress(
+			uncompressed=self._scorer.uncompressed,
+			sizes=self._sizes if sizes is None else sizes,
+			top=tuple(x.pattern.id for x in (self._best if best is None else best)),
 		)
 
-	def result(self, complete: bool | None = None) -> MiningResult:
-		"""The best patterns so far. ``complete`` defaults to :attr:`finished`."""
-		uncompressed = self._scorer.uncompressed
+	def result(self, complete: bool | None = None, stopped: str = "") -> MiningResult:
+		"""The best patterns so far. ``complete`` defaults to :attr:`finished`, and
+		``stopped`` says why the search ended."""
+		graph, folder = None, self._folder
+		if self.settings.extension_graph:
+			graph = ExtensionGraph(self._patterns, self._links)
+
+		def load(number: int):
+			if folder is None:
+				return self._store.load(number)
+			with Run(folder) as run:
+				return run.instances(number)
+
+		progress = self._progress()
 		return MiningResult(
-			patterns=tuple(
-				MinedPattern(
-					graph=x.graph,
-					size=x.size,
-					mdl=x.mdl,
-					bits_saved=uncompressed - x.mdl,
-					num_instances=x.num_instances,
-					instances=x.selection.instances,
-					optimal=x.selection.optimal,
-				)
-				for x in self._best
-			),
-			uncompressed=uncompressed,
+			patterns=tuple(x.pattern for x in self._best),
+			uncompressed=progress.uncompressed,
 			largest_size=self.size,
 			complete=self.finished if complete is None else complete,
+			stopped=stopped,
+			sizes=progress.sizes,
+			extension_graph=graph,
+			_origin=Origin(self._dataset, self.settings, progress, folder, load),
 		)
+
+	def finish(self, complete: bool | None = None, stopped: str = "") -> MiningResult:
+		"""End the search and return its :meth:`result`.
+
+		With an output folder, a ``complete`` search leaves only the files that were
+		asked for, and cannot be resumed. Otherwise the folder keeps what :func:`resume`
+		needs.
+		"""
+		result = self.result(complete, stopped)
+		if self._folder is None:
+			return result
+		progress = result._origin.progress
+		if result.complete:
+			graph = result.extension_graph
+			if graph is None:
+				patterns, links = sorted(result.patterns, key=lambda p: p.id), None
+			else:
+				patterns, links = graph.patterns, graph.links
+			try:
+				self._store.finish(stopped, progress, patterns, links)
+			except DiskError as exc:
+				why = f"{exc} while writing the results"
+				self._store.stop(why, progress)
+				raise DiskError(
+					f"{why}; the run can be resumed with a larger max_disk"
+				) from None
+		else:
+			self._store.stop(stopped, progress)
+		return result
 
 	# -- the search ---------------------------------------------------------------
 
-	def _smallest(self, patterns) -> Iterator[tuple]:
-		for graph, instances in patterns:
-			yield graph, instances, edge_generators(graph)
-
-	def _extended(self) -> Iterator[tuple]:
-		"""Each new pattern of the next size, with its instances and generators."""
-		check = self._new_check()
+	def _extend(self, new: _NewLevel, size: int) -> None:
+		"""Add every extension of the patterns of the last size to ``new``."""
+		check = CHECKS[self.settings.duplicates]()
+		lookup = self.settings.automorphisms == "lookup"
+		links = self.settings.extension_graph
+		# The ID of each pattern that the check knows, or None if it was dropped.
+		ids: list[int | None] = []
 		for known in self._level:
-			instances = self._store.load(known.number)
+			instances = self._store.load(known.number, known.graph)
 			if known.generators is None:
 				known.generators = canonical_generators(known.graph)
 			parent = Parent(self._extender, known.graph, instances, known.generators)
 			check.start(parent)
 			for extension in self._extender.extensions(parent):
-				if check.is_known(extension):
-					continue
-				found = extension.collect()
-				if check.add(extension, found):
-					generators = (
-						extension.lookup_generators(found) if self._lookup else None
-					)
-					yield extension.graph, found, generators
+				i = check.find(extension)
+				if i is None:
+					found = extension.collect()
+					i = check.add(extension, found)
+					if i == len(ids):
+						generators = (
+							extension.lookup_generators(found) if lookup else None
+						)
+						graph = extension.graph
+						ids.append(self._add(new, size, graph, found, generators))
+				if links and ids[i] is not None:
+					new.links.add((known.number, ids[i]))
 			self._store.drop(known.number)
 
-	# -- scoring ------------------------------------------------------------------
-
-	def _score(
+	def _add(
 		self,
-		number: int,
-		graph: Graph,
+		new: _NewLevel,
 		size: int,
+		graph: Graph,
 		instances: InstanceList,
-		method: Method | None = None,
-	) -> _Scored:
-		selection = self._scorer.select(graph, instances, method)
-		return _Scored(
-			number=number,
+		generators: list[Permutation] | None,
+	) -> int | None:
+		"""Score and keep a new pattern. Returns its ID, or ``None`` if it has too few
+		instances."""
+		if not self._scorer.has_disjoint(graph, instances, self.settings.min_instances):
+			return None
+		number = self._next + len(new.known)
+		self._store.save(number, graph, instances)
+		new.known.append(_Known(number, graph, generators))
+		selection = self._scorer.select(graph, instances)
+		pattern = MinedPattern(
+			id=number,
 			graph=graph,
 			size=size,
-			mdl=self._scorer.pattern_length(graph) + selection.length,
-			smallest=self._extender.key(graph, *instances.row(0)),
+			pattern_length=self._scorer.pattern_length(graph),
+			data_length=selection.length,
+			uncompressed=self._scorer.uncompressed,
 			num_instances=len(instances),
-			selection=selection,
+			optimal=selection.optimal,
+			instances=selection.instances,
 		)
+		smallest = self._extender.key(graph, *instances.row(0))
+		new.ranked.append(_Ranked(pattern, smallest))
+		return number
 
-	def _keep_best(self, scored: list[_Scored]) -> None:
-		"""Update the top k with the patterns of one size, whose instances are still
-		in the store."""
-		scored.sort(key=lambda x: x.rank)
+	def _rank(self, new: _NewLevel) -> list[_Ranked]:
+		"""The top k with the patterns of a new size, whose instances are still in the
+		store. The best of them are scored again if the selection has two stages."""
 		if self._scorer.two_stage:
-			for i, x in enumerate(scored[: max(RESCORED, self.top_k)]):
-				instances = self._store.load(x.number)
-				scored[i] = self._score(
-					x.number, x.graph, x.size, instances, Method.AUTO
+			order = sorted(range(len(new.ranked)), key=lambda i: new.ranked[i].rank)
+			for i in order[: max(RESCORED, self.settings.top_k)]:
+				x = new.ranked[i]
+				instances = self._store.load(x.pattern.id, x.pattern.graph)
+				s: Selection = self._scorer.select(
+					x.pattern.graph, instances, Method.AUTO
 				)
-		saving = [x for x in scored if x.mdl < self._scorer.uncompressed]
-		self._best = sorted([*self._best, *saving], key=lambda x: x.rank)[: self.top_k]
+				pattern = replace(
+					x.pattern,
+					data_length=s.length,
+					instances=s.instances,
+					optimal=s.optimal,
+				)
+				new.ranked[i] = _Ranked(pattern, x.smallest)
+		saving = [x for x in new.ranked if x.pattern.bits_saved > 0]
+		return sorted([*self._best, *saving], key=lambda x: x.rank)[
+			: self.settings.top_k
+		]
 
 
 def mine(
-	data: Graph,
+	data: Graph | Dataset,
 	top_k: int = 10,
 	max_size: int | None = None,
 	min_instances: int = 2,
@@ -253,15 +437,21 @@ def mine(
 	graph_type: GraphType | None = None,
 	config: CodeConfig | None = None,
 	theoretical: bool = False,
+	save_instances: str = "chosen",
+	extension_graph: bool = False,
+	output: str | os.PathLike | None = None,
+	max_disk: int | None = None,
+	combine: bool = False,
 ) -> MiningResult:
 	"""The ``top_k`` patterns with the smallest :math:`L(H) + L(D \\mid H)`.
 
-	Every connected pattern of size up to ``max_size`` with at least
-	``min_instances`` disjoint instances is scored on its own. A pattern's size is its
-	number of edges, plus the labels beyond the first of each vertex and edge. Without a
-	``max_size``, the search goes on while the next size is sure to have at most
-	:data:`MAX_INSTANCES` instances; the result says how far it got. Ties go to the
-	smaller pattern, then to the one with the smallest instance.
+	Every connected pattern of size up to ``max_size`` with at least ``min_instances``
+	disjoint instances is scored on its own. A pattern's size is its number of edges,
+	plus the labels beyond the first of each vertex and edge. Without a ``max_size``,
+	the search goes on while the next size is sure to fit: in memory, at most
+	:data:`MAX_INSTANCES` instances, and on the disk, within ``max_disk``. The result
+	says how far it got. Ties go to the smaller pattern, then to the one with the
+	smallest instance.
 
 	``duplicates`` is how a pattern reached before is recognized (see
 	:mod:`~itgm.mining.duplicates`), and ``automorphisms`` where the symmetries of a
@@ -276,30 +466,111 @@ def mine(
 	``mode``, ``graph_type``, ``config`` and ``theoretical`` say how lengths are
 	measured, as in :func:`~itgm.compression.length.mdl_score`.
 
-	Raises :class:`~itgm.errors.MiningError` for bad arguments and if memory runs out.
+	``output`` is a new folder to search in. The disk then holds the instances of each
+	size, the results are saved there (see :mod:`~itgm.mining.saved`), and
+	:func:`resume` can go on with a run that was stopped. Its files take at most
+	``max_disk`` bytes at a time: by default 10 GB, or less if half of the free space is
+	less or if that would leave less than 5 GB free. Without ``output``, everything
+	stays in memory, and :meth:`~itgm.mining.result.MiningResult.save` can save the
+	result.
+
+	What is saved are the best patterns, or with ``extension_graph=True``, every pattern
+	searched and the steps between them. ``save_instances`` says which of their
+	instances: ``"none"``, the ``"chosen"`` disjoint ones or ``"all"``. ``combine``
+	joins the files with all instances, one for each size, into a single one.
+
+	Raises :class:`~itgm.errors.MiningError` for bad arguments and if memory runs out,
+	and :class:`~itgm.errors.DiskError` if the disk is too small for a given
+	``max_size``.
 	"""
-	if max_size is not None:
-		_check_int("max_size", max_size, 0)
 	miner = Miner(
 		data,
-		top_k,
-		min_instances,
-		duplicates,
-		automorphisms,
-		selection,
-		mode,
-		graph_type,
-		config,
-		theoretical,
+		top_k=top_k,
+		min_instances=min_instances,
+		duplicates=duplicates,
+		automorphisms=automorphisms,
+		selection=selection,
+		mode=mode,
+		graph_type=graph_type,
+		config=config,
+		theoretical=theoretical,
+		save_instances=save_instances,
+		extension_graph=extension_graph,
+		output=output,
+		max_disk=max_disk,
+		combine=combine,
+		max_size=max_size,
 	)
+	return _run(miner)
+
+
+def resume(
+	folder: str | os.PathLike,
+	max_size: int | None = None,
+	max_disk: int | None = None,
+) -> MiningResult:
+	"""Go on with a search that was stopped, from the last size that it finished.
+
+	``folder`` is the ``output`` of :func:`mine`. It holds the data graph and the
+	settings, so nothing else is needed. A new ``max_size`` or ``max_disk`` replaces the
+	one given before. The result is the same as if the search had never stopped.
+	"""
+	run = open_stopped(Path(folder))
+	if run is None:
+		with Run(folder) as finished:
+			return finished.result()
+	with run:
+		settings = run.settings
+		if max_size is not None:
+			check_int("max_size", max_size, 0)
+			if max_size < len(run.sizes) - 1:
+				raise MiningError(
+					f"the run has already searched size {len(run.sizes) - 1}; "
+					f"max_size must be at least that, got {max_size}"
+				)
+			settings = replace(settings, max_size=max_size)
+		if max_disk is not None:
+			settings = replace(settings, max_disk=max_disk)
+		miner = Miner._resumed(run, settings)
+	return _run(miner)
+
+
+def _run(miner: Miner) -> MiningResult:
+	"""Search as far as the settings say."""
+	try:
+		return _run_open(miner)
+	finally:
+		miner._store.close()
+
+
+def _run_open(miner: Miner) -> MiningResult:
+	max_size, on_disk = miner.settings.max_size, miner._folder is not None
 	try:
 		while not miner.finished and miner.size != max_size:
-			if max_size is None and miner.count_next() > MAX_INSTANCES:
-				return miner.result(complete=False)
+			if max_size is None and not miner.next_fits():
+				size = miner.size + 1
+				if on_disk:
+					why = f"the instances of size {size} may not fit in max_disk"
+				else:
+					why = f"size {size} may have more than {MAX_INSTANCES:,} instances"
+				return miner.finish(False, why)
 			miner.step()
 	except MemoryError:
-		raise MiningError(
-			f"out of memory while searching patterns of size {miner.size + 1}; "
-			f"use a max_size of at most {max(miner.size, 0)}"
+		size = miner.size
+		why = f"out of memory while searching patterns of size {size + 1}"
+		if on_disk:
+			miner._store.stop(why, miner._progress())
+			raise MiningError(f"{why}; the smaller sizes are saved") from None
+		raise MiningError(f"{why}; use a max_size of at most {max(size, 0)}") from None
+	except DiskError as exc:
+		why = f"{exc} while searching size {miner.size + 1}"
+		if max_size is None:
+			return miner.finish(False, why)
+		miner._store.stop(why, miner._progress())
+		raise DiskError(
+			f"{why}; the smaller sizes are saved, and the run can be resumed with a "
+			"larger max_disk"
 		) from None
-	return miner.result(complete=True)
+	if miner.finished:
+		return miner.finish(True, "no larger pattern has enough instances")
+	return miner.finish(True, f"it reached max_size {max_size}")

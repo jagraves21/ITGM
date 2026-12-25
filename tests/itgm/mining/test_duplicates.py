@@ -42,12 +42,14 @@ def test_only_the_first_of_isomorphic_graphs_is_new(name, data):
 		for g in graphs
 	]
 	graphs += [data.draw(shuffled(g)) for g in graphs]
-	check, forms = CHECKS[name](), set()
+	check, forms = CHECKS[name](), {}
 	for g in data.draw(st.permutations(graphs)):
 		form = canonical_graph(g)
-		assert check.add_graph(g) == (form not in forms)
-		forms.add(form)
-		assert not check.add_graph(g)
+		assert check.find_graph(g) == forms.get(form)
+		if form not in forms:
+			forms[form] = check.count
+			check.count += 1
+		assert check.find_graph(g) == forms[form]
 
 
 def test_same_pattern_needs_a_search_when_the_counts_agree(backend, monkeypatch):
@@ -75,8 +77,9 @@ def test_very_symmetric_patterns(backend, monkeypatch):
 		n = g.num_vertices
 		moved = relabel(g, [*range(1, n), 0], range(g.num_edges()))
 		for check in (CHECKS["isomorphism"](), CHECKS["canonical"]()):
-			assert check.add_graph(g)
-			assert not check.add_graph(moved)
+			assert check.find_graph(g) is None
+			check.count += 1
+			assert check.find_graph(moved) == 0
 
 
 @settings(max_examples=100)
@@ -87,7 +90,7 @@ def test_every_check_answers_like_canonical_forms(data, draw):
 	level = [Parent(x, g, found, edge_generators(g)) for g, found in x.single_edges()]
 	for _ in range(3):
 		checks = {name: make() for name, make in CHECKS.items()}
-		forms, new = set(), []
+		forms, new = {}, []
 		for parent in level:
 			for check in checks.values():
 				check.start(parent)
@@ -95,10 +98,12 @@ def test_every_check_answers_like_canonical_forms(data, draw):
 				found = extension.collect()
 				form = canonical_graph(extension.graph)
 				for name, check in checks.items():
-					known = check.is_known(extension) or not check.add(extension, found)
-					assert known == (form in forms), name
+					number = check.find(extension)
+					if number is None:
+						number = check.add(extension, found)
+					assert number == forms.get(form, len(forms)), name
 				if form not in forms:
-					forms.add(form)
+					forms[form] = len(forms)
 					new.append(
 						Parent(
 							x,
@@ -120,10 +125,10 @@ def test_which_checks_need_the_instances_of_a_duplicate():
 	for name, make in CHECKS.items():
 		check = make()
 		check.start(parent)
-		assert not check.is_known(path)
-		assert check.add(path, path.collect())
+		assert check.find(path) is None
+		assert check.add(path, path.collect()) == 0
 		check.start(parent)
-		early[name] = check.is_known(path)
+		early[name] = check.find(path) == 0
 		if name == "smallest":
-			assert not check.add(path, path.collect())
+			assert check.add(path, path.collect()) == 0
 	assert early == {name: name != "smallest" for name in CHECKS}

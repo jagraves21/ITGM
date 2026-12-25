@@ -2,6 +2,7 @@
 
 import pytest
 
+from itgm import Graph
 from itgm.compression import Instance
 from itgm.mining.store import InstanceList, MemoryStore
 
@@ -26,7 +27,7 @@ def test_instance_list_without_edges():
 
 def test_memory_store():
 	store, x = MemoryStore(), InstanceList(1, 0, [(3,)])
-	store.save(7, x)
+	store.save(7, Graph(1), x)
 	assert store.load(7) is x
 	store.drop(7)
 	with pytest.raises(KeyError):

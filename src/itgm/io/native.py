@@ -221,6 +221,17 @@ def _edge_line(e: Edge) -> str:
 	return f"{line} : {_labels(e.labels)}" if e.labels else line
 
 
+def graph_lines(g: Graph) -> list[str]:
+	"""The lines of one graph, from its ``graph`` line on."""
+	lines = [f"graph {g.num_vertices}"]
+	if any(g.vertex_labels):
+		lines.extend(
+			f"v {v} {_labels(s)}".rstrip() for v, s in enumerate(g.vertex_labels)
+		)
+	lines.extend(_edge_line(e) for e in g.edges)
+	return lines
+
+
 def format_dataset(data: Graph | Dataset) -> str:
 	"""Return the ``.itgm`` text of a graph or dataset."""
 	data = as_dataset(data)
@@ -228,12 +239,7 @@ def format_dataset(data: Graph | Dataset) -> str:
 	kind = "graph" if data.is_single else "dataset"
 	lines = [f"itgm {kind} 1", f"alphabets {a.vertex} {a.undirected} {a.directed}"]
 	for g in data:
-		lines.append(f"graph {g.num_vertices}")
-		if any(g.vertex_labels):
-			lines.extend(
-				f"v {v} {_labels(s)}".rstrip() for v, s in enumerate(g.vertex_labels)
-			)
-		lines.extend(_edge_line(e) for e in g.edges)
+		lines += graph_lines(g)
 	return "\n".join(lines) + "\n"
 
 

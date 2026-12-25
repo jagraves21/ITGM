@@ -193,7 +193,7 @@ def read_patterns(
 	return out
 
 
-def _one_graph(data: Dataset, index: int | None) -> Graph:
+def one_graph(data: Dataset, index: int | None) -> Graph:
 	if index is None and len(data) > 1:
 		raise GraphError(f"the data has {len(data)} graphs; pick one with --graph")
 	return select_graphs(data, index or 0)[0][1]
@@ -240,7 +240,7 @@ def read_data_and_patterns(args: argparse.Namespace) -> Inputs:
 	if args.input == STDIO and args.pattern == STDIO:
 		raise GraphError("only one of DATA and PATTERN can be - (standard input)")
 	source = read_input(args)
-	data = _one_graph(source, args.graph)
+	data = one_graph(source, args.graph)
 	undirected = any(isinstance(e, UndirectedEdge) for e in data.edges)
 	t = type_from_args(args, data.minimal_type(), undirected)
 	alphabets = getattr(args, "alphabets", None) or code_alphabets(source, t)
