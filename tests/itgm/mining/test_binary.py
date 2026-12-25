@@ -199,3 +199,24 @@ def test_instances_that_cannot_be():
 		packer.unpack(triangle, 3, array("i", [0, 1, 2]))
 	with pytest.raises(FormatError, match="cannot have 4 numbers"):
 		packer.unpack(triangle, 4, array("i", [0, 1, 2, 3]))
+
+
+def test_a_failed_write_closes_the_file(tmp_path):
+	"""Windows cannot remove a file that is still open."""
+	files, room = [], [1]
+
+	def write(f, data):
+		files.append(f)
+		if not room:
+			raise OSError("full")
+		room.pop()
+		f.write(data)
+
+	out = InstanceWriter(tmp_path / "x", 1, 2, write=write)
+	out.records[3] = binary.ListRecord(3, 0, 40, 1, 0)
+	with pytest.raises(OSError, match="full"):
+		out.close()
+	with pytest.raises(OSError, match="full"):
+		InstanceWriter(tmp_path / "y", 1, 2, write=write)
+	assert len(files) == 3
+	assert all(f.closed for f in files)

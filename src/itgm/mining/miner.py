@@ -537,6 +537,13 @@ def resume(
 
 def _run(miner: Miner) -> MiningResult:
 	"""Search as far as the settings say."""
+	try:
+		return _run_open(miner)
+	finally:
+		miner._store.close()
+
+
+def _run_open(miner: Miner) -> MiningResult:
 	max_size, on_disk = miner.settings.max_size, miner._folder is not None
 	try:
 		while not miner.finished and miner.size != max_size:

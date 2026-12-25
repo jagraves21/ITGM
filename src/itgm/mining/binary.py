@@ -252,7 +252,11 @@ class InstanceWriter:
 		self.records: dict[int, ListRecord] = {}
 		self._file = open(path, "w+b")
 		self._end = 0
-		self._put(header(INSTANCES, run, order, width))
+		try:
+			self._put(header(INSTANCES, run, order, width))
+		except BaseException:
+			self._file.close()
+			raise
 
 	def _put(self, data: bytes) -> None:
 		self._write(self._file, data)
@@ -284,7 +288,12 @@ class InstanceWriter:
 		return r.per_instance, _from_bytes(data, self.width, self.order)
 
 	def close(self) -> None:
-		"""Write the manifest and the header, and wait for the disk."""
+		"""Write the manifest and the header, and wait for the disk. The file is closed
+		even if that fails."""
+		with self._file:
+			self._finish()
+
+	def _finish(self) -> None:
 		self._align()
 		first = self._end
 		records = [self.records[number] for number in sorted(self.records)]
@@ -294,7 +303,6 @@ class InstanceWriter:
 			header(INSTANCES, self.run, self.order, self.width, len(records), first)
 		)
 		sync(self._file)
-		self._file.close()
 
 	def abandon(self) -> None:
 		"""Close the file as it is."""

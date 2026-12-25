@@ -120,6 +120,9 @@ class Store(ABC):
 	def abandon(self) -> None:  # noqa: B027
 		"""The size being built cannot be finished."""
 
+	def close(self) -> None:  # noqa: B027
+		"""Close any open files."""
+
 
 class MemoryStore(Store):
 	"""Keeps the instance lists in memory.

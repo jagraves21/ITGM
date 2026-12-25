@@ -291,10 +291,7 @@ class DiskStore(Store):
 			wanted.update(p.id for p in level.patterns)
 		with _failures():
 			new, self._new = self._new, None
-			try:
-				new.close()
-			finally:
-				new.abandon()
+			new.close()
 			os.replace(new.path, folder / name)
 			chosen = size_file(level.size, "chosen")
 			kept = [p for p in level.patterns if p.id in wanted]
