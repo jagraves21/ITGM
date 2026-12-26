@@ -223,6 +223,7 @@ def pattern_table(patterns, precision: int, ranks: bool = False) -> list[str]:
 	def bits(x: int | float) -> str:
 		return str(x) if isinstance(x, int) else f"{x:.{precision}f}"
 
+	patterns = list(patterns)
 	header = ("pattern", "size", "instances", "L(H)", "L(D|H)", "total", "saved")
 	rows = [
 		(
@@ -236,6 +237,17 @@ def pattern_table(patterns, precision: int, ranks: bool = False) -> list[str]:
 		)
 		for p in patterns
 	]
+	if any(p.importance is not None for p in patterns):
+		header = (*header, "importance")
+		rows = [
+			(*row, f"{p.importance:.6g}") for row, p in zip(rows, patterns, strict=True)
+		]
+	if any(p.hidden for p in patterns):
+		header = (*header, "hidden")
+		rows = [
+			(*row, "yes" if p.hidden else "no")
+			for row, p in zip(rows, patterns, strict=True)
+		]
 	if ranks:
 		header = ("rank", *header)
 		rows = [(str(i), *row) for i, row in enumerate(rows, 1)]

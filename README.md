@@ -27,7 +27,7 @@ use them.
 - [Using ITGM in Python](docs/guide/python.md): graphs, graph types, getting, measuring and decoding codewords, and finding a pattern's instances and compressing a graph by them.
 - [Using ITGM in C++](docs/guide/cpp.md): building and installing the C++ library and tools, and using the library from C++.
 - [Command-line tools](docs/guide/command-line.md): `itgm convert`, `info`, `encode`, `length` and `decode`, and `score`, `compress`, `decompress` and `instances` for compressing a graph by a pattern.
-- [Finding patterns](docs/guide/mining.md): `itgm mine` and `itgm results`, and the same in Python, for finding the patterns that compress a graph best and saving them.
+- [Finding patterns](docs/guide/mining.md): `itgm mine` and `itgm results`, and the same in Python, for finding the patterns that compress a graph best and saving them, and ranking, filtering and watching the search with your own functions.
 - [File formats](docs/guide/file-formats.md): the `.itgm`, `.labels` and `.instances` files, the miner's results folders, the example graphs, and the converters.
 
 **Theory**
@@ -45,7 +45,7 @@ use them.
 - Collapsing, non-collapsing and lossless compression (with attachments or port labels) of a graph by instances of a pattern, decompression, and the MDL score $L(H) + L(D \mid H)$.
 - Finding every instance of a pattern in a graph of any type.
 - Choosing non-overlapping instances of a pattern that make $L(D \mid H)$ shortest, with fast heuristics or an exact search.
-- An MDL-based subgraph miner that finds the patterns with the smallest $L(H) + L(D \mid H)$ in a graph of any type, in memory or on disk, with step-by-step control and user hooks between iterations.
+- An MDL-based subgraph miner that finds the patterns with the smallest $L(H) + L(D \mid H)$ in a graph of any type, in memory or on disk, with step-by-step control, and your own functions to rank and filter patterns and to watch or stop the search.
 - Converters to and from common graph formats and networkx.
 - A C++ backend with Python bindings, plus a pure-Python fallback.
 
@@ -179,7 +179,7 @@ Layout and conventions:
 | `src/itgm/io/` | file formats and converters: `.itgm`, `.labels`, `.instances`, networkx, SUBDUE, gSpan, edge lists, TU Dortmund |
 | `src/itgm/codes/` | codes: bit I/O, Elias $\gamma$, $\delta$ and $\omega$, subsets, the matrix code $\Gamma$, graph codes, canonical forms |
 | `src/itgm/compression/` | compression by a pattern's instances: `Instance`, the compression modes, decompression, $L(D \mid H)$, the MDL score, and finding and choosing instances |
-| `src/itgm/mining/` | the pattern miner: extending patterns with all their instances, automorphisms, recognizing duplicates, scoring, and saving and resuming a search |
+| `src/itgm/mining/` | the pattern miner: extending patterns with all their instances, automorphisms, recognizing duplicates, scoring, the user's own functions, and saving and resuming a search |
 | `src/itgm/cli/` | command-line tools: `itgm` and one module per subcommand |
 | `src/itgm/_pure/`, `src/itgm/_cpp/` | the two backends behind the API: pure Python, and the C++ extension `itgm._core` |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources), with the same areas as `src/itgm/` |
@@ -222,7 +222,7 @@ Layout and conventions:
 | 12 | C++ Port of Phases 8–11 | Done |
 | 13 | Python Bindings for Phase 12 | Done |
 | 14 | Base MDL Miner: Breadth-First Search in Memory or on Disk, in Python | Done |
-| 15 | Miner Hooks: Rank, Filter and Watch the Search with Your Own Functions | Planned |
+| 15 | Miner Hooks: Rank, Filter and Watch the Search with Your Own Functions | Done |
 | 16 | Miner C++ Port and Bindings | Planned |
 | 17 | More Search Algorithms: DFS, Beam, Best-First, Random Sampling, Branch and Bound | Planned |
 | 18 | Seeded Mining and Faster Instance Finding | Planned |

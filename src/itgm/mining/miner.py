@@ -9,6 +9,7 @@ the end.
 from __future__ import annotations
 
 import os
+import time
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -22,6 +23,15 @@ from itgm.graphs.graph_type import GraphType
 from itgm.mining.disk import DiskStore, open_stopped
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.extend import Extender, Parent
+from itgm.mining.hooks import (
+	Candidate,
+	Filter,
+	Hooks,
+	Importance,
+	Status,
+	Verdict,
+	Watch,
+)
 from itgm.mining.places import Permutation, canonical_generators, edge_generators
 from itgm.mining.result import (
 	ExtensionGraph,
@@ -33,7 +43,7 @@ from itgm.mining.result import (
 )
 from itgm.mining.saved import Run
 from itgm.mining.scoring import RESCORED, TWO_STAGE, Scorer
-from itgm.mining.settings import Settings, check_int
+from itgm.mining.settings import FUNCTIONS, Settings, check_int
 from itgm.mining.store import InstanceList, Level, MemoryStore
 
 MAX_INSTANCES = 1_000_000
@@ -61,8 +71,15 @@ class _Ranked:
 
 	@property
 	def rank(self) -> tuple:
-		"""Lower is better. Lengths are rounded so that theoretical ones can tie."""
-		return (round(self.pattern.mdl, 6), self.pattern.size, self.smallest)
+		"""Lower is better. Lengths and importances are rounded so that theoretical
+		lengths, and what is worked out from them, can tie."""
+		p = self.pattern
+		key = (round(p.mdl, 6), p.size, self.smallest)
+		return key if p.importance is None else (-float(f"{p.importance:.9g}"), *key)
+
+
+class _Stopped(Exception):
+	"""The ``watch`` function stopped the search inside a size."""
 
 
 class _NewLevel:
@@ -72,6 +89,7 @@ class _NewLevel:
 		self.known: list[_Known] = []
 		self.ranked: list[_Ranked] = []
 		self.links: set[tuple[int, int]] = set()
+		self.extended = 0
 
 
 class Miner:
@@ -79,9 +97,10 @@ class Miner:
 
 	The first :meth:`step` searches size 0, the single vertices, the next one size 1,
 	the single edges and the vertices with two labels, and so on. The miner never
-	decides how far to go: call :meth:`step` while :attr:`finished` is ``False``,
-	:meth:`result` at any time, and :meth:`finish` at the end. The arguments are those
-	of :func:`mine`; ``max_size`` is only written down for :func:`resume`."""
+	decides how far to go, but a ``watch`` function can stop it: call :meth:`step` while
+	:attr:`finished` is ``False``, :meth:`result` at any time, and :meth:`finish` at the
+	end. The arguments are those of :func:`mine`; ``max_size`` is only written down for
+	:func:`resume`."""
 
 	def __init__(
 		self,
@@ -101,6 +120,9 @@ class Miner:
 		max_disk: int | None = None,
 		combine: bool = False,
 		max_size: int | None = None,
+		importance: Importance | None = None,
+		filter: Filter | None = None,
+		watch: Watch | None = None,
 	) -> None:
 		if isinstance(data, Graph):
 			data = Dataset(data)
@@ -129,8 +151,10 @@ class Miner:
 			max_size=max_size,
 			max_disk=max_disk,
 			combine=combine,
+			importance=importance is not None,
+			filter=filter is not None,
 		)
-		self._prepare(data, settings)
+		self._prepare(data, settings, Hooks(importance, filter, watch))
 		if output is None:
 			keep = "none"
 			if save_instances == "all":
@@ -140,8 +164,11 @@ class Miner:
 			self._folder = Path(output)
 			self._store = DiskStore.create(self._folder, data, settings)
 
-	def _prepare(self, data: Dataset, settings: Settings) -> None:
+	def _prepare(self, data: Dataset, settings: Settings, hooks: Hooks) -> None:
 		self.data, self.settings = data[0], settings
+		self._hooks = hooks
+		self.stopped = ""
+		"""Why the ``watch`` function stopped the search, if it did."""
 		self._dataset = data
 		self._extender = Extender(self.data)
 		self._scorer = Scorer(
@@ -161,10 +188,10 @@ class Miner:
 		self._next = 0
 
 	@classmethod
-	def _resumed(cls, run: Run, settings: Settings) -> Miner:
+	def _resumed(cls, run: Run, settings: Settings, hooks: Hooks) -> Miner:
 		"""Go on with a stopped run."""
 		self = cls.__new__(cls)
-		self._prepare(run.dataset, settings)
+		self._prepare(run.dataset, settings, hooks)
 		self._folder, checkpoint = run.folder, run.checkpoint
 		self._sizes, self._next = run.sizes, checkpoint.next_id
 		if self._sizes:
@@ -192,19 +219,60 @@ class Miner:
 
 	@property
 	def finished(self) -> bool:
-		"""Whether there is nothing left to extend."""
+		"""Whether there is nothing left to extend, or the search was stopped."""
+		return self._exhausted or bool(self.stopped)
+
+	@property
+	def _exhausted(self) -> bool:
 		return self.size >= 1 and not self._level
 
 	def step(self) -> None:
 		"""Search the next size. With an output folder, what was found is safe on the
-		disk when this returns, and if it raises, the search is where it was before."""
+		disk when this returns, and if it raises, the search is where it was before.
+
+		If a ``watch`` function stops the search before the size is finished, nothing
+		of that size is kept."""
 		if self.finished:
 			raise MiningError("the search is finished")
+		to_extend = len(self._level)
 		try:
 			self._step()
+		except _Stopped:
+			self._store.abandon()
+			return
 		except BaseException:
 			self._store.abandon()
 			raise
+		self._report("size", self.size, self._sizes[-1].patterns, to_extend, to_extend)
+
+	def _report(
+		self,
+		event: str,
+		size: int,
+		found: int,
+		extended: int,
+		to_extend: int,
+		pattern: MinedPattern | None = None,
+	) -> None:
+		"""Tell the ``watch`` function."""
+		if self._hooks.watch is not None:
+			seconds = time.monotonic() - self._hooks.started
+			self._hooks.watch(
+				Status(event, size, pattern, found, extended, to_extend, seconds, self)
+			)
+
+	def _report_within(
+		self, new: _NewLevel, event: str, size: int, pattern: MinedPattern | None = None
+	) -> None:
+		"""Tell the ``watch`` function about a size that is not finished."""
+		found = len(new.known)
+		self._report(event, size, found, new.extended, len(self._level), pattern)
+		if self.stopped:
+			raise _Stopped
+
+	def _stop(self, reason: str) -> None:
+		# The reason is one line of run.txt.
+		self.stopped = " ".join(str(reason).split()) or "it was stopped"
 
 	def _step(self) -> None:
 		size, new = self.size + 1, _NewLevel()
@@ -287,8 +355,9 @@ class Miner:
 		)
 
 	def result(self, complete: bool | None = None, stopped: str = "") -> MiningResult:
-		"""The best patterns so far. ``complete`` defaults to :attr:`finished`, and
-		``stopped`` says why the search ended."""
+		"""The best patterns so far. ``complete`` defaults to whether nothing is left to
+		extend, and ``stopped``, which says why the search ended, to
+		:attr:`stopped`."""
 		graph, folder = None, self._folder
 		if self.settings.extension_graph:
 			graph = ExtensionGraph(self._patterns, self._links)
@@ -304,8 +373,8 @@ class Miner:
 			patterns=tuple(x.pattern for x in self._best),
 			uncompressed=progress.uncompressed,
 			largest_size=self.size,
-			complete=self.finished if complete is None else complete,
-			stopped=stopped,
+			complete=self._exhausted if complete is None else complete,
+			stopped=stopped or self.stopped,
 			sizes=progress.sizes,
 			extension_graph=graph,
 			_origin=Origin(self._dataset, self.settings, progress, folder, load),
@@ -329,7 +398,7 @@ class Miner:
 			else:
 				patterns, links = graph.patterns, graph.links
 			try:
-				self._store.finish(stopped, progress, patterns, links)
+				self._store.finish(result.stopped, progress, patterns, links)
 			except DiskError as exc:
 				why = f"{exc} while writing the results"
 				self._store.stop(why, progress)
@@ -337,7 +406,7 @@ class Miner:
 					f"{why}; the run can be resumed with a larger max_disk"
 				) from None
 		else:
-			self._store.stop(stopped, progress)
+			self._store.stop(result.stopped, progress)
 		return result
 
 	# -- the search ---------------------------------------------------------------
@@ -369,6 +438,8 @@ class Miner:
 				if links and ids[i] is not None:
 					new.links.add((known.number, ids[i]))
 			self._store.drop(known.number)
+			new.extended += 1
+			self._report_within(new, "extended", size)
 
 	def _add(
 		self,
@@ -379,48 +450,69 @@ class Miner:
 		generators: list[Permutation] | None,
 	) -> int | None:
 		"""Score and keep a new pattern. Returns its ID, or ``None`` if it has too few
-		instances."""
+		instances or the filter prunes it."""
 		if not self._scorer.has_disjoint(graph, instances, self.settings.min_instances):
+			return None
+		candidate = Candidate(self._scorer, self._dataset, graph, size, instances)
+		verdict = self._hooks.verdict(candidate)
+		if verdict is Verdict.PRUNE:
 			return None
 		number = self._next + len(new.known)
 		self._store.save(number, graph, instances)
 		new.known.append(_Known(number, graph, generators))
-		selection = self._scorer.select(graph, instances)
 		pattern = MinedPattern(
 			id=number,
 			graph=graph,
 			size=size,
-			pattern_length=self._scorer.pattern_length(graph),
-			data_length=selection.length,
-			uncompressed=self._scorer.uncompressed,
+			pattern_length=candidate.pattern_length,
+			data_length=candidate.data_length,
+			uncompressed=candidate.uncompressed,
 			num_instances=len(instances),
-			optimal=selection.optimal,
-			instances=selection.instances,
+			optimal=candidate.optimal,
+			instances=candidate.instances,
+			importance=self._hooks.importance(candidate),
+			hidden=verdict is Verdict.HIDE,
 		)
 		smallest = self._extender.key(graph, *instances.row(0))
 		new.ranked.append(_Ranked(pattern, smallest))
+		self._report_within(new, "pattern", size, pattern)
 		return number
 
 	def _rank(self, new: _NewLevel) -> list[_Ranked]:
 		"""The top k with the patterns of a new size, whose instances are still in the
 		store. The best of them are scored again if the selection has two stages."""
 		if self._scorer.two_stage:
-			order = sorted(range(len(new.ranked)), key=lambda i: new.ranked[i].rank)
+			shown = [i for i, x in enumerate(new.ranked) if not x.pattern.hidden]
+			order = sorted(shown, key=lambda i: new.ranked[i].rank)
 			for i in order[: max(RESCORED, self.settings.top_k)]:
 				x = new.ranked[i]
 				instances = self._store.load(x.pattern.id, x.pattern.graph)
 				s: Selection = self._scorer.select(
 					x.pattern.graph, instances, Method.AUTO
 				)
+				candidate = Candidate(
+					self._scorer,
+					self._dataset,
+					x.pattern.graph,
+					x.pattern.size,
+					instances,
+					s,
+				)
 				pattern = replace(
 					x.pattern,
 					data_length=s.length,
 					instances=s.instances,
 					optimal=s.optimal,
+					importance=self._hooks.importance(candidate),
 				)
 				new.ranked[i] = _Ranked(pattern, x.smallest)
-		saving = [x for x in new.ranked if x.pattern.bits_saved > 0]
-		return sorted([*self._best, *saving], key=lambda x: x.rank)[
+		worthy = [
+			x
+			for x in new.ranked
+			if not x.pattern.hidden
+			and (self.settings.importance or x.pattern.bits_saved > 0)
+		]
+		return sorted([*self._best, *worthy], key=lambda x: x.rank)[
 			: self.settings.top_k
 		]
 
@@ -442,6 +534,9 @@ def mine(
 	output: str | os.PathLike | None = None,
 	max_disk: int | None = None,
 	combine: bool = False,
+	importance: Importance | None = None,
+	filter: Filter | None = None,
+	watch: Watch | None = None,
 ) -> MiningResult:
 	"""The ``top_k`` patterns with the smallest :math:`L(H) + L(D \\mid H)`.
 
@@ -481,6 +576,19 @@ def mine(
 	instances: ``"none"``, the ``"chosen"`` disjoint ones or ``"all"``. ``combine``
 	joins the files with all instances, one for each size, into a single one.
 
+	``importance``, ``filter`` and ``watch`` are your own functions (see
+	:mod:`~itgm.mining.hooks`). ``importance(candidate)`` returns a number, and the best
+	patterns are then those with the largest, whether or not they save bits; ties go to
+	the smaller :math:`L(H) + L(D \\mid H)`. ``filter(candidate)`` returns ``"keep"``
+	or ``True``; ``"hide"``, to extend a pattern but not report it; or ``"prune"`` or
+	``False``, to drop it. It is called once for each pattern with enough instances,
+	and the search finds every pattern that can be built one step at a time without a
+	pruned one. ``watch(status)`` follows the search and can end it with
+	``status.stop()``. With ``"two-stage"`` selection, a filter sees the ``greedy``
+	score, and ``importance`` is asked again for the patterns that are scored again.
+	``importance`` and ``filter`` should give the same answer each time for the same
+	pattern. An exception in one of the functions ends the search.
+
 	Raises :class:`~itgm.errors.MiningError` for bad arguments and if memory runs out,
 	and :class:`~itgm.errors.DiskError` if the disk is too small for a given
 	``max_size``.
@@ -502,6 +610,9 @@ def mine(
 		max_disk=max_disk,
 		combine=combine,
 		max_size=max_size,
+		importance=importance,
+		filter=filter,
+		watch=watch,
 	)
 	return _run(miner)
 
@@ -510,19 +621,38 @@ def resume(
 	folder: str | os.PathLike,
 	max_size: int | None = None,
 	max_disk: int | None = None,
+	importance: Importance | None = None,
+	filter: Filter | None = None,
+	watch: Watch | None = None,
 ) -> MiningResult:
 	"""Go on with a search that was stopped, from the last size that it finished.
 
 	``folder`` is the ``output`` of :func:`mine`. It holds the data graph and the
 	settings, so nothing else is needed. A new ``max_size`` or ``max_disk`` replaces the
 	one given before. The result is the same as if the search had never stopped.
+
+	Functions cannot be saved. If the search had an ``importance`` function or a
+	``filter``, give the same one again. ``watch`` can be a new one, or left out.
 	"""
+	hooks = Hooks(importance, filter, watch)
 	run = open_stopped(Path(folder))
 	if run is None:
 		with Run(folder) as finished:
 			return finished.result()
 	with run:
 		settings = run.settings
+		given = {"importance": importance, "filter": filter}
+		for name in FUNCTIONS:
+			if getattr(settings, name) and given[name] is None:
+				raise MiningError(
+					f"the search has a function for {name}, which the folder cannot "
+					f"hold; give it again, as resume(folder, {name}=...)"
+				)
+			if given[name] is not None and not getattr(settings, name):
+				raise MiningError(
+					f"the search was started without {name}, so it cannot be resumed "
+					"with it"
+				)
 		if max_size is not None:
 			check_int("max_size", max_size, 0)
 			if max_size < len(run.sizes) - 1:
@@ -533,7 +663,7 @@ def resume(
 			settings = replace(settings, max_size=max_size)
 		if max_disk is not None:
 			settings = replace(settings, max_disk=max_disk)
-		miner = Miner._resumed(run, settings)
+		miner = Miner._resumed(run, settings, hooks)
 	return _run(miner)
 
 
@@ -557,6 +687,8 @@ def _run_open(miner: Miner) -> MiningResult:
 					why = f"size {size} may have more than {MAX_INSTANCES:,} instances"
 				return miner.finish(False, why)
 			miner.step()
+			if miner.stopped and not miner._exhausted and miner.size != max_size:
+				return miner.finish(False)
 	except MemoryError:
 		size = miner.size
 		why = f"out of memory while searching patterns of size {size + 1}"
@@ -573,6 +705,9 @@ def _run_open(miner: Miner) -> MiningResult:
 			f"{why}; the smaller sizes are saved, and the run can be resumed with a "
 			"larger max_disk"
 		) from None
-	if miner.finished:
-		return miner.finish(True, "no larger pattern has enough instances")
+	if miner._exhausted:
+		why = "no larger pattern has enough instances"
+		if miner.settings.filter:
+			why += " and passes the filter"
+		return miner.finish(True, why)
 	return miner.finish(True, f"it reached max_size {max_size}")

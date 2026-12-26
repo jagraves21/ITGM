@@ -5,6 +5,8 @@ Module                 Contents
 =====================  ====================================================
 :mod:`.miner`          ``mine``, ``resume`` and ``Miner``, the search one size at
                        a time
+:mod:`.hooks`          your own functions to rank, filter and watch: ``Candidate``,
+                       ``Verdict`` and ``Status``
 :mod:`.result`         ``MiningResult``, ``MinedPattern`` and ``ExtensionGraph``
 :mod:`.scoring`        choosing the instances that score a pattern, and the
                        minimum number of disjoint instances
@@ -19,6 +21,7 @@ Module                 Contents
 =====================  ====================================================
 """
 
+from itgm.mining.hooks import Candidate, Status, Verdict
 from itgm.mining.miner import MAX_INSTANCES, Miner, mine, resume
 from itgm.mining.result import ExtensionGraph, MinedPattern, MiningResult, SizeCount
 from itgm.mining.saved import Run, check_run, combine_run, open_run
@@ -26,6 +29,7 @@ from itgm.mining.settings import Settings
 
 __all__ = [
 	"MAX_INSTANCES",
+	"Candidate",
 	"ExtensionGraph",
 	"MinedPattern",
 	"Miner",
@@ -33,6 +37,8 @@ __all__ = [
 	"Run",
 	"Settings",
 	"SizeCount",
+	"Status",
+	"Verdict",
 	"check_run",
 	"combine_run",
 	"mine",

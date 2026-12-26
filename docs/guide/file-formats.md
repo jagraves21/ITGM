@@ -115,6 +115,7 @@ True
 | `chosen.instances.bin` | the disjoint instances behind each score |
 | `size-0001.instances.bin`, ... or `all.instances.bin` | with `--save-instances all`, every instance of each pattern: one file for each size, or a single one with `--combine` |
 | `children.bin`, `parents.bin` | with `--extension-graph`, which patterns grow into which |
+| `importance.bin` | if the search had an [`importance` function](mining.md#your-own-functions), what it returned for each pattern |
 | `run.txt` | the settings, how far the search got and why it ended |
 
 A pattern keeps its ID, `0, 1, 2, ...` in the order the patterns were found, in every
@@ -128,7 +129,7 @@ The `.bin` files hold fixed-width numbers. Each starts with the same 40-byte hea
 
 | Field | Bytes |
 | --- | --- |
-| name of the format: `ITGMINST`, `ITGMPATT`, `ITGMCHLD` or `ITGMPRNT` | 8 |
+| name of the format: `ITGMINST`, `ITGMPATT`, `ITGMCHLD`, `ITGMPRNT` or `ITGMIMPT` | 8 |
 | byte-order mark, the number `0x01020304` | 4 |
 | format version, 1 | 2 |
 | bytes per instance number: 2 or 4, or 0 in a file without instances | 2 |
@@ -145,9 +146,10 @@ program can find one by binary search without reading the rest.
 
 | File | Fields of a record (bytes) |
 | --- | --- |
-| `patterns.bin` | pattern ID (8), position (8) and length (8) of its text in `patterns.itgm`, number of instances (8), $L(H)$ (8) and $L(D \mid H)$ (8) as floating-point numbers, size (4), and 1 if its chosen instances are proven to be the best, otherwise 0 (4) |
+| `patterns.bin` | pattern ID (8), position (8) and length (8) of its text in `patterns.itgm`, number of instances (8), $L(H)$ (8) and $L(D \mid H)$ (8) as floating-point numbers, size (4), and flags (4): 1 if its chosen instances are proven to be the best, plus 2 if a `filter` function hid it |
 | `children.bin` | ID of a parent (8), ID of a child (8) |
 | `parents.bin` | ID of a child (8), ID of a parent (8) |
+| `importance.bin` | pattern ID (8), importance (8) as a floating-point number |
 | `.instances.bin` files | pattern ID (8), number of instances (8), position of the first one (8), numbers per instance (4), CRC-32 checksum of the instances (4) |
 
 In an instance file, the instances come between the header and the records, one pattern

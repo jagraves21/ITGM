@@ -52,12 +52,14 @@ HEADER_SIZE = 40
 
 INSTANCES, PATTERNS = b"ITGMINST", b"ITGMPATT"
 CHILDREN, PARENTS = b"ITGMCHLD", b"ITGMPRNT"
+IMPORTANCES = b"ITGMIMPT"
 
 RECORDS = {
 	INSTANCES: "QQQII",
 	PATTERNS: "QQQQddII",
 	CHILDREN: "QQ",
 	PARENTS: "QQ",
+	IMPORTANCES: "Qd",
 }
 """The fields of each format's records."""
 
@@ -121,6 +123,7 @@ class RecordFile(Sequence[tuple]):
 		length: int | None = None,
 	) -> None:
 		self.path = path
+		self.linked = name in (CHILDREN, PARENTS)
 		self._file = open(path, "rb")
 		try:
 			self._read_header(name, run, length)
@@ -207,7 +210,7 @@ class RecordFile(Sequence[tuple]):
 		"""What is wrong with the order of the records."""
 		last = None
 		for record in self:
-			key = record[:2] if len(record) == 2 else record[:1]
+			key = record if self.linked else record[:1]
 			if last is not None and key <= last:
 				yield f"{self.path} is damaged: its records are not sorted"
 				return

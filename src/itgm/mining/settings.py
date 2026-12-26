@@ -23,6 +23,11 @@ LIMITS = ("max_size", "max_disk", "combine")
 """The settings that do not change what a run finds, only how far it gets and in how
 many files. They are not part of the run number."""
 
+FUNCTIONS = ("importance", "filter")
+"""The settings that say whether the search used a function of the user's that changes
+what it finds. The function itself cannot be saved. They are only written down when they
+are true, so other runs look the same as before there were such functions."""
+
 _CODES = {"integer_code": INTEGER_CODES, "count_code": COUNT_CODES}
 
 
@@ -56,6 +61,8 @@ class Settings:
 	max_size: int | None = None
 	max_disk: int | None = None
 	combine: bool = False
+	importance: bool = False
+	filter: bool = False
 
 	def __post_init__(self) -> None:
 		check_int("top_k", self.top_k, 1)
@@ -74,6 +81,8 @@ class Settings:
 		out: dict[str, str] = {}
 		for f in fields(self):
 			value = getattr(self, f.name)
+			if f.name in FUNCTIONS and not value:
+				continue
 			if f.name == "graph_type":
 				out["directedness"] = value.directedness.value
 				for name in ("hyper", "multi", "loops"):
@@ -117,6 +126,8 @@ class Settings:
 			rest = {}
 			for f in fields(cls):
 				if f.name in ("graph_type", "config", "mode"):
+					continue
+				if f.name in FUNCTIONS and f.name not in values:
 					continue
 				text = values[f.name.replace("_", "-")]
 				if f.type == "bool":

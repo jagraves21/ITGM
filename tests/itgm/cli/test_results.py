@@ -117,3 +117,29 @@ def test_errors(full, tmp_path):
 	assert "holds no saved run" in fails("info", tmp_path)
 	assert "has no pattern 99" in fails("show", full, 99)
 	assert run(["results"]).status == 2
+
+
+def test_importance_and_hidden_patterns(full, tmp_path):
+	folder = tmp_path / "run"
+	mine(
+		read_dataset(DATA),
+		max_size=2,
+		extension_graph=True,
+		output=folder,
+		importance=lambda c: c.size + 0.5,
+		filter=lambda c: "keep" if c.size else "hide",
+	)
+	head, *rows = [x.split() for x in ok("list", folder).splitlines()]
+	assert head[-3:] == ["saved", "importance", "hidden"]
+	assert [row[-2:] for row in rows] == [
+		*[["2.5", "no"]] * 4,
+		*[["1.5", "no"]] * 4,
+		*[["0.5", "yes"]] * 3,
+	]
+	saved = [
+		int(x.split()[6])
+		for x in ok("list", folder, "--sort", "saved").splitlines()[1:]
+	]
+	assert saved == sorted(saved, reverse=True)
+	assert "importance" in ok("info", folder)
+	assert "no importance function" in fails("list", full, "--sort", "importance")
