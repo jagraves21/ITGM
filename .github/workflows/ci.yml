@@ -115,8 +115,17 @@ jobs:
     env:
       TESTS: ${{ needs.checks.outputs.tests }}
       CPP: ${{ needs.checks.outputs.cpp }}
+      # Without a number, make compiles every file at once and runs out of memory.
+      CMAKE_BUILD_PARALLEL_LEVEL: "4"
     steps:
       - uses: actions/checkout@v7
+      - name: Put temporary files on the fast drive
+        # The tests of results folders wait for the disk thousands of times, which
+        # is many times slower on the C: drive of GitHub's Windows runners.
+        if: runner.os == 'Windows'
+        run: |
+          echo "TEMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          echo "TMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
 
       - uses: actions/setup-python@v7
         with:
@@ -135,7 +144,7 @@ jobs:
         run: |
           pip install ".[test]"
           python -c "import itgm; assert itgm.backend == 'python', itgm.backend"
-          pytest -n auto
+          pytest -n auto --durations=10
       - name: With the C++ extension, Python 3.11
         if: ${{ !cancelled() && env.TESTS == 'all' }}
         env:
@@ -143,7 +152,7 @@ jobs:
         run: |
           pip install ".[test]"
           python -c "import itgm; assert itgm.backend == 'cpp', itgm.backend"
-          pytest -n auto
+          pytest -n auto --durations=10
 
       - uses: actions/setup-python@v7
         if: ${{ !cancelled() }}
@@ -163,7 +172,7 @@ jobs:
         run: |
           pip install ".[test]"
           python -c "import itgm; assert itgm.backend == 'cpp', itgm.backend"
-          pytest -n auto
+          pytest -n auto --durations=10
 
       - name: C++ library
         if: ${{ !cancelled() && env.CPP != 'none' }}
@@ -175,10 +184,10 @@ jobs:
             -DITGM_BUILD_BENCHMARKS=OFF \
             -DITGM_WARNINGS_AS_ERRORS=${{ runner.os == 'Windows' && 'OFF' || 'ON' }}
           if [ "$CPP" = docs ]; then
-            cmake --build build-cpp --config Release --parallel --target doc_examples
+            cmake --build build-cpp --config Release --target doc_examples
             only=(--tests-regex '^docs__')
           else
-            cmake --build build-cpp --config Release --parallel
+            cmake --build build-cpp --config Release
             only=()
           fi
           ctest --test-dir build-cpp --build-config Release --output-on-failure \
@@ -216,7 +225,7 @@ jobs:
         run: |
           cmake -S cpp -B build-cpp -DCMAKE_BUILD_TYPE=Release \
             -DITGM_BUILD_TESTS=OFF -DITGM_BUILD_TOOLS=OFF -DITGM_WARNINGS_AS_ERRORS=ON
-          cmake --build build-cpp --parallel
+          cmake --build build-cpp --parallel 4
           build-cpp/benchmarks/itgm-bench-codes tests/itgm/cli/examples --repeat 1 \
             | tee bench-cpp.csv
           grep -q 'cpp,decode,' bench-cpp.csv
