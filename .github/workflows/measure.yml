@@ -1,0 +1,50 @@
+name: Measure
+on:
+  push:
+    branches: [claude/project-thread-6hgv10]
+permissions:
+  contents: read
+jobs:
+  py:
+    name: py ${{ matrix.os }} sync=${{ matrix.sync }} temp=${{ matrix.temp }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, sync: "on", temp: default}
+          - {os: windows-latest, sync: "off", temp: default}
+          - {os: windows-latest, sync: "on", temp: work}
+          - {os: windows-latest, sync: "off", temp: work}
+          - {os: macos-latest, sync: "on", temp: default}
+          - {os: macos-latest, sync: "off", temp: default}
+    runs-on: ${{ matrix.os }}
+    defaults: {run: {shell: bash}}
+    env: {ITGM_REQUIRE_CPP: "1"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13"}
+      - if: matrix.sync == 'off'
+        run: |
+          sed -i.bak -e 's/_commit(_fileno(file_.get()))/0/' -e 's/fsync(fileno(file_.get()))/0/' -e 's/fsync(fd) == 0/true/' cpp/src/itgm/detail/files.cpp
+          mkdir plug
+          printf 'import os\nos.fsync = lambda fd: None\n' > plug/nosync.py
+          echo "PYTEST_ADDOPTS=-p nosync" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=plug" >> "$GITHUB_ENV"
+      - run: pip install ".[test]"
+      - run: |
+          extra=()
+          if [ "${{ matrix.temp }}" = work ]; then extra=(--basetemp "$RUNNER_TEMP/pt"); fi
+          python -c "import tempfile; print('TEMP', tempfile.gettempdir())"; echo "RT $RUNNER_TEMP"
+          pytest -n auto --durations=45 ${extra[@]+"${extra[@]}"}
+  mac-cpp:
+    name: mac-cpp jobs=${{ matrix.jobs }}
+    strategy:
+      matrix: {jobs: ["3", "4"]}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: sysctl hw.ncpu hw.memsize
+      - run: cmake -S cpp -B b -DCMAKE_BUILD_TYPE=Release -DITGM_BUILD_BENCHMARKS=OFF -DITGM_WARNINGS_AS_ERRORS=ON
+      - run: cmake --build b --parallel ${{ matrix.jobs }}
+      - run: ctest --test-dir b --parallel 4
