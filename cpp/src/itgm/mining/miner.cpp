@@ -374,7 +374,8 @@ void Miner::extend(NewLevel& level, int size) {
 // Adds every extension of one pattern. built has the patterns of their size that were
 // built before.
 void Miner::extend_one(NewLevel& level, int size, Known& known, Built& built) {
-	auto& [check, ids] = built;
+	const std::unique_ptr<DuplicateCheck>& check = built.check;
+	std::vector<std::optional<int>>& ids = built.ids;
 	const bool lookup = settings_.automorphisms == Automorphisms::lookup;
 	const InstanceListPtr instances = store_->load(known.id, known.graph);
 	if (!known.generators) {
