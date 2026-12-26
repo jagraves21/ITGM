@@ -18,6 +18,7 @@ class TempFolder {
 public:
 	explicit TempFolder(const std::string& name)
 	    : path_(std::filesystem::path(ITGM_TEST_OUTPUT_DIR) / ("folder_" + name)) {
+		path_.make_preferred(); // as in the messages
 		std::filesystem::remove_all(path_);
 		std::filesystem::create_directories(path_);
 	}

@@ -420,6 +420,17 @@ and resume what the other saved.
 #include "itgm/mining/miner.hpp"
 #include "itgm/mining/saved.hpp"
 
+void print(const std::filesystem::path& folder) {
+	itgm::mining::Run run(folder);
+	std::cout << run.size() << " saved patterns\n";
+	for (const itgm::mining::MinedPattern& p : run.top()) {
+		std::cout << "pattern " << p.id << " saves " << p.bits_saved()
+		          << " bits, extends " << run.parents(p.id).size()
+		          << " patterns and has " << run.chosen(p.id).size()
+		          << " chosen instances\n";
+	}
+}
+
 int main() {
 	using namespace itgm;
 	using namespace itgm::mining;
@@ -441,14 +452,7 @@ int main() {
 	const MiningResult result = resume(folder, 3); // up to 3 edges
 	std::cout << result.stopped << "\n";
 
-	Run run(folder);
-	std::cout << run.size() << " saved patterns\n";
-	for (const MinedPattern& p : run.top()) {
-		std::cout << "pattern " << p.id << " saves " << p.bits_saved()
-		          << " bits, extends " << run.parents(p.id).size()
-		          << " patterns and has " << run.chosen(p.id).size()
-		          << " chosen instances\n";
-	}
+	print(folder);
 	std::filesystem::remove_all(folder);
 }
 ```

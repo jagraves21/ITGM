@@ -24,16 +24,19 @@ namespace fs = std::filesystem;
 
 namespace {
 
-[[noreturn]] void fail(const fs::path& path) {
-	const int e = errno;
+[[noreturn]] void fail(const fs::path& path, int e = errno) {
 	throw FileError(path.string(),
 	                e == 0 ? "the file cannot be used" : std::string(std::strerror(e)));
 }
 
 void require(const fs::path& path, const std::error_code& error) {
 	if (error) {
-		// The generic category has strerror's messages.
-		throw FileError(path.string(), error.default_error_condition().message());
+		// Visual C++ words the messages of the generic category in its own way.
+		const std::error_condition condition = error.default_error_condition();
+		if (condition.category() == std::generic_category()) {
+			fail(path, condition.value());
+		}
+		throw FileError(path.string(), condition.message());
 	}
 }
 
