@@ -62,6 +62,14 @@ SaveInstances save_instances_from_name(const std::string& name) {
 	                 &save_instances_name);
 }
 
+const char* search_name(SearchBy search) {
+	return search == SearchBy::beam ? "beam" : "breadth-first";
+}
+
+SearchBy search_from_name(const std::string& name) {
+	return from_name("search", name, searches, &search_name);
+}
+
 void Settings::check() const {
 	check_int("top_k", top_k, 1);
 	check_int("min_instances", min_instances, 1);
@@ -70,6 +78,12 @@ void Settings::check() const {
 	}
 	if (max_disk && *max_disk < 1) {
 		check_int("max_disk", 0, 1);
+	}
+	if (beam_width) {
+		if (search != SearchBy::beam) {
+			throw MiningError("beam_width is only for search=\"beam\"");
+		}
+		check_int("beam_width", *beam_width, 1);
 	}
 }
 
@@ -120,9 +134,12 @@ public:
 		}
 		return value == "yes";
 	}
+	bool has(const std::string& name) const {
+		return values_.count(name) != 0;
+	}
 	// A flag that is only written down when it is true.
 	bool rare_flag(const std::string& name) const {
-		return values_.count(name) != 0 && flag(name);
+		return has(name) && flag(name);
 	}
 	std::uint64_t number(const std::string& name, std::uint64_t most) const {
 		const std::string& value = text(name);
@@ -201,6 +218,12 @@ std::vector<std::pair<std::string, std::string>> Settings::values() const {
 	if (filter) {
 		out.emplace_back("filter", "yes");
 	}
+	// Nor are these for a breadth-first search.
+	if (search != SearchBy::breadth_first) {
+		out.emplace_back("search", search_name(search));
+		out.emplace_back("beam-width",
+		                 std::to_string(beam_width.value_or(default_beam_width)));
+	}
 	return out;
 }
 
@@ -247,6 +270,12 @@ Settings Settings::parse(const std::map<std::string, std::string>& values) {
 		s.combine = in.flag("combine");
 		s.importance = in.rare_flag("importance");
 		s.filter = in.rare_flag("filter");
+		if (in.has("search")) {
+			s.search = search_from_name(in.text("search"));
+		}
+		if (in.has("beam-width")) {
+			s.beam_width = in.small("beam-width");
+		}
 		s.check();
 	} catch (const FormatError&) {
 		throw;

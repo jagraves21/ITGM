@@ -344,6 +344,7 @@ class DiskStore(Store):
 			*progress_lines(level.progress),
 			("next", level.next_id),
 			*(("length", f"{name} {n}") for name, n in lengths.items()),
+			*([] if level.beam is None else [("beam", numbers(level.beam))]),
 			*(("smallest", numbers((i, *key))) for i, key in level.smallest.items()),
 			*(
 				("automorphisms", " / ".join([str(i), *map(numbers, found)]))

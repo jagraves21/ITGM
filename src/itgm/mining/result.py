@@ -143,10 +143,9 @@ class MiningResult:
 	largest_size: int
 	"""The largest pattern size that was searched."""
 	complete: bool
-	"""Whether every pattern that ``max_size`` and ``min_instances`` allow was
-	searched. ``False`` when the search stopped because the next size could have had
-	too many instances or did not fit on the disk, or when a ``watch`` function stopped
-	it."""
+	"""Whether the search did all that it was asked for. ``False`` when it stopped
+	because the next size could have had too many instances or did not fit on the disk,
+	or when a ``watch`` function stopped it. See also :attr:`exhaustive`."""
 	stopped: str
 	"""Why the search ended."""
 	sizes: tuple[SizeCount, ...]
@@ -154,6 +153,17 @@ class MiningResult:
 	extension_graph: ExtensionGraph | None
 	"""Every pattern searched and the steps between them, if asked for."""
 	_origin: Origin = field(repr=False, compare=False)
+
+	@property
+	def exhaustive(self) -> bool:
+		"""Whether every pattern that ``max_size``, ``min_instances`` and the ``filter``
+		allow was searched. A beam search is exhaustive only if it is
+		:attr:`complete` and no size that it extended had more patterns than its
+		``beam_width``."""
+		width = self._origin.settings.beam_width
+		return self.complete and (
+			width is None or all(x.patterns <= width for x in self.sizes[:-1])
+		)
 
 	def instances(self, number: int) -> Sequence[Instance]:
 		"""Every instance of the pattern with this ID, overlapping ones included. The

@@ -1,8 +1,9 @@
 // itgm/mining/miner.hpp -- the search for the patterns that compress a graph best.
 //
-// Miner searches one pattern size at a time (breadth-first search): Miner::step extends
-// every pattern of the last size by one edge or label, in every way that occurs in the
-// data, and scores the new patterns. mine() runs it to the end.
+// Miner searches one pattern size at a time: Miner::step extends every pattern of the
+// last size (breadth-first search), or the best ones (beam search), by one edge or
+// label, in every way that occurs in the data, and scores the new patterns. mine() runs
+// it to the end.
 //
 //     itgm::mining::Settings settings;
 //     settings.max_size = 4;
@@ -60,7 +61,7 @@ struct Checkpoint {
 	std::vector<SizeCount> sizes;
 	int next_id = 0;
 	std::vector<Ranked> best; // best first
-	std::vector<Known> last;  // the patterns of the last size, by ID
+	std::vector<Known> last;  // the patterns of the last size to be extended, by ID
 	// For the extension graph, if it is wanted.
 	std::vector<MinedPattern> patterns;
 	std::vector<Link> links;
@@ -75,7 +76,7 @@ struct NextCount {
 	std::uint64_t instances = 0;
 };
 
-// A breadth-first search, one pattern size at a time.
+// A breadth-first or beam search, one pattern size at a time.
 //
 // The first step searches size 0, the single vertices, the next one size 1, the single
 // edges and the vertices with two labels, and so on. The miner never decides how far to
@@ -193,6 +194,7 @@ private:
 	                       std::optional<std::vector<Permutation>> generators);
 	std::optional<double> importance(const Candidate& candidate) const;
 	std::vector<Ranked> rank(NewLevel& level);
+	std::vector<bool> to_extend(const NewLevel& level) const;
 
 	std::shared_ptr<const Dataset> dataset_;
 	std::shared_ptr<const Graph> data_;

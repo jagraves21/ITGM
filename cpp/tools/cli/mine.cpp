@@ -78,6 +78,14 @@ void configure(Parser& p) {
 	add(search, least,
 	    "disjoint instances that a pattern must have (default: %(default)s)");
 	add(search,
+	    choice("--search", "search", names_of(mining::searches, mining::search_name),
+	           "breadth-first"),
+	    "breadth-first grows every pattern, and beam only the best of each size "
+	    "(default: %(default)s)");
+	add(search, number("--beam-width", "beam_width", "N"),
+	    "how many patterns of each size a beam search grows further (default: " +
+	        std::to_string(mining::default_beam_width) + ")");
+	add(search,
 	    choice("--selection", "selection",
 	           names_of(mining::selections, mining::selection_name), "two-stage"),
 	    "how to choose the instances behind a score; two-stage uses greedy, then auto "
@@ -222,6 +230,9 @@ MiningResult search(const Args& args, Streams& s) {
 			throw MiningError(extra[0] + " needs a folder to save to; add --output");
 		}
 	}
+	if (args.get("beam_width") && *args.get("search") != "beam") {
+		throw MiningError("--beam-width needs --search beam");
+	}
 	const Dataset source = read_input(args, s);
 	const Graph graph = one_graph(source, args.get("graph"));
 	const GraphType t =
@@ -246,6 +257,8 @@ MiningResult search(const Args& args, Streams& s) {
 	settings.extension_graph = args.flag("extension_graph");
 	settings.combine = args.flag("combine");
 	settings.max_disk = max_disk;
+	settings.search = mining::search_from_name(*args.get("search"));
+	settings.beam_width = small(args, "beam_width");
 	std::string output = args.get("output").value_or("");
 	if (output.empty() && args.get("output")) {
 		output = "."; // an empty path is the current folder, as in Python
@@ -288,6 +301,10 @@ int run(const Args& args, Streams& s) {
 	}
 	s.out << "searched up to size " << result.largest_size << ": " << result.stopped
 	      << "\n";
+	if (result.complete && !result.exhaustive()) {
+		s.out << "beam width " << *result.origin->settings.beam_width
+		      << ": other patterns were not extended and may be better\n";
+	}
 	if (!folder.empty() && !result.complete) {
 		s.out << "go on with: itgm mine --resume " << folder << " --max-disk SIZE\n";
 	}
@@ -406,12 +423,15 @@ Command mine_command() {
 	    "Every connected pattern is grown one edge or label at a time and scored by\n"
 	    "L(H) + L(D|H), as itgm score does. The best ones are printed, next to L(D), "
 	    "if\n"
-	    "they save bits. Without --max-size the search stops by itself before a size "
-	    "that\n"
-	    "may not fit. With --output the search uses the disk and saves its results to "
-	    "a\n"
-	    "new folder, which itgm results reads; a run that was stopped goes on with\n"
-	    "--resume.\n",
+	    "they save bits. With --search beam only the best patterns of each size are "
+	    "grown\n"
+	    "further, which is faster but can miss better ones. Without --max-size the "
+	    "search\n"
+	    "stops by itself before a size that may not fit. With --output the search "
+	    "uses\n"
+	    "the disk and saves its results to a new folder, which itgm results reads; a "
+	    "run\n"
+	    "that was stopped goes on with --resume.\n",
 	    configure, run};
 }
 

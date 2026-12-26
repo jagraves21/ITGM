@@ -83,6 +83,9 @@ Settings completed(Settings settings, const Graph& data, const Hooks& hooks) {
 	}
 	settings.importance = static_cast<bool>(hooks.importance);
 	settings.filter = static_cast<bool>(hooks.filter);
+	if (settings.search == SearchBy::beam && !settings.beam_width) {
+		settings.beam_width = default_beam_width;
+	}
 	return settings;
 }
 
@@ -194,6 +197,9 @@ Checkpoint checkpoint_of(Run& run) {
 		                  "there are");
 	}
 	for (const MinedPattern& p : run.patterns(run.size() - count, count)) {
+		if (saved.beam && saved.beam->count(p.id) == 0) {
+			continue;
+		}
 		Known known{p.id, p.graph, std::nullopt};
 		const auto found = saved.generators.find(p.id);
 		if (found != saved.generators.end()) {
@@ -280,6 +286,16 @@ void Miner::search_next() {
 		}
 	}
 	std::vector<Ranked> best = rank(level);
+	const std::vector<bool> extended = to_extend(level);
+	std::vector<Known> last;
+	std::vector<int> left; // the others
+	for (std::size_t i = 0; i < level.known.size(); ++i) {
+		if (extended[i]) {
+			last.push_back(std::move(level.known[i]));
+		} else {
+			left.push_back(level.known[i].id);
+		}
+	}
 
 	// Everything that can fail comes before the first change of the search's state.
 	std::vector<MinedPattern> patterns;
@@ -299,15 +315,24 @@ void Miner::search_next() {
 		at_.links.reserve(at_.links.size() + links.size());
 	}
 	Level done{size, patterns, links, {}, next_id, at_.uncompressed, sizes, {}};
-	for (const Known& x : level.known) {
+	for (const Known& x : last) {
 		if (x.generators) {
 			done.generators.emplace(x.id, &*x.generators);
+		}
+	}
+	if (settings_.beam_width) {
+		done.beam.emplace();
+		for (const Known& x : last) {
+			done.beam->push_back(x.id);
 		}
 	}
 	for (const Ranked& x : best) {
 		done.top.emplace_back(x.pattern.id, &x.smallest);
 	}
 	store_->commit(done);
+	for (const int id : left) {
+		store_->drop(id);
+	}
 
 	if (settings_.extension_graph) {
 		std::move(patterns.begin(), patterns.end(), std::back_inserter(at_.patterns));
@@ -315,7 +340,7 @@ void Miner::search_next() {
 	}
 	at_.sizes = std::move(sizes);
 	at_.next_id = next_id;
-	at_.last = std::move(level.known);
+	at_.last = std::move(last);
 	at_.best = std::move(best);
 }
 
@@ -441,6 +466,23 @@ std::vector<Ranked> Miner::rank(NewLevel& level) {
 		best.push_back(running[i]);
 	}
 	return best;
+}
+
+// Which patterns of a new size the next one is built from: all of them, or in a beam
+// search, the best ones. Hidden patterns are ranked too.
+std::vector<bool> Miner::to_extend(const NewLevel& level) const {
+	const std::size_t count = level.known.size();
+	const auto width = static_cast<std::size_t>(settings_.beam_width.value_or(0));
+	if (!settings_.beam_width || count <= width) {
+		return std::vector<bool>(count, true);
+	}
+	// Both lists of a new size have the same patterns in the same order.
+	const auto order = ranking(level.ranked, [](const MinedPattern&) { return true; });
+	std::vector<bool> out(count, false);
+	for (std::size_t i = 0; i < width; ++i) {
+		out[order[i]] = true;
+	}
+	return out;
 }
 
 std::vector<NextCount> Miner::next_counts() {
@@ -622,7 +664,10 @@ MiningResult Miner::search() {
 		return finish(false, why);
 	}
 	if (exhausted()) {
-		return finish(true, std::string("no larger pattern has enough instances") +
+		const std::string which = result(true).exhaustive()
+		                              ? "no larger pattern"
+		                              : "no pattern grown from the beam";
+		return finish(true, which + " has enough instances" +
 		                        (settings_.filter ? " and passes the filter" : ""));
 	}
 	return finish(true, "it reached max_size " + std::to_string(*max_size));

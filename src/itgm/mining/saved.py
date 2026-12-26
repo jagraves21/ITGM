@@ -376,6 +376,10 @@ class Checkpoint:
 					value.split() for key, value in lines if key == "length"
 				)
 			}
+			self.beam: set[int] | None = None
+			"""In a beam search, the patterns of the last size to extend."""
+			if "beam" in values:
+				self.beam = {*map(int, values["beam"].split())}
 			self.smallest = {}
 			self.generators: dict[int, list[tuple[int, ...]]] = {}
 			for key, value in lines:

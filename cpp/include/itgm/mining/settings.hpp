@@ -44,6 +44,24 @@ const char* save_instances_name(SaveInstances save_instances);
 // Throws MiningError for an unknown name.
 SaveInstances save_instances_from_name(const std::string& name);
 
+// How to search.
+enum class SearchBy {
+	// Extend every pattern of a size to build the next one, so that none is missed.
+	breadth_first,
+	// Extend only the best beam_width patterns of each size.
+	beam,
+};
+
+inline constexpr SearchBy searches[] = {SearchBy::breadth_first, SearchBy::beam};
+
+// "breadth-first" or "beam".
+const char* search_name(SearchBy search);
+// Throws MiningError for an unknown name.
+SearchBy search_from_name(const std::string& name);
+
+// The beam_width of a beam search that is not given one.
+inline constexpr int default_beam_width = 50;
+
 // What a search is asked for.
 struct Settings {
 	// How many patterns to return.
@@ -80,8 +98,16 @@ struct Settings {
 	// Whether the search has such a function; see Hooks. A Miner sets both.
 	bool importance = false;
 	bool filter = false;
+	// A beam search scores every pattern it builds, but extends only the best
+	// beam_width of each size, as the same ranking as the final one orders them. It is
+	// faster and can miss the best patterns; see MiningResult::exhaustive. Only a beam
+	// search may have a beam_width, which a Miner sets to default_beam_width if it is
+	// missing.
+	SearchBy search = SearchBy::breadth_first;
+	std::optional<int> beam_width;
 
-	// Throws MiningError for a number that is too small.
+	// Throws MiningError for a number that is too small, or for a beam_width without a
+	// beam search.
 	void check() const;
 
 	// The settings as text, with the names that a results folder gives them, in order.

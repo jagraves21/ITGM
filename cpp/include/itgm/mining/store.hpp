@@ -8,6 +8,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -81,6 +82,8 @@ struct Level {
 	const std::vector<SizeCount>& sizes;
 	// The best patterns so far, best first, each with the key of its smallest instance.
 	std::vector<std::pair<int, const std::vector<int>*>> top;
+	// In a beam search, the IDs of the patterns of this size to extend, sorted.
+	std::optional<std::vector<int>> beam = std::nullopt;
 };
 
 // Keeps the instance lists of the size being built and of the one before.

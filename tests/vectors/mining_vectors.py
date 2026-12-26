@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 import random
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -25,7 +25,7 @@ from tests.itgm.mining.helpers import bipartite, complete, cycle, star, undirect
 from tests.vectors.compression_vectors import lines, text
 from tests.vectors.forms import real
 
-SEARCHES = 32
+SEARCHES, BEAMS = 32, 12
 LEAST, MOST = 8, 60  # the patterns that each search finds
 
 
@@ -100,9 +100,21 @@ def found(result: MiningResult) -> dict:
 
 def searches() -> dict:
 	"""Searches of random graphs, with settings chosen at random."""
-	rng = random.Random(16)
-	cases = []
-	while len(cases) < SEARCHES:
+	return {
+		"description": "Searches of seeded random graphs: every pattern found, in "
+		"order, with its scores, the instances chosen for it and all its instances, "
+		"each as 'vertices : edges', and the 'parent child' steps between patterns. "
+		"The functions, if any, are those of tests/vectors/mining_vectors.py. A "
+		"beam_width stands for a beam search.",
+		"cases": random_searches(16, SEARCHES) + random_searches(17, BEAMS, [1, 2, 4]),
+	}
+
+
+def random_searches(seed: int, count: int, widths: Sequence[int] = ()) -> list[dict]:
+	"""``count`` searches, with a beam of one of the ``widths`` if there are any."""
+	rng = random.Random(seed)
+	cases: list[dict] = []
+	while len(cases) < count:
 		data = random_data(rng)
 		how = {
 			"top_k": rng.choice([1, 3, 10]),
@@ -119,23 +131,21 @@ def searches() -> dict:
 			functions["importance"] = importance
 		if rng.random() < 0.3:
 			functions["filter"] = verdict
+		if widths:
+			how |= {"search": "beam", "beam_width": rng.choice(widths)}
 		result = mine(
 			data, save_instances="all", extension_graph=True, **how, **functions
 		)
 		if not LEAST <= len(result.extension_graph.patterns) <= MOST:
+			continue
+		if widths and result.complete and result.exhaustive:
 			continue
 		cases.append(
 			{"data": text(data), "settings": how}
 			| {"functions": list(functions)}
 			| found(result)
 		)
-	return {
-		"description": "Searches of seeded random graphs: every pattern found, in "
-		"order, with its scores, the instances chosen for it and all its instances, "
-		"each as 'vertices : edges', and the 'parent child' steps between patterns. "
-		"The functions, if any, are those of tests/vectors/mining_vectors.py.",
-		"cases": cases,
-	}
+	return cases
 
 
 def symmetries() -> dict:
@@ -215,6 +225,15 @@ def folder_steps() -> list[tuple[dict[str, str], list[str]]]:
 		(graphs[0], [f"{mine_all} --combine --max-size 3", "results check run"]),
 		(graphs[1], [small, "results list run", go_on, "results info run"]),
 		(graphs[2], [f"{small} --automorphisms lookup --extension-graph", go_on]),
+		(
+			named,
+			[
+				f"{small} --search beam --beam-width 2",
+				"results info run",
+				go_on,
+				"results info run",
+			],
+		),
 		(graphs[3], [f"{small} --save-instances none --max-size 4", f"{go_on}"]),
 	]
 

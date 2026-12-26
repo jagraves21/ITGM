@@ -1,14 +1,19 @@
-"""Compare the duplicate checks of the miner, and its two backends.
+"""Compare the duplicate checks of the miner, its two backends, and beam widths.
 
 Usage::
 
     python benchmarks/bench_mining.py --out mining.csv
     python benchmarks/bench_mining.py --summary mining.csv
     python benchmarks/bench_mining.py --backends
+    python benchmarks/bench_mining.py --beams
 
 ``--backends`` runs :func:`~itgm.mining.miner.mine` with its default settings on the C++
 and the pure-Python backend, checks that the results are equal, and prints a Markdown
 table of the times.
+
+``--beams`` compares beam searches with the full one, all with the default settings: a
+Markdown table of the time, how many patterns were scored, the bits that the best
+pattern saves, and how many of the full search's best 10 patterns were found.
 
 Otherwise, every search runs in a process of its own, with one of the ``duplicates``
 checks, in memory or with a results folder. It finds the same patterns whichever check
@@ -65,6 +70,7 @@ from contextlib import nullcontext
 from pathlib import Path
 
 from itgm import Alphabets, Graph, _backend, _pure
+from itgm.codes import canonical_graph
 from itgm.io import read_graph
 from itgm.mining import Miner, duplicates, mine
 from itgm.mining import search as python_search
@@ -84,6 +90,7 @@ from timing import median  # noqa: E402
 HERE = Path(__file__).resolve().parent
 EXAMPLES = HERE.parent / "docs" / "examples"
 STORES = ("memory", "disk")
+WIDTHS = (1, 4, 10, 50, 200)
 RESULTS = (
 	"seconds",
 	"check_seconds",
@@ -344,6 +351,38 @@ def compare_backends(graphs: list[str], repeat: int) -> str:
 	return "\n".join(lines)
 
 
+def compare_beams(graphs: list[str], repeat: int) -> str:
+	"""A Markdown table of beam searches of each width, next to the full search."""
+	lines = [
+		"| Graph | Largest size | Beam width | Time (s) | Patterns scored | Most bits "
+		"saved | Of the best 10 |",
+		"|" + " --- |" * 7,
+	]
+	for graph in graphs:
+		make_graph, size = GRAPHS[graph]
+		data, full = make_graph(), set()
+		for width in (None, *WIDTHS):
+			how = {} if width is None else {"search": "beam", "beam_width": width}
+			times = []
+			for _ in range(repeat):
+				start = time.perf_counter()
+				result = mine(data, max_size=size, **how)
+				times.append(time.perf_counter() - start)
+			best = {canonical_graph(p.graph) for p in result.patterns}
+			full = full if width else best
+			cells = (
+				f"`{graph}`",
+				str(size),
+				str(width or "all"),
+				f"{median(times):.2f}",
+				f"{sum(x.patterns for x in result.sizes):,}",
+				f"{max((p.bits_saved for p in result.patterns), default=0):,}",
+				f"{len(best & full)} of {len(full)}",
+			)
+			lines.append("| " + " | ".join(cells) + " |")
+	return "\n".join(lines)
+
+
 def summary(rows: list[dict]) -> str:
 	"""A Markdown table for each graph, store and source of automorphisms."""
 	groups: dict[tuple, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
@@ -394,6 +433,9 @@ def main(argv: list[str] | None = None) -> None:
 	parser.add_argument(
 		"--backends", action="store_true", help="compare the backends instead"
 	)
+	parser.add_argument(
+		"--beams", action="store_true", help="compare beam widths instead"
+	)
 	parser.add_argument("--one", nargs=5, help=argparse.SUPPRESS)
 	args = parser.parse_args(argv)
 	if args.one:
@@ -409,6 +451,9 @@ def main(argv: list[str] | None = None) -> None:
 		return
 	if args.backends:
 		print(compare_backends(args.graphs, args.repeat))
+		return
+	if args.beams:
+		print(compare_beams(args.graphs, args.repeat))
 		return
 	rows = compare(args.graphs, args.automorphisms, args.stores, args.repeat, args.jobs)
 	with open(args.out, "w", newline="") if args.out else nullcontext(sys.stdout) as f:
