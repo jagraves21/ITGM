@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 import random
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -20,12 +20,13 @@ from itgm.mining import MiningResult, mine
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.places import AUTOMORPHISMS, canonical_generators
 from itgm.mining.scoring import SELECTIONS
+from itgm.mining.settings import ONE_AT_A_TIME
 from tests.itgm.cli.run import DOC_EXAMPLES, run
 from tests.itgm.mining.helpers import bipartite, complete, cycle, star, undirected
 from tests.vectors.compression_vectors import lines, text
 from tests.vectors.forms import real
 
-SEARCHES, BEAMS = 32, 12
+SEARCHES, BEAMS, ORDERED = 32, 12, 12
 LEAST, MOST = 8, 60  # the patterns that each search finds
 
 
@@ -106,12 +107,30 @@ def searches() -> dict:
 		"each as 'vertices : edges', and the 'parent child' steps between patterns. "
 		"The functions, if any, are those of tests/vectors/mining_vectors.py. A "
 		"beam_width stands for a beam search.",
-		"cases": random_searches(16, SEARCHES) + random_searches(17, BEAMS, [1, 2, 4]),
+		"cases": [
+			*random_searches(16, SEARCHES),
+			*random_searches(17, BEAMS, beam),
+			*random_searches(18, ORDERED, one_at_a_time),
+		],
 	}
 
 
-def random_searches(seed: int, count: int, widths: Sequence[int] = ()) -> list[dict]:
-	"""``count`` searches, with a beam of one of the ``widths`` if there are any."""
+def beam(rng: random.Random) -> dict:
+	return {"search": "beam", "beam_width": rng.choice([1, 2, 4])}
+
+
+def one_at_a_time(rng: random.Random) -> dict:
+	return {
+		"search": rng.choice(ONE_AT_A_TIME),
+		"max_patterns": rng.choice([None, 20, 50]),
+	}
+
+
+def random_searches(
+	seed: int, count: int, search: Callable[[random.Random], dict] | None = None
+) -> list[dict]:
+	"""``count`` searches, breadth-first or as the settings that ``search`` gives
+	say."""
 	rng = random.Random(seed)
 	cases: list[dict] = []
 	while len(cases) < count:
@@ -131,14 +150,14 @@ def random_searches(seed: int, count: int, widths: Sequence[int] = ()) -> list[d
 			functions["importance"] = importance
 		if rng.random() < 0.3:
 			functions["filter"] = verdict
-		if widths:
-			how |= {"search": "beam", "beam_width": rng.choice(widths)}
+		if search is not None:
+			how |= search(rng)
 		result = mine(
 			data, save_instances="all", extension_graph=True, **how, **functions
 		)
 		if not LEAST <= len(result.extension_graph.patterns) <= MOST:
 			continue
-		if widths and result.complete and result.exhaustive:
+		if search is beam and result.complete and result.exhaustive:
 			continue
 		cases.append(
 			{"data": text(data), "settings": how}

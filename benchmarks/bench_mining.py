@@ -1,4 +1,4 @@
-"""Compare the duplicate checks of the miner, its two backends, and beam widths.
+"""Compare the duplicate checks of the miner, its backends, and its ways to search.
 
 Usage::
 
@@ -6,6 +6,7 @@ Usage::
     python benchmarks/bench_mining.py --summary mining.csv
     python benchmarks/bench_mining.py --backends
     python benchmarks/bench_mining.py --beams
+    python benchmarks/bench_mining.py --searches
 
 ``--backends`` runs :func:`~itgm.mining.miner.mine` with its default settings on the C++
 and the pure-Python backend, checks that the results are equal, and prints a Markdown
@@ -14,6 +15,11 @@ table of the times.
 ``--beams`` compares beam searches with the full one, all with the default settings: a
 Markdown table of the time, how many patterns were scored, the bits that the best
 pattern saves, and how many of the full search's best 10 patterns were found.
+
+``--searches`` compares all ways to search without a largest size: a Markdown table of
+the bits that the best pattern found within 1, 3 and 10 seconds saves, by its first
+score, with how many patterns were found by then and the size of the largest. A
+breadth-first or beam search ends earlier when the next size may not fit in memory.
 
 Otherwise, every search runs in a process of its own, with one of the ``duplicates``
 checks, in memory or with a results folder. It finds the same patterns whichever check
@@ -77,6 +83,7 @@ from itgm.mining import search as python_search
 from itgm.mining.duplicates import CHECKS, GraphCheck, LookupCheck
 from itgm.mining.extend import Extension
 from itgm.mining.places import AUTOMORPHISMS
+from itgm.mining.settings import ONE_AT_A_TIME, SEARCHES
 
 try:
 	import resource
@@ -91,6 +98,7 @@ HERE = Path(__file__).resolve().parent
 EXAMPLES = HERE.parent / "docs" / "examples"
 STORES = ("memory", "disk")
 WIDTHS = (1, 4, 10, 50, 200)
+SECONDS = (1, 3, 10)
 RESULTS = (
 	"seconds",
 	"check_seconds",
@@ -383,6 +391,47 @@ def compare_beams(graphs: list[str], repeat: int) -> str:
 	return "\n".join(lines)
 
 
+def compare_searches(graphs: list[str]) -> str:
+	"""A Markdown table of what each way to search finds in the same time."""
+	titles = " | ".join(f"{n} s" for n in SECONDS)
+	lines = [
+		f"| Graph | Search | {titles} | Patterns | Largest size | Ended after (s) |",
+		"|" + " --- |" * (len(SECONDS) + 5),
+	]
+	for graph in graphs:
+		data = GRAPHS[graph][0]()
+		for search in SEARCHES:
+			lines.append(
+				f"| `{graph}` | {search} | {' | '.join(follow(data, search))} |"
+			)
+	return "\n".join(lines)
+
+
+def follow(data: Graph, search: str) -> list[str]:
+	"""The cells of :func:`compare_searches` for one search."""
+	saved: list[str] = []
+	count, best, size = 0, 0, 0
+
+	def watch(status):
+		nonlocal count, best, size
+		while len(saved) < len(SECONDS) and status.seconds >= SECONDS[len(saved)]:
+			saved.append(f"{best:,}")
+		if len(saved) == len(SECONDS):
+			status.stop()
+		elif status.pattern is not None:
+			count += 1
+			best = max(best, status.pattern.bits_saved)
+			size = max(size, status.size)
+
+	limit = {"max_patterns": 10**9} if search in ONE_AT_A_TIME else {}
+	start = time.perf_counter()
+	mine(data, search=search, watch=watch, **limit)
+	seconds = f"{time.perf_counter() - start:.1f}" if len(saved) < len(SECONDS) else ""
+	# A search that ended early has nothing better later on.
+	saved += [f"{best:,}"] * (len(SECONDS) - len(saved))
+	return [*saved, f"{count:,}", str(size), seconds]
+
+
 def summary(rows: list[dict]) -> str:
 	"""A Markdown table for each graph, store and source of automorphisms."""
 	groups: dict[tuple, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
@@ -436,6 +485,9 @@ def main(argv: list[str] | None = None) -> None:
 	parser.add_argument(
 		"--beams", action="store_true", help="compare beam widths instead"
 	)
+	parser.add_argument(
+		"--searches", action="store_true", help="compare the ways to search instead"
+	)
 	parser.add_argument("--one", nargs=5, help=argparse.SUPPRESS)
 	args = parser.parse_args(argv)
 	if args.one:
@@ -454,6 +506,9 @@ def main(argv: list[str] | None = None) -> None:
 		return
 	if args.beams:
 		print(compare_beams(args.graphs, args.repeat))
+		return
+	if args.searches:
+		print(compare_searches(args.graphs))
 		return
 	rows = compare(args.graphs, args.automorphisms, args.stores, args.repeat, args.jobs)
 	with open(args.out, "w", newline="") if args.out else nullcontext(sys.stdout) as f:

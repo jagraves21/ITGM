@@ -3,12 +3,12 @@
 :class:`Search` is the pure-Python backend's search, which
 :class:`~itgm.mining.miner.Miner` runs. The C++ backend has one with the same attributes
 and methods in ``itgm/_cpp/mining.py``, and both find the same patterns in the same
-order.
+order. :mod:`~itgm.mining.ordered` has the searches that extend one pattern at a time.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 
 from itgm.compression import Method, Selection
@@ -88,6 +88,16 @@ class _NewLevel:
 		self.extended = 0
 
 
+class Built:
+	"""The patterns of one size that were built so far."""
+
+	def __init__(self, duplicates: str) -> None:
+		self.check = CHECKS[duplicates]()
+		self.ids: list[int | None] = []
+		"""The ID of each pattern that the check knows, or ``None`` if it was
+		dropped."""
+
+
 class Search:
 	"""A breadth-first or beam search. The arguments are checked already.
 
@@ -136,6 +146,11 @@ class Search:
 	@property
 	def best(self) -> tuple[MinedPattern, ...]:
 		return tuple(x.pattern for x in self._ranked)
+
+	@property
+	def exhausted(self) -> bool:
+		"""Whether there is nothing left to extend."""
+		return len(self.sizes) > 1 and not self.sizes[-1].patterns
 
 	def step(self, report: Report | None = None) -> None:
 		"""Search the next size. If it is stopped inside the size or fails, nothing of
@@ -249,33 +264,39 @@ class Search:
 
 	def _extend(self, new: _NewLevel, size: int) -> None:
 		"""Add every extension of the patterns of the last size to ``new``."""
-		check = CHECKS[self.settings.duplicates]()
-		lookup = self.settings.automorphisms == "lookup"
-		links = self.settings.extension_graph
-		# The ID of each pattern that the check knows, or None if it was dropped.
-		ids: list[int | None] = []
+		built = Built(self.settings.duplicates)
 		for known in self._level:
-			instances = self._store.load(known.number, known.graph)
-			if known.generators is None:
-				known.generators = canonical_generators(known.graph)
-			parent = Parent(self._extender, known.graph, instances, known.generators)
-			check.start(parent)
-			for extension in self._extender.extensions(parent):
-				i = check.find(extension)
-				if i is None:
-					found = extension.collect()
-					i = check.add(extension, found)
-					if i == len(ids):
-						number = self._add(new, size, extension.graph, found, None)
-						ids.append(number)
-						if lookup and number is not None:
-							generators = extension.lookup_generators(found)
-							new.known[-1].generators = generators
-				if links and ids[i] is not None:
-					new.links.add((known.number, ids[i]))
+			self._extend_one(new, size, known, built)
 			self._store.drop(known.number)
 			new.extended += 1
 			self._report_within(new, "extended", size)
+
+	def _extend_one(
+		self, new: _NewLevel, size: int, known: Known, built: Built
+	) -> None:
+		"""Add every extension of one pattern to ``new``. ``built`` has the patterns of
+		their size that were built before."""
+		check, ids = built.check, built.ids
+		lookup = self.settings.automorphisms == "lookup"
+		links = self.settings.extension_graph
+		instances = self._store.load(known.number, known.graph)
+		if known.generators is None:
+			known.generators = canonical_generators(known.graph)
+		parent = Parent(self._extender, known.graph, instances, known.generators)
+		check.start(parent)
+		for extension in self._extender.extensions(parent):
+			i = check.find(extension)
+			if i is None:
+				found = extension.collect()
+				i = check.add(extension, found)
+				if i == len(ids):
+					number = self._add(new, size, extension.graph, found, None)
+					ids.append(number)
+					if lookup and number is not None:
+						generators = extension.lookup_generators(found)
+						new.known[-1].generators = generators
+			if links and ids[i] is not None:
+				new.links.add((known.number, ids[i]))
 
 	def _add(
 		self,
@@ -321,33 +342,30 @@ class Search:
 			shown = [i for i, x in enumerate(new.ranked) if not x.pattern.hidden]
 			order = sorted(shown, key=lambda i: new.ranked[i].rank)
 			for i in order[: max(RESCORED, self.settings.top_k)]:
-				x = new.ranked[i]
-				instances = self._store.load(x.pattern.id, x.pattern.graph)
-				s: Selection = self._scorer.select(
-					x.pattern.graph, instances, Method.AUTO
-				)
-				candidate = Candidate(
-					self._scorer,
-					self._dataset,
-					x.pattern.graph,
-					x.pattern.size,
-					instances,
-					s,
-				)
-				pattern = replace(
-					x.pattern,
-					data_length=s.length,
-					instances=s.instances,
-					optimal=s.optimal,
-					importance=self._hooks.importance(candidate),
-				)
-				new.ranked[i] = Ranked(pattern, x.smallest)
-		worthy = [
-			x
-			for x in new.ranked
-			if not x.pattern.hidden
-			and (self.settings.importance or x.pattern.bits_saved > 0)
-		]
-		return sorted([*self._ranked, *worthy], key=lambda x: x.rank)[
-			: self.settings.top_k
-		]
+				new.ranked[i] = self._again(new.ranked[i])
+		return self._top([*self._ranked, *filter(self._worthy, new.ranked)])
+
+	def _again(self, x: Ranked) -> Ranked:
+		"""A pattern scored in the second stage. Its instances must be in the store."""
+		p = x.pattern
+		instances = self._store.load(p.id, p.graph)
+		s: Selection = self._scorer.select(p.graph, instances, Method.AUTO)
+		candidate = Candidate(
+			self._scorer, self._dataset, p.graph, p.size, instances, s
+		)
+		pattern = replace(
+			p,
+			data_length=s.length,
+			instances=s.instances,
+			optimal=s.optimal,
+			importance=self._hooks.importance(candidate),
+		)
+		return Ranked(pattern, x.smallest)
+
+	def _worthy(self, x: Ranked) -> bool:
+		"""Whether a pattern may be among the best."""
+		p = x.pattern
+		return not p.hidden and (self.settings.importance or p.bits_saved > 0)
+
+	def _top(self, running: Iterable[Ranked]) -> list[Ranked]:
+		return sorted(running, key=lambda x: x.rank)[: self.settings.top_k]

@@ -72,6 +72,10 @@ class MemoryStore(Store):
 		raise NotImplementedError
 
 
+def _small(value: int | None) -> int | None:
+	return None if value is None else min(value, _MAX_INT)
+
+
 class _Score:
 	"""Works out the score of one candidate, in place of a
 	:class:`~itgm.mining.scoring.Scorer`."""
@@ -220,7 +224,6 @@ class Search:
 		self.hooks, self.store = hooks, store
 		if start is not None and not start.sizes:
 			start = None
-		width = settings.beam_width
 		how = (
 			min(settings.top_k, _MAX_INT),
 			min(settings.min_instances, _MAX_INT),
@@ -234,7 +237,11 @@ class Search:
 			settings.extension_graph,
 			settings.importance,
 			settings.filter,
-			None if width is None else min(width, _MAX_INT),
+			settings.search,
+			_small(settings.beam_width),
+			_small(settings.max_size),
+			_small(settings.max_patterns),
+			settings.save_instances,
 		)
 		checkpoint = start and (
 			start.uncompressed,
@@ -246,15 +253,23 @@ class Search:
 		memory = store.core if isinstance(store, MemoryStore) else None
 		self._core = _core.Miner(_graph(data[0]), how, memory, checkpoint)
 		self._stepping = False
+		self.uncompressed = self._core.uncompressed()
+		self._begin(start)
+
+	def _begin(self, start: Start | None) -> None:
+		"""Set what is known before the first step."""
 		self.graphs = {} if start is None else {x.number: x.graph for x in start.last}
 		"""The graphs of the last size, by ID, for a store in Python."""
 		self.committed: list[MinedPattern] | None = None
-		self.uncompressed = self._core.uncompressed()
 		self.patterns: list[MinedPattern] = [] if start is None else start.patterns
 		self.links: list[tuple[int, int]] = [] if start is None else start.links
 		self.sizes: tuple[SizeCount, ...] = () if start is None else start.sizes
 		best: list[Ranked] = [] if start is None else start.best
 		self.best: tuple[MinedPattern, ...] = tuple(x.pattern for x in best)
+
+	@property
+	def exhausted(self) -> bool:
+		return len(self.sizes) > 1 and not self.sizes[-1].patterns
 
 	def step(self, report: Report | None = None) -> None:
 		if self._stepping:
@@ -288,3 +303,45 @@ class Search:
 
 	def next_counts(self) -> list[tuple[int, int, int]]:
 		return self._core.next_counts(_Calls(self, None))
+
+
+class OrderedSearch(Search):
+	"""See :class:`itgm.mining.ordered.OrderedSearch`. Everything stays in C++ until it
+	is asked for."""
+
+	def __init__(
+		self, data: Dataset, settings: Settings, hooks: Hooks, store: Store
+	) -> None:
+		super().__init__(data, settings, hooks, store)
+
+	def _begin(self, start: Start | None) -> None:
+		self.skipped = 0
+
+	def _update(self) -> None:
+		pass
+
+	@property
+	def exhausted(self) -> bool:
+		return self._core.exhausted()
+
+	@property
+	def sizes(self) -> tuple[SizeCount, ...]:
+		return tuple(SizeCount(*x) for x in self._core.sizes())
+
+	@property
+	def best(self) -> tuple[MinedPattern, ...]:
+		return tuple(_mined(x, _from_core(x[1])) for x in self._core.ordered_best())
+
+	@property
+	def patterns(self) -> list[MinedPattern]:
+		patterns, _ = self._core.extension_graph()
+		return [_mined(x, _from_core(x[1])) for x in patterns]
+
+	@property
+	def links(self) -> list[tuple[int, int]]:
+		_, links = self._core.extension_graph()
+		return links
+
+	def skip(self) -> None:
+		self._core.skip()
+		self.skipped += 1

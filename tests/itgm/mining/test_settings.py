@@ -15,7 +15,7 @@ from itgm.mining import Settings
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.places import AUTOMORPHISMS
 from itgm.mining.scoring import SELECTIONS
-from itgm.mining.settings import BEAM_WIDTH, SAVE_INSTANCES
+from itgm.mining.settings import BEAM_WIDTH, MAX_PATTERNS, SAVE_INSTANCES
 
 PLAIN = Settings(GraphType())
 flags, limits = st.booleans(), st.none() | st.integers(1, 10**12)
@@ -64,6 +64,21 @@ def test_a_beam_reads_back(width):
 	assert not {"search", "beam-width"} & PLAIN.values().keys()
 
 
+@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+def test_an_ordered_search_reads_back(search):
+	usual = replace(PLAIN, search=search)
+	assert usual.max_patterns == MAX_PATTERNS
+	sized = replace(PLAIN, search=search, max_size=3)
+	assert sized.max_patterns is None
+	few = replace(PLAIN, search=search, max_patterns=7)
+	for s in (usual, sized, few):
+		assert Settings.parse(s.values()) == s
+		assert "beam-width" not in s.values()
+		assert s.run_number("data") == usual.run_number("data")
+	assert usual.run_number("data") != PLAIN.run_number("data")
+	assert "max-patterns" not in PLAIN.values()
+
+
 def test_the_run_number():
 	number = PLAIN.run_number("data")
 	assert 0 <= number < 1 << 64
@@ -103,6 +118,10 @@ def test_bad_values():
 		({"search": "deep"}, "unknown search 'deep'.*'breadth-first', 'beam'"),
 		({"search": "beam", "beam_width": 0}, "beam_width must be an int >= 1"),
 		({"beam_width": 5}, 'only for search="beam"'),
+		({"max_patterns": 5}, 'only for search="depth-first" and "best-first"'),
+		({"search": "beam", "max_patterns": 5}, "max_patterns is only for"),
+		({"search": "best-first", "beam_width": 5}, "beam_width is only for"),
+		({"search": "best-first", "max_patterns": 0}, "max_patterns must be an int"),
 	):
 		with pytest.raises(MiningError, match=message):
 			replace(PLAIN, **how)

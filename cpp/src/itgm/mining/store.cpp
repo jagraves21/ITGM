@@ -64,6 +64,11 @@ void MemoryStore::drop(int id) {
 	}
 }
 
+void MemoryStore::discard(int id) {
+	const std::lock_guard<std::mutex> lock(mutex_);
+	lists_.erase(id);
+}
+
 void MemoryStore::commit(const Level& level) {
 	if (keep_ != Keep::best) {
 		return;

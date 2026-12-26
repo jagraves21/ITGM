@@ -100,6 +100,11 @@ public:
 	                             const std::shared_ptr<const Graph>& pattern) = 0;
 	// The list of this pattern is not needed to search further.
 	virtual void drop(int /*id*/) {}
+	// The same from a search that knows itself which lists the result needs, so that
+	// this one can go in any case.
+	virtual void discard(int id) {
+		drop(id);
+	}
 	// The size being built is finished.
 	virtual void commit(const Level& /*level*/) {}
 	// The size being built cannot be finished.
@@ -120,6 +125,7 @@ public:
 	          const InstanceListPtr& instances) override;
 	InstanceListPtr load(int id, const std::shared_ptr<const Graph>& pattern) override;
 	void drop(int id) override;
+	void discard(int id) override;
 	void commit(const Level& level) override;
 
 	// The list of a pattern. Throws MiningError if it was not kept.

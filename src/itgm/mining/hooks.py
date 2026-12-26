@@ -166,7 +166,8 @@ class Status:
 	event: str
 	"""What just happened: ``"pattern"``, a new pattern was found; ``"extended"``, every
 	extension of a pattern of the size before was tried; or ``"size"``, a size was
-	finished."""
+	finished. A depth-first or best-first search has no ``"size"``, because it finishes
+	none before the end."""
 	size: int
 	"""The size being searched or, for ``"size"``, the one just finished."""
 	pattern: MinedPattern | None
@@ -175,16 +176,19 @@ class Status:
 	found: int
 	"""How many patterns of this size were found so far, without pruned ones."""
 	extended: int
-	"""How many patterns of the size before were extended so far."""
+	"""How many patterns of the size before were extended so far. In a depth-first or
+	best-first search, how many patterns of any size."""
 	to_extend: int
-	"""How many patterns the size before has."""
+	"""How many patterns the size before has. In a depth-first or best-first search, how
+	many patterns were extended or are waiting for it."""
 	seconds: float
 	"""The time since the search was started, or resumed."""
 	_miner: Miner = field(repr=False, compare=False)
 
 	@property
 	def best(self) -> tuple[MinedPattern, ...]:
-		"""The best patterns of the sizes that are finished, best first."""
+		"""The best patterns of the sizes that are finished, best first. In a
+		depth-first or best-first search, those found before the last step."""
 		return self.result().patterns
 
 	@property
@@ -198,7 +202,8 @@ class Status:
 
 	def stop(self, reason: str = "the watch function stopped it") -> None:
 		"""End the search once ``watch`` returns. What was found of an unfinished size
-		is left out of the result. A search with an output folder can be resumed."""
+		is left out of the result; a depth-first or best-first search keeps it. A search
+		with an output folder can be resumed."""
 		self._miner._stop(reason)
 
 

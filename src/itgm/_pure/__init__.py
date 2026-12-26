@@ -126,8 +126,12 @@ def memory_store(keep: str):
 
 def search(data, settings, hooks, store, start=None):
 	"""A search of a dataset of one graph, which goes on from ``start`` if given."""
+	from itgm.mining.ordered import OrderedSearch
 	from itgm.mining.search import Search
+	from itgm.mining.settings import ONE_AT_A_TIME
 
+	if settings.search in ONE_AT_A_TIME:
+		return OrderedSearch(data, settings, hooks, store)
 	return Search(data, settings, hooks, store, start)
 
 

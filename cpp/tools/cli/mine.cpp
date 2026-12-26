@@ -80,11 +80,16 @@ void configure(Parser& p) {
 	add(search,
 	    choice("--search", "search", names_of(mining::searches, mining::search_name),
 	           "breadth-first"),
-	    "breadth-first grows every pattern, and beam only the best of each size "
-	    "(default: %(default)s)");
+	    "breadth-first grows every pattern, and beam only the best of each size; "
+	    "best-first always grows the best pattern found so far, and depth-first the "
+	    "best of those grown from the last one (default: %(default)s)");
 	add(search, number("--beam-width", "beam_width", "N"),
 	    "how many patterns of each size a beam search grows further (default: " +
 	        std::to_string(mining::default_beam_width) + ")");
+	add(search, number("--max-patterns", "max_patterns", "N"),
+	    "how many patterns a best-first or depth-first search may find (default: " +
+	        std::to_string(mining::default_max_patterns) +
+	        " without --max-size, else no limit)");
 	add(search,
 	    choice("--selection", "selection",
 	           names_of(mining::selections, mining::selection_name), "two-stage"),
@@ -233,6 +238,14 @@ MiningResult search(const Args& args, Streams& s) {
 	if (args.get("beam_width") && *args.get("search") != "beam") {
 		throw MiningError("--beam-width needs --search beam");
 	}
+	const std::string by = *args.get("search");
+	if (mining::one_at_a_time(mining::search_from_name(by))) {
+		if (args.get("output")) {
+			throw MiningError("--output does not work with --search " + by + " yet");
+		}
+	} else if (args.get("max_patterns")) {
+		throw MiningError("--max-patterns needs --search best-first or depth-first");
+	}
 	const Dataset source = read_input(args, s);
 	const Graph graph = one_graph(source, args.get("graph"));
 	const GraphType t =
@@ -257,8 +270,9 @@ MiningResult search(const Args& args, Streams& s) {
 	settings.extension_graph = args.flag("extension_graph");
 	settings.combine = args.flag("combine");
 	settings.max_disk = max_disk;
-	settings.search = mining::search_from_name(*args.get("search"));
+	settings.search = mining::search_from_name(by);
 	settings.beam_width = small(args, "beam_width");
+	settings.max_patterns = small(args, "max_patterns");
 	std::string output = args.get("output").value_or("");
 	if (output.empty() && args.get("output")) {
 		output = "."; // an empty path is the current folder, as in Python
@@ -427,7 +441,9 @@ Command mine_command() {
 	    "grown\n"
 	    "further, which is faster but can miss better ones. Without --max-size the "
 	    "search\n"
-	    "stops by itself before a size that may not fit. With --output the search "
+	    "stops by itself before a size that may not fit. With --search best-first or\n"
+	    "depth-first one pattern is grown at a time, and the search stops after\n"
+	    "--max-patterns; large patterns are reached early. With --output the search "
 	    "uses\n"
 	    "the disk and saves its results to a new folder, which itgm results reads; a "
 	    "run\n"

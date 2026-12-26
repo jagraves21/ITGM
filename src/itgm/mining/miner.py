@@ -3,6 +3,7 @@
 :class:`Miner` searches one pattern size at a time: :meth:`Miner.step` extends every
 pattern of the last size (breadth-first search), or the best ones (beam search), by one
 edge or label, in every way that occurs in the data, and scores the new patterns.
+In a depth-first or best-first search, a step extends one pattern instead of one size.
 :func:`mine` runs it to the end.
 """
 
@@ -33,23 +34,35 @@ from itgm.mining.result import (
 from itgm.mining.saved import Run
 from itgm.mining.scoring import TWO_STAGE
 from itgm.mining.search import Known, Ranked, Start
-from itgm.mining.settings import BREADTH_FIRST, FUNCTIONS, Settings, check_int
+from itgm.mining.settings import (
+	BREADTH_FIRST,
+	FUNCTIONS,
+	ONE_AT_A_TIME,
+	Settings,
+	check_int,
+)
 from itgm.mining.store import Store
 
 MAX_INSTANCES = 1_000_000
 """How many instances one size may have, in memory, when :func:`mine` chooses the
-largest size."""
+largest size. In a depth-first or best-first search, how many all the patterns that are
+still to be extended may have together."""
 
 
 class Miner:
-	"""A breadth-first or beam search, one pattern size at a time.
+	"""A search, one step at a time.
 
 	The first :meth:`step` searches size 0, the single vertices, the next one size 1,
 	the single edges and the vertices with two labels, and so on. The miner never
 	decides how far to go, but a ``watch`` function can stop it: call :meth:`step` while
 	:attr:`finished` is ``False``, :meth:`result` at any time, and :meth:`finish` at the
 	end. The arguments are those of :func:`mine`; ``max_size`` is only written down for
-	:func:`resume`."""
+	:func:`resume`.
+
+	With ``search="depth-first"`` or ``"best-first"``, the first :meth:`step` finds the
+	single vertices and edges, and each other one extends one pattern, unless it has
+	``max_size``. :meth:`skip` leaves the next pattern out. ``max_patterns`` is only
+	written down."""
 
 	def __init__(
 		self,
@@ -74,6 +87,7 @@ class Miner:
 		watch: Watch | None = None,
 		search: str = BREADTH_FIRST,
 		beam_width: int | None = None,
+		max_patterns: int | None = None,
 	) -> None:
 		if isinstance(data, Graph):
 			data = Dataset(data)
@@ -106,7 +120,13 @@ class Miner:
 			filter=filter is not None,
 			search=search,
 			beam_width=beam_width,
+			max_patterns=max_patterns,
 		)
+		if output is not None and search in ONE_AT_A_TIME:
+			raise MiningError(
+				f"a {search} search has no output folder yet: it keeps everything in "
+				"memory, and the result's save() can save it"
+			)
 		hooks = Hooks(importance, filter, watch)
 		# A type that cannot be coded is found before there is a folder.
 		GraphCode(graph_type, graph.alphabets, settings.config)
@@ -168,7 +188,8 @@ class Miner:
 
 	@property
 	def size(self) -> int:
-		"""The last size searched, or -1 before the first step."""
+		"""The last size searched, or -1 before the first step. In a depth-first or
+		best-first search, the largest size that was looked for."""
 		return len(self._search.sizes) - 1
 
 	@property
@@ -178,14 +199,21 @@ class Miner:
 
 	@property
 	def _exhausted(self) -> bool:
-		return self.size >= 1 and not self._search.sizes[-1].patterns
+		return self._search.exhausted
+
+	@property
+	def _one_at_a_time(self) -> bool:
+		return self.settings.search in ONE_AT_A_TIME
 
 	def step(self) -> None:
 		"""Search the next size. With an output folder, what was found is safe on the
 		disk when this returns, and if it raises, the search is where it was before.
 
 		If a ``watch`` function stops the search before the size is finished, nothing
-		of that size is kept."""
+		of that size is kept.
+
+		A depth-first or best-first search extends one pattern. If it is stopped inside,
+		it keeps what it found, and if the step raises, the search cannot go on."""
 		if self.finished:
 			raise MiningError("the search is finished")
 		self._search.step(None if self._hooks.watch is None else self._report)
@@ -210,11 +238,23 @@ class Miner:
 		# The reason is one line of run.txt.
 		self.stopped = " ".join(str(reason).split()) or "it was stopped"
 
+	def skip(self) -> None:
+		"""Leave out the pattern that a depth-first or best-first search would extend
+		next. The result is then never complete."""
+		if not self._one_at_a_time:
+			raise MiningError(f"a {self.settings.search} search cannot skip a pattern")
+		if self.finished or self.size < 0:
+			raise MiningError("there is no pattern to skip")
+		self._search.skip()
+
 	def count_next(self) -> int:
-		"""The most instances that the patterns of the next size can have together.
+		"""The most instances that the patterns of the next size can have together. In a
+		depth-first or best-first search, the instances of the patterns that are still
+		to be extended, and the most that the next step can add.
 
 		It is the number of ways to add one edge or label to an instance of the last
-		size, so it can count an instance once for each step back from it.
+		size, or of the next pattern, so it can count an instance once for each step
+		back from it.
 		"""
 		return sum(count for _, _, count in self._search.next_counts())
 
@@ -237,10 +277,15 @@ class Miner:
 		top = tuple(p.id for p in search.best)
 		return Progress(search.uncompressed, search.sizes, top)
 
+	@property
+	def _complete(self) -> bool:
+		skipped = self._search.skipped if self._one_at_a_time else 0
+		return self._exhausted and not skipped
+
 	def result(self, complete: bool | None = None, stopped: str = "") -> MiningResult:
 		"""The best patterns so far. ``complete`` defaults to whether nothing is left to
-		extend, and ``stopped``, which says why the search ended, to
-		:attr:`stopped`."""
+		extend and no pattern was skipped, and ``stopped``, which says why the search
+		ended, to :attr:`stopped`."""
 		graph, folder = None, self._folder
 		if self.settings.extension_graph:
 			graph = ExtensionGraph(self._search.patterns, self._search.links)
@@ -256,7 +301,7 @@ class Miner:
 			patterns=self._search.best,
 			uncompressed=progress.uncompressed,
 			largest_size=self.size,
-			complete=self._exhausted if complete is None else complete,
+			complete=self._complete if complete is None else complete,
 			stopped=stopped or self.stopped,
 			sizes=progress.sizes,
 			extension_graph=graph,
@@ -315,6 +360,7 @@ def mine(
 	watch: Watch | None = None,
 	search: str = BREADTH_FIRST,
 	beam_width: int | None = None,
+	max_patterns: int | None = None,
 ) -> MiningResult:
 	"""The ``top_k`` patterns with the smallest :math:`L(H) + L(D \\mid H)`.
 
@@ -332,6 +378,14 @@ def mine(
 	as the same ranking as the final one orders them, ``importance`` included. It is
 	faster and can miss the best patterns;
 	:attr:`~itgm.mining.result.MiningResult.exhaustive` says whether it left any out.
+
+	``"best-first"`` and ``"depth-first"`` extend one pattern at a time: the best that
+	was found so far, or the best of those that came from the last one. They reach
+	large patterns early, and end once they have found ``max_patterns``, which defaults
+	to :data:`~itgm.mining.settings.MAX_PATTERNS` without a ``max_size``. If they end
+	because nothing is left to extend, they found what a breadth-first search finds.
+	Without a ``max_size``, they leave out a pattern if the instances in memory could
+	then be more than :data:`MAX_INSTANCES`. They do not take an ``output``.
 
 	``duplicates`` is how a pattern reached before is recognized (see
 	:mod:`~itgm.mining.duplicates`), and ``automorphisms`` where the symmetries of a
@@ -400,6 +454,7 @@ def mine(
 		watch=watch,
 		search=search,
 		beam_width=beam_width,
+		max_patterns=max_patterns,
 	)
 	return _run(miner)
 
@@ -457,7 +512,7 @@ def resume(
 def _run(miner: Miner) -> MiningResult:
 	"""Search as far as the settings say."""
 	try:
-		return _run_open(miner)
+		return (_run_ordered if miner._one_at_a_time else _run_open)(miner)
 	finally:
 		miner._store.close()
 
@@ -492,11 +547,53 @@ def _run_open(miner: Miner) -> MiningResult:
 			f"{why}; the smaller sizes are saved, and the run can be resumed with a "
 			"larger max_disk"
 		) from None
-	if miner._exhausted:
+	return _finish(miner)
+
+
+def _run_ordered(miner: Miner) -> MiningResult:
+	"""The same for a depth-first or best-first search."""
+	max_size, most = miner.settings.max_size, miner.settings.max_patterns
+	left_out = 0
+
+	def found() -> int:
+		return sum(x.patterns for x in miner._search.sizes)
+
+	try:
+		while not miner.finished:
+			if most is not None and found() >= most:
+				return miner.finish(False, f"it reached max_patterns {most}")
+			if max_size is not None or miner.next_fits():
+				miner.step()
+			elif miner.size < 0:
+				why = f"the data has more than {MAX_INSTANCES:,} vertices and edges"
+				return miner.finish(False, why)
+			else:
+				miner.skip()
+				left_out += 1
+	except MemoryError:
+		raise MiningError(
+			f"out of memory after finding {found():,} patterns; use a smaller max_size "
+			"or max_patterns"
+		) from None
+	if not miner._exhausted:
+		return miner.finish(False)
+	if left_out:
+		return miner.finish(
+			False,
+			f"{left_out:,} {'pattern was' if left_out == 1 else 'patterns were'} not "
+			"extended, to keep at most "
+			f"{MAX_INSTANCES:,} instances in memory",
+		)
+	return _finish(miner)
+
+
+def _finish(miner: Miner) -> MiningResult:
+	"""End a search that did everything it was asked for."""
+	if not miner._search.sizes[-1].patterns and miner.size >= 1:
 		why = "no larger pattern has enough instances"
 		if not miner.result(True).exhaustive:
 			why = "no pattern grown from the beam has enough instances"
 		if miner.settings.filter:
 			why += " and passes the filter"
 		return miner.finish(True, why)
-	return miner.finish(True, f"it reached max_size {max_size}")
+	return miner.finish(True, f"it reached max_size {miner.settings.max_size}")

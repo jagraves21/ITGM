@@ -84,8 +84,8 @@ struct MiningResult {
 	// The largest pattern size that was searched.
 	int largest_size = -1;
 	// Whether the search did all that it was asked for. False when it stopped because
-	// the next size could have had too many instances or did not fit on the disk, or
-	// when a watch function stopped it. See also exhaustive.
+	// the next size could have had too many instances or did not fit on the disk, at
+	// max_patterns, or when a watch function stopped it. See also exhaustive.
 	bool complete = false;
 	// Why the search ended.
 	std::string stopped;

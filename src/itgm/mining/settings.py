@@ -19,7 +19,7 @@ from itgm.mining.scoring import SELECTIONS
 SAVE_INSTANCES = ("none", "chosen", "all")
 """Which instances of the saved patterns are kept after the search."""
 
-LIMITS = ("max_size", "max_disk", "combine")
+LIMITS = ("max_size", "max_patterns", "max_disk", "combine")
 """The settings that do not change what a run finds, only how far it gets and in how
 many files. They are not part of the run number."""
 
@@ -29,16 +29,29 @@ what it finds. The function itself cannot be saved. They are only written down w
 are true, so other runs look the same as before there were such functions."""
 
 BREADTH_FIRST, BEAM = "breadth-first", "beam"
-SEARCHES = (BREADTH_FIRST, BEAM)
-"""How to search. ``"breadth-first"`` extends every pattern, and ``"beam"`` only the
-best ``beam_width`` of each size."""
+DEPTH_FIRST, BEST_FIRST = "depth-first", "best-first"
+SEARCHES = (BREADTH_FIRST, BEAM, DEPTH_FIRST, BEST_FIRST)
+"""How to search. ``"breadth-first"`` extends every pattern of one size after another,
+and ``"beam"`` only the best ``beam_width`` of each size. The others extend one pattern
+at a time: ``"depth-first"`` the best of those that came from the last one, and
+``"best-first"`` the best of all."""
+
+ONE_AT_A_TIME = (DEPTH_FIRST, BEST_FIRST)
 
 BEAM_WIDTH = 50
 """The ``beam_width`` of a beam search that is not given one."""
 
-_SEARCH = ("search", "beam_width")
-"""These are not written down for a breadth-first search, so that such runs look the
-same as before there were other searches."""
+MAX_PATTERNS = 10_000
+"""The ``max_patterns`` of a search that extends one pattern at a time and has neither
+that nor a ``max_size``. Without a limit, it could go on forever."""
+
+_SEARCH = {
+	"search": SEARCHES[1:],
+	"beam_width": (BEAM,),
+	"max_patterns": ONE_AT_A_TIME,
+}
+"""The settings that are only written down for some searches, and which. A breadth-first
+search has none of them, so such runs look the same as before there were others."""
 
 _CODES = {"integer_code": INTEGER_CODES, "count_code": COUNT_CODES}
 
@@ -78,6 +91,9 @@ class Settings:
 	search: str = BREADTH_FIRST
 	beam_width: int | None = None
 	"""Only for a beam search, which gets :data:`BEAM_WIDTH` without one."""
+	max_patterns: int | None = None
+	"""Only for the searches that extend one pattern at a time, which get
+	:data:`MAX_PATTERNS` with neither this nor a ``max_size``."""
 
 	def __post_init__(self) -> None:
 		check_int("top_k", self.top_k, 1)
@@ -97,6 +113,15 @@ class Settings:
 			check_int("beam_width", self.beam_width, 1)
 		elif self.beam_width is not None:
 			raise MiningError('beam_width is only for search="beam"')
+		if self.search in ONE_AT_A_TIME:
+			if self.max_patterns is None and self.max_size is None:
+				object.__setattr__(self, "max_patterns", MAX_PATTERNS)
+			if self.max_patterns is not None:
+				check_int("max_patterns", self.max_patterns, 1)
+		elif self.max_patterns is not None:
+			raise MiningError(
+				'max_patterns is only for search="depth-first" and "best-first"'
+			)
 
 	def values(self) -> dict[str, str]:
 		"""The settings as text, by the names that ``run.txt`` gives them."""
@@ -105,7 +130,7 @@ class Settings:
 			value = getattr(self, f.name)
 			if f.name in FUNCTIONS and not value:
 				continue
-			if f.name in _SEARCH and self.search == BREADTH_FIRST:
+			if self.search not in _SEARCH.get(f.name, SEARCHES):
 				continue
 			if f.name == "graph_type":
 				out["directedness"] = value.directedness.value
@@ -176,7 +201,9 @@ class Settings:
 		"""A number that tells runs apart: a checksum of the data graph, as an ``.itgm``
 		file, and of the settings other than the :data:`LIMITS`. Its upper half is a
 		CRC-32 and its lower half an Adler-32."""
-		plain = replace(self, max_size=None, max_disk=None, combine=False)
+		plain = replace(
+			self, max_size=None, max_patterns=None, max_disk=None, combine=False
+		)
 		text = "".join(f"{k} {v}\n" for k, v in plain.values().items()) + data_text
 		data = text.encode()
 		return zlib.crc32(data) << 32 | zlib.adler32(data)

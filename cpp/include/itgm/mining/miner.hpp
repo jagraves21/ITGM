@@ -3,7 +3,8 @@
 // Miner searches one pattern size at a time: Miner::step extends every pattern of the
 // last size (breadth-first search), or the best ones (beam search), by one edge or
 // label, in every way that occurs in the data, and scores the new patterns. mine() runs
-// it to the end.
+// it to the end. In a depth-first or best-first search, a step extends one pattern
+// instead of one size.
 //
 //     itgm::mining::Settings settings;
 //     settings.max_size = 4;
@@ -38,7 +39,8 @@ namespace itgm::mining {
 class DiskStore;
 
 // How many instances one size may have, in memory, when mine() chooses the largest
-// size.
+// size. In a depth-first or best-first search, how many all the patterns that are still
+// to be extended may have together.
 inline constexpr std::uint64_t max_instances = 1'000'000;
 
 // A pattern of the last size, to be extended.
@@ -76,12 +78,16 @@ struct NextCount {
 	std::uint64_t instances = 0;
 };
 
-// A breadth-first or beam search, one pattern size at a time.
+// A search, one step at a time.
 //
 // The first step searches size 0, the single vertices, the next one size 1, the single
 // edges and the vertices with two labels, and so on. The miner never decides how far to
 // go, but a watch function can stop it: call step while finished is false, result at
 // any time, and finish at the end. Settings::max_size is only written down for resume.
+//
+// In a depth-first or best-first search, the first step finds the single vertices and
+// edges, and each other one extends one pattern, unless it has max_size. skip leaves
+// the next pattern out. Settings::max_patterns is only written down.
 //
 // A miner is not for several threads at once. step and count_next throw MiningError
 // when called while one of them runs, for example from one of the hooks.
@@ -111,14 +117,13 @@ public:
 		return settings_;
 	}
 
-	// The last size searched, or -1 before the first step.
+	// The last size searched, or -1 before the first step. In a depth-first or
+	// best-first search, the largest size that was looked for.
 	int size() const {
 		return static_cast<int>(at_.sizes.size()) - 1;
 	}
 	// Whether there is nothing left to extend.
-	bool exhausted() const {
-		return size() >= 1 && at_.last.empty();
-	}
+	bool exhausted() const;
 	// Why the watch function stopped the search, or "" if it did not.
 	const std::string& stopped() const {
 		return stopped_;
@@ -133,19 +138,30 @@ public:
 	// search can only go on if its store kept their instance lists; a results folder
 	// does, and a MemoryStore does not. If a watch function stops the search before the
 	// size is finished, nothing of that size is kept.
+	//
+	// A depth-first or best-first search extends one pattern. If it is stopped inside,
+	// it keeps what it found, and if this throws, the search cannot go on.
 	void step();
+	// Leaves out the pattern that a depth-first or best-first search would extend next.
+	// The result is then never complete.
+	void skip();
 
 	// The most instances that the patterns of the next size can have together: the
 	// number of ways to add one edge or label to an instance of the last size. It can
-	// count an instance once for each step back from it.
+	// count an instance once for each step back from it. In a depth-first or best-first
+	// search, the instances of the patterns that are still to be extended, and the most
+	// that the next step can add.
 	std::uint64_t count_next();
-	// The same, for each pattern of the last size.
+	// The same, one by one: for each pattern of the last size, or for those that wait
+	// together and for the next one.
 	std::vector<NextCount> next_counts();
 	// Whether there is sure to be room for the instances of the next size: within the
 	// disk limit, or without a folder, max_instances.
 	bool next_fits();
 
-	// The finished sizes.
+	// The finished sizes. A depth-first or best-first search leaves best, last and
+	// links empty, and patterns without their second scores; see best and
+	// extension_graph.
 	const Checkpoint& checkpoint() const {
 		return at_;
 	}
@@ -154,8 +170,11 @@ public:
 	}
 	// The best patterns so far, best first.
 	std::vector<MinedPattern> best() const;
-	// The same with everything else that is known. complete defaults to exhausted(),
-	// and reason, which says why the search ended, to stopped().
+	// Every pattern so far and the steps between them, if the settings ask for it.
+	ExtensionGraph extension_graph() const;
+	// The same with everything else that is known. complete defaults to exhausted()
+	// without a skipped pattern, and reason, which says why the search ended, to
+	// stopped().
 	MiningResult result(std::optional<bool> complete = std::nullopt,
 	                    const std::string& reason = "") const;
 	// Ends the search and returns its result. With a folder, a complete search leaves
@@ -172,12 +191,16 @@ private:
 	friend MiningResult mine(Dataset data, const Settings& settings, Hooks hooks,
 	                         const std::filesystem::path& folder);
 	struct NewLevel;
+	struct Built;
+	struct Ordered;
 	class Busy;
 
 	// Goes on with a stopped run.
 	Miner(Run& run, const Settings& settings, Hooks hooks);
 	MiningResult run();
 	MiningResult search();
+	MiningResult finish_complete();
+	bool complete() const;
 	// Leaves a folder that can be resumed.
 	void stop_store(const std::string& reason);
 
@@ -188,13 +211,27 @@ private:
 	                   const MinedPattern* pattern = nullptr);
 	void search_next();
 	void extend(NewLevel& level, int size);
+	void extend_one(NewLevel& level, int size, Known& known, Built& built);
 	std::optional<int> add(NewLevel& level, int size,
 	                       const std::shared_ptr<const Graph>& graph,
 	                       const InstanceListPtr& instances,
 	                       std::optional<std::vector<Permutation>> generators);
 	std::optional<double> importance(const Candidate& candidate) const;
 	std::vector<Ranked> rank(NewLevel& level);
+	Ranked again(const Ranked& x) const;
+	bool worthy(const Ranked& x) const;
 	std::vector<bool> to_extend(const NewLevel& level) const;
+	NextCount next_count(const Known& known) const;
+
+	// For the searches that extend one pattern at a time, in ordered.cpp.
+	MiningResult search_ordered();
+	void step_ordered();
+	void find_single(int size);
+	void extend_next();
+	void keep(NewLevel& level, int size);
+	void wait(NewLevel& level, int size);
+	void take();
+	void release(int id, int size);
 
 	std::shared_ptr<const Dataset> dataset_;
 	std::shared_ptr<const Graph> data_;
@@ -205,6 +242,7 @@ private:
 	std::shared_ptr<Store> store_;
 	std::shared_ptr<DiskStore> disk_; // store_, if there is a folder
 	Checkpoint at_;
+	std::shared_ptr<Ordered> ordered_; // if one pattern is extended at a time
 	std::string stopped_;
 	std::atomic<bool> busy_{false};
 	std::chrono::steady_clock::time_point started_ = std::chrono::steady_clock::now();
@@ -216,7 +254,8 @@ private:
 // instances is scored on its own. Without a max_size, the search goes on while the next
 // size is sure to fit: in memory, at most max_instances instances, and on the disk,
 // within max_disk. The result says how far it got. Ties go to the smaller pattern, then
-// to the one with the smallest instance. With an importance function, the best patterns
+// to the one with the smallest instance. For a depth-first or best-first search, see
+// Settings::search. With an importance function, the best patterns
 // are those with the largest importance, whether or not they save bits. With two-stage
 // selection, a filter sees the greedy score, and importance is asked again for the
 // patterns that are scored again.

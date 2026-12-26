@@ -166,6 +166,58 @@ compared on small patterns, since the full search has to finish too. For larger 
 nothing shows how much a beam misses. [The
 benchmarks](../../benchmarks/README.md#beam-widths) have more widths and graphs.
 
+### Best-First and Depth-First Search
+
+These searches extend one pattern at a time, of whatever size. They start with the single
+vertices and edges:
+
+```text
+while some pattern is waiting
+    take the next pattern P, and let go of its instances after this
+    for each new pattern that one more step gives
+        score it, and let it wait with its instances
+```
+
+**Best-first search** takes the best of all waiting patterns. **Depth-first search** takes
+the best of those that came from the last pattern extended, or if there are none left,
+from the one before it. "Best" is as in the final result, by the first score.
+
+If nothing is left waiting, both have found the patterns of the breadth-first search with
+the same scores. The proof under [Filtering](#filtering) does not use the order in which
+patterns are extended, only that each one is extended with its complete instance list,
+and that a duplicate check knows every pattern of the same size that was built before. So
+each size keeps its duplicate check until the end. The second stage of the
+[scoring](#scoring) is for the best patterns of each size, which are not known before the
+end. A pattern is therefore scored again as soon as it is among the best of its size so
+far, and goes back to its first score if better ones push it out.
+
+They are meant to be stopped early. This table gives each search the same time, without a
+largest size. It shows the bits that the best pattern found so far saves:
+
+| Graph | Search | 1 s | 10 s | 60 s | Largest size |
+| --- | --- | --- | --- | --- | --- |
+| `small-labeled` | breadth-first | 267 | 297 (ended) | | 5 |
+| | beam | 297 | 350 | 491 | 20 |
+| | depth-first | 350 | 352 | 364 | 42 |
+| | best-first | 350 | 352 | 352 | 37 |
+| `large-labeled` | breadth-first | 13,480 | 18,874 | | 3 |
+| | beam | 13,480 | 18,874 | | 3 |
+| | depth-first | 13,480 | 18,874 | | 5 |
+| | best-first | 0 | 18,874 | | 3 |
+
+- On `small-labeled`, both find a good pattern at once and then get stuck: the best
+  waiting patterns are variations of it, and there are very many. A beam search has to
+  spread over all sizes in turn, and overtakes them.
+- Depth-first search found only 1,429 patterns in a minute, against 22,000 for best-first
+  search. A pattern of size 20 can already be extended in over 100 ways, and each of the
+  results has to be built, though most have too few instances. It saves little memory in
+  return: after 900 patterns, it had at most 707 instance lists waiting, against 890 for
+  best-first search, with about 42,000 instances each time.
+- On `large-labeled`, a few small patterns with many instances take all the time, in every
+  order.
+
+[The benchmarks](../../benchmarks/README.md#ways-to-search) have more graphs.
+
 ### Recognizing Duplicates
 
 There are five **duplicate checks**. All give the same answers. By default, the miner
