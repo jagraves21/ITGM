@@ -35,7 +35,7 @@ using namespace itgm::mining;
 // there is such a function.
 using SettingsData =
     std::tuple<int, int, std::string, std::string, std::string, std::string, TypeData,
-	           ConfigData, bool, bool, bool, bool>;
+	           ConfigData, bool, bool, bool, bool, std::optional<int>>;
 // See pattern_data.
 using PatternData =
     std::tuple<int, std::shared_ptr<Graph>, int, double, double, double, std::size_t,
@@ -110,8 +110,8 @@ public:
 	        std::optional<CheckpointData> checkpoint)
 	    : theoretical_(std::get<8>(how)) {
 		const auto& [top_k, min_instances, duplicates, automorphisms, selection, mode,
-		             type, config, theoretical, extension_graph, importance, filter] =
-		    how;
+		             type, config, theoretical, extension_graph, importance, filter,
+		             beam_width] = how;
 		Settings s;
 		s.top_k = top_k;
 		s.min_instances = min_instances;
@@ -123,6 +123,8 @@ public:
 		s.config = make_config(config);
 		s.theoretical = theoretical;
 		s.extension_graph = extension_graph;
+		s.search = beam_width ? SearchBy::beam : SearchBy::breadth_first;
+		s.beam_width = beam_width;
 		std::shared_ptr<Store> store = std::move(memory);
 		if (!store) {
 			store = std::make_shared<PyStore>(*this);
@@ -277,7 +279,8 @@ private:
 				top.append(py::make_tuple(id, int_tuple(*smallest)));
 			}
 			miner_.calls_.attr("commit")(level.size, patterns, level.links, generators,
-			                             level.next_id, size_data(level.sizes), top);
+			                             level.next_id, size_data(level.sizes), top,
+			                             level.beam);
 		}
 		void abandon() override {
 			py::gil_scoped_acquire gil;

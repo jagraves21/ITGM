@@ -121,6 +121,51 @@ pattern built occurs in the data.
 A pattern usually has several patterns one step smaller, so it is built more than once.
 Something has to recognize it, before its instances are collected if possible.
 
+### Beam Search
+
+A **beam search** of width $w$ takes the loop above through the $w$ best patterns of size
+$N$ only, and lets go of the instances of the others. It ranks the patterns of one size as
+the final result does: by $L(H) + L(D \mid H)$, or by the user's importance, with ties
+going to the smallest instance. Every pattern that is built is still scored and can be
+among the results. Single edges are always all built.
+
+By Theorem 2, the patterns that a beam search builds have complete lists of instances, so
+their scores are those of the full search (with the two-stage scoring below, other
+patterns may be chosen for the second stage). What is lost is Theorem 3: a pattern is
+built only if some pattern one step smaller was in the beam. A good pattern can grow out
+of poor ones only, so a beam search can miss the best patterns, and nothing in its result
+shows by how much. If no size that was extended had more than $w$ patterns, nothing was
+left out, and the result is that of the full search.
+
+This is a table of beam searches with the default settings. *Of the best 10* counts how
+many of the full search's best patterns were found:
+
+| Graph | Largest size | Beam width | Time (s) | Patterns scored | Most bits saved | Of the best 10 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `small-labeled` | 5 | all | 3.23 | 7,514 | 318 | 10 of 10 |
+| | | 4 | 0.33 | 223 | 297 | 6 of 10 |
+| | | 10 | 0.32 | 490 | 318 | 10 of 10 |
+| | | 50 | 0.97 | 1,659 | 318 | 10 of 10 |
+| `toy-labeled` | 13 | all | 1.04 | 1,993 | 183 | 10 of 10 |
+| | | 4 | 0.04 | 126 | 150 | 0 of 10 |
+| | | 10 | 0.06 | 261 | 150 | 0 of 10 |
+| | | 50 | 0.21 | 842 | 183 | 10 of 10 |
+| `toy-multi-labeled` | 9 | all | 0.38 | 643 | 7 | 9 of 9 |
+| | | 4 | 0.00 | 31 | 0 | 0 of 9 |
+| | | 10 | 0.04 | 158 | 7 | 9 of 9 |
+| | | 50 | 0.16 | 473 | 7 | 9 of 9 |
+| `large-multi-labeled` | 3 | all | 12.8 | 2,375 | 3,596 | 10 of 10 |
+| | | 4 | 9.0 | 246 | 3,596 | 7 of 10 |
+| | | 10 | 8.9 | 497 | 3,596 | 8 of 10 |
+| | | 50 | 13.7 | 1,452 | 3,596 | 10 of 10 |
+
+A width of 50, the default, lost nothing here and was 2 to 5 times faster on the first
+three graphs. On `large-multi-labeled` it was no faster: a few small patterns with many
+instances take almost all of the time, and every search scores them. The widths were
+compared on small patterns, since the full search has to finish too. For larger ones,
+nothing shows how much a beam misses. [The
+benchmarks](../../benchmarks/README.md#beam-widths) have more widths and graphs.
+
 ### Recognizing Duplicates
 
 There are five **duplicate checks**. All give the same answers. By default, the miner

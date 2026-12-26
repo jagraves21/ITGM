@@ -35,6 +35,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -75,6 +76,8 @@ struct SavedCheckpoint {
 	std::map<std::string, std::uint64_t> lengths;
 	// The key of the smallest instance of each of the best patterns, by ID.
 	std::map<int, std::vector<int>> smallest;
+	// In a beam search, the patterns of the last size to extend.
+	std::optional<std::set<int>> beam;
 	// The automorphisms of the patterns of the last size that are known already.
 	std::map<int, std::vector<Permutation>> generators;
 

@@ -22,6 +22,7 @@ from itgm.graphs.graph_type import GraphType
 from itgm.io import read_graph
 from itgm.mining import Miner, MiningResult, mine, miner
 from itgm.mining.duplicates import CHECKS
+from itgm.mining.extend import Extender
 from itgm.mining.places import AUTOMORPHISMS
 from itgm.mining.scoring import SELECTIONS
 from tests.itgm.compression.helpers import hypergraph_example, thesis_data
@@ -293,6 +294,105 @@ def test_the_store_is_emptied():
 		m.step()
 		assert len(m._store) == m.result().sizes[-1].patterns
 	assert len(m._store) == 0
+
+
+# -- beam search ------------------------------------------------------------------
+
+
+def search_beam(data, everything, width):
+	"""What a beam search finds, worked out from an extension graph with every pattern:
+	the canonical form, score and number of instances of each pattern."""
+	key = Extender(data).key
+	graph, sizes = everything.extension_graph, {}
+
+	def rank(p):
+		return p.mdl, key(p.graph, *everything.instances(p.id).row(0))
+
+	for p in graph.patterns:
+		sizes.setdefault(p.size, []).append(p)
+	beam, found = set(), []
+	for size in range(everything.largest_size + 1):
+		new = [
+			p
+			for p in sizes.get(size, [])
+			if size == 0
+			or (size == 1 and p.graph.edges)
+			or beam & set(graph.parents(p.id))
+		]
+		found += new
+		beam = {p.id for p in sorted(new, key=rank)[:width]}
+	return {(canonical_graph(p.graph), p.mdl, p.num_instances) for p in found}
+
+
+@settings(max_examples=60)
+@given(
+	st.one_of(mining_graphs(max_vertices=8, max_edges=10), multi_label_graphs(5, 5)),
+	st.integers(1, 4),
+	st.sampled_from(list(CHECKS)),
+)
+def test_a_beam_search_extends_the_best(data, width, duplicates):
+	how = {
+		"max_size": 4,
+		"min_instances": 1,
+		"selection": "greedy",
+		"save_instances": "all",
+		"extension_graph": True,
+	}
+	full = mine(data, **how)
+	beam = mine(data, search="beam", beam_width=width, duplicates=duplicates, **how)
+	expected = search_beam(data, full, width)
+	patterns = beam.extension_graph.patterns
+	assert len(patterns) == len(expected)
+	assert {
+		(canonical_graph(p.graph), p.mdl, p.num_instances) for p in patterns
+	} == expected
+	for p in patterns:
+		assert len(beam.instances(p.id)) == p.num_instances
+	best = sorted((p.mdl, p.size) for p in patterns if p.bits_saved > 0)
+	assert [(p.mdl, p.size) for p in beam.patterns] == best[:10]
+	assert beam.complete
+	if beam.exhaustive:
+		assert beam.extension_graph == full.extension_graph
+
+
+@settings(max_examples=30)
+@given(mining_graphs(max_vertices=8, max_edges=10), st.sampled_from(SELECTIONS))
+def test_a_wide_beam_misses_nothing(data, selection):
+	full = mine(data, max_size=4, selection=selection)
+	beam = mine(data, max_size=4, selection=selection, search="beam", beam_width=999)
+	assert beam == full
+	assert beam.exhaustive and full.exhaustive
+
+
+def test_what_a_beam_leaves_out():
+	data = read_graph(EXAMPLES / SINGLE_LABEL_TOY / f"{SINGLE_LABEL_TOY}.itgm")
+	how = {"search": "beam", "beam_width": 2}
+	assert mine(data, max_size=0, **how).exhaustive  # the last size is not extended
+	result = mine(data, max_size=3, **how)
+	assert result.complete and not result.exhaustive
+	m = Miner(data, **how)
+	while not m.finished:
+		m.step()
+		assert len(m._store) <= 2  # the lists of the others are let go of
+	assert "grown from the beam" in mine(data, **how).stopped
+	assert not mine(data, max_size=1, watch=lambda s: s.stop(), **how).exhaustive
+
+
+def test_importance_and_filter_steer_a_beam():
+	data = read_graph(EXAMPLES / SINGLE_LABEL_TOY / f"{SINGLE_LABEL_TOY}.itgm")
+	how = {"search": "beam", "beam_width": 1, "max_size": 3, "extension_graph": True}
+
+	def grown(**functions):
+		graph = mine(data, **how, **functions).extension_graph
+		return {parent for parent, _ in graph.links}, graph.patterns
+
+	extended, patterns = grown(importance=lambda c: -c.num_instances)
+	for size in (1, 2):
+		least = min(p.num_instances for p in patterns if p.size == size)
+		(parent,) = (i for i in extended if patterns[i].size == size)
+		assert patterns[parent].num_instances == least
+	# A hidden pattern can be extended, and hiding all of them changes no step.
+	assert grown(filter=lambda c: "hide")[0] == grown()[0]
 
 
 def test_choosing_the_largest_size(monkeypatch):

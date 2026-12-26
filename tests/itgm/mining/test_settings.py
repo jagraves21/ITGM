@@ -15,7 +15,7 @@ from itgm.mining import Settings
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.places import AUTOMORPHISMS
 from itgm.mining.scoring import SELECTIONS
-from itgm.mining.settings import SAVE_INSTANCES
+from itgm.mining.settings import BEAM_WIDTH, SAVE_INSTANCES
 
 PLAIN = Settings(GraphType())
 flags, limits = st.booleans(), st.none() | st.integers(1, 10**12)
@@ -54,6 +54,16 @@ def test_settings_read_back(settings):
 	assert Settings.parse(settings.values()) == settings
 
 
+@pytest.mark.parametrize("width", [None, 1, 10**12])
+def test_a_beam_reads_back(width):
+	beam = replace(PLAIN, search="beam", beam_width=width)
+	assert beam.beam_width == (width or BEAM_WIDTH)
+	assert Settings.parse(beam.values()) == beam
+	assert beam.run_number("data") != PLAIN.run_number("data")
+	# Folders of breadth-first searches look the same as before there were others.
+	assert not {"search", "beam-width"} & PLAIN.values().keys()
+
+
 def test_the_run_number():
 	number = PLAIN.run_number("data")
 	assert 0 <= number < 1 << 64
@@ -90,6 +100,9 @@ def test_bad_values():
 	for how, message in (
 		({"save_instances": "some"}, "unknown save_instances 'some'"),
 		({"max_disk": 0}, "max_disk must be an int >= 1"),
+		({"search": "deep"}, "unknown search 'deep'.*'breadth-first', 'beam'"),
+		({"search": "beam", "beam_width": 0}, "beam_width must be an int >= 1"),
+		({"beam_width": 5}, 'only for search="beam"'),
 	):
 		with pytest.raises(MiningError, match=message):
 			replace(PLAIN, **how)

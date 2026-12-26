@@ -39,6 +39,7 @@ KEEP = [
 	{"save_instances": "all"},
 	{"save_instances": "all", "combine": True, "extension_graph": True},
 	{"save_instances": "all", "extension_graph": True},
+	{"save_instances": "all", "search": "beam", "beam_width": 1},
 ]
 
 
@@ -54,9 +55,10 @@ def contents(folder):
 	st.booleans(),
 	st.sampled_from(list(CHECKS)),
 	st.sampled_from(["canonical", "lookup"]),
+	st.sampled_from([None, None, 1, 3]),
 )
 def test_disk_and_memory_agree(
-	tmp_path_factory, data, save, graph, combine, duplicates, automorphisms
+	tmp_path_factory, data, save, graph, combine, duplicates, automorphisms, width
 ):
 	"""The same result, and the same files if the one in memory is saved."""
 	how = {
@@ -66,6 +68,8 @@ def test_disk_and_memory_agree(
 		"combine": combine,
 		"duplicates": duplicates,
 		"automorphisms": automorphisms,
+		"search": "breadth-first" if width is None else "beam",
+		"beam_width": width,
 	}
 	folder = tmp_path_factory.mktemp("run")
 	memory = mine(data, **how)
@@ -141,6 +145,7 @@ def close_files():
 		(2, "canonical", KEEP[2]),
 		(2, "lookup", KEEP[3]),
 		(2, "canonical", KEEP[4]),
+		(3, "lookup", KEEP[5]),
 		*(
 			pytest.param(3, automorphisms, keep, marks=pytest.mark.slow)
 			for automorphisms in ("canonical", "lookup")

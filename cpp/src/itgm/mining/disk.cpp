@@ -399,6 +399,9 @@ void DiskStore::write_checkpoint(const Level& level, bool theoretical,
 	for (const std::string& name : growing_) {
 		lines.emplace_back("length", name + " " + std::to_string(lengths.at(name)));
 	}
+	if (level.beam) {
+		lines.emplace_back("beam", files::join_ints(*level.beam, " "));
+	}
 	for (const auto& [id, smallest] : level.top) {
 		lines.emplace_back("smallest",
 		                   std::to_string(id) + " " + files::join_ints(*smallest, " "));

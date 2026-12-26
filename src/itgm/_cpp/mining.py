@@ -176,6 +176,7 @@ class _Calls:
 		next_id: int,
 		sizes: list[tuple[int, int]],
 		top: list[tuple[int, tuple[int, ...]]],
+		beam: list[int] | None,
 	) -> None:
 		search = self._search
 		mined = [_mined(data, self._new[data[0]]) for data in patterns]
@@ -192,6 +193,7 @@ class _Calls:
 					tuple(number for number, _ in top),
 				),
 				smallest=dict(top),
+				beam=beam,
 			)
 		)
 		search.graphs, search.committed = self._new, mined
@@ -218,6 +220,7 @@ class Search:
 		self.hooks, self.store = hooks, store
 		if start is not None and not start.sizes:
 			start = None
+		width = settings.beam_width
 		how = (
 			min(settings.top_k, _MAX_INT),
 			min(settings.min_instances, _MAX_INT),
@@ -231,6 +234,7 @@ class Search:
 			settings.extension_graph,
 			settings.importance,
 			settings.filter,
+			None if width is None else min(width, _MAX_INT),
 		)
 		checkpoint = start and (
 			start.uncompressed,

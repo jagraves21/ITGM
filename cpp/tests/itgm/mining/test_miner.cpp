@@ -32,6 +32,10 @@ Settings settings_of(const json& how) {
 	s.theoretical = how.at("theoretical");
 	s.save_instances = SaveInstances::all;
 	s.extension_graph = true;
+	if (how.contains("search")) {
+		s.search = search_from_name(how.at("search"));
+		s.beam_width = how.at("beam_width").get<int>();
+	}
 	return s;
 }
 
@@ -174,6 +178,46 @@ TEST_CASE("every setting gives the same patterns") {
 			}
 		}
 	}
+}
+
+TEST_CASE("a beam search") {
+	Settings s;
+	s.max_size = 4;
+	s.min_instances = 1;
+	const Graph data = itgm_test::star(3);
+	s.search = SearchBy::beam;
+	const auto wide = mine(data, s);
+	CHECK(wide.origin->settings.beam_width == default_beam_width);
+	CHECK(wide.exhaustive());
+
+	std::mt19937 rng(5);
+	int narrowed = 0;
+	for (int tried = 0; tried < 30; ++tried) {
+		const Graph graph = itgm_test::random_graph(rng, 7, 10);
+		CAPTURE(graph.repr());
+		s.search = SearchBy::breadth_first;
+		s.beam_width.reset();
+		const auto full = mine(graph, s);
+		CHECK(full.exhaustive());
+		s.search = SearchBy::beam;
+		s.beam_width = 2;
+		const auto store = std::make_shared<MemoryStore>();
+		Miner m(graph, s, {}, store);
+		while (!m.finished() && m.size() < 4) {
+			m.step();
+			CHECK(m.checkpoint().last.size() <= 2);
+			CHECK(store->size() == m.checkpoint().last.size());
+		}
+		const auto part = m.result(true);
+		if (part.exhaustive()) {
+			CHECK(part.sizes == full.sizes);
+			CHECK(ids(part.patterns) == ids(full.patterns));
+		} else {
+			++narrowed;
+		}
+		CHECK_FALSE(m.result(false).exhaustive());
+	}
+	CHECK(narrowed > 0);
 }
 
 TEST_CASE("repeated triangles") {

@@ -264,6 +264,37 @@ itgm mine --resume results --max-disk 50GB
 Only `--max-size` and `--max-disk` can be changed then. A search that did all it was
 asked cannot be resumed.
 
+### Beam Search
+
+`--search beam` scores every pattern it builds, like the full search, but builds the
+next size only from the best 50 patterns of each size, or as many as `--beam-width` says:
+
+```console
+$ itgm mine docs/examples/toy-labeled-graph/toy-labeled-graph.itgm --top 1 --search beam
+L(D) = 583
+rank  pattern  size  instances  L(H)  L(D|H)  total  saved
+1     841      12    4          181   219     400    183
+searched up to size 13: no pattern grown from the beam has enough instances
+beam width 50: other patterns were not extended and may be better
+```
+
+This is the best pattern of the full search, found by building fewer than half as many
+patterns. With `--beam-width 10`, the search misses it and ends with one that saves 150
+bits. The last line is printed whenever a size had more patterns than were extended, so
+without it, nothing was missed.
+
+A beam search helps the most when a graph has many different patterns, and it reaches
+larger ones than the full search can. On a random graph with 100 vertices, 200 edges and
+4 vertex labels, the full search stops after size 5, because size 6 might not fit in
+memory, and its best pattern saves 318 bits. A beam search reached size 17 in a minute,
+with a pattern of 14 edges that saves 493. It may go on for a long time, so give it a
+`--max-size`, or stop it with [`watch`](#watch). It helps less when a graph has few
+patterns with many instances each: the time then goes to scoring, and a beam scores every
+pattern that it builds. [Mining](../theory/mining.md#beam-search) compares widths on
+several graphs.
+
+### Other Options
+
 `--duplicates` and `--automorphisms` choose between ways to do the same work. They change
 the time and memory a search takes, not what it finds; see
 [Mining](../theory/mining.md#comparison). `--mode` and the
@@ -329,6 +360,18 @@ saved afterwards with `save`:
 3 [(48, 99)]
 ```
 
+`search="beam"` and `beam_width` ask for a [beam search](#beam-search), and `exhaustive`
+says whether a search is sure to have missed nothing that its other settings allow:
+
+```pycon
+>>> beam = mine(data, top_k=3, max_size=3, search="beam", beam_width=5)
+>>> [p.bits_saved for p in beam.patterns], beam.complete, beam.exhaustive
+([99, 92, 73], True, False)
+>>> beam = mine(data, top_k=3, max_size=3, search="beam")
+>>> beam.exhaustive, beam == mine(data, top_k=3, max_size=3)
+(True, True)
+```
+
 ## Your Own Functions
 
 You may know things about the data that $L(H) + L(D \mid H)$ does not. In Python, three
@@ -386,7 +429,11 @@ Three things to know when you write one:
 - **With `importance`, patterns that save no bits are listed too** if they rank high
   enough. Their `bits_saved` shows it, and a filter can hide them.
 
-The importance only ranks the patterns. The search still goes through all of them.
+The importance only ranks the patterns, and a full search still goes through all of them.
+In a [beam search](#beam-search) it also decides which patterns are extended. A function
+that gives many small patterns the same importance, such as the 0 above for those without
+a friendship, then tells the beam little. Among equals, it keeps those with the smallest
+$L(H) + L(D \mid H)$.
 
 ### Filter
 

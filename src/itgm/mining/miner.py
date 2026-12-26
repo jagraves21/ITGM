@@ -1,9 +1,9 @@
 """The search for the patterns that compress a graph best.
 
-:class:`Miner` searches one pattern size at a time (breadth-first search):
-:meth:`Miner.step` extends every pattern of the last size by one edge or label, in
-every way that occurs in the data, and scores the new patterns. :func:`mine` runs it to
-the end.
+:class:`Miner` searches one pattern size at a time: :meth:`Miner.step` extends every
+pattern of the last size (breadth-first search), or the best ones (beam search), by one
+edge or label, in every way that occurs in the data, and scores the new patterns.
+:func:`mine` runs it to the end.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from itgm.mining.result import (
 from itgm.mining.saved import Run
 from itgm.mining.scoring import TWO_STAGE
 from itgm.mining.search import Known, Ranked, Start
-from itgm.mining.settings import FUNCTIONS, Settings, check_int
+from itgm.mining.settings import BREADTH_FIRST, FUNCTIONS, Settings, check_int
 from itgm.mining.store import Store
 
 MAX_INSTANCES = 1_000_000
@@ -42,7 +42,7 @@ largest size."""
 
 
 class Miner:
-	"""A breadth-first search, one pattern size at a time.
+	"""A breadth-first or beam search, one pattern size at a time.
 
 	The first :meth:`step` searches size 0, the single vertices, the next one size 1,
 	the single edges and the vertices with two labels, and so on. The miner never
@@ -72,6 +72,8 @@ class Miner:
 		importance: Importance | None = None,
 		filter: Filter | None = None,
 		watch: Watch | None = None,
+		search: str = BREADTH_FIRST,
+		beam_width: int | None = None,
 	) -> None:
 		if isinstance(data, Graph):
 			data = Dataset(data)
@@ -102,6 +104,8 @@ class Miner:
 			combine=combine,
 			importance=importance is not None,
 			filter=filter is not None,
+			search=search,
+			beam_width=beam_width,
 		)
 		hooks = Hooks(importance, filter, watch)
 		# A type that cannot be coded is found before there is a folder.
@@ -149,6 +153,7 @@ class Miner:
 				for p in (
 					run.last_patterns(run.sizes[-1].patterns) if run.sizes else ()
 				)
+				if checkpoint.beam is None or p.id in checkpoint.beam
 			],
 			patterns=[],
 			links=[],
@@ -308,6 +313,8 @@ def mine(
 	importance: Importance | None = None,
 	filter: Filter | None = None,
 	watch: Watch | None = None,
+	search: str = BREADTH_FIRST,
+	beam_width: int | None = None,
 ) -> MiningResult:
 	"""The ``top_k`` patterns with the smallest :math:`L(H) + L(D \\mid H)`.
 
@@ -318,6 +325,13 @@ def mine(
 	:data:`MAX_INSTANCES` instances, and on the disk, within ``max_disk``. The result
 	says how far it got. Ties go to the smaller pattern, then to the one with the
 	smallest instance.
+
+	``search`` is how to search. ``"breadth-first"`` extends every pattern, so it misses
+	none. ``"beam"`` scores every pattern it builds, but extends only the best
+	``beam_width`` of each size (:data:`~itgm.mining.settings.BEAM_WIDTH` by default),
+	as the same ranking as the final one orders them, ``importance`` included. It is
+	faster and can miss the best patterns;
+	:attr:`~itgm.mining.result.MiningResult.exhaustive` says whether it left any out.
 
 	``duplicates`` is how a pattern reached before is recognized (see
 	:mod:`~itgm.mining.duplicates`), and ``automorphisms`` where the symmetries of a
@@ -384,6 +398,8 @@ def mine(
 		importance=importance,
 		filter=filter,
 		watch=watch,
+		search=search,
+		beam_width=beam_width,
 	)
 	return _run(miner)
 
@@ -478,6 +494,8 @@ def _run_open(miner: Miner) -> MiningResult:
 		) from None
 	if miner._exhausted:
 		why = "no larger pattern has enough instances"
+		if not miner.result(True).exhaustive:
+			why = "no pattern grown from the beam has enough instances"
 		if miner.settings.filter:
 			why += " and passes the filter"
 		return miner.finish(True, why)

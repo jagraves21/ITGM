@@ -2,10 +2,11 @@
 
 Every connected pattern is grown one edge or label at a time and scored by
 L(H) + L(D|H), as itgm score does. The best ones are printed, next to L(D), if
-they save bits. Without --max-size the search stops by itself before a size that
-may not fit. With --output the search uses the disk and saves its results to a
-new folder, which itgm results reads; a run that was stopped goes on with
---resume.
+they save bits. With --search beam only the best patterns of each size are grown
+further, which is faster but can miss better ones. Without --max-size the search
+stops by itself before a size that may not fit. With --output the search uses
+the disk and saves its results to a new folder, which itgm results reads; a run
+that was stopped goes on with --resume.
 """
 
 from __future__ import annotations
@@ -34,7 +35,7 @@ from itgm.mining import MiningResult, mine, resume
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.places import AUTOMORPHISMS
 from itgm.mining.scoring import SELECTIONS
-from itgm.mining.settings import SAVE_INSTANCES
+from itgm.mining.settings import BEAM, BEAM_WIDTH, SAVE_INSTANCES, SEARCHES
 
 DESCRIPTION = __doc__
 
@@ -88,6 +89,20 @@ def configure(parser: argparse.ArgumentParser) -> None:
 		default=2,
 		metavar="N",
 		help="disjoint instances that a pattern must have (default: %(default)s)",
+	)
+	group.add_argument(
+		"--search",
+		choices=list(SEARCHES),
+		default=SEARCHES[0],
+		help="breadth-first grows every pattern, and beam only the best of each size "
+		"(default: %(default)s)",
+	)
+	group.add_argument(
+		"--beam-width",
+		type=count,
+		metavar="N",
+		help="how many patterns of each size a beam search grows further (default: "
+		f"{BEAM_WIDTH})",
 	)
 	group.add_argument(
 		"--selection",
@@ -196,6 +211,8 @@ def _search(args: argparse.Namespace) -> MiningResult:
 			default, name = args.options[dest]
 			if getattr(args, dest) != default:
 				raise MiningError(f"{name} needs a folder to save to; add --output")
+	if args.beam_width is not None and args.search != BEAM:
+		raise MiningError("--beam-width needs --search beam")
 	data, t = _data(args)
 	return mine(
 		data,
@@ -214,6 +231,8 @@ def _search(args: argparse.Namespace) -> MiningResult:
 		output=args.output,
 		max_disk=args.max_disk,
 		combine=args.combine,
+		search=args.search,
+		beam_width=args.beam_width,
 	)
 
 
@@ -273,6 +292,9 @@ def run(args: argparse.Namespace) -> int:
 	else:
 		print("no pattern saves bits")
 	print(f"searched up to size {result.largest_size}: {result.stopped}")
+	if result.complete and not result.exhaustive:
+		width = result._origin.settings.beam_width
+		print(f"beam width {width}: other patterns were not extended and may be better")
 	if folder and not result.complete:
 		print(f"go on with: itgm mine --resume {folder} --max-disk SIZE")
 	return OK

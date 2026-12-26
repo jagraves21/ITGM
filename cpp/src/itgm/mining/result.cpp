@@ -1,6 +1,9 @@
 #include "itgm/mining/result.hpp"
 
 #include <algorithm>
+#include <iterator>
+
+#include "itgm/mining/saved.hpp"
 
 namespace itgm::mining {
 
@@ -21,6 +24,16 @@ std::vector<int> ExtensionGraph::parents(int id) const {
 		}
 	}
 	return out;
+}
+
+bool MiningResult::exhaustive() const {
+	const std::optional<int> width = origin->settings.beam_width;
+	if (!complete || !width || sizes.empty()) {
+		return complete;
+	}
+	return std::all_of(sizes.begin(), std::prev(sizes.end()), [&](const SizeCount& x) {
+		return x.patterns <= static_cast<std::size_t>(*width);
+	});
 }
 
 } // namespace itgm::mining

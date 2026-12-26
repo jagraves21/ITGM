@@ -505,6 +505,9 @@ SavedCheckpoint SavedCheckpoint::read(const fs::path& path) {
 				throw values.damaged("a file has no length");
 			}
 			out.lengths[parts[0]] = values.number(parts[1]);
+		} else if (key == "beam") {
+			const std::vector<int> ids = values.ints(value);
+			out.beam.emplace(ids.begin(), ids.end());
 		} else if (key == "smallest") {
 			std::vector<int> numbers = values.ints(value);
 			if (numbers.empty()) {

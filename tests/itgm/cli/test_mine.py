@@ -53,7 +53,7 @@ def test_every_option_reaches_the_search(tmp_path):
 	options = "--top 4 --max-size 3 --min-instances 3 --selection greedy"
 	options += " --duplicates backward --automorphisms lookup --mode collapsing"
 	options += " --save-instances all --extension-graph --combine --max-disk 20MB"
-	options += " --multi --integer-code gamma"
+	options += " --multi --integer-code gamma --search beam --beam-width 7"
 	ok(DATA, "-o", folder, *options.split())
 	data = read_dataset(DATA)
 	with open_run(folder) as saved:
@@ -76,7 +76,16 @@ def test_every_option_reaches_the_search(tmp_path):
 			config=CodeConfig(integer_code=EliasGamma()),
 			save_instances="all",
 			extension_graph=True,
+			search="beam",
+			beam_width=7,
 		)
+
+
+def test_a_beam_that_may_miss_better_patterns():
+	line = "beam width 1: other patterns were not extended and may be better"
+	assert ok(DATA, "--search", "beam", "--beam-width", 1).splitlines()[-1] == line
+	assert "may be better" not in ok(DATA, "--search", "beam")
+	assert "needs --search beam" in fails(DATA, "--beam-width", 3)
 
 
 def test_stopping_and_resuming(tmp_path):

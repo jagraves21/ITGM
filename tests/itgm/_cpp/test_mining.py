@@ -77,7 +77,7 @@ def contents(folder):
 data_graphs = st.one_of(
 	mining_graphs(max_vertices=8, max_edges=9), multi_label_graphs(5, 5)
 )
-how = st.fixed_dictionaries(
+plain = st.fixed_dictionaries(
 	{
 		"duplicates": st.sampled_from(list(CHECKS)),
 		"automorphisms": st.sampled_from(AUTOMORPHISMS),
@@ -90,6 +90,10 @@ how = st.fixed_dictionaries(
 		"extension_graph": st.booleans(),
 	}
 )
+beam = st.fixed_dictionaries(
+	{"search": st.just("beam"), "beam_width": st.sampled_from([1, 2, 5, 10**12])}
+)
+how = st.builds(lambda x, y: x | y, plain, st.one_of(st.just({}), beam))
 
 
 @settings(max_examples=150)

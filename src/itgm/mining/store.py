@@ -94,6 +94,8 @@ class Level:
 	"""How far the whole search has come."""
 	smallest: dict[int, tuple[int, ...]]
 	"""The key of the smallest instance of each of the best patterns."""
+	beam: list[int] | None = None
+	"""In a beam search, the IDs of the patterns of this size to extend, sorted."""
 
 
 class Store(ABC):

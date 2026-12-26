@@ -68,7 +68,7 @@ class Start:
 	next_id: int
 	best: list[Ranked]
 	last: list[Known]
-	"""The patterns of the last size, by ID."""
+	"""The patterns of the last size that are to be extended, by ID."""
 	patterns: list[MinedPattern]
 	"""Every pattern, and the steps between them, for the extension graph."""
 	links: list[tuple[int, int]]
@@ -89,7 +89,7 @@ class _NewLevel:
 
 
 class Search:
-	"""A breadth-first search. The arguments are checked already.
+	"""A breadth-first or beam search. The arguments are checked already.
 
 	``uncompressed`` is L(D); ``sizes`` counts the patterns and instances of the
 	finished sizes; ``best`` lists the best patterns so far, best first; and
@@ -184,6 +184,7 @@ class Search:
 			for graph, instances in self._extender.single_edges():
 				self._add(new, size, graph, instances, edge_generators(graph))
 		best = self._rank(new)
+		level = self._to_extend(new)
 		patterns = [x.pattern for x in new.ranked]
 		links = sorted(new.links)
 		counts = SizeCount(len(patterns), sum(p.num_instances for p in patterns))
@@ -195,22 +196,38 @@ class Search:
 				patterns=patterns,
 				links=links,
 				generators={
-					x.number: x.generators
-					for x in new.known
-					if x.generators is not None
+					x.number: x.generators for x in level if x.generators is not None
 				},
 				next_id=next_id,
 				progress=Progress(
 					self.uncompressed, sizes, tuple(x.pattern.id for x in best)
 				),
 				smallest={x.pattern.id: x.smallest for x in best},
+				beam=None
+				if self.settings.beam_width is None
+				else [x.number for x in level],
 			)
 		)
+		if len(level) < len(new.known):
+			extended = {x.number for x in level}
+			for x in new.known:
+				if x.number not in extended:
+					self._store.drop(x.number)
 		if self.settings.extension_graph:
 			self.patterns += patterns
 			self.links += links
 		self.sizes, self._next = sizes, next_id
-		self._level, self._ranked = new.known, best
+		self._level, self._ranked = level, best
+
+	def _to_extend(self, new: _NewLevel) -> list[Known]:
+		"""The patterns of a new size that the next one is built from: all of them, or
+		in a beam search, the best ones, by ID. Hidden patterns are ranked too."""
+		width = self.settings.beam_width
+		if width is None or len(new.known) <= width:
+			return new.known
+		# Both lists of a new size have the same patterns in the same order.
+		order = sorted(range(len(new.ranked)), key=lambda i: new.ranked[i].rank)
+		return [new.known[i] for i in sorted(order[:width])]
 
 	def next_counts(self) -> list[tuple[int, int, int]]:
 		"""The most instances of the next size that come from each pattern of the last

@@ -13,6 +13,11 @@ TEST_CASE("names") {
 	for (SaveInstances s : save_instances_choices) {
 		CHECK(save_instances_from_name(save_instances_name(s)) == s);
 	}
+	for (SearchBy s : searches) {
+		CHECK(search_from_name(search_name(s)) == s);
+	}
+	CHECK(mining_error([] { search_from_name("x"); }) ==
+	      "unknown search 'x'; expected one of 'breadth-first', 'beam'");
 	CHECK(mining_error([] { automorphisms_from_name("x"); }) ==
 	      "unknown automorphisms 'x'; expected one of 'canonical', 'lookup'");
 	CHECK(mining_error([] { save_instances_from_name("x"); }) ==
@@ -22,6 +27,13 @@ TEST_CASE("names") {
 TEST_CASE("numbers that are too small") {
 	Settings s;
 	CHECK(mining_error([&] { s.check(); }) == "no error");
+	s.beam_width = 3;
+	CHECK(mining_error([&] { s.check(); }) == "beam_width is only for search=\"beam\"");
+	s.search = SearchBy::beam;
+	CHECK(mining_error([&] { s.check(); }) == "no error");
+	s.beam_width = 0;
+	CHECK(mining_error([&] { s.check(); }) == "beam_width must be an int >= 1, got 0");
+	s.beam_width.reset();
 	s.max_size = -1;
 	CHECK(mining_error([&] { s.check(); }) == "max_size must be an int >= 0, got -1");
 	s.min_instances = 0;
@@ -49,6 +61,8 @@ TEST_CASE("settings read back") {
 	s.save_instances = SaveInstances::all;
 	s.max_size = 7;
 	s.max_disk = 20'000'000'000;
+	s.search = SearchBy::beam;
+	s.beam_width = 8;
 	all[2].graph_type->vertex_labeling = itgm::Labeling::single;
 	all[3].graph_type->directedness = itgm::Directedness::directed;
 	for (const Settings& x : all) {
@@ -57,9 +71,11 @@ TEST_CASE("settings read back") {
 		CHECK(again.values() == values);
 		CHECK(again.graph_type == x.graph_type);
 		CHECK(again.max_disk == x.max_disk);
+		CHECK(again.search == x.search);
+		CHECK(again.beam_width == x.beam_width);
 	}
 	CHECK(all[0].values().size() == 22);
-	CHECK(s.values().size() == 24);
+	CHECK(s.values().size() == 26);
 }
 
 TEST_CASE("the run number") {

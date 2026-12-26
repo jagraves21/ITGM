@@ -221,6 +221,7 @@ jobs:
           python benchmarks/bench_mining.py --graphs tiny --repeat 1 --out mining.csv
           python benchmarks/bench_mining.py --summary mining.csv
           python benchmarks/bench_mining.py --graphs tiny --repeat 1 --backends
+          python benchmarks/bench_mining.py --graphs tiny --repeat 1 --beams
       - name: C++ runner
         run: |
           cmake -S cpp -B build-cpp -DCMAKE_BUILD_TYPE=Release \

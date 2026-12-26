@@ -83,9 +83,9 @@ struct MiningResult {
 	double uncompressed = 0; // L(D), in bits
 	// The largest pattern size that was searched.
 	int largest_size = -1;
-	// Whether every pattern that max_size and min_instances allow was searched. False
-	// when the search stopped because the next size could have had too many instances,
-	// or when a watch function stopped it.
+	// Whether the search did all that it was asked for. False when it stopped because
+	// the next size could have had too many instances or did not fit on the disk, or
+	// when a watch function stopped it. See also exhaustive.
 	bool complete = false;
 	// Why the search ended.
 	std::string stopped;
@@ -100,6 +100,11 @@ struct MiningResult {
 	std::vector<std::string> warnings;
 	// What the search was given, for save_result.
 	std::shared_ptr<const Origin> origin;
+
+	// Whether every pattern that max_size, min_instances and the filter allow was
+	// searched. A beam search is exhaustive only if it is complete and no size that it
+	// extended had more patterns than its beam_width.
+	bool exhaustive() const;
 };
 
 } // namespace itgm::mining
