@@ -1,8 +1,12 @@
 // itgm/mining/settings.hpp -- the settings of a search.
 #pragma once
 
+#include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "itgm/codes/config.hpp"
 #include "itgm/compression/scheme.hpp"
@@ -45,7 +49,8 @@ struct Settings {
 	// How many patterns to return.
 	int top_k = 10;
 	// The largest pattern size to search. Without one, mine() goes on while the next
-	// size is sure to have at most max_instances instances.
+	// size is sure to fit: in memory, at most max_instances instances, and with a
+	// results folder, within max_disk.
 	std::optional<int> max_size;
 	// The fewest disjoint instances a pattern may have.
 	int min_instances = 2;
@@ -66,9 +71,29 @@ struct Settings {
 	SaveInstances save_instances = SaveInstances::chosen;
 	// Whether to keep every pattern searched and the steps between them.
 	bool extension_graph = false;
+	// The most bytes that a results folder may take up. By default 10 GB, or less if
+	// half of the free space is less or if that would leave less than 5 GB free.
+	std::optional<std::uint64_t> max_disk;
+	// Whether to join the folder's files with every instance, one for each size, into
+	// one.
+	bool combine = false;
+	// Whether the search has such a function; see Hooks. A Miner sets both.
+	bool importance = false;
+	bool filter = false;
 
 	// Throws MiningError for a number that is too small.
 	void check() const;
+
+	// The settings as text, with the names that a results folder gives them, in order.
+	// graph_type must be set.
+	std::vector<std::pair<std::string, std::string>> values() const;
+	// The settings that values wrote. Throws FormatError if one is missing or wrong.
+	static Settings parse(const std::map<std::string, std::string>& values);
+	// A number that tells runs apart: a checksum of the data graph, as the text of an
+	// .itgm file, and of the settings other than max_size, max_disk and combine, which
+	// do not change what a run finds. Its upper half is a CRC-32 and its lower half an
+	// Adler-32.
+	std::uint64_t run_number(const std::string& data_text) const;
 };
 
 } // namespace itgm::mining

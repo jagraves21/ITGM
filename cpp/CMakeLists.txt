@@ -69,7 +69,7 @@ install(EXPORT itgmTargets NAMESPACE itgm:: FILE itgmConfig.cmake
 # -- the command-line tools ---------------------------------------------------------
 # "itgm" and one "itgm-<command>" per command, as the Python package installs.
 set(ITGM_COMMANDS
-	convert info encode length decode score compress decompress instances
+	convert info encode length decode score compress decompress instances mine results
 )
 if(ITGM_BUILD_TOOLS OR ITGM_BUILD_TESTS)
 	file(GLOB ITGM_CLI_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/cli/*.cpp")

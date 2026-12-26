@@ -4,6 +4,7 @@
 // Python's repr() of strings and sets, so that both give the same messages.
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -39,5 +40,14 @@ std::string replace_all(std::string text, std::string_view from, std::string_vie
 
 // Formats x with a fixed number of decimal places, as Python's f"{x:.{p}f}".
 std::string format_fixed(double x, int places);
+
+// Python's repr() of a float: the fewest digits that give x back.
+std::string float_repr(double x);
+
+// The 16 hexadecimal digits of a number.
+std::string hex(std::uint64_t value);
+
+// 1000000 as "1,000,000".
+std::string with_commas(std::uint64_t value);
 
 } // namespace itgm::detail

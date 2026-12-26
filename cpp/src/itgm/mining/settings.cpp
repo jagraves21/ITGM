@@ -1,5 +1,11 @@
 #include "itgm/mining/settings.hpp"
 
+#include <algorithm>
+#include <cctype>
+#include <initializer_list>
+#include <limits>
+
+#include "itgm/detail/checksums.hpp"
 #include "itgm/detail/text.hpp"
 #include "itgm/errors.hpp"
 
@@ -62,6 +68,205 @@ void Settings::check() const {
 	if (max_size) {
 		check_int("max_size", *max_size, 0);
 	}
+	if (max_disk && *max_disk < 1) {
+		check_int("max_disk", 0, 1);
+	}
+}
+
+// -- as text ------------------------------------------------------------------------
+
+namespace {
+
+std::string yes_or_no(bool value) {
+	return value ? "yes" : "no";
+}
+
+std::string lower(std::string text) {
+	std::transform(text.begin(), text.end(), text.begin(),
+	               [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+	return text;
+}
+
+template <typename T>
+std::string number_or_none(const std::optional<T>& value) {
+	return value ? std::to_string(*value) : "none";
+}
+
+std::string labels_key(Part part) {
+	return std::string(part_name(part)) + "-labels";
+}
+
+FormatError unknown(const std::string& name) {
+	return FormatError("a setting is missing or unknown: " + detail::py_repr(name));
+}
+
+// Reads settings by name.
+class Reader {
+public:
+	explicit Reader(const std::map<std::string, std::string>& values)
+	    : values_(values) {}
+
+	const std::string& text(const std::string& name) const {
+		const auto it = values_.find(name);
+		if (it == values_.end()) {
+			throw unknown(name);
+		}
+		return it->second;
+	}
+	bool flag(const std::string& name) const {
+		const std::string& value = text(name);
+		if (value != "yes" && value != "no") {
+			throw unknown(value);
+		}
+		return value == "yes";
+	}
+	// A flag that is only written down when it is true.
+	bool rare_flag(const std::string& name) const {
+		return values_.count(name) != 0 && flag(name);
+	}
+	std::uint64_t number(const std::string& name, std::uint64_t most) const {
+		const std::string& value = text(name);
+		if (!detail::is_digits(value)) {
+			throw FormatError("a setting is wrong: invalid literal for int() with "
+			                  "base 10: " +
+			                  detail::py_repr(value));
+		}
+		std::uint64_t out = 0;
+		for (char c : value) {
+			const auto digit = static_cast<std::uint64_t>(c - '0');
+			if (out > (most - digit) / 10) {
+				throw FormatError("a setting is wrong: " + name + " " + value +
+				                  " is too large");
+			}
+			out = 10 * out + digit;
+		}
+		return out;
+	}
+	int small(const std::string& name) const {
+		return static_cast<int>(number(name, std::numeric_limits<int>::max()));
+	}
+	// The value among values that name_of gives the text.
+	template <typename T, typename NameOf>
+	T choice(const std::string& name, std::initializer_list<T> values,
+	         NameOf name_of) const {
+		const std::string& value = text(name);
+		for (T x : values) {
+			if (value == name_of(x)) {
+				return x;
+			}
+		}
+		throw unknown(value);
+	}
+
+private:
+	const std::map<std::string, std::string>& values_;
+};
+
+} // namespace
+
+std::vector<std::pair<std::string, std::string>> Settings::values() const {
+	const GraphType& t = graph_type.value();
+	std::vector<std::pair<std::string, std::string>> out = {
+	    {"directedness", directedness_name(t.directedness)},
+	    {"hyper", yes_or_no(t.hyper)},
+	    {"multi", yes_or_no(t.multi)},
+	    {"loops", yes_or_no(t.loops)},
+	};
+	for (Part part : parts) {
+		out.emplace_back(labels_key(part), lower(labeling_name(t.labeling(part))));
+	}
+	const std::vector<std::pair<std::string, std::string>> rest = {
+	    {"top-k", std::to_string(top_k)},
+	    {"min-instances", std::to_string(min_instances)},
+	    {"duplicates", duplicates_name(duplicates)},
+	    {"automorphisms", automorphisms_name(automorphisms)},
+	    {"selection", selection_name(selection)},
+	    {"mode", compression::mode_name(mode)},
+	    {"integer-code", codes::integer_code_name(config.integer_code)},
+	    {"count-code", codes::count_code_name(config.count_code)},
+	    {"canonical-form", codes::canonical_form_name(config.canonical_form)},
+	    {"theoretical", yes_or_no(theoretical)},
+	    {"save-instances", save_instances_name(save_instances)},
+	    {"extension-graph", yes_or_no(extension_graph)},
+	    {"max-size", number_or_none(max_size)},
+	    {"max-disk", number_or_none(max_disk)},
+	    {"combine", yes_or_no(combine)},
+	};
+	out.insert(out.end(), rest.begin(), rest.end());
+	// These are only written down when they are true, so other runs look the same as
+	// before there were such functions.
+	if (importance) {
+		out.emplace_back("importance", "yes");
+	}
+	if (filter) {
+		out.emplace_back("filter", "yes");
+	}
+	return out;
+}
+
+Settings Settings::parse(const std::map<std::string, std::string>& values) {
+	const Reader in(values);
+	Settings s;
+	try {
+		GraphType t;
+		t.directedness = in.choice<Directedness>(
+		    "directedness",
+		    {Directedness::undirected, Directedness::directed, Directedness::mixed},
+		    directedness_name);
+		t.hyper = in.flag("hyper");
+		t.multi = in.flag("multi");
+		t.loops = in.flag("loops");
+		for (Part part : parts) {
+			t.set_labeling(part,
+			               in.choice<Labeling>(
+			                   labels_key(part),
+			                   {Labeling::none, Labeling::single, Labeling::multi},
+			                   [](Labeling l) { return lower(labeling_name(l)); }));
+		}
+		s.graph_type = t;
+		s.top_k = in.small("top-k");
+		s.min_instances = in.small("min-instances");
+		s.duplicates = duplicates_from_name(in.text("duplicates"));
+		s.automorphisms = automorphisms_from_name(in.text("automorphisms"));
+		s.selection = selection_from_name(in.text("selection"));
+		s.mode = compression::mode_from_name(in.text("mode"));
+		s.config.integer_code = codes::integer_code_from_name(in.text("integer-code"));
+		s.config.count_code = codes::count_code_from_name(in.text("count-code"));
+		s.config.canonical_form =
+		    codes::canonical_form_from_name(in.text("canonical-form"));
+		s.theoretical = in.flag("theoretical");
+		s.save_instances = save_instances_from_name(in.text("save-instances"));
+		s.extension_graph = in.flag("extension-graph");
+		if (in.text("max-size") != "none") {
+			s.max_size = in.small("max-size");
+		}
+		if (in.text("max-disk") != "none") {
+			s.max_disk =
+			    in.number("max-disk", std::numeric_limits<std::uint64_t>::max());
+		}
+		s.combine = in.flag("combine");
+		s.importance = in.rare_flag("importance");
+		s.filter = in.rare_flag("filter");
+		s.check();
+	} catch (const FormatError&) {
+		throw;
+	} catch (const Error& e) {
+		throw FormatError(std::string("a setting is wrong: ") + e.what());
+	}
+	return s;
+}
+
+std::uint64_t Settings::run_number(const std::string& data_text) const {
+	Settings plain = *this;
+	plain.max_size.reset();
+	plain.max_disk.reset();
+	plain.combine = false;
+	std::string text;
+	for (const auto& [name, value] : plain.values()) {
+		text += name + " " + value + "\n";
+	}
+	text += data_text;
+	return std::uint64_t{detail::crc32(text)} << 32 | detail::adler32(text);
 }
 
 } // namespace itgm::mining

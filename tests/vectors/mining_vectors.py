@@ -7,8 +7,11 @@ data, as Python does.
 
 from __future__ import annotations
 
+import os
 import random
 from collections.abc import Callable
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from itgm import Alphabets, DirectedEdge, Graph, UndirectedEdge
 from itgm.codes.canonical import relabel
@@ -17,6 +20,7 @@ from itgm.mining import MiningResult, mine
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.places import AUTOMORPHISMS, canonical_generators
 from itgm.mining.scoring import SELECTIONS
+from tests.itgm.cli.run import DOC_EXAMPLES, run
 from tests.itgm.mining.helpers import bipartite, complete, cycle, star, undirected
 from tests.vectors.compression_vectors import lines, text
 from tests.vectors.forms import real
@@ -161,5 +165,104 @@ def symmetries() -> dict:
 	return {
 		"description": "Graphs, and the generators of their automorphisms that the "
 		"canonical-form search gives, each as the vertices that 0, 1, 2, ... go to.",
+		"cases": cases,
+	}
+
+
+def folder_steps() -> list[tuple[dict[str, str], list[str]]]:
+	"""Data files, and the command lines to run one after another in their folder."""
+	example = DOC_EXAMPLES / "compression-data" / "compression-data"
+	named = {
+		"data.itgm": example.with_suffix(".itgm").read_text(encoding="utf-8"),
+		"data.labels": example.with_suffix(".labels").read_text(encoding="utf-8"),
+	}
+	rng = random.Random(3)
+	graphs = [{"data.itgm": text(random_data(rng))} for _ in range(4)]
+	mine_all = "mine data.itgm -o run --max-disk 20MB --save-instances all"
+	small = "mine data.itgm -o run --max-disk 2500 --min-instances 1"
+	go_on = "mine --resume run --max-disk 20MB"
+	return [
+		(
+			named,
+			[
+				f"{mine_all} --extension-graph --max-size 3",
+				"results info run",
+				"results list run --sort size",
+				"results show run 11",
+				"results show run 99",
+				"results check run",
+				"results combine run",
+				"results combine run",
+				f"{mine_all} --max-size 3",
+				go_on,
+			],
+		),
+		(
+			named,
+			[
+				"mine data.itgm -o run --max-disk 3500 --save-instances all",
+				"results info run",
+				"results list run --limit 5",
+				"results show run 5 --limit 1",
+				"results check run",
+				"results combine run",
+				"mine --resume run --max-disk 3600 --max-size 5",
+				"mine --resume run --max-disk 20MB --max-size 1",
+				go_on,
+				"results list run",
+			],
+		),
+		(graphs[0], [f"{mine_all} --combine --max-size 3", "results check run"]),
+		(graphs[1], [small, "results list run", go_on, "results info run"]),
+		(graphs[2], [f"{small} --automorphisms lookup --extension-graph", go_on]),
+		(graphs[3], [f"{small} --save-instances none --max-size 4", f"{go_on}"]),
+	]
+
+
+def contents(folder: Path) -> dict[str, list[str]]:
+	"""The lines of each text file in a folder, and the others in hexadecimal digits."""
+	out = {}
+	for path in sorted(folder.iterdir()):
+		data = path.read_bytes()
+		if path.suffix == ".bin":
+			digits = data.hex()
+			out[path.name] = [digits[i : i + 80] for i in range(0, len(digits), 80)]
+		else:
+			out[path.name] = data.decode().split("\n")
+	return out
+
+
+def folders() -> dict:
+	"""Results folders that the command-line tools write and read."""
+	cases = []
+	old = Path.cwd()
+	for files, commands in folder_steps():
+		with TemporaryDirectory() as folder:
+			os.chdir(folder)
+			try:
+				for name, content in files.items():
+					Path(name).write_text(content, encoding="utf-8", newline="\n")
+				steps, before = [], None
+				for command in commands:
+					r = run(command.split())
+					step = {
+						"args": command.split(),
+						"status": r.status,
+						"stdout": r.out,
+						"stderr": r.err,
+					}
+					after = contents(Path("run"))
+					if after != before:
+						step["files"] = before = after
+					steps.append(step)
+			finally:
+				os.chdir(old)
+		cases.append({"data": files, "steps": steps})
+	return {
+		"description": "Command lines of itgm mine and itgm results, run one after "
+		"another in a folder with the data files, with their exit status and output. "
+		"After each one that changes the results folder, called run, follow its "
+		"files: text files as lines, and .bin files as hexadecimal digits, written "
+		"on a little-endian machine.",
 		"cases": cases,
 	}

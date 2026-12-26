@@ -2,10 +2,10 @@
 
 The C++ library is a port of the Python library's graphs, codes, file formats,
 compression and search for patterns: the same graphs give the same codewords, lengths,
-instances and patterns, and the same files read and write the same way. Its tools, `itgm` and `itgm-<command>`, take the same
-options and print the same output as the Python ones
-([Command-Line Tools](command-line.md)), except that they do not read or write
-GraphML and GML. This page shows how to build the library and use it from C++; it
+instances and patterns, and the same files read and write the same way. Its
+tools, `itgm` and `itgm-<command>`, take the same options and print the same output as
+the Python ones ([Command-Line Tools](command-line.md)), except that they do not read or
+write GraphML and GML. This page shows how to build the library and use it from C++; it
 follows [Using ITGM in Python](python.md), which explains the ideas.
 
 ## Building and Installing
@@ -69,14 +69,15 @@ file formats in `itgm::io`. The headers mirror the Python modules:
 | `itgm/compression/compress.hpp`, `decompress.hpp`, `codeword.hpp` | `itgm.compression` | `compress`, `decompress`, `encode_compressed`, `decode_compressed` |
 | `itgm/compression/length.hpp` | `itgm.compression` | `compressed_length`, `mdl_score`, `Score` |
 | `itgm/compression/scheme.hpp`, `attachments.hpp`, `ports.hpp`, `header.hpp`, `names.hpp` | the same modules | `Mode`, what the compressed graph and its codeword are made of, `compressed_label_maps` |
-| `itgm/mining/miner.hpp` | `itgm.mining` | `mine`, `Miner` |
+| `itgm/mining/miner.hpp` | `itgm.mining` | `mine`, `resume`, `Miner` |
 | `itgm/mining/settings.hpp`, `hooks.hpp`, `result.hpp` | `itgm.mining` | `Settings`; `Hooks`, `Candidate`, `Status`, `Verdict`; `MiningResult`, `MinedPattern`, `ExtensionGraph` |
-| `itgm/mining/extend.hpp`, `places.hpp`, `duplicates.hpp`, `scoring.hpp`, `store.hpp` | the same modules | the parts of the search |
+| `itgm/mining/saved.hpp` | `itgm.mining` | `Run`, `save_result`, `combine_run`, `check_run`, for results folders |
+| `itgm/mining/extend.hpp`, `places.hpp`, `duplicates.hpp`, `scoring.hpp`, `store.hpp`, `disk.hpp`, `binary.hpp` | the same modules | the parts of the search and of its results folders |
 | `itgm/io/native.hpp` | `itgm.io` | `read_graph`, `read_dataset`, `write_graph`, `write_dataset` |
 | `itgm/io/label_maps.hpp` | `itgm.io` | `read_label_maps`, `write_label_maps` |
 | `itgm/io/instances.hpp` | `itgm.io` | `read_instances`, `write_instances` |
 | `itgm/io/formats.hpp` | `itgm.io` | SUBDUE, gSpan, edge lists and TU Dortmund datasets |
-| `itgm/errors.hpp` | `itgm.errors` | `GraphError`, `GraphTypeError`, `FormatError`, `CodeError`, `DecodeError`, `CompressionError`, `MiningError`, and `FileError` for files that cannot be opened |
+| `itgm/errors.hpp` | `itgm.errors` | `GraphError`, `GraphTypeError`, `FormatError`, `CodeError`, `DecodeError`, `CompressionError`, `MiningError`, `DiskError`, and `FileError` for files that cannot be opened |
 | `itgm/bigint.hpp` | Python's `int` | `BigUint`, the unsigned big integer behind subset ranks |
 | `itgm/interrupt.hpp` | | `set_interrupt_check`, a hook that long computations call now and then |
 
@@ -91,8 +92,9 @@ The differences from Python come from the language:
   `config`) and `SelectOptions` (those and `theoretical`, `method`, `objective`,
   `limit`). The method `"auto"` is `Method::auto_`.
 - The keyword arguments of `mine` are the fields of `Settings`, and the functions are
-  those of `Hooks`. A search takes a `Graph`, so its functions see label numbers, not
-  names. Results folders are only in Python so far.
+  those of `Hooks`, which see label numbers, not names. The results folder is the
+  last argument of `mine` and the first of `resume`. What Python gives as a warning is
+  in `MiningResult::warnings`.
 - `Score`, `Selection` and `MinedPattern` hold lengths as `double`s, which are whole numbers unless
   the lengths are theoretical.
 - Vertex and label sets are sorted `std::vector<int>`s, and `GraphType`'s flags
@@ -401,3 +403,62 @@ pattern 24: importance 8
 `Miner` searches one size at a time, for programs that want to decide after each size
 whether to go on: call `step()` while `finished()` is false, and `result()` at any time.
 `count_next()` says how many instances the next size can have.
+
+Given a folder, `mine` and `Miner` save the search there while it runs, and `resume` goes
+on with one that was stopped. `Run` reads the folder. The files are the ones that Python
+writes (see [Saved Results](mining.md#saved-results)), so each language can read
+and resume what the other saved.
+
+[`results.cpp`](cpp/results.cpp):
+
+```cpp
+// Saves a search in a results folder, goes on with it, and reads the folder.
+#include <filesystem>
+#include <iostream>
+
+#include "itgm/io/native.hpp"
+#include "itgm/mining/miner.hpp"
+#include "itgm/mining/saved.hpp"
+
+int main() {
+	using namespace itgm;
+	using namespace itgm::mining;
+	const Dataset data =
+	    io::read_dataset("docs/examples/toy-labeled-graph/toy-labeled-graph.itgm",
+		                 "docs/examples/toy-labeled-graph/toy-labeled-graph.labels");
+	const auto folder = std::filesystem::temp_directory_path() / "itgm-example";
+	std::filesystem::remove_all(folder);
+
+	Settings settings;
+	settings.top_k = 3;
+	settings.extension_graph = true;
+	{
+		Miner miner(data, settings, {}, folder);
+		miner.step(); // the single vertices
+		miner.step(); // the single edges
+	} // The program could end here.
+
+	const MiningResult result = resume(folder, 3); // up to 3 edges
+	std::cout << result.stopped << "\n";
+
+	Run run(folder);
+	std::cout << run.size() << " saved patterns\n";
+	for (const MinedPattern& p : run.top()) {
+		std::cout << "pattern " << p.id << " saves " << p.bits_saved()
+		          << " bits, extends " << run.parents(p.id).size()
+		          << " patterns and has " << run.chosen(p.id).size()
+		          << " chosen instances\n";
+	}
+	std::filesystem::remove_all(folder);
+}
+```
+
+prints
+
+```text
+it reached max_size 3
+72 saved patterns
+pattern 48 saves 99 bits, extends 3 patterns and has 4 chosen instances
+pattern 71 saves 92 bits, extends 3 patterns and has 3 chosen instances
+pattern 24 saves 73 bits, extends 2 patterns and has 4 chosen instances
+```

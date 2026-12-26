@@ -1,14 +1,16 @@
 // Tests for cpp/tools/cli/cli.cpp and the commands
 #include <doctest/doctest.h>
 
+#include <csignal>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <string>
 #include <vector>
 
 #include "cli/cli.hpp"
-#include "support.hpp"
+#include "folder_support.hpp"
 
 #if defined(_WIN32)
 #include <direct.h>
@@ -32,6 +34,28 @@ Result run(const std::vector<std::string>& args, const std::string& stdin_text =
 	return {status, out.str(), err.str()};
 }
 
+bool little_endian() {
+	return itgm::mining::machine_order() == itgm::mining::ByteOrder::little;
+}
+
+// The bytes of a file in mining/folders.json: hexadecimal digits for .bin, otherwise
+// the lines.
+std::string file_from(const std::string& name, const std::vector<std::string>& lines) {
+	const bool binary = name.size() > 4 && name.substr(name.size() - 4) == ".bin";
+	std::string text;
+	for (std::size_t i = 0; i < lines.size(); ++i) {
+		text += (i == 0 || binary ? "" : "\n") + lines[i];
+	}
+	if (!binary) {
+		return text;
+	}
+	std::string out;
+	for (std::size_t i = 0; i < text.size(); i += 2) {
+		out += static_cast<char>(std::stoi(text.substr(i, 2), nullptr, 16));
+	}
+	return out;
+}
+
 } // namespace
 
 TEST_CASE("the command lines in the shared vectors give Python's output") {
@@ -50,10 +74,110 @@ TEST_CASE("the command lines in the shared vectors give Python's output") {
 	}
 }
 
+TEST_CASE("results folders have Python's bytes, and the commands its output") {
+	const itgm_test::TempFolder folder("cli");
+	const auto data = itgm_test::load_vectors("mining/folders.json");
+	REQUIRE_FALSE(data.at("cases").empty());
+	int number = 0;
+	for (const auto& c : data.at("cases")) {
+		const auto at = folder / std::to_string(++number);
+		std::filesystem::create_directories(at);
+		std::filesystem::current_path(at);
+		for (const auto& item : c.at("data").items()) {
+			itgm_test::write_file(item.key(), item.value());
+		}
+		for (const auto& step : c.at("steps")) {
+			CAPTURE(number);
+			CAPTURE(step.at("args").dump());
+			const Result r = run(step.at("args"));
+			CHECK(r.status == step.at("status").get<int>());
+			CHECK(r.out == step.at("stdout").get<std::string>());
+			CHECK(r.err == step.at("stderr").get<std::string>());
+			if (!step.contains("files") || !little_endian()) {
+				continue;
+			}
+			std::map<std::string, std::string> expected;
+			for (const auto& item : step.at("files").items()) {
+				expected[item.key()] = file_from(item.key(), item.value());
+			}
+			CHECK(itgm_test::contents("run") == expected);
+		}
+	}
+	std::filesystem::current_path(ITGM_REPO_ROOT);
+}
+
+TEST_CASE("results export writes files for the other commands") {
+	const itgm_test::TempFolder folder("export");
+	const std::string data =
+	    itgm_test::repo_path("docs/examples/compression-data/compression-data.itgm");
+	std::filesystem::current_path(folder / "");
+	REQUIRE(run({"mine", data, "-o", "run", "--save-instances", "all"}).status == 0);
+	Result r = run({"results", "export", "run", "15"});
+	CHECK(r.out == "pattern-15.itgm\npattern-15.instances\npattern-15.labels\n");
+	r = run(
+	    {"results", "export", "./run/", "15", "--instances", "chosen", "-o", "./best"});
+	CHECK(r.out == "best.itgm\nbest.instances\nbest.labels\n");
+	r = run({"score", data, "best.itgm", "--instances", "best.instances"});
+	CHECK(r.out.find("total      134") != std::string::npos);
+	std::filesystem::current_path(ITGM_REPO_ROOT);
+}
+
+TEST_CASE("importances and hidden patterns are listed") {
+	using namespace itgm::mining;
+	const itgm_test::TempFolder folder("importance");
+	Hooks hooks;
+	hooks.importance = [](const Candidate& c) { return c.size() + 0.5; };
+	hooks.filter = [](const Candidate& c) {
+		return c.size() == 0 ? Verdict::hide : Verdict::keep;
+	};
+	Settings s;
+	s.max_size = 1;
+	s.extension_graph = true;
+	const std::string path = (folder / "run").string();
+	mine(itgm_test::folder_data(), s, hooks, path);
+	const Result r = run({"results", "list", path});
+	CHECK(r.out.find("importance  hidden\n") != std::string::npos);
+	const auto first = r.out.find("1.5         no\n");
+	const auto last = r.out.find("0.5         yes\n");
+	CHECK(first != std::string::npos);
+	CHECK(last != std::string::npos);
+	CHECK(first < last);
+	CHECK(run({"results", "info", path}).out.find("importance") != std::string::npos);
+	Miner(itgm_test::folder_data(), s, hooks, folder / "part").step();
+	CHECK(run({"mine", "--resume", (folder / "part").string()})
+	          .err.find("has a function for importance") != std::string::npos);
+	mine(itgm_test::folder_data(), s, {}, folder / "plain");
+	CHECK(run({"results", "list", (folder / "plain").string(), "--sort", "importance"})
+	          .err == "itgm results: error: the search had no importance function to "
+	                  "sort by\n");
+}
+
+TEST_CASE("Ctrl-C ends a search with a message") {
+	const itgm_test::TempFolder folder("interrupt");
+	const itgm_test::HookGuard guard;
+	const std::string data =
+	    itgm_test::repo_path("docs/examples/compression-data/compression-data.itgm");
+	const std::string path = (folder / "run").make_preferred().string();
+	int changes = 0;
+	itgm::detail::file_hooks().before_change = [&](const std::filesystem::path&) {
+		if (++changes == 60) {
+			std::raise(SIGINT);
+		}
+	};
+	const Result r =
+	    run({"mine", data, "-o", path, "--extension-graph", "--min-instances", "1"});
+	CHECK(r.status == 1);
+	CHECK(r.out.empty());
+	CHECK(r.err == "itgm mine: error: interrupted; go on with --resume " + path + "\n");
+	itgm::detail::file_hooks() = {};
+	CHECK(run({"mine", "--resume", path}).status == 0);
+}
+
 TEST_CASE("command names") {
 	CHECK(itgm::cli::command_names() ==
 	      std::vector<std::string>{"convert", "info", "encode", "length", "decode",
-	                               "score", "compress", "decompress", "instances"});
+	                               "score", "compress", "decompress", "instances",
+	                               "mine", "results"});
 }
 
 TEST_CASE("each itgm-<command> runs its command") {
@@ -65,7 +189,7 @@ TEST_CASE("each itgm-<command> runs its command") {
 		std::vector<std::string> args{file};
 		if (name == "score" || name == "compress" || name == "instances") {
 			args.push_back(file);
-		} else if (name == "decode" || name == "decompress") {
+		} else if (name == "decode" || name == "decompress" || name == "results") {
 			args = {"--help"};
 		}
 		std::vector<std::string> full{name};
@@ -125,6 +249,15 @@ TEST_CASE("bad command lines exit with status 2") {
 	CHECK(run({}).status == 2);
 	CHECK(run({"frobnicate"}).status == 2);
 	CHECK(run({"info", "--no-such-option", "x.itgm"}).status == 2);
+	const Result action = run({"results", "print"});
+	CHECK(action.status == 2);
+	CHECK(action.err ==
+	      "usage: itgm results [-h] ACTION ...\nitgm results: error: argument ACTION: "
+	      "invalid choice: 'print' (choose from 'info', 'list', 'show', 'export', "
+	      "'combine', 'check')\n");
+	CHECK(run({"results", "--help"}).out.find("    show                Print one") !=
+	      std::string::npos);
+	CHECK(run({"results", "show", "--help"}).out.find("usage: itgm results show") == 0);
 	Result r = run({"--version"});
 	CHECK(r.status == 0);
 	CHECK(r.out.find("itgm ") == 0);

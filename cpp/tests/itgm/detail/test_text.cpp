@@ -1,6 +1,7 @@
 // Tests for cpp/src/itgm/detail/text.cpp
 #include <doctest/doctest.h>
 
+#include <cmath>
 #include <ostream>
 #include <string>
 #include <vector>
@@ -46,4 +47,31 @@ TEST_CASE("format_fixed rounds like Python's format") {
 	CHECK(format_fixed(2.0, 3) == "2.000");
 	CHECK(format_fixed(0.125, 2) == "0.12");
 	CHECK(format_fixed(1234567.891, 0) == "1234568");
+}
+
+TEST_CASE("float_repr writes the fewest digits, as Python's repr") {
+	CHECK(float_repr(0.0) == "0.0");
+	CHECK(float_repr(201.0) == "201.0");
+	CHECK(float_repr(0.1) == "0.1");
+	CHECK(float_repr(0.1 + 0.2) == "0.30000000000000004");
+	CHECK(float_repr(-1.5) == "-1.5");
+	CHECK(float_repr(190.49378041850332) == "190.49378041850332");
+	CHECK(float_repr(0.0001) == "0.0001");
+	CHECK(float_repr(0.00001) == "1e-05");
+	CHECK(float_repr(-2.5e-7) == "-2.5e-07");
+	CHECK(float_repr(1234567890123456.0) == "1234567890123456.0");
+	CHECK(float_repr(1e16) == "1e+16");
+	CHECK(float_repr(1.7976931348623157e308) == "1.7976931348623157e+308");
+	CHECK(float_repr(HUGE_VAL) == "inf");
+	CHECK(float_repr(-HUGE_VAL) == "-inf");
+	CHECK(float_repr(std::nan("")) == "nan");
+}
+
+TEST_CASE("numbers as text") {
+	CHECK(hex(0) == "0000000000000000");
+	CHECK(hex(0x9dd3c45120c6be94U) == "9dd3c45120c6be94");
+	CHECK(with_commas(0) == "0");
+	CHECK(with_commas(999) == "999");
+	CHECK(with_commas(1000) == "1,000");
+	CHECK(with_commas(5000000001) == "5,000,000,001");
 }

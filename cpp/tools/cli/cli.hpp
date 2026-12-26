@@ -9,6 +9,8 @@
 //     compress    prints the codeword of a graph compressed by a pattern
 //     decompress  rebuilds graphs from the codewords that compress prints
 //     instances   prints every instance of a pattern in a data graph
+//     mine        finds the patterns that compress a data graph best
+//     results     reads a results folder that mine saved
 //
 // They follow the Python tools (itgm.cli) option for option and byte for byte,
 // except that GraphML and GML, which need networkx, are only in the Python

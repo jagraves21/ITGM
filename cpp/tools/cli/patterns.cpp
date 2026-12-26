@@ -111,8 +111,6 @@ void add_instance_options(Parser& p) {
 
 // -- reading ------------------------------------------------------------------------
 
-namespace {
-
 bool has_edges(const Graph& g, Part part) {
 	return std::any_of(g.edges().begin(), g.edges().end(),
 	                   [&](const Edge& e) { return e.part() == part; });
@@ -125,6 +123,8 @@ Graph one_graph(const Dataset& data, const std::optional<std::string>& index) {
 	}
 	return select_graphs(data, index.value_or("0"))[0].second;
 }
+
+namespace {
 
 // pattern as type t, labeling only the parts that t labels anew in data.
 Graph view(const Graph& pattern, const Graph& data, const Graph& viewed,

@@ -54,6 +54,12 @@ public:
 	using Error::Error;
 };
 
+// A search reached its disk limit, or could not write to its folder.
+class DiskError : public MiningError {
+public:
+	using MiningError::MiningError;
+};
+
 // A file cannot be opened or read (Python's OSError). what() is the reason, such
 // as "No such file or directory"; filename() is the file.
 class FileError : public Error {

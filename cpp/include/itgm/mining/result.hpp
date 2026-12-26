@@ -16,6 +16,7 @@
 namespace itgm::mining {
 
 class InstanceList;
+struct Origin;
 
 // A pattern and its score. Exact lengths are whole numbers, which a double holds
 // exactly up to 2^53.
@@ -92,8 +93,13 @@ struct MiningResult {
 	std::vector<SizeCount> sizes;
 	// Every pattern searched and the steps between them, if asked for.
 	std::optional<ExtensionGraph> extension_graph;
-	// Every instance of the patterns above, by ID, if the search kept them.
+	// Every instance of the patterns above, by ID, if a search in memory kept them.
+	// Run::instances reads them from a results folder.
 	std::map<int, std::shared_ptr<const InstanceList>> instances;
+	// What went wrong without changing the result.
+	std::vector<std::string> warnings;
+	// What the search was given, for save_result.
+	std::shared_ptr<const Origin> origin;
 };
 
 } // namespace itgm::mining

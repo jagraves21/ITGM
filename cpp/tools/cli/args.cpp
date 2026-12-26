@@ -191,8 +191,16 @@ Args Parser::parse(const std::vector<std::string>& args, std::ostream& out) cons
 			result.lists[pos.dest] = rest;
 			p = positional.size();
 		} else if (p < positional.size()) {
-			result.values[pos.dest] = positional[p++];
-		} else {
+			std::string value = positional[p++];
+			if (pos.check) {
+				try {
+					value = pos.check(value);
+				} catch (const UsageError& exc) {
+					throw UsageError("argument " + pos.metavar + ": " + exc.what());
+				}
+			}
+			result.values[pos.dest] = value;
+		} else if (!pos.optional) {
 			missing.push_back(pos.metavar);
 		}
 	}
@@ -254,7 +262,9 @@ std::string Parser::usage() const {
 		u += o.required ? " " + item : " [" + item + "]";
 	}
 	for (const auto& p : positionals_) {
-		u += p.many ? " [" + p.metavar + " ...]" : " " + p.metavar;
+		u += p.many       ? " [" + p.metavar + " ...]"
+		     : p.optional ? " [" + p.metavar + "]"
+		                  : " " + p.metavar;
 	}
 	return u + "\n";
 }

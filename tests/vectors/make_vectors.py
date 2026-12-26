@@ -716,6 +716,7 @@ def cli_arguments() -> list[tuple[list[str], str]]:
 		(["length", g, "--prec", "1"], ""),
 	]
 	cases += compression_arguments()
+	cases += mining_arguments()
 	# Command-line errors: only the exit status is compared.
 	cases += [
 		([], ""),
@@ -741,6 +742,19 @@ def cli_arguments() -> list[tuple[list[str], str]]:
 		(["decompress", word, "--pattern", g], ""),
 		(["instances", g, g, "--max-instances", "x"], ""),
 		(["instances", g, g, "--pattern-graph", "x"], ""),
+		(["mine", g, "--top", "-1"], ""),
+		(["mine", g, "--max-disk", "lots"], ""),
+		(["mine", g, "--max-disk", "0"], ""),
+		(["mine", g, "--max-disk", "1__0KB"], ""),
+		(["mine", g, "--selection", "best"], ""),
+		(["mine", g, g], ""),
+		(["results"], ""),
+		(["results", "print", "x"], ""),
+		(["results", "info"], ""),
+		(["results", "info", "x", "3"], ""),
+		(["results", "show", "x"], ""),
+		(["results", "show", "x", "y"], ""),
+		(["results", "list", "x", "--sort", "name"], ""),
 	]
 	return cases
 
@@ -835,6 +849,42 @@ def compression_arguments() -> list[tuple[list[str], str]]:
 	return cases
 
 
+def mining_arguments() -> list[tuple[list[str], str]]:
+	"""Command lines of ``mine`` and ``results`` that need no folder; the others are in
+	``mining/folders.json``."""
+	docs = ROOT / "docs" / "examples"
+	data = rel(docs / "compression-data" / "compression-data.itgm")
+	graph, subdue = rel(docs / "graph" / "graph.itgm"), rel(INPUTS / "sample.g")
+	return [
+		(["mine", data], ""),
+		(["mine", data, "--top", "3", "--max-size", "3"], ""),
+		(["mine", data, "--theoretical", "--precision", "1"], ""),
+		(["mine", data, "--mode", "collapsing", "--min-instances", "3"], ""),
+		(["mine", data, "--selection", "exact", "--duplicates", "lookup"], ""),
+		(["mine", data, "--automorphisms", "lookup", "--integer-code", "omega"], ""),
+		(["mine", data, "--general", "--max-size", "2"], ""),
+		(["mine", data, "--alphabets", "9,9,9", "--max-size", "2"], ""),
+		(["mine", data, "--alphabets", "0,0,0"], ""),
+		(["mine", graph], ""),
+		(["mine", subdue], ""),
+		(["mine", subdue, "--graph", "0", "--max-size", "2"], ""),
+		(["mine", "-"], "itgm graph 1\ngraph 2\nu 0 1\n"),
+		(["mine", "missing.itgm"], ""),
+		(["mine"], ""),
+		(["mine", data, "--top", "0"], ""),
+		(["mine", data, "--min-instances", "0"], ""),
+		(["mine", data, "--resume", "x"], ""),
+		(["mine", "--resume", "x", "--extension-graph", "--top", "3"], ""),
+		(["mine", "--resume", "missing"], ""),
+		(["mine", data, "--extension-graph"], ""),
+		(["mine", data, "--max-disk", "1_0.5e1 kb"], ""),
+		(["mine", data, "-o", "docs"], ""),
+		(["results", "info", "missing"], ""),
+		(["results", "combine", "docs"], ""),
+		(["results", "check", "docs"], ""),
+	]
+
+
 def run_cli(argv: list[str], stdin: str) -> dict:
 	import os
 
@@ -874,6 +924,7 @@ FILES: dict[str, Callable[[], dict]] = {
 	"compression/selection.json": compression_vectors.selection,
 	"mining/searches.json": mining_vectors.searches,
 	"mining/symmetries.json": mining_vectors.symmetries,
+	"mining/folders.json": mining_vectors.folders,
 	"io/cases.json": io_cases,
 	"cli/cases.json": cli_cases,
 }

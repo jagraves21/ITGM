@@ -15,8 +15,8 @@ namespace itgm {
 // must be at least as long as its alphabet.
 class Dataset {
 public:
-	// A single-graph dataset.
-	explicit Dataset(Graph graph, LabelMaps label_maps = {});
+	// A single-graph dataset. A Graph can be given wherever a Dataset is wanted.
+	Dataset(Graph graph, LabelMaps label_maps = {});
 	// A collection; throws GraphError if it is empty or the alphabets differ.
 	explicit Dataset(std::vector<Graph> graphs, LabelMaps label_maps = {});
 

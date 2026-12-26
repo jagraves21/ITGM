@@ -33,10 +33,12 @@ Format detect(const std::string& path, const std::optional<std::string>& given,
 // Throws the error for a GraphML or GML file.
 [[noreturn]] void no_networkx();
 
-// Adds the input path, shown as metavar, and the options for reading it.
+// Adds the input path, shown as metavar, and the options for reading it. The path can
+// be left out if it is optional.
 void add_input_options(
     Parser& p, const std::string& metavar = "INPUT",
-    const std::string& what = "graph file, TU dataset folder, or - for stdin");
+    const std::string& what = "graph file, TU dataset folder, or - for stdin",
+    bool optional = false);
 // Adds the options that say how to read files of some formats.
 void add_reading_options(Parser& p, const std::string& group);
 
