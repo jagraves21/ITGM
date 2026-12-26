@@ -123,7 +123,7 @@ def test_a_filter_leaves_what_can_be_built_without_pruned_patterns(
 
 	result = mine(
 		data,
-		top_k=1000,
+		top_k=10**6,  # more than there can be
 		max_size=3,
 		min_instances=minimum,
 		duplicates=duplicates,
