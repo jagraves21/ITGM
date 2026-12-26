@@ -30,3 +30,80 @@ TEST_CASE("numbers that are too small") {
 	s.top_k = 0;
 	CHECK(mining_error([&] { s.check(); }) == "top_k must be an int >= 1, got 0");
 }
+
+TEST_CASE("settings read back") {
+	std::vector<Settings> all(4);
+	all[0].graph_type = itgm::GraphType();
+	all[1].graph_type = itgm::GraphType::general();
+	all[2] = all[3] = all[0];
+	Settings& s = all[1];
+	s.top_k = 3;
+	s.min_instances = 1;
+	s.duplicates = Duplicates::backward;
+	s.automorphisms = Automorphisms::lookup;
+	s.selection = SelectBy::exact;
+	s.mode = itgm::compression::Mode::lossless_ports;
+	s.config.integer_code = itgm::codes::IntegerCode::omega;
+	s.config.canonical_form = itgm::codes::CanonicalForm::lexmin;
+	s.theoretical = s.extension_graph = s.combine = s.importance = s.filter = true;
+	s.save_instances = SaveInstances::all;
+	s.max_size = 7;
+	s.max_disk = 20'000'000'000;
+	all[2].graph_type->vertex_labeling = itgm::Labeling::single;
+	all[3].graph_type->directedness = itgm::Directedness::directed;
+	for (const Settings& x : all) {
+		const auto values = x.values();
+		const Settings again = Settings::parse({values.begin(), values.end()});
+		CHECK(again.values() == values);
+		CHECK(again.graph_type == x.graph_type);
+		CHECK(again.max_disk == x.max_disk);
+	}
+	CHECK(all[0].values().size() == 22);
+	CHECK(s.values().size() == 24);
+}
+
+TEST_CASE("the run number") {
+	Settings s;
+	s.graph_type = itgm::GraphType();
+	const auto number = s.run_number("data");
+	CHECK(s.run_number("other") != number);
+	s.max_size = 3;
+	s.max_disk = 10;
+	s.combine = true;
+	CHECK(s.run_number("data") == number);
+	s.top_k = 11;
+	CHECK(s.run_number("data") != number);
+}
+
+TEST_CASE("damaged settings") {
+	Settings plain;
+	plain.graph_type = itgm::GraphType();
+	const auto error = [&](const std::string& name, const std::string& value) {
+		const auto lines = plain.values();
+		std::map<std::string, std::string> values(lines.begin(), lines.end());
+		if (value.empty()) {
+			values.erase(name);
+		} else {
+			values[name] = value;
+		}
+		try {
+			Settings::parse(values);
+		} catch (const itgm::FormatError& e) {
+			return std::string(e.what());
+		}
+		return std::string("no error");
+	};
+	CHECK(error("top-k", "4") == "no error");
+	CHECK(error("mode", "") == "a setting is missing or unknown: 'mode'");
+	CHECK(error("hyper", "maybe") == "a setting is missing or unknown: 'maybe'");
+	CHECK(error("top-k", "x") == "a setting is wrong: invalid literal for int() with "
+	                             "base 10: 'x'");
+	CHECK(error("top-k", "99999999999") ==
+	      "a setting is wrong: top-k 99999999999 is too large");
+	CHECK(error("top-k", "0") ==
+	      "a setting is wrong: top_k must be an int >= 1, got 0");
+	CHECK(error("max-disk", "0") ==
+	      "a setting is wrong: max_disk must be an int >= 1, got 0");
+	CHECK(error("selection", "best").find("a setting is wrong: unknown selection") ==
+	      0);
+}

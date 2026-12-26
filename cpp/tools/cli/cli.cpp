@@ -1,6 +1,5 @@
 #include "cli/cli.hpp"
 
-#include <algorithm>
 #include <istream>
 #include <ostream>
 
@@ -28,24 +27,79 @@ namespace {
 
 const std::vector<Command>& commands() {
 	static const std::vector<Command> all = {
-	    convert_command(),  info_command(),       encode_command(),
-	    length_command(),   decode_command(),     score_command(),
-	    compress_command(), decompress_command(), instances_command(),
+	    convert_command(),   info_command(),  encode_command(),   length_command(),
+	    decode_command(),    score_command(), compress_command(), decompress_command(),
+	    instances_command(), mine_command(),  results_command(),
 	};
 	return all;
 }
 
-const Command& command_named(const std::string& name) {
-	for (const auto& c : commands()) {
+const Command* find_command(const std::vector<Command>& among,
+                            const std::string& name) {
+	for (const auto& c : among) {
 		if (c.name == name) {
-			return c;
+			return &c;
 		}
 	}
-	throw GraphError("unknown command " + name);
+	return nullptr;
 }
 
-int execute(const Command& c, const std::string& prog,
+// The one of several commands that args start with, as argparse finds a subcommand.
+// what is "COMMAND" or "ACTION". Throws UsageError if there is none.
+const Command* chosen_command(const std::vector<Command>& among,
+                              const std::vector<std::string>& args,
+                              const std::string& what) {
+	if (args.empty() || (args[0].size() > 1 && args[0][0] == '-')) {
+		throw UsageError("the following arguments are required: " + what);
+	}
+	if (const Command* found = find_command(among, args[0])) {
+		return found;
+	}
+	std::vector<std::string> quoted;
+	for (const auto& c : among) {
+		quoted.push_back(py_repr(c.name));
+	}
+	throw UsageError("argument " + what + ": invalid choice: " + py_repr(args[0]) +
+	                 " (choose from " + detail::join(quoted, ", ") + ")");
+}
+
+// The --help of a tool with several commands.
+std::string commands_help(const std::string& usage, const std::string& description,
+                          const std::vector<Command>& among, const std::string& what) {
+	std::string out =
+	    usage + "\n" + description + "\n\npositional arguments:\n  " + what + "\n";
+	for (const auto& c : among) {
+		out += "    " + pad(c.name, 20) +
+		       c.description.substr(0, c.description.find('\n')) + "\n";
+	}
+	return out +
+	       "\noptions:\n  -h, --help            show this help message and exit\n";
+}
+
+int bad_usage(Streams& s, const std::string& usage, const std::string& prog,
+              const std::string& message) {
+	s.err << usage << prog << ": error: " << message << "\n";
+	return 2;
+}
+
+// Runs a command. Errors in the input are told under the name shown.
+int execute(const Command& c, const std::string& prog, const std::string& shown,
             const std::vector<std::string>& args, Streams& s) {
+	if (!c.actions.empty()) {
+		const std::string usage = "usage: " + prog + " [-h] ACTION ...\n";
+		if (!args.empty() && (args[0] == "-h" || args[0] == "--help")) {
+			s.out << commands_help(usage, rstrip(c.description), c.actions, "ACTION");
+			return 0;
+		}
+		try {
+			const Command* action = chosen_command(c.actions, args, "ACTION");
+			return execute(*action, prog + " " + action->name, shown,
+			               {args.begin() + 1, args.end()}, s);
+		} catch (const UsageError& exc) {
+			return bad_usage(s, usage, prog, exc.what());
+		}
+	}
+	s.prog = shown;
 	Parser parser(prog, c.description);
 	c.configure(parser);
 	Args parsed;
@@ -54,15 +108,14 @@ int execute(const Command& c, const std::string& prog,
 	} catch (const EarlyExit&) {
 		return 0;
 	} catch (const UsageError& exc) {
-		s.err << parser.usage() << prog << ": error: " << exc.what() << "\n";
-		return 2;
+		return bad_usage(s, parser.usage(), prog, exc.what());
 	}
 	try {
 		return c.run(parsed, s);
 	} catch (const FileError& exc) {
-		s.err << prog << ": error: " << exc.filename() << ": " << exc.what() << "\n";
+		s.err << shown << ": error: " << exc.filename() << ": " << exc.what() << "\n";
 	} catch (const std::exception& exc) {
-		s.err << prog << ": error: " << exc.what() << "\n";
+		s.err << shown << ": error: " << exc.what() << "\n";
 	}
 	return 1;
 }
@@ -84,51 +137,34 @@ int main(const std::vector<std::string>& args, std::istream& in, std::ostream& o
          std::ostream& err) {
 	Streams s{in, out, err};
 	const std::string usage = "usage: itgm [-h] [--version] COMMAND ...\n";
-	auto fail = [&](const std::string& message) {
-		err << usage << "itgm: error: " << message << "\n";
-		return 2;
-	};
-	if (args.empty()) {
-		return fail("the following arguments are required: COMMAND");
-	}
-	const std::string& first = args[0];
-	if (first == "-h" || first == "--help") {
-		out << usage
-		    << "\nInformation-Theoretic Graph Mining: graph codes and tools.\n\n"
-		       "positional arguments:\n  COMMAND\n";
-		for (const auto& c : commands()) {
-			const std::string summary =
-			    c.description.substr(0, c.description.find('\n'));
-			out << "    " << pad(c.name, 20) << summary << "\n";
-		}
-		out << "\noptions:\n  -h, --help            show this help message and exit\n"
-		       "  --version             show program's version number and exit\n";
+	if (!args.empty() && (args[0] == "-h" || args[0] == "--help")) {
+		out << commands_help(
+		           usage, "Information-Theoretic Graph Mining: graph codes and tools.",
+		           commands(), "COMMAND")
+		    << "  --version             show program's version number and exit\n";
 		return 0;
 	}
-	if (first == "--version") {
+	if (!args.empty() && args[0] == "--version") {
 		out << "itgm " << itgm::version() << "\n";
 		return 0;
 	}
-	const auto& names = command_names();
-	if (std::find(names.begin(), names.end(), first) == names.end()) {
-		if (first.size() > 1 && first[0] == '-') {
-			return fail("the following arguments are required: COMMAND");
-		}
-		std::vector<std::string> quoted;
-		for (const auto& n : names) {
-			quoted.push_back(py_repr(n));
-		}
-		return fail("argument COMMAND: invalid choice: " + py_repr(first) +
-		            " (choose from " + detail::join(quoted, ", ") + ")");
+	try {
+		const Command* c = chosen_command(commands(), args, "COMMAND");
+		const std::string prog = "itgm " + c->name;
+		return execute(*c, prog, prog, {args.begin() + 1, args.end()}, s);
+	} catch (const UsageError& exc) {
+		return bad_usage(s, usage, "itgm", exc.what());
 	}
-	const std::vector<std::string> rest(args.begin() + 1, args.end());
-	return execute(command_named(first), "itgm " + first, rest, s);
 }
 
 int command_main(const std::string& name, const std::vector<std::string>& args,
                  std::istream& in, std::ostream& out, std::ostream& err) {
 	Streams s{in, out, err};
-	return execute(command_named(name), "itgm-" + name, args, s);
+	const Command* c = find_command(commands(), name);
+	if (c == nullptr) {
+		throw GraphError("unknown command " + name);
+	}
+	return execute(*c, "itgm-" + name, "itgm-" + name, args, s);
 }
 
 } // namespace itgm::cli

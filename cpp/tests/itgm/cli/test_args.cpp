@@ -90,3 +90,24 @@ TEST_CASE("--help prints the usage and stops") {
 	CHECK(out.str().find("A test parser.") != std::string::npos);
 	CHECK(out.str().find("--output") != std::string::npos);
 }
+
+TEST_CASE("a positional that can be left out, and one that is checked") {
+	Parser p("prog", "");
+	Positional first{"first", "FIRST", ""};
+	first.check = [](const std::string& text) {
+		if (text != "1") {
+			throw UsageError("expected 1");
+		}
+		return std::string("one");
+	};
+	p.add(first);
+	p.add(Positional{"second", "SECOND", "", false, true});
+	std::ostringstream out;
+	CHECK(p.usage() == "usage: prog [-h] FIRST [SECOND]\n");
+	CHECK(p.parse({"1"}, out).get("first") == "one");
+	CHECK_FALSE(p.parse({"1"}, out).get("second"));
+	CHECK(p.parse({"1", "2"}, out).get("second") == "2");
+	CHECK_THROWS_WITH_AS(p.parse({"2"}, out), "argument FIRST: expected 1", UsageError);
+	CHECK_THROWS_WITH_AS(p.parse({}, out),
+	                     "the following arguments are required: FIRST", UsageError);
+}

@@ -391,9 +391,10 @@ type       --multi --vertex-labels single --undirected-labels single
 ## The C++ Tools
 
 Building the C++ library (see [Using ITGM in C++](cpp.md#building-and-installing))
-also builds C++ versions of every command except `mine` and `results`, as `itgm` and
-`itgm-<command>`, in the build folder. They take the same options and print the same
-output, byte for byte, as the Python tools; the examples on this page give the same
-results with either.
+also builds C++ versions of every command, as `itgm` and `itgm-<command>`, in the build
+folder. They take the same options and print the same output, byte for byte, as the
+Python tools; the examples on this page give the same results with either. The results
+folders are the same too, so either can read or resume a search that the other started.
+With `itgm mine --theoretical`, the last digits of a length can differ.
 The C++ tools do not read or write GraphML and GML, which go through networkx:
 convert those files with the Python tools.

@@ -5,6 +5,7 @@
 // viewed as the data's type.
 #pragma once
 
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -46,6 +47,10 @@ IndexedGraphs read_patterns(const std::string& path, const Args& args, Streams& 
                             const Alphabets& alphabets, const LabelMaps& label_maps);
 // Reads the data graph and the patterns, viewed as the type the options give.
 Inputs read_data_and_patterns(const Args& args, Streams& s);
+// The data's graph with this index, or its only one. Throws GraphError without an index
+// if there are several.
+Graph one_graph(const Dataset& data, const std::optional<std::string>& index);
+bool has_edges(const Graph& g, Part part);
 // The only pattern. Throws GraphError if there are several.
 const Graph& one_pattern(const IndexedGraphs& patterns);
 

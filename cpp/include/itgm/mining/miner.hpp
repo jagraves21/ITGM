@@ -8,27 +8,36 @@
 //     settings.max_size = 4;
 //     const auto result = itgm::mining::mine(data, settings);
 //     for (const auto& p : result.patterns) { ... }
+//
+// Given a folder, both keep the instances on the disk and save their results there (see
+// saved.hpp), and resume() goes on with a search that was stopped.
 #pragma once
 
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <filesystem>
 #include <memory>
 #include <optional>
 #include <string>
 #include <vector>
 
+#include "itgm/graphs/dataset.hpp"
 #include "itgm/graphs/graph.hpp"
 #include "itgm/mining/extend.hpp"
 #include "itgm/mining/hooks.hpp"
 #include "itgm/mining/result.hpp"
+#include "itgm/mining/saved.hpp"
 #include "itgm/mining/scoring.hpp"
 #include "itgm/mining/settings.hpp"
 #include "itgm/mining/store.hpp"
 
 namespace itgm::mining {
 
-// How many instances one size may have when mine() chooses the largest size.
+class DiskStore;
+
+// How many instances one size may have, in memory, when mine() chooses the largest
+// size.
 inline constexpr std::uint64_t max_instances = 1'000'000;
 
 // A pattern of the last size, to be extended.
@@ -70,21 +79,25 @@ struct NextCount {
 //
 // The first step searches size 0, the single vertices, the next one size 1, the single
 // edges and the vertices with two labels, and so on. The miner never decides how far to
-// go, and does not look at Settings::max_size, but a watch function can stop it: call
-// step while finished is false, and result at any time.
+// go, but a watch function can stop it: call step while finished is false, result at
+// any time, and finish at the end. Settings::max_size is only written down for resume.
 //
 // A miner is not for several threads at once. step and count_next throw MiningError
 // when called while one of them runs, for example from one of the hooks.
 class Miner {
 public:
-	// Throws MiningError for bad settings, and GraphTypeError if the data does not fit
-	// the graph type. Without a store, instance lists are kept in memory.
-	explicit Miner(Graph data, const Settings& settings = {}, Hooks hooks = {},
+	// The data is a Graph, or a Dataset with one, whose label names go to a results
+	// folder. Throws MiningError for bad settings, and GraphTypeError if the data does
+	// not fit the graph type. Without a store, instance lists are kept in memory.
+	explicit Miner(Dataset data, const Settings& settings = {}, Hooks hooks = {},
 	               std::shared_ptr<Store> store = nullptr);
 	// Goes on from a checkpoint of a search with the same data and settings, whose
 	// store has the instance lists of the last size.
-	Miner(Graph data, const Settings& settings, Hooks hooks,
+	Miner(Dataset data, const Settings& settings, Hooks hooks,
 	      std::shared_ptr<Store> store, Checkpoint checkpoint);
+	// Searches in a new results folder.
+	Miner(Dataset data, const Settings& settings, Hooks hooks,
+	      const std::filesystem::path& folder);
 
 	Miner(const Miner&) = delete;
 	Miner& operator=(const Miner&) = delete;
@@ -92,6 +105,7 @@ public:
 	const Graph& data() const {
 		return *data_;
 	}
+	// With the graph type, and whether there are functions, filled in.
 	const Settings& settings() const {
 		return settings_;
 	}
@@ -113,9 +127,10 @@ public:
 		return exhausted() || !stopped_.empty();
 	}
 
-	// Searches the next size. If it throws, the result is still that of the sizes
-	// before, but the search can only go on if its store kept their instance lists,
-	// which a MemoryStore does not. If a watch function stops the search before the
+	// Searches the next size. With a folder, what was found is safe on the disk when
+	// this returns. If it throws, the result is still that of the sizes before, but the
+	// search can only go on if its store kept their instance lists; a results folder
+	// does, and a MemoryStore does not. If a watch function stops the search before the
 	// size is finished, nothing of that size is kept.
 	void step();
 
@@ -125,6 +140,9 @@ public:
 	std::uint64_t count_next();
 	// The same, for each pattern of the last size.
 	std::vector<NextCount> next_counts();
+	// Whether there is sure to be room for the instances of the next size: within the
+	// disk limit, or without a folder, max_instances.
+	bool next_fits();
 
 	// The finished sizes.
 	const Checkpoint& checkpoint() const {
@@ -139,11 +157,28 @@ public:
 	// and reason, which says why the search ended, to stopped().
 	MiningResult result(std::optional<bool> complete = std::nullopt,
 	                    const std::string& reason = "") const;
+	// Ends the search and returns its result. With a folder, a complete search leaves
+	// only the files that were asked for, and cannot be resumed. Otherwise the folder
+	// keeps what resume needs.
+	MiningResult finish(std::optional<bool> complete = std::nullopt,
+	                    const std::string& reason = "");
 
 private:
 	friend class Status;
+	friend MiningResult resume(const std::filesystem::path& folder,
+	                           std::optional<int> max_size,
+	                           std::optional<std::uint64_t> max_disk, Hooks hooks);
+	friend MiningResult mine(Dataset data, const Settings& settings, Hooks hooks,
+	                         const std::filesystem::path& folder);
 	struct NewLevel;
 	class Busy;
+
+	// Goes on with a stopped run.
+	Miner(Run& run, const Settings& settings, Hooks hooks);
+	MiningResult run();
+	MiningResult search();
+	// Leaves a folder that can be resumed.
+	void stop_store(const std::string& reason);
 
 	void stop(const std::string& reason);
 	void report(Event event, int size, std::size_t found, std::size_t extended,
@@ -159,12 +194,14 @@ private:
 	std::optional<double> importance(const Candidate& candidate) const;
 	std::vector<Ranked> rank(NewLevel& level);
 
+	std::shared_ptr<const Dataset> dataset_;
 	std::shared_ptr<const Graph> data_;
 	Settings settings_;
 	Hooks hooks_;
 	Extender extender_;
 	std::shared_ptr<const Scorer> scorer_;
 	std::shared_ptr<Store> store_;
+	std::shared_ptr<DiskStore> disk_; // store_, if there is a folder
 	Checkpoint at_;
 	std::string stopped_;
 	std::atomic<bool> busy_{false};
@@ -175,13 +212,32 @@ private:
 //
 // Every connected pattern of size up to max_size with at least min_instances disjoint
 // instances is scored on its own. Without a max_size, the search goes on while the next
-// size is sure to have at most max_instances instances; the result says how far it got.
-// Ties go to the smaller pattern, then to the one with the smallest instance. With an
-// importance function, the best patterns are those with the largest importance, whether
-// or not they save bits. With two-stage selection, a filter sees the greedy score, and
-// importance is asked again for the patterns that are scored again.
+// size is sure to fit: in memory, at most max_instances instances, and on the disk,
+// within max_disk. The result says how far it got. Ties go to the smaller pattern, then
+// to the one with the smallest instance. With an importance function, the best patterns
+// are those with the largest importance, whether or not they save bits. With two-stage
+// selection, a filter sees the greedy score, and importance is asked again for the
+// patterns that are scored again.
 //
-// Throws MiningError for bad settings, and if memory runs out.
-MiningResult mine(Graph data, const Settings& settings = {}, Hooks hooks = {});
+// folder is a new folder to search in. The disk then holds the instances of each size,
+// the results are saved there (see saved.hpp), and resume can go on with a run that was
+// stopped. Without one, everything stays in memory, and save_result can save the
+// result.
+//
+// Throws MiningError for bad settings and if memory runs out, and DiskError if the disk
+// is too small for a given max_size.
+MiningResult mine(Dataset data, const Settings& settings = {}, Hooks hooks = {},
+                  const std::filesystem::path& folder = {});
+
+// Goes on with a search that was stopped, from the last size that it finished.
+//
+// The folder holds the data graph and the settings, so nothing else is needed. A new
+// max_size or max_disk replaces the one given before. The result is the same as if the
+// search had never stopped. Functions cannot be saved: if the search had an importance
+// function or a filter, give the same one again. watch can be a new one, or left out.
+MiningResult resume(const std::filesystem::path& folder,
+                    std::optional<int> max_size = std::nullopt,
+                    std::optional<std::uint64_t> max_disk = std::nullopt,
+                    Hooks hooks = {});
 
 } // namespace itgm::mining

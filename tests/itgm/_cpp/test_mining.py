@@ -48,7 +48,8 @@ def on(backend, function, *args, **kwargs):
 
 def rounded(x):
 	"""``x`` with the lengths in it rounded. Theoretical lengths can differ in their
-	last digits, because the backends add up logarithms in another order."""
+	last digits, because Python's ``sum`` makes up for rounding (since Python 3.12) and
+	C++ adds up plainly."""
 	if isinstance(x, float):
 		return round(x, 6)
 	if isinstance(x, (list, tuple)):

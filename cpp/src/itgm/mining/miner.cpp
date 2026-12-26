@@ -7,11 +7,12 @@
 #include <new>
 #include <numeric>
 #include <set>
-#include <sstream>
 #include <tuple>
 
+#include "itgm/detail/text.hpp"
 #include "itgm/errors.hpp"
 #include "itgm/interrupt.hpp"
+#include "itgm/mining/disk.hpp"
 
 namespace itgm::mining {
 
@@ -64,21 +65,25 @@ std::vector<std::size_t> ranking(const std::vector<Ranked>& items, Wanted&& want
 	return out;
 }
 
-std::shared_ptr<const Graph> as_wanted(Graph data, const Settings& settings) {
+std::shared_ptr<const Dataset> as_wanted(Dataset data, const Settings& settings) {
 	settings.check();
-	if (settings.graph_type) {
-		data = data.as_type(*settings.graph_type);
+	if (data.size() != 1) {
+		throw MiningError("the data must be one graph, got " +
+		                  std::to_string(data.size()));
 	}
-	return std::make_shared<const Graph>(std::move(data));
+	if (settings.graph_type) {
+		data = Dataset(data[0].as_type(*settings.graph_type), data.label_maps());
+	}
+	return std::make_shared<const Dataset>(std::move(data));
 }
 
-// 1000000 as "1,000,000"
-std::string with_commas(std::uint64_t value) {
-	std::string out = std::to_string(value);
-	for (int i = static_cast<int>(out.size()) - 3; i > 0; i -= 3) {
-		out.insert(static_cast<std::size_t>(i), ",");
+Settings completed(Settings settings, const Graph& data, const Hooks& hooks) {
+	if (!settings.graph_type) {
+		settings.graph_type = data.minimal_type();
 	}
-	return out;
+	settings.importance = static_cast<bool>(hooks.importance);
+	settings.filter = static_cast<bool>(hooks.filter);
+	return settings;
 }
 
 // The watch function stopped the search inside a size.
@@ -112,11 +117,12 @@ private:
 	std::atomic<bool>& busy_;
 };
 
-Miner::Miner(Graph data, const Settings& settings, Hooks hooks,
+Miner::Miner(Dataset data, const Settings& settings, Hooks hooks,
              std::shared_ptr<Store> store)
-    : data_(as_wanted(std::move(data), settings)), settings_(settings),
-      hooks_(std::move(hooks)), extender_(data_),
-      scorer_(std::make_shared<Scorer>(data_, settings.mode, settings.graph_type,
+    : dataset_(as_wanted(std::move(data), settings)), data_(dataset_, &(*dataset_)[0]),
+      settings_(completed(settings, *data_, hooks)), hooks_(std::move(hooks)),
+      extender_(data_),
+      scorer_(std::make_shared<Scorer>(data_, settings.mode, settings_.graph_type,
 	                                   settings.config, settings.theoretical,
 	                                   settings.selection)),
       store_(std::move(store)) {
@@ -131,7 +137,7 @@ Miner::Miner(Graph data, const Settings& settings, Hooks hooks,
 	}
 }
 
-Miner::Miner(Graph data, const Settings& settings, Hooks hooks,
+Miner::Miner(Dataset data, const Settings& settings, Hooks hooks,
              std::shared_ptr<Store> store, Checkpoint checkpoint)
     : Miner(std::move(data), settings, std::move(hooks), std::move(store)) {
 	if (checkpoint.sizes.empty()) {
@@ -141,6 +147,75 @@ Miner::Miner(Graph data, const Settings& settings, Hooks hooks,
 	scorer->set_uncompressed(checkpoint.uncompressed);
 	scorer_ = std::move(scorer);
 	at_ = std::move(checkpoint);
+}
+
+// Settings that do not work are found before there is a folder.
+Miner::Miner(Dataset data, const Settings& settings, Hooks hooks,
+             const std::filesystem::path& folder)
+    : Miner(std::move(data), settings, std::move(hooks)) {
+	disk_ = DiskStore::create(folder, dataset_, settings_);
+	store_ = disk_;
+}
+
+namespace {
+
+// The generators in a checkpoint, if they are permutations of n vertices.
+std::vector<Permutation> checked(const std::vector<Permutation>& generators, int n) {
+	for (Permutation a : generators) {
+		std::sort(a.begin(), a.end());
+		Permutation identity(static_cast<std::size_t>(n));
+		std::iota(identity.begin(), identity.end(), 0);
+		if (a != identity) {
+			throw FormatError("the checkpoint is damaged: it has automorphisms that "
+			                  "do not fit their pattern");
+		}
+	}
+	return generators;
+}
+
+Checkpoint checkpoint_of(Run& run) {
+	const SavedCheckpoint& saved = *run.checkpoint();
+	Checkpoint at;
+	at.uncompressed = run.uncompressed();
+	at.sizes = run.sizes();
+	at.next_id = saved.next_id;
+	for (const MinedPattern& p : run.top()) {
+		const auto smallest = saved.smallest.find(p.id);
+		if (smallest == saved.smallest.end()) {
+			throw FormatError("the checkpoint is damaged: it has no smallest instance "
+			                  "of pattern " +
+			                  std::to_string(p.id));
+		}
+		at.best.push_back({run.with_instances(p), smallest->second});
+	}
+	const std::size_t count = at.sizes.empty() ? 0 : at.sizes.back().patterns;
+	if (count > run.size()) {
+		throw FormatError("the checkpoint is damaged: it counts more patterns than "
+		                  "there are");
+	}
+	for (const MinedPattern& p : run.patterns(run.size() - count, count)) {
+		Known known{p.id, p.graph, std::nullopt};
+		const auto found = saved.generators.find(p.id);
+		if (found != saved.generators.end()) {
+			known.generators = checked(found->second, p.graph->num_vertices());
+		}
+		at.last.push_back(std::move(known));
+	}
+	if (run.settings().extension_graph) {
+		for (MinedPattern& p : run.patterns()) {
+			at.patterns.push_back(run.with_instances(std::move(p)));
+		}
+		at.links = run.links();
+	}
+	return at;
+}
+
+} // namespace
+
+Miner::Miner(Run& run, const Settings& settings, Hooks hooks)
+    : Miner(*run.dataset(), settings, std::move(hooks), nullptr, checkpoint_of(run)) {
+	disk_ = DiskStore::resume(run, settings_);
+	store_ = disk_;
 }
 
 void Miner::step() {
@@ -182,11 +257,7 @@ void Miner::report_within(const NewLevel& level, Event event, int size,
 
 void Miner::stop(const std::string& reason) {
 	// The reason is one line of a results folder's run.txt.
-	std::istringstream words(reason);
-	stopped_.clear();
-	for (std::string word; words >> word;) {
-		stopped_ += (stopped_.empty() ? "" : " ") + word;
-	}
+	stopped_ = itgm::detail::join(itgm::detail::split_ws(reason), " ");
 	if (stopped_.empty()) {
 		stopped_ = "it was stopped";
 	}
@@ -400,6 +471,28 @@ std::uint64_t Miner::count_next() {
 	return total;
 }
 
+bool Miner::next_fits() {
+	if (!disk_) {
+		return count_next() <= max_instances;
+	}
+	// An instance takes a number for each vertex, and in the worst case, one for each
+	// edge.
+	std::size_t most = 1;
+	for (const Edge& e : data_->edges()) {
+		most = std::max(most, edge_ends(e).size());
+	}
+	const bool parallel = data_->minimal_type().multi;
+	std::uint64_t numbers = 0;
+	for (const NextCount& x : next_counts()) {
+		const std::size_t vertices =
+		    static_cast<std::size_t>(x.num_vertices) + most - 1;
+		const std::size_t edges =
+		    parallel ? static_cast<std::size_t>(x.num_edges) + 1 : 0;
+		numbers += x.instances * (std::max(vertices, most) + edges);
+	}
+	return disk_->fits(numbers);
+}
+
 std::vector<MinedPattern> Miner::best() const {
 	std::vector<MinedPattern> out;
 	for (const Ranked& x : at_.best) {
@@ -427,39 +520,157 @@ MiningResult Miner::result(std::optional<bool> complete,
 			out.instances.emplace(p.id, memory->get(p.id));
 		}
 	}
+	auto origin = std::make_shared<Origin>(Origin{dataset_, settings_, std::nullopt});
+	if (disk_) {
+		origin->folder = disk_->folder();
+	}
+	out.origin = std::move(origin);
 	return out;
 }
 
-MiningResult mine(Graph data, const Settings& settings, Hooks hooks) {
-	const bool filtered = static_cast<bool>(hooks.filter);
-	const std::optional<int> max_size = settings.max_size;
-	Miner miner(std::move(data), settings, std::move(hooks));
+namespace {
+
+Progress progress_of(const MiningResult& result) {
+	Progress out{result.uncompressed, result.sizes, {}};
+	for (const MinedPattern& p : result.patterns) {
+		out.top.push_back(p.id);
+	}
+	return out;
+}
+
+} // namespace
+
+void Miner::stop_store(const std::string& reason) {
+	disk_->stop(reason, progress_of(result()));
+}
+
+MiningResult Miner::finish(std::optional<bool> complete, const std::string& reason) {
+	MiningResult out = result(complete, reason);
+	if (!disk_) {
+		return out;
+	}
+	if (!out.complete) {
+		stop_store(out.stopped);
+		return out;
+	}
 	try {
-		while (!miner.finished() && miner.size() != max_size) {
-			if (!max_size && miner.count_next() > max_instances) {
-				return miner.result(false, "size " + std::to_string(miner.size() + 1) +
-				                               " may have more than " +
-				                               with_commas(max_instances) +
-				                               " instances");
+		if (out.extension_graph) {
+			out.warnings = disk_->finish(out.stopped, progress_of(out),
+			                             out.extension_graph->patterns,
+			                             &out.extension_graph->links);
+		} else {
+			std::vector<MinedPattern> patterns = out.patterns;
+			std::sort(patterns.begin(), patterns.end(),
+			          [](const MinedPattern& a, const MinedPattern& b) {
+				          return a.id < b.id;
+			          });
+			out.warnings =
+			    disk_->finish(out.stopped, progress_of(out), patterns, nullptr);
+		}
+	} catch (const DiskError& e) {
+		const std::string why = std::string(e.what()) + " while writing the results";
+		stop_store(why);
+		throw DiskError(why + "; the run can be resumed with a larger max_disk");
+	}
+	return out;
+}
+
+// Searches as far as the settings say.
+MiningResult Miner::run() {
+	try {
+		return search();
+	} catch (const std::bad_alloc&) {
+		const std::string why = "out of memory while searching patterns of size " +
+		                        std::to_string(size() + 1);
+		if (!disk_) {
+			throw MiningError(why + "; use a max_size of at most " +
+			                  std::to_string(std::max(size(), 0)));
+		}
+		stop_store(why);
+		throw MiningError(why + "; the smaller sizes are saved");
+	}
+}
+
+MiningResult Miner::search() {
+	const std::optional<int> max_size = settings_.max_size;
+	const auto next = [&] { return "size " + std::to_string(size() + 1); };
+	std::string why;
+	try {
+		while (!finished() && size() != max_size) {
+			if (!max_size && !next_fits()) {
+				why = disk_
+				          ? "the instances of " + next() + " may not fit in max_disk"
+				          : next() + " may have more than " +
+				                itgm::detail::with_commas(max_instances) + " instances";
+				break;
 			}
-			miner.step();
-			if (!miner.stopped().empty() && !miner.exhausted() &&
-			    miner.size() != max_size) {
-				return miner.result(false);
+			step();
+			if (!stopped_.empty() && !exhausted() && size() != max_size) {
+				why = stopped_;
+				break;
 			}
 		}
-	} catch (const std::bad_alloc&) {
-		throw MiningError("out of memory while searching patterns of size " +
-		                  std::to_string(miner.size() + 1) +
-		                  "; use a max_size of at most " +
-		                  std::to_string(std::max(miner.size(), 0)));
+	} catch (const DiskError& e) {
+		why = std::string(e.what()) + " while searching " + next();
+		if (max_size) {
+			stop_store(why);
+			throw DiskError(why + "; the smaller sizes are saved, and the run can be "
+			                      "resumed with a larger max_disk");
+		}
 	}
-	if (miner.exhausted()) {
-		return miner.result(true, std::string("no larger pattern has enough "
-		                                      "instances") +
-		                              (filtered ? " and passes the filter" : ""));
+	if (!why.empty()) {
+		return finish(false, why);
 	}
-	return miner.result(true, "it reached max_size " + std::to_string(*max_size));
+	if (exhausted()) {
+		return finish(true, std::string("no larger pattern has enough instances") +
+		                        (settings_.filter ? " and passes the filter" : ""));
+	}
+	return finish(true, "it reached max_size " + std::to_string(*max_size));
+}
+
+MiningResult mine(Dataset data, const Settings& settings, Hooks hooks,
+                  const std::filesystem::path& folder) {
+	if (folder.empty()) {
+		return Miner(std::move(data), settings, std::move(hooks)).run();
+	}
+	return Miner(std::move(data), settings, std::move(hooks), folder).run();
+}
+
+MiningResult resume(const std::filesystem::path& folder, std::optional<int> max_size,
+                    std::optional<std::uint64_t> max_disk, Hooks hooks) {
+	std::optional<Run> run = open_stopped(folder);
+	if (!run) {
+		return Run(folder).result();
+	}
+	Settings settings = run->settings();
+	const auto same = [](const std::string& name, bool had, bool given) {
+		if (had && !given) {
+			throw MiningError("the search has a function for " + name +
+			                  ", which the folder cannot hold; give it again, as "
+			                  "resume(folder, " +
+			                  name + "=...)");
+		}
+		if (given && !had) {
+			throw MiningError("the search was started without " + name +
+			                  ", so it cannot be resumed with it");
+		}
+	};
+	same("importance", settings.importance, static_cast<bool>(hooks.importance));
+	same("filter", settings.filter, static_cast<bool>(hooks.filter));
+	if (max_size) {
+		const int done = static_cast<int>(run->sizes().size()) - 1;
+		settings.max_size = max_size;
+		settings.check();
+		if (*max_size < done) {
+			throw MiningError(
+			    "the run has already searched size " + std::to_string(done) +
+			    "; max_size must be at least that, got " + std::to_string(*max_size));
+		}
+	}
+	if (max_disk) {
+		settings.max_disk = max_disk;
+	}
+	return Miner(*run, settings, std::move(hooks)).run();
 }
 
 } // namespace itgm::mining

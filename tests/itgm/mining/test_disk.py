@@ -308,6 +308,36 @@ def test_combining_that_does_not_fit_keeps_the_files(tmp_path, monkeypatch):
 	assert check_run(tmp_path / "run") == []
 
 
+def test_a_smaller_file_that_does_not_fit_is_not_left_behind(tmp_path, monkeypatch):
+	how = {"min_instances": 1, "save_instances": "all"}
+	real = Disk.write
+	left = 0
+
+	def write(self, f, data):
+		nonlocal left
+		path = Path(f.name)
+		if path.suffix == ".part" and path.with_suffix("").exists():
+			left -= 1
+			if left < 0:
+				raise DiskError("the disk is full")
+		real(self, f, data)
+
+	monkeypatch.setattr(Disk, "write", write)
+	# The first write that fails is in opening the file, the last one in closing it.
+	for writes in range(1000):
+		left = writes
+		folder = tmp_path / str(writes)
+		miner = Miner(DATA, output=folder, **how)
+		for _ in range(3):
+			miner.step()
+		miner.finish()
+		assert not any(".part" in name for name in contents(folder))
+		if left >= 0:
+			break
+	assert writes > 3
+	assert resume(folder, max_size=3) == mine(DATA, max_size=3, **how)
+
+
 Usage = namedtuple("Usage", "total used free")
 
 

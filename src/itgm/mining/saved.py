@@ -741,17 +741,20 @@ def join(
 	wanted: Callable[[int], bool] = lambda number: True,
 	name: str = ALL,
 ) -> None:
-	"""Copy the lists of the ``wanted`` patterns in ``files`` to one file."""
-	dest = out.instance_file(name)
+	"""Copy the lists of the ``wanted`` patterns in ``files`` to one file. If that
+	fails, nothing is left of it."""
+	dest = None
 	try:
+		dest = out.instance_file(name)
 		for path in files:
 			with InstanceFile(path, run) as source:
 				copy_lists(source, dest, wanted)
+		dest.close()
 	except BaseException:
-		dest.abandon()
-		dest.path.unlink(missing_ok=True)
+		if dest is not None:
+			dest.abandon()
+		(out.folder / (name + out.suffix)).unlink(missing_ok=True)
 		raise
-	dest.close()
 
 
 def check_run(folder: Folder) -> list[str]:
@@ -762,7 +765,9 @@ def check_run(folder: Folder) -> list[str]:
 	def attempt(action: Callable[[], object]) -> None:
 		try:
 			action()
-		except (GraphError, MiningError, OSError) as exc:
+		except OSError as exc:
+			problems.append(f"{exc.filename}: {exc.strerror}")
+		except (GraphError, MiningError) as exc:
 			problems.append(str(exc))
 
 	with Run(folder) as run:

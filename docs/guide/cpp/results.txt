@@ -1,0 +1,5 @@
+it reached max_size 3
+72 saved patterns
+pattern 48 saves 99 bits, extends 3 patterns and has 4 chosen instances
+pattern 71 saves 92 bits, extends 3 patterns and has 3 chosen instances
+pattern 24 saves 73 bits, extends 2 patterns and has 4 chosen instances

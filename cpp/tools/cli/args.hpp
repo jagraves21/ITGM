@@ -41,7 +41,10 @@ struct Positional {
 	std::string dest;
 	std::string metavar;
 	std::string help;
-	bool many = false; // nargs="*"
+	bool many = false;     // nargs="*"
+	bool optional = false; // nargs="?"
+	// As for an Option, unless there are many.
+	std::function<std::string(const std::string&)> check = {};
 };
 
 class Args {
@@ -62,6 +65,9 @@ public:
 
 	const std::string& prog() const {
 		return prog_;
+	}
+	const std::vector<Option>& options() const {
+		return options_;
 	}
 	void add(Option option);
 	void add(Positional positional);

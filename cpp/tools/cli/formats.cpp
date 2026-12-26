@@ -121,8 +121,9 @@ Format detect(const std::string& path, const std::optional<std::string>& given,
 	                 "git+https://github.com/jagraves21/ITGM.git\"");
 }
 
-void add_input_options(Parser& p, const std::string& metavar, const std::string& what) {
-	p.add(Positional{"input", metavar, what, false});
+void add_input_options(Parser& p, const std::string& metavar, const std::string& what,
+                       bool optional) {
+	p.add(Positional{"input", metavar, what, false, optional});
 	Option from = opt({"--from"}, "from_format");
 	from.choices = format_names(false);
 	from.help = "input format (default: from the extension; itgm for stdin)";
