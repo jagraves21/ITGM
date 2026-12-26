@@ -183,8 +183,9 @@ other checks all of them. `toy-labeled` and `toy-multi-labeled` are searched unt
 nothing is left.
 
 The tables hold medians of 3 runs in December 2026 on one Linux machine with 4 cores,
-3 searches at a time, on the C++ backend. The canonical forms, isomorphism tests and
-scoring run in C++, and the rest of the miner in Python. The time spent on the check, in
+3 searches at a time, on the C++ backend. To measure the parts of the search, the
+benchmark always uses the one in Python; the canonical forms, isomorphism tests and
+scoring run in C++. The time spent on the check, in
 seconds, with everything in memory:
 
 | Graph | `auto` | `canonical` | `isomorphism` | `smallest` | `lookup` | `backward` |
@@ -259,3 +260,23 @@ patterns, since its canonical forms are no longer found in C++. The check took:
 | `toy-labeled` | 1.09 | 7.15 | 6.40 | 0.71 | 0.83 | 1.42 |
 | `toy-multi-labeled` | 0.46 | 3.48 | 1.58 | 0.32 | 0.68 | 1.12 |
 | `general` | 0.14 | 2.92 | 0.93 | 0.12 | 0.32 | 0.66 |
+
+`--backends` compares the whole search on the two backends, in memory and with the default
+settings of `mine`, and checks that both give the same result:
+
+```bash
+python benchmarks/bench_mining.py --backends --repeat 1
+```
+
+| Graph | Largest size | C++ (s) | Python (s) | C++ is faster by |
+| --- | --- | --- | --- | --- |
+| `karate` | 5 | 16.0 | 176.2 | 11 times |
+| `small-labeled` | 5 | 2.0 | 27.0 | 14 times |
+| `toy-labeled` | 13 | 0.6 | 6.1 | 9 times |
+| `toy-multi-labeled` | 9 | 0.2 | 2.4 | 10 times |
+| `large` | 4 | 5.5 | 74.8 | 14 times |
+| `general` | 2 | 0.2 | 1.4 | 10 times |
+
+These are single runs in December 2026, on the same kind of machine with 4 cores. In C++,
+almost all of the time goes to choosing instances: `karate` takes 5 to 6 seconds with
+`greedy` selection, and the rest is the second stage of `two-stage`.

@@ -37,6 +37,8 @@ from tests.itgm.mining.helpers import (
 	undirected,
 )
 
+pytestmark = pytest.mark.usefixtures("each_backend")
+
 EXAMPLES = Path(__file__).parents[3] / "docs" / "examples"
 TOY, SINGLE_LABEL_TOY = "toy-multi-labeled-graph-pattern", "toy-labeled-graph"
 
@@ -213,7 +215,7 @@ def test_the_toy_graph(name, gender_only, largest):
 		numbers = []
 		for size in range(largest + 1):
 			m.step()
-			numbers.append(len(m._level))
+			numbers.append(m.result().sizes[-1].patterns)
 			assert numbers[-1] == sum(size_of(g) == size for g in found)
 		results.append(scores(m.result()))
 	assert all(result == results[0] for result in results)
@@ -289,8 +291,8 @@ def test_the_store_is_emptied():
 	m = Miner(star(6), min_instances=1)
 	while not m.finished:
 		m.step()
-		assert len(m._store._lists) == len(m._level)
-	assert m._store._lists == {}
+		assert len(m._store) == m.result().sizes[-1].patterns
+	assert len(m._store) == 0
 
 
 def test_choosing_the_largest_size(monkeypatch):

@@ -114,6 +114,23 @@ def select_instances(
 	)
 
 
+# -- mining -----------------------------------------------------------------------
+
+
+def memory_store(keep: str):
+	"""A store that keeps instance lists in memory, for :func:`search`."""
+	from itgm.mining.store import MemoryStore
+
+	return MemoryStore(keep)
+
+
+def search(data, settings, hooks, store, start=None):
+	"""A search of a dataset of one graph, which goes on from ``start`` if given."""
+	from itgm.mining.search import Search
+
+	return Search(data, settings, hooks, store, start)
+
+
 # -- subsets ----------------------------------------------------------------------
 
 

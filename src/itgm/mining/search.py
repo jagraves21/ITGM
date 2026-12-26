@@ -1,0 +1,336 @@
+"""The search itself: finding and scoring the patterns of one size after another.
+
+:class:`Search` is the pure-Python backend's search, which
+:class:`~itgm.mining.miner.Miner` runs. The C++ backend has one with the same attributes
+and methods in ``itgm/_cpp/mining.py``, and both find the same patterns in the same
+order.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+
+from itgm.compression import Method, Selection
+from itgm.errors import MiningError
+from itgm.graphs import Dataset
+from itgm.graphs.graph import Graph
+from itgm.mining.duplicates import CHECKS
+from itgm.mining.extend import Extender, Parent
+from itgm.mining.hooks import Candidate, Hooks, Verdict
+from itgm.mining.places import Permutation, canonical_generators, edge_generators
+from itgm.mining.result import MinedPattern, Progress, SizeCount
+from itgm.mining.scoring import RESCORED, Scorer
+from itgm.mining.settings import Settings
+from itgm.mining.store import InstanceList, Level, Store
+
+Report = Callable[[str, int, int, int, int, "MinedPattern | None"], bool]
+"""Tells the ``watch`` function what happened, and says whether to stop: the event, the
+size, how many patterns were found, how many were extended, how many there are to
+extend, and the new pattern."""
+
+BUSY = "the search is busy: a step has not returned yet"
+
+
+@dataclass
+class Known:
+	"""A pattern of the last size, to be extended."""
+
+	number: int
+	graph: Graph
+	generators: list[Permutation] | None
+	"""``None`` until they are needed, if they come from the canonical search."""
+
+
+@dataclass(frozen=True)
+class Ranked:
+	"""A pattern in the running for the top k."""
+
+	pattern: MinedPattern
+	smallest: tuple[int, ...]
+	"""The key of its smallest instance."""
+
+	@property
+	def rank(self) -> tuple:
+		"""Lower is better. Lengths and importances are rounded so that theoretical
+		lengths, and what is worked out from them, can tie."""
+		p = self.pattern
+		key = (round(p.mdl, 6), p.size, self.smallest)
+		return key if p.importance is None else (-float(f"{p.importance:.9g}"), *key)
+
+
+@dataclass(frozen=True)
+class Start:
+	"""Where a search that was stopped goes on."""
+
+	uncompressed: int | float
+	sizes: tuple[SizeCount, ...]
+	next_id: int
+	best: list[Ranked]
+	last: list[Known]
+	"""The patterns of the last size, by ID."""
+	patterns: list[MinedPattern]
+	"""Every pattern, and the steps between them, for the extension graph."""
+	links: list[tuple[int, int]]
+
+
+class _Stopped(Exception):
+	"""The ``watch`` function stopped the search inside a size."""
+
+
+class _NewLevel:
+	"""The size being built."""
+
+	def __init__(self) -> None:
+		self.known: list[Known] = []
+		self.ranked: list[Ranked] = []
+		self.links: set[tuple[int, int]] = set()
+		self.extended = 0
+
+
+class Search:
+	"""A breadth-first search. The arguments are checked already.
+
+	``uncompressed`` is L(D); ``sizes`` counts the patterns and instances of the
+	finished sizes; ``best`` lists the best patterns so far, best first; and
+	``patterns`` and ``links`` are those of the extension graph, if it is wanted."""
+
+	def __init__(
+		self,
+		data: Dataset,
+		settings: Settings,
+		hooks: Hooks,
+		store: Store,
+		start: Start | None = None,
+	) -> None:
+		self.settings = settings
+		self._dataset, self._hooks, self._store = data, hooks, store
+		self._extender = Extender(data[0])
+		self._scorer = Scorer(
+			data[0],
+			settings.mode,
+			settings.graph_type,
+			settings.config,
+			settings.theoretical,
+			settings.selection,
+		)
+		self._level: list[Known] = []
+		self._ranked: list[Ranked] = []
+		self.patterns: list[MinedPattern] = []
+		self.links: list[tuple[int, int]] = []
+		self.sizes: tuple[SizeCount, ...] = ()
+		self._next = 0
+		self._busy = False
+		self._report: Report | None = None
+		if start is not None and start.sizes:
+			# A theoretical length can differ in its last digit when worked out again.
+			self._scorer.uncompressed = start.uncompressed
+			self._level, self._ranked = start.last, start.best
+			self.patterns, self.links = start.patterns, start.links
+			self.sizes, self._next = start.sizes, start.next_id
+
+	@property
+	def uncompressed(self) -> int | float:
+		return self._scorer.uncompressed
+
+	@property
+	def best(self) -> tuple[MinedPattern, ...]:
+		return tuple(x.pattern for x in self._ranked)
+
+	def step(self, report: Report | None = None) -> None:
+		"""Search the next size. If it is stopped inside the size or fails, nothing of
+		that size is kept."""
+		if self._busy:
+			raise MiningError(BUSY)
+		self._busy, self._report = True, report
+		to_extend = len(self._level)
+		try:
+			if self._finish_step() and report is not None:
+				size, found = len(self.sizes) - 1, self.sizes[-1].patterns
+				report("size", size, found, to_extend, to_extend, None)
+		finally:
+			self._busy, self._report = False, None
+
+	def _finish_step(self) -> bool:
+		"""Search the next size. Returns whether it was finished, not stopped."""
+		try:
+			self._step()
+		except _Stopped:
+			self._store.abandon()
+			return False
+		except BaseException:
+			self._store.abandon()
+			raise
+		return True
+
+	def _report_within(
+		self, new: _NewLevel, event: str, size: int, pattern: MinedPattern | None = None
+	) -> None:
+		"""Tell the ``watch`` function about a size that is not finished."""
+		if self._report is not None and self._report(
+			event, size, len(new.known), new.extended, len(self._level), pattern
+		):
+			raise _Stopped
+
+	def _step(self) -> None:
+		size, new = len(self.sizes), _NewLevel()
+		self._store.start(size)
+		if size == 0:
+			for graph, instances in self._extender.single_vertices():
+				self._add(new, size, graph, instances, edge_generators(graph))
+		else:
+			self._extend(new, size)
+		if size == 1:
+			for graph, instances in self._extender.single_edges():
+				self._add(new, size, graph, instances, edge_generators(graph))
+		best = self._rank(new)
+		patterns = [x.pattern for x in new.ranked]
+		links = sorted(new.links)
+		counts = SizeCount(len(patterns), sum(p.num_instances for p in patterns))
+		sizes = (*self.sizes, counts)
+		next_id = self._next + len(patterns)
+		self._store.commit(
+			Level(
+				size=size,
+				patterns=patterns,
+				links=links,
+				generators={
+					x.number: x.generators
+					for x in new.known
+					if x.generators is not None
+				},
+				next_id=next_id,
+				progress=Progress(
+					self.uncompressed, sizes, tuple(x.pattern.id for x in best)
+				),
+				smallest={x.pattern.id: x.smallest for x in best},
+			)
+		)
+		if self.settings.extension_graph:
+			self.patterns += patterns
+			self.links += links
+		self.sizes, self._next = sizes, next_id
+		self._level, self._ranked = new.known, best
+
+	def next_counts(self) -> list[tuple[int, int, int]]:
+		"""The most instances of the next size that come from each pattern of the last
+		one, after the pattern's numbers of vertices and edges. Those are 0 for the
+		single edges and vertices, which come from no pattern."""
+		if self._busy:
+			raise MiningError(BUSY)
+		if not self.sizes:
+			return [(0, 0, sum(map(len, self._extender.vertex_labels)))]
+		out = []
+		if len(self.sizes) == 1:
+			out.append((0, 0, self._extender.count_edges()))
+		for known in self._level:
+			graph = known.graph
+			instances = self._store.load(known.number, graph)
+			count = self._extender.count(graph, instances)
+			out.append((graph.num_vertices, len(graph.edges), count))
+		return out
+
+	def _extend(self, new: _NewLevel, size: int) -> None:
+		"""Add every extension of the patterns of the last size to ``new``."""
+		check = CHECKS[self.settings.duplicates]()
+		lookup = self.settings.automorphisms == "lookup"
+		links = self.settings.extension_graph
+		# The ID of each pattern that the check knows, or None if it was dropped.
+		ids: list[int | None] = []
+		for known in self._level:
+			instances = self._store.load(known.number, known.graph)
+			if known.generators is None:
+				known.generators = canonical_generators(known.graph)
+			parent = Parent(self._extender, known.graph, instances, known.generators)
+			check.start(parent)
+			for extension in self._extender.extensions(parent):
+				i = check.find(extension)
+				if i is None:
+					found = extension.collect()
+					i = check.add(extension, found)
+					if i == len(ids):
+						number = self._add(new, size, extension.graph, found, None)
+						ids.append(number)
+						if lookup and number is not None:
+							generators = extension.lookup_generators(found)
+							new.known[-1].generators = generators
+				if links and ids[i] is not None:
+					new.links.add((known.number, ids[i]))
+			self._store.drop(known.number)
+			new.extended += 1
+			self._report_within(new, "extended", size)
+
+	def _add(
+		self,
+		new: _NewLevel,
+		size: int,
+		graph: Graph,
+		instances: InstanceList,
+		generators: list[Permutation] | None,
+	) -> int | None:
+		"""Score and keep a new pattern. Returns its ID, or ``None`` if it has too few
+		instances or the filter prunes it."""
+		if not self._scorer.has_disjoint(graph, instances, self.settings.min_instances):
+			return None
+		candidate = Candidate(self._scorer, self._dataset, graph, size, instances)
+		verdict = self._hooks.verdict(candidate)
+		if verdict is Verdict.PRUNE:
+			return None
+		number = self._next + len(new.known)
+		self._store.save(number, graph, instances)
+		new.known.append(Known(number, graph, generators))
+		pattern = MinedPattern(
+			id=number,
+			graph=graph,
+			size=size,
+			pattern_length=candidate.pattern_length,
+			data_length=candidate.data_length,
+			uncompressed=candidate.uncompressed,
+			num_instances=len(instances),
+			optimal=candidate.optimal,
+			instances=candidate.instances,
+			importance=self._hooks.importance(candidate),
+			hidden=verdict is Verdict.HIDE,
+		)
+		smallest = self._extender.key(graph, *instances.row(0))
+		new.ranked.append(Ranked(pattern, smallest))
+		self._report_within(new, "pattern", size, pattern)
+		return number
+
+	def _rank(self, new: _NewLevel) -> list[Ranked]:
+		"""The top k with the patterns of a new size, whose instances are still in the
+		store. The best of them are scored again if the selection has two stages."""
+		if self._scorer.two_stage:
+			shown = [i for i, x in enumerate(new.ranked) if not x.pattern.hidden]
+			order = sorted(shown, key=lambda i: new.ranked[i].rank)
+			for i in order[: max(RESCORED, self.settings.top_k)]:
+				x = new.ranked[i]
+				instances = self._store.load(x.pattern.id, x.pattern.graph)
+				s: Selection = self._scorer.select(
+					x.pattern.graph, instances, Method.AUTO
+				)
+				candidate = Candidate(
+					self._scorer,
+					self._dataset,
+					x.pattern.graph,
+					x.pattern.size,
+					instances,
+					s,
+				)
+				pattern = replace(
+					x.pattern,
+					data_length=s.length,
+					instances=s.instances,
+					optimal=s.optimal,
+					importance=self._hooks.importance(candidate),
+				)
+				new.ranked[i] = Ranked(pattern, x.smallest)
+		worthy = [
+			x
+			for x in new.ranked
+			if not x.pattern.hidden
+			and (self.settings.importance or x.pattern.bits_saved > 0)
+		]
+		return sorted([*self._ranked, *worthy], key=lambda x: x.rank)[
+			: self.settings.top_k
+		]

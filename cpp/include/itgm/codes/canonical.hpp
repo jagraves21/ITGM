@@ -56,4 +56,10 @@ Graph canonical_graph(const Graph& g, CanonicalForm form = CanonicalForm::refine
 // Whether g and h are isomorphic, labels included. Alphabet sizes are ignored.
 bool is_isomorphic(const Graph& g, const Graph& h);
 
+// Automorphisms of g that generate all of them, as vertex permutations: a sends
+// vertex v to a[v]. There can be a factorial number of automorphisms, but the refined
+// search finds few generators, the same ones and in the same order as in Python, where
+// the reason why they suffice is explained.
+std::vector<std::vector<int>> automorphism_generators(const Graph& g);
+
 } // namespace itgm::codes

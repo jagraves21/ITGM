@@ -26,16 +26,20 @@ settings.register_profile("thorough", max_examples=1000, deadline=None)
 settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "default"))
 
 
-@pytest.fixture(params=_backend.BACKENDS)
-def backend(request):
-	"""The module implementing one backend; parametrized over all backends."""
-	name = request.param
+def load_backend(name):
+	"""The module implementing the backend ``name``, or skip the test without it."""
 	try:
 		return _backend.load(name)
 	except ImportError:
 		if name == "cpp" and os.environ.get("ITGM_REQUIRE_CPP", "") not in {"", "0"}:
 			pytest.fail("ITGM_REQUIRE_CPP is set but itgm._core cannot be imported")
 		pytest.skip(f"{name} backend not available")
+
+
+@pytest.fixture(params=_backend.BACKENDS)
+def backend(request):
+	"""The module implementing one backend; parametrized over all backends."""
+	return load_backend(request.param)
 
 
 @pytest.fixture

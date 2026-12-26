@@ -1,8 +1,8 @@
 # Using ITGM in C++
 
-The C++ library is a port of the Python library's graphs, codes, file formats and
-compression: the same graphs give the same codewords, lengths and instances, and
-the same files read and write the same way. Its tools, `itgm` and `itgm-<command>`, take the same
+The C++ library is a port of the Python library's graphs, codes, file formats,
+compression and search for patterns: the same graphs give the same codewords, lengths,
+instances and patterns, and the same files read and write the same way. Its tools, `itgm` and `itgm-<command>`, take the same
 options and print the same output as the Python ones
 ([Command-Line Tools](command-line.md)), except that they do not read or write
 GraphML and GML. This page shows how to build the library and use it from C++; it
@@ -50,7 +50,8 @@ Without installing, `add_subdirectory(path/to/ITGM/cpp)` gives the same
 ## Headers and Names
 
 Everything is in the namespace `itgm`; the codes are in `itgm::codes`,
-compression is in `itgm::compression` and the file formats are in `itgm::io`. The headers mirror the Python modules:
+compression is in `itgm::compression`, the search for patterns in `itgm::mining` and the
+file formats in `itgm::io`. The headers mirror the Python modules:
 
 | Header | Python | Contents |
 | --- | --- | --- |
@@ -68,11 +69,14 @@ compression is in `itgm::compression` and the file formats are in `itgm::io`. Th
 | `itgm/compression/compress.hpp`, `decompress.hpp`, `codeword.hpp` | `itgm.compression` | `compress`, `decompress`, `encode_compressed`, `decode_compressed` |
 | `itgm/compression/length.hpp` | `itgm.compression` | `compressed_length`, `mdl_score`, `Score` |
 | `itgm/compression/scheme.hpp`, `attachments.hpp`, `ports.hpp`, `header.hpp`, `names.hpp` | the same modules | `Mode`, what the compressed graph and its codeword are made of, `compressed_label_maps` |
+| `itgm/mining/miner.hpp` | `itgm.mining` | `mine`, `Miner` |
+| `itgm/mining/settings.hpp`, `hooks.hpp`, `result.hpp` | `itgm.mining` | `Settings`; `Hooks`, `Candidate`, `Status`, `Verdict`; `MiningResult`, `MinedPattern`, `ExtensionGraph` |
+| `itgm/mining/extend.hpp`, `places.hpp`, `duplicates.hpp`, `scoring.hpp`, `store.hpp` | the same modules | the parts of the search |
 | `itgm/io/native.hpp` | `itgm.io` | `read_graph`, `read_dataset`, `write_graph`, `write_dataset` |
 | `itgm/io/label_maps.hpp` | `itgm.io` | `read_label_maps`, `write_label_maps` |
 | `itgm/io/instances.hpp` | `itgm.io` | `read_instances`, `write_instances` |
 | `itgm/io/formats.hpp` | `itgm.io` | SUBDUE, gSpan, edge lists and TU Dortmund datasets |
-| `itgm/errors.hpp` | `itgm.errors` | `GraphError`, `GraphTypeError`, `FormatError`, `CodeError`, `DecodeError`, `CompressionError`, and `FileError` for files that cannot be opened |
+| `itgm/errors.hpp` | `itgm.errors` | `GraphError`, `GraphTypeError`, `FormatError`, `CodeError`, `DecodeError`, `CompressionError`, `MiningError`, and `FileError` for files that cannot be opened |
 | `itgm/bigint.hpp` | Python's `int` | `BigUint`, the unsigned big integer behind subset ranks |
 | `itgm/interrupt.hpp` | | `set_interrupt_check`, a hook that long computations call now and then |
 
@@ -86,7 +90,10 @@ The differences from Python come from the language:
   `CompressOptions` (`mode`, `graph_type`, `check`), `LengthOptions` (those and
   `config`) and `SelectOptions` (those and `theoretical`, `method`, `objective`,
   `limit`). The method `"auto"` is `Method::auto_`.
-- `Score` and `Selection` hold lengths as `double`s, which are whole numbers unless
+- The keyword arguments of `mine` are the fields of `Settings`, and the functions are
+  those of `Hooks`. A search takes a `Graph`, so its functions see label numbers, not
+  names. Results folders are only in Python so far.
+- `Score`, `Selection` and `MinedPattern` hold lengths as `double`s, which are whole numbers unless
   the lengths are theoretical.
 - Vertex and label sets are sorted `std::vector<int>`s, and `GraphType`'s flags
   are fields (`t.multi = true`).
@@ -325,3 +332,72 @@ lossless-ports 51 + 114 bits, not 201
 `SelectOptions` asks for another search. With `method = Method::exact` the search
 goes on until it has a best set or has taken `limit` steps (20,000,000 by default),
 and `objective = Objective::size` asks for the most instances.
+
+## Finding Patterns
+
+`mine` finds the patterns with the smallest $L(H) + L(D \mid H)$; [Finding
+Patterns](mining.md) explains what its settings mean. The example searches the toy graph
+of that page. It then asks for the pattern with the largest importance, which here is its
+size times how many disjoint instances were chosen, among those with at most three
+vertices:
+
+[`mine.cpp`](cpp/mine.cpp):
+
+```cpp
+// Finds the patterns that compress a graph best, then those that a function likes best.
+#include <iostream>
+
+#include "itgm/io/native.hpp"
+#include "itgm/mining/miner.hpp"
+
+int main() {
+	using namespace itgm;
+	using namespace itgm::mining;
+	const Graph data =
+	    io::read_graph("docs/examples/toy-labeled-graph/toy-labeled-graph.itgm");
+
+	Settings settings;
+	settings.top_k = 3;
+	settings.max_size = 3;
+	const MiningResult result = mine(data, settings);
+	for (const MinedPattern& p : result.patterns) {
+		std::cout << "pattern " << p.id << ": " << p.graph->num_edges() << " edges, "
+		          << p.num_instances << " instances, " << p.instances.size()
+		          << " chosen, saves " << p.bits_saved() << " bits\n";
+	}
+	std::cout << result.stopped << "\n";
+
+	Hooks hooks;
+	hooks.importance = [](const Candidate& c) {
+		return static_cast<double>(c.size() * c.instances().size());
+	};
+	hooks.filter = [](const Candidate& c) {
+		return c.graph()->num_vertices() <= 3 ? Verdict::keep : Verdict::prune;
+	};
+	hooks.watch = [](const Status& s) {
+		if (s.event == Event::size) {
+			std::cout << "size " << s.size << ": " << s.found << " patterns\n";
+		}
+	};
+	const MinedPattern best = mine(data, settings, hooks).patterns.at(0);
+	std::cout << "pattern " << best.id << ": importance " << *best.importance << "\n";
+}
+```
+
+prints
+
+```text
+pattern 48: 3 edges, 10 instances, 4 chosen, saves 99 bits
+pattern 71: 3 edges, 3 instances, 3 chosen, saves 92 bits
+pattern 24: 2 edges, 4 instances, 4 chosen, saves 73 bits
+it reached max_size 3
+size 0: 8 patterns
+size 1: 8 patterns
+size 2: 15 patterns
+size 3: 1 patterns
+pattern 24: importance 8
+```
+
+`Miner` searches one size at a time, for programs that want to decide after each size
+whether to go on: call `step()` while `finished()` is false, and `result()` at any time.
+`count_next()` says how many instances the next size can have.

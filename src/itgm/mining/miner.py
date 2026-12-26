@@ -10,86 +10,35 @@ from __future__ import annotations
 
 import os
 import time
-from collections.abc import Iterator
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from pathlib import Path
 
+from itgm import _backend
 from itgm.codes.config import CodeConfig
-from itgm.compression import Method, Mode, Selection
+from itgm.codes.graph_code import GraphCode
+from itgm.compression import Mode
 from itgm.errors import DiskError, MiningError
 from itgm.graphs import Dataset
 from itgm.graphs.graph import Graph
 from itgm.graphs.graph_type import GraphType
 from itgm.mining.disk import DiskStore, open_stopped
-from itgm.mining.duplicates import CHECKS
-from itgm.mining.extend import Extender, Parent
-from itgm.mining.hooks import (
-	Candidate,
-	Filter,
-	Hooks,
-	Importance,
-	Status,
-	Verdict,
-	Watch,
-)
-from itgm.mining.places import Permutation, canonical_generators, edge_generators
+from itgm.mining.hooks import Filter, Hooks, Importance, Status, Watch
 from itgm.mining.result import (
 	ExtensionGraph,
 	MinedPattern,
 	MiningResult,
 	Origin,
 	Progress,
-	SizeCount,
 )
 from itgm.mining.saved import Run
-from itgm.mining.scoring import RESCORED, TWO_STAGE, Scorer
+from itgm.mining.scoring import TWO_STAGE
+from itgm.mining.search import Known, Ranked, Start
 from itgm.mining.settings import FUNCTIONS, Settings, check_int
-from itgm.mining.store import InstanceList, Level, MemoryStore
+from itgm.mining.store import Store
 
 MAX_INSTANCES = 1_000_000
 """How many instances one size may have, in memory, when :func:`mine` chooses the
 largest size."""
-
-
-@dataclass
-class _Known:
-	"""A pattern of the last size, to be extended."""
-
-	number: int
-	graph: Graph
-	generators: list[Permutation] | None
-	"""``None`` until they are needed, if they come from the canonical search."""
-
-
-@dataclass(frozen=True)
-class _Ranked:
-	"""A pattern in the running for the top k."""
-
-	pattern: MinedPattern
-	smallest: tuple[int, ...]
-	"""The key of its smallest instance."""
-
-	@property
-	def rank(self) -> tuple:
-		"""Lower is better. Lengths and importances are rounded so that theoretical
-		lengths, and what is worked out from them, can tie."""
-		p = self.pattern
-		key = (round(p.mdl, 6), p.size, self.smallest)
-		return key if p.importance is None else (-float(f"{p.importance:.9g}"), *key)
-
-
-class _Stopped(Exception):
-	"""The ``watch`` function stopped the search inside a size."""
-
-
-class _NewLevel:
-	"""The size being built."""
-
-	def __init__(self) -> None:
-		self.known: list[_Known] = []
-		self.ranked: list[_Ranked] = []
-		self.links: set[tuple[int, int]] = set()
-		self.extended = 0
 
 
 class Miner:
@@ -154,68 +103,68 @@ class Miner:
 			importance=importance is not None,
 			filter=filter is not None,
 		)
-		self._prepare(data, settings, Hooks(importance, filter, watch))
+		hooks = Hooks(importance, filter, watch)
+		# A type that cannot be coded is found before there is a folder.
+		GraphCode(graph_type, graph.alphabets, settings.config)
 		if output is None:
 			keep = "none"
 			if save_instances == "all":
 				keep = "all" if extension_graph else "best"
-			self._store = MemoryStore(keep)
+			folder, store = None, _backend.active().memory_store(keep)
 		else:
-			self._folder = Path(output)
-			self._store = DiskStore.create(self._folder, data, settings)
+			folder = Path(output)
+			store = DiskStore.create(folder, data, settings)
+		self._begin(data, settings, hooks, folder, store)
 
-	def _prepare(self, data: Dataset, settings: Settings, hooks: Hooks) -> None:
+	def _begin(
+		self,
+		data: Dataset,
+		settings: Settings,
+		hooks: Hooks,
+		folder: Path | None,
+		store: Store,
+		start: Start | None = None,
+	) -> None:
 		self.data, self.settings = data[0], settings
-		self._hooks = hooks
 		self.stopped = ""
 		"""Why the ``watch`` function stopped the search, if it did."""
-		self._dataset = data
-		self._extender = Extender(self.data)
-		self._scorer = Scorer(
-			self.data,
-			settings.mode,
-			settings.graph_type,
-			settings.config,
-			settings.theoretical,
-			settings.selection,
-		)
-		self._folder: Path | None = None
-		self._level: list[_Known] = []
-		self._best: list[_Ranked] = []
-		self._patterns: list[MinedPattern] = []
-		self._links: list[tuple[int, int]] = []
-		self._sizes: tuple[SizeCount, ...] = ()
-		self._next = 0
+		self._dataset, self._hooks = data, hooks
+		self._folder, self._store = folder, store
+		self._search = _backend.active().search(data, settings, hooks, store, start)
 
 	@classmethod
 	def _resumed(cls, run: Run, settings: Settings, hooks: Hooks) -> Miner:
 		"""Go on with a stopped run."""
-		self = cls.__new__(cls)
-		self._prepare(run.dataset, settings, hooks)
-		self._folder, checkpoint = run.folder, run.checkpoint
-		self._sizes, self._next = run.sizes, checkpoint.next_id
-		if self._sizes:
-			# A theoretical length can differ in its last digit when worked out again.
-			self._scorer.uncompressed = run.uncompressed
-		self._best = [
-			_Ranked(run.with_instances(p), checkpoint.smallest[p.id]) for p in run.top
-		]
+		checkpoint = run.checkpoint
+		start = Start(
+			uncompressed=run.uncompressed if run.sizes else 0,
+			sizes=run.sizes,
+			next_id=checkpoint.next_id,
+			best=[
+				Ranked(run.with_instances(p), checkpoint.smallest[p.id])
+				for p in run.top
+			],
+			last=[
+				Known(p.id, p.graph, checkpoint.generators.get(p.id))
+				for p in (
+					run.last_patterns(run.sizes[-1].patterns) if run.sizes else ()
+				)
+			],
+			patterns=[],
+			links=[],
+		)
 		if settings.extension_graph:
-			self._patterns = [run.with_instances(p) for p in run.patterns()]
-			self._links = run.links()
-		if self._sizes:
-			count = self._sizes[-1].patterns
-			self._level = [
-				_Known(p.id, p.graph, checkpoint.generators.get(p.id))
-				for p in run.last_patterns(count)
-			]
-		self._store = DiskStore.resume(run.folder, run.dataset, settings, run)
+			start.patterns.extend(run.with_instances(p) for p in run.patterns())
+			start.links.extend(run.links())
+		store = DiskStore.resume(run.folder, run.dataset, settings, run)
+		self = cls.__new__(cls)
+		self._begin(run.dataset, settings, hooks, run.folder, store, start)
 		return self
 
 	@property
 	def size(self) -> int:
 		"""The last size searched, or -1 before the first step."""
-		return len(self._sizes) - 1
+		return len(self._search.sizes) - 1
 
 	@property
 	def finished(self) -> bool:
@@ -224,7 +173,7 @@ class Miner:
 
 	@property
 	def _exhausted(self) -> bool:
-		return self.size >= 1 and not self._level
+		return self.size >= 1 and not self._search.sizes[-1].patterns
 
 	def step(self) -> None:
 		"""Search the next size. With an output folder, what was found is safe on the
@@ -234,16 +183,7 @@ class Miner:
 		of that size is kept."""
 		if self.finished:
 			raise MiningError("the search is finished")
-		to_extend = len(self._level)
-		try:
-			self._step()
-		except _Stopped:
-			self._store.abandon()
-			return
-		except BaseException:
-			self._store.abandon()
-			raise
-		self._report("size", self.size, self._sizes[-1].patterns, to_extend, to_extend)
+		self._search.step(None if self._hooks.watch is None else self._report)
 
 	def _report(
 		self,
@@ -252,77 +192,18 @@ class Miner:
 		found: int,
 		extended: int,
 		to_extend: int,
-		pattern: MinedPattern | None = None,
-	) -> None:
-		"""Tell the ``watch`` function."""
-		if self._hooks.watch is not None:
-			seconds = time.monotonic() - self._hooks.started
-			self._hooks.watch(
-				Status(event, size, pattern, found, extended, to_extend, seconds, self)
-			)
-
-	def _report_within(
-		self, new: _NewLevel, event: str, size: int, pattern: MinedPattern | None = None
-	) -> None:
-		"""Tell the ``watch`` function about a size that is not finished."""
-		found = len(new.known)
-		self._report(event, size, found, new.extended, len(self._level), pattern)
-		if self.stopped:
-			raise _Stopped
+		pattern: MinedPattern | None,
+	) -> bool:
+		"""Tell the ``watch`` function. Returns whether it stopped the search."""
+		seconds = time.monotonic() - self._hooks.started
+		self._hooks.watch(
+			Status(event, size, pattern, found, extended, to_extend, seconds, self)
+		)
+		return bool(self.stopped)
 
 	def _stop(self, reason: str) -> None:
 		# The reason is one line of run.txt.
 		self.stopped = " ".join(str(reason).split()) or "it was stopped"
-
-	def _step(self) -> None:
-		size, new = self.size + 1, _NewLevel()
-		self._store.start(size)
-		if size == 0:
-			for graph, instances in self._extender.single_vertices():
-				self._add(new, size, graph, instances, edge_generators(graph))
-		else:
-			self._extend(new, size)
-		if size == 1:
-			for graph, instances in self._extender.single_edges():
-				self._add(new, size, graph, instances, edge_generators(graph))
-		best = self._rank(new)
-		patterns = [x.pattern for x in new.ranked]
-		links = sorted(new.links)
-		counts = SizeCount(len(patterns), sum(p.num_instances for p in patterns))
-		sizes = (*self._sizes, counts)
-		next_id = self._next + len(patterns)
-		self._store.commit(
-			Level(
-				size=size,
-				patterns=patterns,
-				links=links,
-				generators={
-					x.number: x.generators
-					for x in new.known
-					if x.generators is not None
-				},
-				next_id=next_id,
-				progress=self._progress(sizes, best),
-				smallest={x.pattern.id: x.smallest for x in best},
-			)
-		)
-		if self.settings.extension_graph:
-			self._patterns += patterns
-			self._links += links
-		self._sizes, self._next = sizes, next_id
-		self._level, self._best = new.known, best
-
-	def _next_counts(self) -> Iterator[tuple[Graph | None, int]]:
-		"""The most instances of the next size that come from each pattern of the last
-		one, and from the single edges."""
-		if self.size < 0:
-			yield None, sum(map(len, self._extender.vertex_labels))
-			return
-		if self.size == 0:
-			yield None, self._extender.count_edges()
-		for known in self._level:
-			instances = self._store.load(known.number, known.graph)
-			yield known.graph, self._extender.count(known.graph, instances)
 
 	def count_next(self) -> int:
 		"""The most instances that the patterns of the next size can have together.
@@ -330,7 +211,7 @@ class Miner:
 		It is the number of ways to add one edge or label to an instance of the last
 		size, so it can count an instance once for each step back from it.
 		"""
-		return sum(count for _, count in self._next_counts())
+		return sum(count for _, _, count in self._search.next_counts())
 
 	def next_fits(self) -> bool:
 		"""Whether there is sure to be room for the instances of the next size: within
@@ -339,20 +220,17 @@ class Miner:
 			return self.count_next() <= MAX_INSTANCES
 		# An instance takes a number for each vertex, and in the worst case, one for
 		# each edge.
-		most = max(map(len, self._extender.ends), default=1)
+		most = max((len(e.all_vertices()) for e in self.data.edges), default=1)
 		parallel = self.data.minimal_type().multi
 		numbers = 0
-		for graph, count in self._next_counts():
-			n, m = (0, 0) if graph is None else (graph.num_vertices, len(graph.edges))
+		for n, m, count in self._search.next_counts():
 			numbers += count * (max(n + most - 1, most) + (m + 1) * parallel)
 		return self._store.fits(numbers)
 
-	def _progress(self, sizes=None, best=None) -> Progress:
-		return Progress(
-			uncompressed=self._scorer.uncompressed,
-			sizes=self._sizes if sizes is None else sizes,
-			top=tuple(x.pattern.id for x in (self._best if best is None else best)),
-		)
+	def _progress(self) -> Progress:
+		search = self._search
+		top = tuple(p.id for p in search.best)
+		return Progress(search.uncompressed, search.sizes, top)
 
 	def result(self, complete: bool | None = None, stopped: str = "") -> MiningResult:
 		"""The best patterns so far. ``complete`` defaults to whether nothing is left to
@@ -360,7 +238,7 @@ class Miner:
 		:attr:`stopped`."""
 		graph, folder = None, self._folder
 		if self.settings.extension_graph:
-			graph = ExtensionGraph(self._patterns, self._links)
+			graph = ExtensionGraph(self._search.patterns, self._search.links)
 
 		def load(number: int):
 			if folder is None:
@@ -370,7 +248,7 @@ class Miner:
 
 		progress = self._progress()
 		return MiningResult(
-			patterns=tuple(x.pattern for x in self._best),
+			patterns=self._search.best,
 			uncompressed=progress.uncompressed,
 			largest_size=self.size,
 			complete=self._exhausted if complete is None else complete,
@@ -408,113 +286,6 @@ class Miner:
 		else:
 			self._store.stop(result.stopped, progress)
 		return result
-
-	# -- the search ---------------------------------------------------------------
-
-	def _extend(self, new: _NewLevel, size: int) -> None:
-		"""Add every extension of the patterns of the last size to ``new``."""
-		check = CHECKS[self.settings.duplicates]()
-		lookup = self.settings.automorphisms == "lookup"
-		links = self.settings.extension_graph
-		# The ID of each pattern that the check knows, or None if it was dropped.
-		ids: list[int | None] = []
-		for known in self._level:
-			instances = self._store.load(known.number, known.graph)
-			if known.generators is None:
-				known.generators = canonical_generators(known.graph)
-			parent = Parent(self._extender, known.graph, instances, known.generators)
-			check.start(parent)
-			for extension in self._extender.extensions(parent):
-				i = check.find(extension)
-				if i is None:
-					found = extension.collect()
-					i = check.add(extension, found)
-					if i == len(ids):
-						number = self._add(new, size, extension.graph, found, None)
-						ids.append(number)
-						if lookup and number is not None:
-							generators = extension.lookup_generators(found)
-							new.known[-1].generators = generators
-				if links and ids[i] is not None:
-					new.links.add((known.number, ids[i]))
-			self._store.drop(known.number)
-			new.extended += 1
-			self._report_within(new, "extended", size)
-
-	def _add(
-		self,
-		new: _NewLevel,
-		size: int,
-		graph: Graph,
-		instances: InstanceList,
-		generators: list[Permutation] | None,
-	) -> int | None:
-		"""Score and keep a new pattern. Returns its ID, or ``None`` if it has too few
-		instances or the filter prunes it."""
-		if not self._scorer.has_disjoint(graph, instances, self.settings.min_instances):
-			return None
-		candidate = Candidate(self._scorer, self._dataset, graph, size, instances)
-		verdict = self._hooks.verdict(candidate)
-		if verdict is Verdict.PRUNE:
-			return None
-		number = self._next + len(new.known)
-		self._store.save(number, graph, instances)
-		new.known.append(_Known(number, graph, generators))
-		pattern = MinedPattern(
-			id=number,
-			graph=graph,
-			size=size,
-			pattern_length=candidate.pattern_length,
-			data_length=candidate.data_length,
-			uncompressed=candidate.uncompressed,
-			num_instances=len(instances),
-			optimal=candidate.optimal,
-			instances=candidate.instances,
-			importance=self._hooks.importance(candidate),
-			hidden=verdict is Verdict.HIDE,
-		)
-		smallest = self._extender.key(graph, *instances.row(0))
-		new.ranked.append(_Ranked(pattern, smallest))
-		self._report_within(new, "pattern", size, pattern)
-		return number
-
-	def _rank(self, new: _NewLevel) -> list[_Ranked]:
-		"""The top k with the patterns of a new size, whose instances are still in the
-		store. The best of them are scored again if the selection has two stages."""
-		if self._scorer.two_stage:
-			shown = [i for i, x in enumerate(new.ranked) if not x.pattern.hidden]
-			order = sorted(shown, key=lambda i: new.ranked[i].rank)
-			for i in order[: max(RESCORED, self.settings.top_k)]:
-				x = new.ranked[i]
-				instances = self._store.load(x.pattern.id, x.pattern.graph)
-				s: Selection = self._scorer.select(
-					x.pattern.graph, instances, Method.AUTO
-				)
-				candidate = Candidate(
-					self._scorer,
-					self._dataset,
-					x.pattern.graph,
-					x.pattern.size,
-					instances,
-					s,
-				)
-				pattern = replace(
-					x.pattern,
-					data_length=s.length,
-					instances=s.instances,
-					optimal=s.optimal,
-					importance=self._hooks.importance(candidate),
-				)
-				new.ranked[i] = _Ranked(pattern, x.smallest)
-		worthy = [
-			x
-			for x in new.ranked
-			if not x.pattern.hidden
-			and (self.settings.importance or x.pattern.bits_saved > 0)
-		]
-		return sorted([*self._best, *worthy], key=lambda x: x.rank)[
-			: self.settings.top_k
-		]
 
 
 def mine(

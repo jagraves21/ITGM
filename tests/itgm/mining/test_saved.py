@@ -17,6 +17,8 @@ from itgm.mining import (
 )
 from tests.itgm.mining.test_disk import DATA, contents
 
+pytestmark = pytest.mark.usefixtures("each_backend")
+
 NAMES = LabelMaps(vertex=LabelMap(["red", "blue"]))
 EVERYTHING = {
 	"max_size": 3,

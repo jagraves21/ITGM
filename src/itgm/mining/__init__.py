@@ -5,6 +5,7 @@ Module                 Contents
 =====================  ====================================================
 :mod:`.miner`          ``mine``, ``resume`` and ``Miner``, the search one size at
                        a time
+:mod:`.search`         finding and scoring the patterns of one size, in Python
 :mod:`.hooks`          your own functions to rank, filter and watch: ``Candidate``,
                        ``Verdict`` and ``Status``
 :mod:`.result`         ``MiningResult``, ``MinedPattern`` and ``ExtensionGraph``

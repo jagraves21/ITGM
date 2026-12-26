@@ -325,7 +325,8 @@ When the C++ extension was built (see the
 [README](../../README.md#installation)), `itgm.backend` is `"cpp"` and the
 expensive work runs in the C++ library: the canonical form and
 `is_isomorphic`, encoding, decoding, codeword lengths, the ranks of subsets,
-`find_instances`, `select_instances`, `compressed_length` and `mdl_score`.
+`find_instances`, `select_instances`, `compressed_length`, `mdl_score`, and the search
+of `mine` and `Miner`.
 Everything else, and the whole API, stays the same Python; results, codewords and
 error messages are identical on both backends. Building and rebuilding graphs, with
 `compress` and `decompress`, also stays in Python.
@@ -334,3 +335,10 @@ A graph is copied to C++ the first time it is used and the copy is kept with
 the graph, so later calls on the same graph skip that step. Long C++
 computations release Python's global interpreter lock, so threads can run them
 in parallel, and Ctrl-C stops them.
+
+A search in C++ still calls your own functions in Python (see
+[Your Own Functions](mining.md#your-own-functions)), and it finds the same patterns, in
+the same order, as the one in Python. In memory, its instance lists stay in C++. With a
+results folder, Python reads and writes the files, so a run can be started with one
+backend and resumed with the other. Calling a function takes some time for each
+pattern, above all to make the Python copy of its graph.

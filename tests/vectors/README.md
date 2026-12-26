@@ -14,13 +14,15 @@ codewords) shared by the Python tests (`tests/`) and the C++ tests
 | `compression/random_graphs.json` | The same for seeded random graphs of every type. |
 | `compression/instances.json` | Every instance of a pattern in seeded random graphs. |
 | `compression/selection.json` | The instances each selection method chooses, and how many steps the exact search takes. |
+| `mining/searches.json` | Searches of seeded random graphs: every pattern in the order it was found, its scores and its instances. |
+| `mining/symmetries.json` | Generators of the automorphisms of symmetric and random graphs. |
 | `io/cases.json` | Files in each format, the dataset each holds, what each writer writes for it, and the errors bad input raises; and `.instances` files. |
 | `cli/cases.json` | Command lines of the `itgm` tool, with their exit status and output. |
 
 The files are written by Python: `codes/thesis_examples.json` by
 `python -m tests.vectors.codes.make_thesis_examples`, and the rest by
-`python -m tests.vectors.make_vectors` (those of `compression/` are built in
-`compression_vectors.py`). `test_vectors.py` checks that the files
+`python -m tests.vectors.make_vectors` (those of `compression/` and
+`mining/` are built in `compression_vectors.py` and `mining_vectors.py`). `test_vectors.py` checks that the files
 are up to date, so a change to what the Python code computes fails the tests until
 the files are regenerated. The inputs read by `io/cases.json` are in `io/inputs/`
 and in `docs/examples/`.

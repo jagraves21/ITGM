@@ -48,6 +48,12 @@ public:
 	using Error::Error;
 };
 
+// A mining option is invalid, or a search cannot be finished.
+class MiningError : public Error {
+public:
+	using Error::Error;
+};
+
 // A file cannot be opened or read (Python's OSError). what() is the reason, such
 // as "No such file or directory"; filename() is the file.
 class FileError : public Error {

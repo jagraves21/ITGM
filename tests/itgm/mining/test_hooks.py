@@ -8,7 +8,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from itgm import Dataset, Graph
+from itgm import Dataset, Graph, _backend, _pure
 from itgm.codes import canonical_graph
 from itgm.errors import MiningError
 from itgm.io import read_dataset
@@ -26,6 +26,8 @@ from tests.itgm.mining.helpers import (
 	undirected,
 )
 from tests.itgm.mining.test_disk import DATA, KEEP, contents
+
+pytestmark = pytest.mark.usefixtures("each_backend")
 
 TOY = Path(__file__).parents[3] / "docs" / "examples" / "toy-labeled-graph"
 GRAPHS = st.one_of(
@@ -172,11 +174,14 @@ def test_a_pruned_pattern_can_be_passed_by():
 
 
 def test_pruning_by_the_graph_does_not_score(monkeypatch):
+	# In C++, cpp/tests/itgm/mining/test_hooks.cpp tests this.
+	monkeypatch.setattr(_backend, "_active", _pure)
 	miner = Miner(DATA, filter=lambda c: c.size == 0)
 	scored = []
-	real = miner._scorer.select
+	scorer = miner._search._scorer
+	real = scorer.select
 	monkeypatch.setattr(
-		miner._scorer,
+		scorer,
 		"select",
 		lambda graph, *args: scored.append(graph) or real(graph, *args),
 	)
