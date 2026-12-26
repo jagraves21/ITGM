@@ -124,13 +124,15 @@ def _extensions():
 		return []
 
 	version = (ROOT / "VERSION").read_text().strip()
-	cpp_sources = sorted(
-		p.relative_to(ROOT).as_posix() for p in (ROOT / "cpp" / "src").rglob("*.cpp")
+	sources = sorted(
+		p.relative_to(ROOT).as_posix()
+		for folder in (ROOT / "bindings", ROOT / "cpp" / "src")
+		for p in folder.rglob("*.cpp")
 	)
 	return [
 		Pybind11Extension(
 			"itgm._core",
-			sources=["bindings/itgm_core.cpp", *cpp_sources],
+			sources=sources,
 			include_dirs=["cpp/include"],
 			define_macros=[("ITGM_VERSION_RAW", version)],
 			cxx_std=17,

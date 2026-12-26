@@ -1,0 +1,9 @@
+pattern 48: 3 edges, 10 instances, 4 chosen, saves 99 bits
+pattern 71: 3 edges, 3 instances, 3 chosen, saves 92 bits
+pattern 24: 2 edges, 4 instances, 4 chosen, saves 73 bits
+it reached max_size 3
+size 0: 8 patterns
+size 1: 8 patterns
+size 2: 15 patterns
+size 3: 1 patterns
+pattern 24: importance 8

@@ -1,0 +1,187 @@
+// itgm/mining/miner.hpp -- the search for the patterns that compress a graph best.
+//
+// Miner searches one pattern size at a time (breadth-first search): Miner::step extends
+// every pattern of the last size by one edge or label, in every way that occurs in the
+// data, and scores the new patterns. mine() runs it to the end.
+//
+//     itgm::mining::Settings settings;
+//     settings.max_size = 4;
+//     const auto result = itgm::mining::mine(data, settings);
+//     for (const auto& p : result.patterns) { ... }
+#pragma once
+
+#include <atomic>
+#include <chrono>
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "itgm/graphs/graph.hpp"
+#include "itgm/mining/extend.hpp"
+#include "itgm/mining/hooks.hpp"
+#include "itgm/mining/result.hpp"
+#include "itgm/mining/scoring.hpp"
+#include "itgm/mining/settings.hpp"
+#include "itgm/mining/store.hpp"
+
+namespace itgm::mining {
+
+// How many instances one size may have when mine() chooses the largest size.
+inline constexpr std::uint64_t max_instances = 1'000'000;
+
+// A pattern of the last size, to be extended.
+struct Known {
+	int id = 0;
+	std::shared_ptr<const Graph> graph;
+	// Empty until they are needed, if they come from the canonical search.
+	std::optional<std::vector<Permutation>> generators;
+};
+
+// A pattern in the running for the best ones, and the key of its smallest instance.
+struct Ranked {
+	MinedPattern pattern;
+	std::vector<int> smallest;
+};
+
+// Where a search is after a finished size.
+struct Checkpoint {
+	double uncompressed = 0;
+	std::vector<SizeCount> sizes;
+	int next_id = 0;
+	std::vector<Ranked> best; // best first
+	std::vector<Known> last;  // the patterns of the last size, by ID
+	// For the extension graph, if it is wanted.
+	std::vector<MinedPattern> patterns;
+	std::vector<Link> links;
+};
+
+// The most instances of the next size that come from one pattern of the last one, and
+// the pattern's numbers of vertices and edges; those are 0 for the single edges and
+// vertices, which come from no pattern.
+struct NextCount {
+	int num_vertices = 0;
+	int num_edges = 0;
+	std::uint64_t instances = 0;
+};
+
+// A breadth-first search, one pattern size at a time.
+//
+// The first step searches size 0, the single vertices, the next one size 1, the single
+// edges and the vertices with two labels, and so on. The miner never decides how far to
+// go, and does not look at Settings::max_size, but a watch function can stop it: call
+// step while finished is false, and result at any time.
+//
+// A miner is not for several threads at once. step and count_next throw MiningError
+// when called while one of them runs, for example from one of the hooks.
+class Miner {
+public:
+	// Throws MiningError for bad settings, and GraphTypeError if the data does not fit
+	// the graph type. Without a store, instance lists are kept in memory.
+	explicit Miner(Graph data, const Settings& settings = {}, Hooks hooks = {},
+	               std::shared_ptr<Store> store = nullptr);
+	// Goes on from a checkpoint of a search with the same data and settings, whose
+	// store has the instance lists of the last size.
+	Miner(Graph data, const Settings& settings, Hooks hooks,
+	      std::shared_ptr<Store> store, Checkpoint checkpoint);
+
+	Miner(const Miner&) = delete;
+	Miner& operator=(const Miner&) = delete;
+
+	const Graph& data() const {
+		return *data_;
+	}
+	const Settings& settings() const {
+		return settings_;
+	}
+
+	// The last size searched, or -1 before the first step.
+	int size() const {
+		return static_cast<int>(at_.sizes.size()) - 1;
+	}
+	// Whether there is nothing left to extend.
+	bool exhausted() const {
+		return size() >= 1 && at_.last.empty();
+	}
+	// Why the watch function stopped the search, or "" if it did not.
+	const std::string& stopped() const {
+		return stopped_;
+	}
+	// Whether there is nothing left to extend, or the search was stopped.
+	bool finished() const {
+		return exhausted() || !stopped_.empty();
+	}
+
+	// Searches the next size. If it throws, the result is still that of the sizes
+	// before, but the search can only go on if its store kept their instance lists,
+	// which a MemoryStore does not. If a watch function stops the search before the
+	// size is finished, nothing of that size is kept.
+	void step();
+
+	// The most instances that the patterns of the next size can have together: the
+	// number of ways to add one edge or label to an instance of the last size. It can
+	// count an instance once for each step back from it.
+	std::uint64_t count_next();
+	// The same, for each pattern of the last size.
+	std::vector<NextCount> next_counts();
+
+	// The finished sizes.
+	const Checkpoint& checkpoint() const {
+		return at_;
+	}
+	const std::vector<SizeCount>& sizes() const {
+		return at_.sizes;
+	}
+	// The best patterns so far, best first.
+	std::vector<MinedPattern> best() const;
+	// The same with everything else that is known. complete defaults to exhausted(),
+	// and reason, which says why the search ended, to stopped().
+	MiningResult result(std::optional<bool> complete = std::nullopt,
+	                    const std::string& reason = "") const;
+
+private:
+	friend class Status;
+	struct NewLevel;
+	class Busy;
+
+	void stop(const std::string& reason);
+	void report(Event event, int size, std::size_t found, std::size_t extended,
+	            std::size_t to_extend, const MinedPattern* pattern = nullptr);
+	void report_within(const NewLevel& level, Event event, int size,
+	                   const MinedPattern* pattern = nullptr);
+	void search_next();
+	void extend(NewLevel& level, int size);
+	std::optional<int> add(NewLevel& level, int size,
+	                       const std::shared_ptr<const Graph>& graph,
+	                       const InstanceListPtr& instances,
+	                       std::optional<std::vector<Permutation>> generators);
+	std::optional<double> importance(const Candidate& candidate) const;
+	std::vector<Ranked> rank(NewLevel& level);
+
+	std::shared_ptr<const Graph> data_;
+	Settings settings_;
+	Hooks hooks_;
+	Extender extender_;
+	std::shared_ptr<const Scorer> scorer_;
+	std::shared_ptr<Store> store_;
+	Checkpoint at_;
+	std::string stopped_;
+	std::atomic<bool> busy_{false};
+	std::chrono::steady_clock::time_point started_ = std::chrono::steady_clock::now();
+};
+
+// The top_k patterns with the smallest L(H) + L(D | H).
+//
+// Every connected pattern of size up to max_size with at least min_instances disjoint
+// instances is scored on its own. Without a max_size, the search goes on while the next
+// size is sure to have at most max_instances instances; the result says how far it got.
+// Ties go to the smaller pattern, then to the one with the smallest instance. With an
+// importance function, the best patterns are those with the largest importance, whether
+// or not they save bits. With two-stage selection, a filter sees the greedy score, and
+// importance is asked again for the patterns that are scored again.
+//
+// Throws MiningError for bad settings, and if memory runs out.
+MiningResult mine(Graph data, const Settings& settings = {}, Hooks hooks = {});
+
+} // namespace itgm::mining

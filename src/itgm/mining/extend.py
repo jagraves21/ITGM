@@ -271,18 +271,19 @@ class Extender:
 		for i, (vertices, edges) in enumerate(parent.instances.rows()):
 			if edges:
 				at = {v: x for x, v in enumerate(vertices)}
-				for e in self._around(vertices).difference(edges):
+				# In order, so that the embeddings do not depend on that of a set.
+				for e in sorted(self._around(vertices).difference(edges)):
 					for place, new in self._new_edges(e, at):
 						found[place].extend((i, e, *new))
 			if self.multi:
 				for x, v in enumerate(vertices):
 					if tokens := self._vertex_tokens[v]:
-						for label in tokens.keys() - pattern.vertex_labels[x]:
+						for label in sorted(tokens.keys() - pattern.vertex_labels[x]):
 							place = (VERTEX_LABEL, ((x, MEMBER),), (label,))
 							found[place].append(i)
 				for k, e in enumerate(edges):
 					if tokens := self._edge_tokens[e]:
-						for label in tokens.keys() - pattern.edges[k].labels:
+						for label in sorted(tokens.keys() - pattern.edges[k].labels):
 							found[parent.edge_label_place(k, label)].extend((i, k))
 		# An orbit goes by its smallest place, whether an instance shows that place or
 		# not, so that neither the order nor the patterns built depend on which

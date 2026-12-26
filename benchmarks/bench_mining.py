@@ -1,14 +1,20 @@
-"""Compare the duplicate checks of the miner.
+"""Compare the duplicate checks of the miner, and its two backends.
 
 Usage::
 
     python benchmarks/bench_mining.py --out mining.csv
     python benchmarks/bench_mining.py --summary mining.csv
+    python benchmarks/bench_mining.py --backends
 
-Every search runs in a process of its own, with one of the ``duplicates`` checks,
-in memory or with a results folder. It finds the same patterns whichever check it uses,
-which is verified, and scores them with ``greedy``. The CSV columns, one row per
-search, are:
+``--backends`` runs :func:`~itgm.mining.miner.mine` with its default settings on the C++
+and the pure-Python backend, checks that the results are equal, and prints a Markdown
+table of the times.
+
+Otherwise, every search runs in a process of its own, with one of the ``duplicates``
+checks, in memory or with a results folder. It finds the same patterns whichever check
+it uses, which is verified, and scores them with ``greedy``. To measure its parts, the
+search is always the one in Python; with the C++ backend, the canonical forms and the
+scoring are in C++. The CSV columns, one row per search, are:
 
 ``graph``, ``size``
     The data graph, by its name in ``GRAPHS``, and the largest pattern size searched.
@@ -58,9 +64,10 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from pathlib import Path
 
-from itgm import Alphabets, Graph
+from itgm import Alphabets, Graph, _backend, _pure
 from itgm.io import read_graph
-from itgm.mining import Miner, duplicates, miner
+from itgm.mining import Miner, duplicates, mine
+from itgm.mining import search as python_search
 from itgm.mining.duplicates import CHECKS, GraphCheck, LookupCheck
 from itgm.mining.extend import Extension
 from itgm.mining.places import AUTOMORPHISMS
@@ -240,11 +247,16 @@ def search(graph: str, size: int, check: str, automorphisms: str, store: str) ->
 	"""Run one search in this process and measure it."""
 	data = GRAPHS[graph][0]()
 	symmetry, scoring = Clock(), Clock()
-	miner.CHECKS = {check: lambda: Watch(CHECKS[check]())}
-	miner.canonical_generators = symmetry.wrap(miner.canonical_generators)
+	backend = _backend.active()
+	backend.search, backend.memory_store = _pure.search, _pure.memory_store
+	python_search.CHECKS = {check: lambda: Watch(CHECKS[check]())}
+	python_search.canonical_generators = symmetry.wrap(
+		python_search.canonical_generators
+	)
 	Extension.lookup_generators = symmetry.wrap(Extension.lookup_generators)
 	for name in ("select", "has_disjoint", "pattern_length"):
-		setattr(miner.Scorer, name, scoring.wrap(getattr(miner.Scorer, name)))
+		scorer = python_search.Scorer
+		setattr(scorer, name, scoring.wrap(getattr(scorer, name)))
 	with tempfile.TemporaryDirectory() as folder:
 		m = Miner(
 			data,
@@ -308,6 +320,30 @@ def compare(
 	return rows
 
 
+def compare_backends(graphs: list[str], repeat: int) -> str:
+	"""A Markdown table of the median time that each backend takes."""
+	names = _backend.available()
+	lines = [
+		"| Graph | Largest size | " + " | ".join(f"{x} (s)" for x in names) + " |",
+		"|" + " --- |" * (len(names) + 2),
+	]
+	for graph in graphs:
+		make_graph, size = GRAPHS[graph]
+		data, results, cells = make_graph(), [], []
+		for name in names:
+			_backend.activate(_backend.load(name))
+			times = []
+			for _ in range(repeat):
+				start = time.perf_counter()
+				results.append(mine(data, max_size=size))
+				times.append(time.perf_counter() - start)
+			cells.append(f"{median(times):.2f}")
+		if any(result != results[0] for result in results):
+			raise SystemExit(f"the backends do not agree about {graph}")
+		lines.append(f"| `{graph}` | {size} | " + " | ".join(cells) + " |")
+	return "\n".join(lines)
+
+
 def summary(rows: list[dict]) -> str:
 	"""A Markdown table for each graph, store and source of automorphisms."""
 	groups: dict[tuple, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
@@ -355,6 +391,9 @@ def main(argv: list[str] | None = None) -> None:
 	)
 	parser.add_argument("--out", type=Path, help="write the CSV here, not to stdout")
 	parser.add_argument("--summary", type=Path, nargs="+", metavar="CSV")
+	parser.add_argument(
+		"--backends", action="store_true", help="compare the backends instead"
+	)
 	parser.add_argument("--one", nargs=5, help=argparse.SUPPRESS)
 	args = parser.parse_args(argv)
 	if args.one:
@@ -367,6 +406,9 @@ def main(argv: list[str] | None = None) -> None:
 			with path.open(newline="") as f:
 				rows += list(csv.DictReader(f))
 		print(summary(rows))
+		return
+	if args.backends:
+		print(compare_backends(args.graphs, args.repeat))
 		return
 	rows = compare(args.graphs, args.automorphisms, args.stores, args.repeat, args.jobs)
 	with open(args.out, "w", newline="") if args.out else nullcontext(sys.stdout) as f:

@@ -26,6 +26,8 @@ from tests.itgm.mining.helpers import (
 	undirected,
 )
 
+pytestmark = pytest.mark.usefixtures("each_backend")
+
 DATA = undirected(
 	8,
 	[(0, 1), (1, 2), (0, 2), (2, 3), (3, 4), (4, 5), (3, 5), (5, 6), (6, 7)],

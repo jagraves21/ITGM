@@ -135,6 +135,10 @@ class MemoryStore(Store):
 		self._keep = keep
 		self._lists: dict[int, InstanceList] = {}
 
+	def __len__(self) -> int:
+		"""How many lists there are."""
+		return len(self._lists)
+
 	def start(self, size: int) -> None:
 		pass
 

@@ -1,0 +1,156 @@
+{
+	"description": "Graphs, and the generators of their automorphisms that the canonical-form search gives, each as the vertices that 0, 1, 2, ... go to.",
+	"cases": [
+		{
+			"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 7\nu 1 5\nu 1 3\nu 1 2\nu 1 6\nu 0 1\nu 1 4\n",
+			"generators": [
+				"2 1 0 3 4 5 6",
+				"3 1 0 2 4 5 6",
+				"4 1 0 2 3 5 6",
+				"5 1 0 2 3 4 6",
+				"6 1 0 2 3 4 5",
+				"0 1 3 2 4 5 6",
+				"0 1 4 2 3 5 6",
+				"0 1 5 2 3 4 6",
+				"0 1 6 2 3 4 5",
+				"0 1 2 4 3 5 6",
+				"0 1 2 5 3 4 6",
+				"0 1 2 6 3 4 5",
+				"0 1 2 3 5 4 6",
+				"0 1 2 3 6 4 5",
+				"0 1 2 3 4 6 5"
+			]
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 7\nu 1 3\nu 0 3\nu 0 5\nu 5 6\nu 4 6\nu 2 4\nu 1 2\n",
+			"generators": [
+				"1 0 5 3 6 2 4",
+				"6 0 3 5 1 4 2",
+				"0 6 4 5 2 3 1"
+			]
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 5\nu 2 4\nu 0 2\nu 2 3\nu 1 2\nu 0 4\nu 3 4\nu 1 4\nu 0 3\nu 0 1\nu 1 3\n",
+			"generators": [
+				"1 0 2 3 4",
+				"2 0 1 3 4",
+				"3 0 1 2 4",
+				"4 0 1 2 3",
+				"0 2 1 3 4",
+				"0 3 1 2 4",
+				"0 4 1 2 3",
+				"0 1 3 2 4",
+				"0 1 4 2 3",
+				"0 1 2 4 3"
+			]
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 6\nu 0 3\nu 0 2\nu 0 1\nu 3 4\nu 2 4\nu 1 4\nu 3 5\nu 2 5\nu 1 5\n",
+			"generators": [
+				"1 0 4 5 2 3",
+				"2 0 4 5 1 3",
+				"3 0 4 5 1 2",
+				"0 2 1 3 4 5",
+				"0 3 1 2 4 5",
+				"0 1 3 2 4 5",
+				"0 1 2 3 5 4"
+			]
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 7\nu 3 5\nu 1 4\nu 2 6\n",
+			"generators": [
+				"0 2 1 3 6 5 4",
+				"0 4 2 3 1 5 6",
+				"0 1 3 2 4 6 5",
+				"0 1 6 3 4 5 2",
+				"0 1 2 5 4 3 6"
+			]
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 4\nu 1 2\nu 1 2\nu 0 2\nu 0 2\nu 0 2\nu 0 3\nu 0 3\n",
+			"generators": [
+				"2 3 0 1"
+			]
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 9\nd 0 1 4 7 -> 2 3 5 6 7 8\n",
+			"generators": [
+				"1 0 2 3 4 5 6 7 8",
+				"4 1 2 3 0 5 6 7 8",
+				"0 4 2 3 1 5 6 7 8",
+				"0 1 3 2 4 5 6 7 8",
+				"0 1 5 3 4 2 6 7 8",
+				"0 1 6 3 4 5 2 7 8",
+				"0 1 8 3 4 5 6 7 2",
+				"0 1 2 5 4 3 6 7 8",
+				"0 1 2 6 4 5 3 7 8",
+				"0 1 2 8 4 5 6 7 3",
+				"0 1 2 3 4 6 5 7 8",
+				"0 1 2 3 4 8 6 7 5",
+				"0 1 2 3 4 5 8 7 6"
+			]
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 7\nu 3 4 5\nu 0 3 6\nu 1 2 3\n",
+			"generators": [
+				"1 0 6 3 4 5 2",
+				"4 0 6 3 1 2 5",
+				"6 1 2 3 4 5 0",
+				"0 2 1 3 4 5 6",
+				"0 4 5 3 1 2 6",
+				"0 5 4 3 2 1 6",
+				"0 1 2 3 5 4 6"
+			]
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 7\nv 0 1\nv 1 1\nv 2 1\nv 3 0\nv 4 1\nv 5 0\nv 6 0\nu 0 4 : 1\nu 0 5 : 0\nu 3 4 : 1\nu 0 1 : 0\nu 2 5 : 0\nu 4 5 : 0\nu 2 3 : 0\n",
+			"generators": []
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 5\nv 0 1\nv 1 0\nv 2 1\nv 3 0\nv 4 1\nu 0 1 : 0\nu 1 4 : 1\nu 1 3 : 0\nu 0 2 : 1\nu 2 4 : 0\n",
+			"generators": []
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 5\nv 0 1\nv 1 1\nv 2 1\nv 3 1\nv 4 0\nd 0 -> 3 : 0\nd 0 -> 2 : 1\nd 0 -> 4 : 0\nd 0 -> 1 : 0\nd 1 -> 2 : 0\n",
+			"generators": []
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 6\nv 0 1\nv 1 0\nv 2 0\nv 3 1\nv 4 0\nv 5 0\nd 4 5 -> 4 : 1\nd 1 4 -> 1 4 : 0\nd 0 3 5 -> 1 4 : 1\nd 1 4 -> 1 4 : 1\nd 1 -> 4 : 0\n",
+			"generators": [
+				"3 1 2 0 4 5"
+			]
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 7\nv 0 0 1\nv 1 0 1\nv 2 0 1\nv 3 0\nv 4 1\nv 5 0\nv 6 1\nu 2 4 : 0\nu 1 4 : 0\nu 0 1 : 1\nu 0 3 : 0\nu 2 3 : 1\nu 5 6 : 1\n",
+			"generators": []
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 7\nv 0 0\nv 1 0\nv 2 1\nv 3 1\nv 4 0\nv 5 0\nv 6 1\nu 2 5 : 0\nu 0 3 : 1\nu 4 6 : 1\nu 1 4 : 1\n",
+			"generators": []
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nd 2 -> 1 : 0\nd 2 -> 0 : 0\nd 1 -> 2 : 1\nd 0 -> 1 : 1\nd 0 -> 2 : 1\nd 3 -> 0 : 0\nd 1 -> 0 : 0\n",
+			"generators": []
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 5\nv 0 0\nv 1 1\nv 2 0\nv 3 0 1\nv 4 1\nu 0 3\nu 0 4\nu 0 2\n",
+			"generators": []
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 8\nv 0 0 1\nv 1 0 1\nv 2 0 1\nv 3 1\nv 4 0\nv 5 0 1\nv 6 0\nv 7 0 1\nd 3 -> 1\nd 7 -> 2\nd 6 -> 4\nd 1 -> 0\nd 0 -> 5\nd 7 -> 1\nd 0 -> 4\n",
+			"generators": []
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 1\nv 1 1\nv 2 1\nv 3 1\nd 3 -> 2 : 1\nd 3 -> 1 : 0\nd 2 -> 3 : 0\nd 0 -> 1 : 0\nd 2 -> 0 : 1\n",
+			"generators": []
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nd 0 1 -> 0 2 : 0\nd 2 -> 2 : 0\nd 0 1 2 -> 0 : 1\nd 0 1 -> 0 : 0\nd 1 2 -> 0 2 : 0\nd 0 1 2 -> 0 : 1\nd 0 2 -> 2 : 0\nd 1 -> 0 1 2 : 1\nd 2 -> 1 : 1\n",
+			"generators": []
+		},
+		{
+			"graph": "itgm graph 1\nalphabets 0 0 2\ngraph 5\nd 3 4 -> 0 : 0\nd 0 3 4 -> 0 3 4 : 1\nd 2 3 -> 0 1 4 : 0\nd 1 -> 0 1 : 0\nu 2 3\nd 0 2 3 -> 0 1 4 : 0\nd 1 4 -> 0 : 1\nu 0 1 2 4\n",
+			"generators": []
+		}
+	]
+}

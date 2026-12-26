@@ -58,12 +58,13 @@ def _is_first_length(g) -> bool:
 	return True
 
 
-def _from_data(data) -> Graph:
+def _from_data(data, core=None) -> Graph:
+	"""The graph of plain ``data``, which keeps its C++ copy ``core`` if given."""
 	from itgm.graphs.edges import DirectedEdge
 	from itgm.graphs.labels import Alphabets
 
 	n, edges, vertex_labels, alphabets = data
-	return Graph(
+	g = Graph(
 		n,
 		[
 			UndirectedEdge(head, labels)
@@ -74,6 +75,9 @@ def _from_data(data) -> Graph:
 		vertex_labels,
 		Alphabets(*alphabets),
 	)
+	if core is not None:
+		g.__dict__[_CACHE] = core
+	return g
 
 
 def _type(t) -> tuple:
@@ -255,6 +259,23 @@ def select_instances(
 		Method(used),
 		optimal,
 	)
+
+
+# -- mining -----------------------------------------------------------------------
+
+
+def memory_store(keep: str):
+	"""A store that keeps instance lists in memory, for :func:`search`."""
+	from itgm._cpp.mining import MemoryStore
+
+	return MemoryStore(keep)
+
+
+def search(data, settings, hooks, store, start=None):
+	"""A search of a dataset of one graph, which goes on from ``start`` if given."""
+	from itgm._cpp.mining import Search
+
+	return Search(data, settings, hooks, store, start)
 
 
 # -- subsets ----------------------------------------------------------------------

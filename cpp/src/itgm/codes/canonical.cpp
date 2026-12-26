@@ -178,6 +178,13 @@ public:
 	const std::vector<int>& vorder() const {
 		return best_->vorder;
 	}
+	const std::vector<std::vector<int>>& automorphisms() const {
+		return automorphisms_;
+	}
+	// Pairs of vertices in exactly the same edges, which can be swapped.
+	const std::set<std::pair<int, int>>& twins() const {
+		return twins_;
+	}
 
 private:
 	struct Best {
@@ -190,7 +197,7 @@ private:
 		std::vector<int> target;
 		std::size_t next = 0;
 		std::vector<int> explored;
-		std::set<Adj> twins;
+		std::map<Adj, int> twins; // the explored vertices by their neighbors
 		std::vector<int> roots;
 		std::size_t roots_from = static_cast<std::size_t>(-1);
 	};
@@ -424,6 +431,7 @@ private:
 	std::vector<char> pending_;
 	std::optional<Best> best_;
 	std::vector<std::vector<int>> automorphisms_;
+	std::set<std::pair<int, int>> twins_;
 };
 
 const Cert& Refined::run() {
@@ -437,7 +445,8 @@ const Cert& Refined::run() {
 		}
 		const int w = frame.target[frame.next++];
 		const Adj& aw = adj_[static_cast<std::size_t>(w)];
-		if (frame.twins.count(aw)) {
+		if (const auto twin = frame.twins.find(aw); twin != frame.twins.end()) {
+			twins_.emplace(twin->second, w);
 			continue;
 		}
 		if (!frame.explored.empty()) {
@@ -455,7 +464,7 @@ const Cert& Refined::run() {
 			}
 		}
 		frame.explored.push_back(w);
-		frame.twins.insert(aw);
+		frame.twins.emplace(aw, w);
 		Partition p = frame.part;
 		const int c = p.cell[static_cast<std::size_t>(w)];
 		const int e = p.end[static_cast<std::size_t>(c)];
@@ -477,31 +486,49 @@ const Cert& Refined::run() {
 	return best_->cert;
 }
 
-// The refined canonical form: its certificate and its vertex and edge orders.
-// Each connected component gets its own search; the components are ordered by
-// their certificates (ties by their smallest vertex), and the edges by their
-// columns, as at a leaf.
-Cert refined(const Graph& g, Order* order) {
+// A graph's vertices and edges as the refined search takes them.
+struct Elements {
+	std::vector<std::vector<std::pair<int, int>>> columns;
+	std::vector<int> kind;
+	std::vector<LabelKey> vkey;
+	std::vector<LabelKey> ekey;
+};
+
+// The finished search of one connected component, which numbers the component's
+// vertices by their place in vertices.
+struct Component {
+	Cert cert;
+	std::vector<int> vorder; // vertices of the graph
+	std::vector<int> vertices;
+	std::vector<std::vector<int>> automorphisms;
+	std::set<std::pair<int, int>> twins;
+};
+
+Elements elements_of(const Graph& g) {
+	Elements x;
 	const int n = g.num_vertices();
 	const auto rows = cells_of(g);
-	const std::size_t num_edges = g.edges().size();
-	std::vector<std::vector<std::pair<int, int>>> columns(num_edges);
+	auto& [columns, kind, vkey, ekey] = x;
+	columns.resize(g.edges().size());
 	for (int v = 0; v < n; ++v) {
 		for (auto [e, rel] : rows[static_cast<std::size_t>(v)]) {
 			columns[static_cast<std::size_t>(e)].emplace_back(v, rel);
 		}
 	}
-	std::vector<int> kind;
-	std::vector<LabelKey> ekey;
 	for (const auto& e : g.edges()) {
 		kind.push_back(e.is_directed() ? 1 : 0);
 		ekey.push_back(label_key(e.labels()));
 	}
-	std::vector<LabelKey> vkey;
 	for (const auto& s : g.vertex_labels()) {
 		vkey.push_back(label_key(s));
 	}
+	return x;
+}
 
+// Every component, ordered by certificate (ties by smallest vertex).
+std::vector<Component> search_components(int n, const Elements& x) {
+	const auto& [columns, kind, vkey, ekey] = x;
+	const std::size_t num_edges = columns.size();
 	std::vector<int> parent(static_cast<std::size_t>(n));
 	std::iota(parent.begin(), parent.end(), 0);
 	auto find = [&](int x) {
@@ -537,9 +564,9 @@ Cert refined(const Graph& g, Order* order) {
 		members[static_cast<std::size_t>(i)].second.push_back(static_cast<int>(e));
 	}
 
-	std::vector<std::pair<Cert, std::vector<int>>> comps;
+	std::vector<Component> comps;
 	std::vector<int> local(static_cast<std::size_t>(n));
-	for (const auto& [vs, es] : members) {
+	for (auto& [vs, es] : members) {
 		for (std::size_t i = 0; i < vs.size(); ++i) {
 			local[static_cast<std::size_t>(vs[i])] = static_cast<int>(i);
 		}
@@ -565,14 +592,25 @@ Cert refined(const Graph& g, Order* order) {
 		for (int v : r.vorder()) {
 			vorder.push_back(vs[static_cast<std::size_t>(v)]);
 		}
-		comps.emplace_back(std::move(cert), std::move(vorder));
+		comps.push_back({std::move(cert), std::move(vorder), std::move(vs),
+		                 r.automorphisms(), r.twins()});
 	}
 	std::stable_sort(comps.begin(), comps.end(),
-	                 [](const auto& a, const auto& b) { return a.first < b.first; });
+	                 [](const auto& a, const auto& b) { return a.cert < b.cert; });
+	return comps;
+}
 
+// The refined canonical form: its certificate and its vertex and edge orders.
+// Each connected component gets its own search; the components are ordered by
+// their certificates (ties by their smallest vertex), and the edges by their
+// columns, as at a leaf.
+Cert refined(const Graph& g, Order* order) {
+	const int n = g.num_vertices();
+	const Elements x = elements_of(g);
+	const auto& [columns, kind, vkey, ekey] = x;
 	std::vector<int> vorder;
-	for (const auto& comp : comps) {
-		vorder.insert(vorder.end(), comp.second.begin(), comp.second.end());
+	for (const Component& comp : search_components(n, x)) {
+		vorder.insert(vorder.end(), comp.vorder.begin(), comp.vorder.end());
 	}
 	std::vector<int> row(static_cast<std::size_t>(n));
 	for (std::size_t i = 0; i < vorder.size(); ++i) {
@@ -592,6 +630,43 @@ Order refined_order(const Graph& g) {
 	Order order;
 	refined(g, &order);
 	return order;
+}
+
+std::vector<std::vector<int>> automorphism_generators(const Graph& g) {
+	const auto comps = search_components(g.num_vertices(), elements_of(g));
+	std::vector<int> identity(static_cast<std::size_t>(g.num_vertices()));
+	std::iota(identity.begin(), identity.end(), 0);
+	std::vector<std::vector<int>> found;
+	const auto at = [](auto& items, int i) -> auto& {
+		return items[static_cast<std::size_t>(i)];
+	};
+	for (std::size_t i = 0; i < comps.size(); ++i) {
+		const Component& comp = comps[i];
+		const std::vector<int>& vs = comp.vertices;
+		for (const auto& perm : comp.automorphisms) {
+			auto a = identity;
+			for (std::size_t v = 0; v < perm.size(); ++v) {
+				at(a, vs[v]) = at(vs, perm[v]);
+			}
+			found.push_back(std::move(a));
+		}
+		for (const auto& [v, w] : comp.twins) {
+			auto a = identity;
+			std::swap(at(a, at(vs, v)), at(a, at(vs, w)));
+			found.push_back(std::move(a));
+		}
+		if (i > 0 && comps[i - 1].cert == comp.cert) { // swap two equal components
+			auto a = identity;
+			for (std::size_t j = 0; j < comp.vorder.size(); ++j) {
+				const int v = comps[i - 1].vorder[j];
+				const int w = comp.vorder[j];
+				at(a, v) = w;
+				at(a, w) = v;
+			}
+			found.push_back(std::move(a));
+		}
+	}
+	return found;
 }
 
 // -- lexmin -----------------------------------------------------------------------

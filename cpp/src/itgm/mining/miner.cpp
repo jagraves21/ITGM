@@ -1,0 +1,465 @@
+#include "itgm/mining/miner.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <new>
+#include <numeric>
+#include <set>
+#include <sstream>
+#include <tuple>
+
+#include "itgm/errors.hpp"
+#include "itgm/interrupt.hpp"
+
+namespace itgm::mining {
+
+namespace {
+
+// A number as the printf format writes it. Lengths and importances are rounded so that
+// theoretical lengths, and what is worked out from them, can tie. Writing the number
+// rounds it exactly as Python does.
+double rounded(const char* format, double value) {
+	const int length = std::snprintf(nullptr, 0, format, value);
+	std::string text(static_cast<std::size_t>(length) + 1, '\0');
+	std::snprintf(text.data(), text.size(), format, value);
+	return std::strtod(text.c_str(), nullptr);
+}
+
+// Where a pattern stands. Lower is better.
+struct Rank {
+	double unimportance; // 0 without an importance function
+	double mdl;
+	int size;
+	const std::vector<int>* smallest;
+
+	explicit Rank(const Ranked& x)
+	    : unimportance(x.pattern.importance ? -rounded("%.9g", *x.pattern.importance)
+		                                    : 0.0),
+	      mdl(rounded("%.6f", x.pattern.mdl())), size(x.pattern.size),
+	      smallest(&x.smallest) {}
+
+	friend bool operator<(const Rank& a, const Rank& b) {
+		return std::tie(a.unimportance, a.mdl, a.size, *a.smallest) <
+		       std::tie(b.unimportance, b.mdl, b.size, *b.smallest);
+	}
+};
+
+// The numbers of the items for which wanted is true, best first.
+template <typename Wanted>
+std::vector<std::size_t> ranking(const std::vector<Ranked>& items, Wanted&& wanted) {
+	std::vector<std::pair<Rank, std::size_t>> order;
+	for (std::size_t i = 0; i < items.size(); ++i) {
+		if (wanted(items[i].pattern)) {
+			order.emplace_back(Rank(items[i]), i);
+		}
+	}
+	std::stable_sort(order.begin(), order.end(),
+	                 [](const auto& a, const auto& b) { return a.first < b.first; });
+	std::vector<std::size_t> out;
+	for (const auto& item : order) {
+		out.push_back(item.second);
+	}
+	return out;
+}
+
+std::shared_ptr<const Graph> as_wanted(Graph data, const Settings& settings) {
+	settings.check();
+	if (settings.graph_type) {
+		data = data.as_type(*settings.graph_type);
+	}
+	return std::make_shared<const Graph>(std::move(data));
+}
+
+// 1000000 as "1,000,000"
+std::string with_commas(std::uint64_t value) {
+	std::string out = std::to_string(value);
+	for (int i = static_cast<int>(out.size()) - 3; i > 0; i -= 3) {
+		out.insert(static_cast<std::size_t>(i), ",");
+	}
+	return out;
+}
+
+// The watch function stopped the search inside a size.
+struct StoppedWithin {};
+
+} // namespace
+
+// The size being built.
+struct Miner::NewLevel {
+	std::vector<Known> known;
+	std::vector<Ranked> ranked;
+	std::set<Link> links;
+	std::size_t extended = 0;
+};
+
+// Marks the miner as busy while it lives.
+class Miner::Busy {
+public:
+	explicit Busy(std::atomic<bool>& busy) : busy_(busy) {
+		if (busy_.exchange(true)) {
+			throw MiningError("the search is busy: a step has not returned yet");
+		}
+	}
+	~Busy() {
+		busy_ = false;
+	}
+	Busy(const Busy&) = delete;
+	Busy& operator=(const Busy&) = delete;
+
+private:
+	std::atomic<bool>& busy_;
+};
+
+Miner::Miner(Graph data, const Settings& settings, Hooks hooks,
+             std::shared_ptr<Store> store)
+    : data_(as_wanted(std::move(data), settings)), settings_(settings),
+      hooks_(std::move(hooks)), extender_(data_),
+      scorer_(std::make_shared<Scorer>(data_, settings.mode, settings.graph_type,
+	                                   settings.config, settings.theoretical,
+	                                   settings.selection)),
+      store_(std::move(store)) {
+	at_.uncompressed = scorer_->uncompressed();
+	if (!store_) {
+		auto keep = MemoryStore::Keep::none;
+		if (settings.save_instances == SaveInstances::all) {
+			keep = settings.extension_graph ? MemoryStore::Keep::all
+			                                : MemoryStore::Keep::best;
+		}
+		store_ = std::make_shared<MemoryStore>(keep);
+	}
+}
+
+Miner::Miner(Graph data, const Settings& settings, Hooks hooks,
+             std::shared_ptr<Store> store, Checkpoint checkpoint)
+    : Miner(std::move(data), settings, std::move(hooks), std::move(store)) {
+	if (checkpoint.sizes.empty()) {
+		return;
+	}
+	auto scorer = std::make_shared<Scorer>(*scorer_);
+	scorer->set_uncompressed(checkpoint.uncompressed);
+	scorer_ = std::move(scorer);
+	at_ = std::move(checkpoint);
+}
+
+void Miner::step() {
+	if (finished()) {
+		throw MiningError("the search is finished");
+	}
+	const Busy busy(busy_);
+	const std::size_t to_extend = at_.last.size();
+	try {
+		search_next();
+	} catch (const StoppedWithin&) {
+		store_->abandon();
+		return;
+	} catch (...) {
+		store_->abandon();
+		throw;
+	}
+	report(Event::size, size(), at_.sizes.back().patterns, to_extend, to_extend);
+}
+
+void Miner::report(Event event, int size, std::size_t found, std::size_t extended,
+                   std::size_t to_extend, const MinedPattern* pattern) {
+	if (hooks_.watch) {
+		const std::chrono::duration<double> time =
+		    std::chrono::steady_clock::now() - started_;
+		hooks_.watch(Status(event, size, pattern, found, extended, to_extend,
+		                    time.count(), *this));
+	}
+}
+
+// The same for a size that is not finished.
+void Miner::report_within(const NewLevel& level, Event event, int size,
+                          const MinedPattern* pattern) {
+	report(event, size, level.known.size(), level.extended, at_.last.size(), pattern);
+	if (!stopped_.empty()) {
+		throw StoppedWithin();
+	}
+}
+
+void Miner::stop(const std::string& reason) {
+	// The reason is one line of a results folder's run.txt.
+	std::istringstream words(reason);
+	stopped_.clear();
+	for (std::string word; words >> word;) {
+		stopped_ += (stopped_.empty() ? "" : " ") + word;
+	}
+	if (stopped_.empty()) {
+		stopped_ = "it was stopped";
+	}
+}
+
+void Miner::search_next() {
+	const int size = this->size() + 1;
+	NewLevel level;
+	store_->start(size);
+	if (size == 0) {
+		for (const Found& x : extender_.single_vertices()) {
+			add(level, size, x.graph, x.instances, edge_generators(*x.graph));
+		}
+	} else {
+		extend(level, size);
+	}
+	if (size == 1) {
+		for (const Found& x : extender_.single_edges()) {
+			add(level, size, x.graph, x.instances, edge_generators(*x.graph));
+		}
+	}
+	std::vector<Ranked> best = rank(level);
+
+	// Everything that can fail comes before the first change of the search's state.
+	std::vector<MinedPattern> patterns;
+	SizeCount count;
+	patterns.reserve(level.ranked.size());
+	for (Ranked& x : level.ranked) {
+		++count.patterns;
+		count.instances += x.pattern.num_instances;
+		patterns.push_back(std::move(x.pattern));
+	}
+	const std::vector<Link> links(level.links.begin(), level.links.end());
+	std::vector<SizeCount> sizes = at_.sizes;
+	sizes.push_back(count);
+	const int next_id = at_.next_id + static_cast<int>(patterns.size());
+	if (settings_.extension_graph) {
+		at_.patterns.reserve(at_.patterns.size() + patterns.size());
+		at_.links.reserve(at_.links.size() + links.size());
+	}
+	Level done{size, patterns, links, {}, next_id, at_.uncompressed, sizes, {}};
+	for (const Known& x : level.known) {
+		if (x.generators) {
+			done.generators.emplace(x.id, &*x.generators);
+		}
+	}
+	for (const Ranked& x : best) {
+		done.top.emplace_back(x.pattern.id, &x.smallest);
+	}
+	store_->commit(done);
+
+	if (settings_.extension_graph) {
+		std::move(patterns.begin(), patterns.end(), std::back_inserter(at_.patterns));
+		at_.links.insert(at_.links.end(), links.begin(), links.end());
+	}
+	at_.sizes = std::move(sizes);
+	at_.next_id = next_id;
+	at_.last = std::move(level.known);
+	at_.best = std::move(best);
+}
+
+// Adds every extension of the patterns of the last size.
+void Miner::extend(NewLevel& level, int size) {
+	const auto check = make_check(settings_.duplicates);
+	const bool lookup = settings_.automorphisms == Automorphisms::lookup;
+	// The ID of each pattern that the check knows, or nothing if it was dropped.
+	std::vector<std::optional<int>> ids;
+	for (Known& known : at_.last) {
+		const InstanceListPtr instances = store_->load(known.id, known.graph);
+		if (!known.generators) {
+			known.generators = canonical_generators(*known.graph);
+		}
+		const Parent parent(extender_, known.graph, instances, *known.generators);
+		check->start(parent);
+		extender_.extensions(parent, [&](const Extension& extension) {
+			itgm::detail::poll_interrupt();
+			std::optional<int> i = check->find(extension);
+			if (!i) {
+				const InstanceListPtr found = extension.collect();
+				i = check->add(extension, *found);
+				if (static_cast<std::size_t>(*i) == ids.size()) {
+					const auto id =
+					    add(level, size, extension.graph(), found, std::nullopt);
+					ids.push_back(id);
+					if (lookup && id) {
+						level.known.back().generators =
+						    extension.lookup_generators(*found);
+					}
+				}
+			}
+			const auto& id = ids[static_cast<std::size_t>(*i)];
+			if (settings_.extension_graph && id) {
+				level.links.emplace(known.id, *id);
+			}
+		});
+		store_->drop(known.id);
+		++level.extended;
+		report_within(level, Event::extended, size);
+	}
+}
+
+// Scores and keeps a new pattern. Returns its ID, or nothing if it has too few
+// instances or the filter prunes it.
+std::optional<int> Miner::add(NewLevel& level, int size,
+                              const std::shared_ptr<const Graph>& graph,
+                              const InstanceListPtr& instances,
+                              std::optional<std::vector<Permutation>> generators) {
+	if (!scorer_->has_disjoint(*graph, *instances,
+	                           static_cast<std::size_t>(settings_.min_instances))) {
+		return std::nullopt;
+	}
+	const Candidate candidate(scorer_, graph, size, instances);
+	const Verdict verdict = hooks_.filter ? hooks_.filter(candidate) : Verdict::keep;
+	if (verdict == Verdict::prune) {
+		return std::nullopt;
+	}
+	const int id = at_.next_id + static_cast<int>(level.known.size());
+	store_->save(id, graph, instances);
+	level.known.push_back({id, graph, std::move(generators)});
+	MinedPattern pattern;
+	pattern.id = id;
+	pattern.graph = graph;
+	pattern.size = size;
+	pattern.pattern_length = candidate.pattern_length();
+	pattern.data_length = candidate.data_length();
+	pattern.uncompressed = candidate.uncompressed();
+	pattern.num_instances = instances->size();
+	pattern.optimal = candidate.optimal();
+	pattern.instances = candidate.instances();
+	pattern.importance = importance(candidate);
+	pattern.hidden = verdict == Verdict::hide;
+	level.ranked.push_back(
+	    {std::move(pattern),
+		 extender_.key(*graph, instances->vertices(0), instances->edges(0))});
+	report_within(level, Event::pattern, size, &level.ranked.back().pattern);
+	return id;
+}
+
+std::optional<double> Miner::importance(const Candidate& candidate) const {
+	if (!hooks_.importance) {
+		return std::nullopt;
+	}
+	const double value = hooks_.importance(candidate);
+	if (std::isnan(value)) {
+		throw MiningError("the importance function must return a number, got nan");
+	}
+	return value;
+}
+
+// The top k with the patterns of a new size, whose instances are still in the store.
+// The best of them are scored again if the selection has two stages.
+std::vector<Ranked> Miner::rank(NewLevel& level) {
+	const auto top_k = static_cast<std::size_t>(settings_.top_k);
+	if (scorer_->two_stage()) {
+		std::vector<std::size_t> order =
+		    ranking(level.ranked, [](const MinedPattern& p) { return !p.hidden; });
+		order.resize(std::min(order.size(), std::max(rescored, top_k)));
+		for (std::size_t i : order) {
+			MinedPattern& p = level.ranked[i].pattern;
+			const InstanceListPtr instances = store_->load(p.id, p.graph);
+			const Candidate candidate(
+			    scorer_, p.graph, p.size, instances,
+			    scorer_->select(*p.graph, *instances, compression::Method::auto_));
+			p.data_length = candidate.data_length();
+			p.instances = candidate.instances();
+			p.optimal = candidate.optimal();
+			p.importance = importance(candidate);
+		}
+	}
+	std::vector<Ranked> running = at_.best;
+	for (const Ranked& x : level.ranked) {
+		if (!x.pattern.hidden && (hooks_.importance || x.pattern.bits_saved() > 0)) {
+			running.push_back(x);
+		}
+	}
+	std::vector<Ranked> best;
+	for (std::size_t i : ranking(running, [](const MinedPattern&) { return true; })) {
+		if (best.size() == top_k) {
+			break;
+		}
+		best.push_back(running[i]);
+	}
+	return best;
+}
+
+std::vector<NextCount> Miner::next_counts() {
+	const Busy busy(busy_);
+	std::vector<NextCount> out;
+	if (size() < 0) {
+		out.push_back({0, 0, extender_.count_vertices()});
+		return out;
+	}
+	if (size() == 0) {
+		out.push_back({0, 0, extender_.count_edges()});
+	}
+	for (const Known& known : at_.last) {
+		itgm::detail::poll_interrupt();
+		const InstanceListPtr instances = store_->load(known.id, known.graph);
+		out.push_back({known.graph->num_vertices(),
+		               static_cast<int>(known.graph->edges().size()),
+		               extender_.count(*known.graph, *instances)});
+	}
+	return out;
+}
+
+std::uint64_t Miner::count_next() {
+	std::uint64_t total = 0;
+	for (const NextCount& x : next_counts()) {
+		total += x.instances;
+	}
+	return total;
+}
+
+std::vector<MinedPattern> Miner::best() const {
+	std::vector<MinedPattern> out;
+	for (const Ranked& x : at_.best) {
+		out.push_back(x.pattern);
+	}
+	return out;
+}
+
+MiningResult Miner::result(std::optional<bool> complete,
+                           const std::string& reason) const {
+	MiningResult out;
+	out.patterns = best();
+	out.uncompressed = at_.uncompressed;
+	out.largest_size = size();
+	out.complete = complete.value_or(exhausted());
+	out.stopped = reason.empty() ? stopped_ : reason;
+	out.sizes = at_.sizes;
+	if (settings_.extension_graph) {
+		out.extension_graph = ExtensionGraph{at_.patterns, at_.links};
+	}
+	const auto* memory = dynamic_cast<const MemoryStore*>(store_.get());
+	if (settings_.save_instances == SaveInstances::all && memory != nullptr) {
+		for (const MinedPattern& p :
+		     out.extension_graph ? out.extension_graph->patterns : out.patterns) {
+			out.instances.emplace(p.id, memory->get(p.id));
+		}
+	}
+	return out;
+}
+
+MiningResult mine(Graph data, const Settings& settings, Hooks hooks) {
+	const bool filtered = static_cast<bool>(hooks.filter);
+	const std::optional<int> max_size = settings.max_size;
+	Miner miner(std::move(data), settings, std::move(hooks));
+	try {
+		while (!miner.finished() && miner.size() != max_size) {
+			if (!max_size && miner.count_next() > max_instances) {
+				return miner.result(false, "size " + std::to_string(miner.size() + 1) +
+				                               " may have more than " +
+				                               with_commas(max_instances) +
+				                               " instances");
+			}
+			miner.step();
+			if (!miner.stopped().empty() && !miner.exhausted() &&
+			    miner.size() != max_size) {
+				return miner.result(false);
+			}
+		}
+	} catch (const std::bad_alloc&) {
+		throw MiningError("out of memory while searching patterns of size " +
+		                  std::to_string(miner.size() + 1) +
+		                  "; use a max_size of at most " +
+		                  std::to_string(std::max(miner.size(), 0)));
+	}
+	if (miner.exhausted()) {
+		return miner.result(true, std::string("no larger pattern has enough "
+		                                      "instances") +
+		                              (filtered ? " and passes the filter" : ""));
+	}
+	return miner.result(true, "it reached max_size " + std::to_string(*max_size));
+}
+
+} // namespace itgm::mining
