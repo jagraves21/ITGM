@@ -8,8 +8,9 @@ File                                       Contents
 ``patterns.bin``                           a record for each: its ID, where its
                                            graph is in ``patterns.itgm`` and how
                                            long that is, the number of instances,
-                                           L(H), L(D | H), its size, and 1 if its
-                                           chosen instances are proven best
+                                           L(H), L(D | H), its size, and its flags:
+                                           1 if its chosen instances are proven
+                                           best, plus 2 if a ``filter`` hid it
 ``chosen.instances.bin``                   the disjoint instances behind each score
 ``size-0001.instances.bin``, ...           every instance of each pattern, if asked
 or ``all.instances.bin``                   for, by size or all together
@@ -17,6 +18,9 @@ or ``all.instances.bin``                   for, by size or all together
                                            of parent and child, sorted by parent in
                                            one file; pairs of child and parent,
                                            sorted by child, in the other
+``importance.bin``                         if the search had an ``importance``
+                                           function: each pattern's ID and what
+                                           the function returned
 ``run.txt``                                the settings, how far the search got and
                                            why it ended
 =========================================  ========================================
@@ -48,6 +52,7 @@ from itgm.io import read_dataset, write_dataset, write_instances, write_label_ma
 from itgm.io.native import format_dataset, graph_lines
 from itgm.mining.binary import (
 	CHILDREN,
+	IMPORTANCES,
 	MACHINE,
 	PARENTS,
 	PATTERNS,
@@ -81,6 +86,9 @@ DATA, LABELS, RUN, CHECKPOINT = (
 )
 GRAPHS, SCORES = "patterns.itgm", "patterns.bin"
 LINKS = {"children.bin": CHILDREN, "parents.bin": PARENTS}
+IMPORTANCE = "importance.bin"
+OPTIMAL, HIDDEN = 1, 2
+"""The flags in ``patterns.bin``."""
 CHOSEN, ALL = "chosen.instances.bin", "all.instances.bin"
 FINAL, PART = ".final", ".part"
 
@@ -222,7 +230,7 @@ def pattern_blocks(
 			p.pattern_length,
 			p.data_length,
 			p.size,
-			int(p.optimal),
+			OPTIMAL * p.optimal | HIDDEN * p.hidden,
 		)
 		position += len(name) + len(text)
 		yield name + text, record
@@ -254,8 +262,9 @@ class ResultWriter:
 		width = number_width(self.data)
 		return InstanceWriter(self.path(name), self.run, width, self.order, self.write)
 
-	def patterns(self, patterns: Sequence[MinedPattern]) -> None:
-		"""Write the graphs and scores of ``patterns``, sorted by ID."""
+	def patterns(self, patterns: Sequence[MinedPattern], importance: bool) -> None:
+		"""Write the graphs and scores of ``patterns``, sorted by ID, and with
+		``importance``, theirs."""
 		records = []
 		with open(self.path(GRAPHS), "wb") as f:
 			head = graphs_head(self.data).encode()
@@ -265,6 +274,9 @@ class ResultWriter:
 				records.append(record)
 			sync(f)
 		self._records(SCORES, PATTERNS, records)
+		if importance:
+			values = [(p.id, p.importance) for p in patterns]
+			self._records(IMPORTANCE, IMPORTANCES, values)
 
 	def _records(self, file: str, name: bytes, records: Sequence[tuple]) -> None:
 		with open(self.path(file), "wb") as f:
@@ -322,7 +334,7 @@ def save_result(result: MiningResult, folder: Folder) -> None:
 		write_text(folder / name, content)
 	out = ResultWriter(folder, origin.data[0], run)
 	patterns = saved_patterns(result)
-	out.patterns(patterns)
+	out.patterns(patterns, settings.importance)
 	if result.extension_graph is not None:
 		out.links(result.extension_graph.links)
 	if settings.save_instances != "none":
@@ -491,7 +503,7 @@ class Run:
 	# -- patterns -----------------------------------------------------------------
 
 	def _pattern(self, record: tuple) -> MinedPattern:
-		number, position, length, count, pattern, data, size, status = record
+		number, position, length, count, pattern, data, size, flags = record
 		if self._graphs is None:
 			self._graphs = open(self.folder / GRAPHS, "rb")
 		self._graphs.seek(position)
@@ -503,6 +515,12 @@ class Run:
 				f"{self.folder / GRAPHS} is damaged at pattern {number}: {exc}"
 			) from None
 		bits = float if self.settings.theoretical else int
+		importance = None
+		if self.settings.importance:
+			records = self._records(IMPORTANCE, IMPORTANCES)
+			importance = next((x for _, x in records.starting_with(number)), None)
+			if importance is None:
+				raise records.error(f"lacks pattern {number}")
 		return MinedPattern(
 			id=number,
 			graph=graph,
@@ -511,8 +529,10 @@ class Run:
 			data_length=bits(data),
 			uncompressed=self.uncompressed,
 			num_instances=count,
-			optimal=status == 1,
+			optimal=bool(flags & OPTIMAL),
 			instances=None,
+			importance=importance,
+			hidden=bool(flags & HIDDEN),
 		)
 
 	def __len__(self) -> int:
@@ -755,6 +775,8 @@ def check_run(folder: Folder) -> list[str]:
 
 		def patterns() -> None:
 			problems.extend(run._records(SCORES, PATTERNS).check())
+			if run.settings.importance:
+				problems.extend(run._records(IMPORTANCE, IMPORTANCES).check())
 			sizes.update((p.id, p) for p in run.patterns())
 			missing = set(run.progress.top) - sizes.keys()
 			if missing:

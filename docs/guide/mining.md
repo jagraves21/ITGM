@@ -328,3 +328,157 @@ saved afterwards with `save`:
 2 [(24, 73)]
 3 [(48, 99)]
 ```
+
+## Your Own Functions
+
+You may know things about the data that $L(H) + L(D \mid H)$ does not. In Python, three
+functions of your own can steer a search:
+
+| Argument | Is called with | Does |
+| --- | --- | --- |
+| `importance` | a candidate pattern | returns a number; the patterns with the largest are the best |
+| `filter` | a candidate pattern | says whether to keep, hide or prune it |
+| `watch` | the status of the search | follows the search, and can stop it |
+
+A candidate has the `graph`, `size`, `num_instances`, `mdl`, `bits_saved`,
+`pattern_length`, `data_length` and `instances` of a pattern, like the patterns in a
+result. It also has `all_instances`, overlapping ones included, the whole `data`, and the
+names of its labels: `vertex_names` and `edge_names` hold a set of names for each vertex
+and each edge. The command-line tools do not take functions.
+
+### Importance
+
+In the toy example with single labels, ages, genders and incomes are vertices, joined to a
+person by an edge. That structure is artificial: only the `Friend` edges join two people.
+Two of the three best patterns above are made of attributes alone. This function scales
+the bits that a pattern saves by its share of true structure:
+
+```pycon
+>>> def true_share(candidate):
+... 	if not candidate.edge_names:
+... 		return 0  # a single vertex
+... 	friends = sum("Friend" in names for names in candidate.edge_names)
+... 	return friends / len(candidate.edge_names)
+>>> def importance(candidate):
+... 	return candidate.bits_saved * true_share(candidate)
+>>> def show(result):
+... 	for p in result.patterns:
+... 		names = [
+... 			data.label_maps.vertex.name(x) for v in p.graph.vertex_labels for x in v
+... 		]
+... 		print(p.id, p.bits_saved, p.importance, names)
+>>> show(mine(data, top_k=3, max_size=3))
+48 99 None ['Person', 'Person', '20s', 'Male']
+71 92 None ['Person', '20s', 'Male', 'Medium']
+24 73 None ['Person', '20s', 'Male']
+>>> show(mine(data, top_k=3, max_size=3, importance=importance))
+48 99 33.0 ['Person', 'Person', '20s', 'Male']
+51 62 20.666666666666664 ['Person', 'Person', '20s', 'Medium']
+60 62 20.666666666666664 ['Person', 'Person', 'Male', 'Medium']
+```
+
+Three things to know when you write one:
+
+- **Scale the bits saved, not the total.** The totals of all patterns are close to $L(D)$,
+  so a small weight on them outweighs every real difference.
+- **Bits saved can be negative,** and doubling a negative number makes it worse, not
+  better.
+- **With `importance`, patterns that save no bits are listed too** if they rank high
+  enough. Their `bits_saved` shows it, and a filter can hide them.
+
+The importance only ranks the patterns. The search still goes through all of them.
+
+### Filter
+
+A filter is called once for each pattern with enough instances. It returns:
+
+| Answer | The pattern is reported | The pattern is extended |
+| --- | --- | --- |
+| `"keep"` or `True` | if it is one of the best | yes |
+| `"hide"` | no | yes |
+| `"prune"` or `False` | no | no |
+
+Hide a pattern that is of no interest itself but can grow into one that is. A pattern
+without a friendship can gain one later, so this hides it:
+
+```pycon
+>>> def with_friends(candidate):
+... 	return "keep" if true_share(candidate) > 0 else "hide"
+>>> show(mine(data, top_k=3, max_size=3, filter=with_friends))
+48 99 None ['Person', 'Person', '20s', 'Male']
+51 62 None ['Person', 'Person', '20s', 'Medium']
+60 62 None ['Person', 'Person', 'Male', 'Medium']
+```
+
+Prune what should not be searched any further. This leaves out incomes, and more than
+halves the patterns of size 3:
+
+```pycon
+>>> def no_income(candidate):
+... 	return all("Income" not in names for names in candidate.edge_names)
+>>> result = mine(data, top_k=3, max_size=3, filter=no_income)
+>>> show(result)
+31 99 None ['Person', 'Person', '20s', 'Male']
+18 73 None ['Person', '20s', 'Male']
+33 58 None ['Person', 'Person', '20s', 'Female']
+>>> mine(data, max_size=3).sizes[3].patterns, result.sizes[3].patterns
+(41, 18)
+```
+
+A pruned pattern can still be part of a larger one that is found, if that one can be built
+from other parts. After pruning A–B, the path A–B–C is still built from B–C. Only a rule
+that every larger pattern breaks too, like the one above, rules them all out (see
+[Filtering](../theory/mining.md#filtering)). Pruning single vertices does not stop the
+search from starting at their edges.
+
+A pattern is scored when the filter first looks at its score. A filter that looks only at
+the graph therefore also saves the time to score what it prunes.
+
+### Watch
+
+`watch` is called after each new pattern, after each pattern that was extended, and after
+each size, with `event` set to `"pattern"`, `"extended"` or `"size"`. Its argument also has
+the `size` being searched, how many patterns of it were `found`, how many of the size
+before were `extended` out of `to_extend`, the `seconds` since the start, the new `pattern`,
+and the `best` patterns of the sizes that are finished.
+
+```pycon
+>>> def watch(status):
+... 	if status.event == "size":
+... 		print(status.size, status.found, [p.bits_saved for p in status.best])
+... 	if status.seconds > 60:
+... 		status.stop("a minute is over")
+>>> result = mine(data, top_k=2, max_size=3, watch=watch)
+0 8 []
+1 8 [26, 26]
+2 15 [73, 42]
+3 41 [99, 92]
+```
+
+A search that is stopped returns the best patterns of the sizes it finished. What it had
+found of the next size is left out, so note patterns in `watch` if you need those too.
+`complete` is then `False`, and `stopped` gives the reason.
+
+### With a Results Folder
+
+A folder saves each pattern's importance and whether it was hidden, but it cannot save
+the functions. A stopped search needs the same ones again, and a new `watch` if you want
+one:
+
+```pycon
+>>> def stop_early(status):
+... 	if status.event == "size" and status.size == 1:
+... 		status.stop("this is enough for today")
+>>> result = mine(data, max_size=3, output="mine", importance=importance, watch=stop_early)
+>>> result.complete, result.stopped, result.largest_size
+(False, 'this is enough for today', 1)
+>>> from itgm.mining import resume
+>>> result = resume("mine", importance=importance)
+>>> result.complete, result.patterns[0].id, result.patterns[0].importance
+(True, 48, 33.0)
+```
+
+An exception in one of your functions ends the search, and a search with a folder can be
+resumed after that too. `itgm results list` shows the importance and sorts by it, but
+`itgm mine --resume` cannot go on with a search that had `importance` or `filter`,
+because it has no way to give them again.

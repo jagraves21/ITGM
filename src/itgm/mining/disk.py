@@ -33,6 +33,7 @@ from typing import IO
 from itgm.errors import DiskError, MiningError
 from itgm.graphs import Dataset, Graph
 from itgm.mining.binary import (
+	IMPORTANCES,
 	PATTERNS,
 	InstanceFile,
 	InstanceWriter,
@@ -50,6 +51,7 @@ from itgm.mining.saved import (
 	FINISHED,
 	FINISHING,
 	GRAPHS,
+	IMPORTANCE,
 	LABELS,
 	LINKS,
 	PART,
@@ -182,6 +184,8 @@ class DiskStore(Store):
 		self._growing = [GRAPHS, SCORES]
 		if settings.extension_graph:
 			self._growing += LINKS
+		if settings.importance:
+			self._growing.append(IMPORTANCE)
 
 	# -- starting -----------------------------------------------------------------
 
@@ -210,7 +214,8 @@ class DiskStore(Store):
 			for name, text in files.items():
 				write_text(folder / name, text, disk.write)
 			write_text(folder / GRAPHS, graphs_head(self._data), disk.write)
-			for name, kind in {SCORES: PATTERNS, **LINKS}.items():
+			kinds = {SCORES: PATTERNS, **LINKS, IMPORTANCE: IMPORTANCES}
+			for name, kind in kinds.items():
 				if name in self._growing:
 					with open(folder / name, "wb") as f:
 						disk.write(f, header(kind, self.run, self._order))
@@ -320,6 +325,9 @@ class DiskStore(Store):
 				LINKS.items(), (level.links, backward), strict=True
 			):
 				added[name] = pack_records(kind, links, self._order)
+		if self.settings.importance:
+			values = [(p.id, p.importance) for p in level.patterns]
+			added[IMPORTANCE] = pack_records(IMPORTANCES, values, self._order)
 		for name, data in added.items():
 			with open(self.folder / name, "ab") as f:
 				self._disk.write(f, data)
@@ -422,7 +430,7 @@ class DiskStore(Store):
 		try:
 			with _failures():
 				self._disk.measure()
-				out.patterns(patterns)
+				out.patterns(patterns, self.settings.importance)
 				if links is not None:
 					out.links(links)
 				if save != "none":
@@ -493,7 +501,7 @@ def settle(folder: Path) -> None:
 
 def _own_files(folder: Path) -> Iterator[Path]:
 	"""The files that a run made, other than the checkpoint."""
-	fixed = {GRAPHS, SCORES, *LINKS}
+	fixed = {GRAPHS, SCORES, IMPORTANCE, *LINKS}
 	fixed.update(path.name for path in size_files(folder).values())
 	fixed.update(path.name for path in size_files(folder, "chosen").values())
 	for path in list(folder.iterdir()):

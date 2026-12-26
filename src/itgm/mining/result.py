@@ -44,6 +44,10 @@ class MinedPattern:
 	instances: tuple[Instance, ...] | None
 	"""The disjoint instances that the score compresses the data by. ``None`` for a
 	pattern read from a folder: see :meth:`~itgm.mining.saved.Run.chosen`."""
+	importance: float | None = None
+	"""What the search's ``importance`` function returned, if it had one."""
+	hidden: bool = False
+	"""Whether the search's ``filter`` hid the pattern from the best ones."""
 
 	@property
 	def mdl(self) -> int | float:
@@ -132,7 +136,8 @@ class MiningResult:
 	"""The result of :func:`~itgm.mining.miner.mine`."""
 
 	patterns: tuple[MinedPattern, ...]
-	"""The best patterns, best first. Only patterns that save bits are listed."""
+	"""The best patterns, best first. Only patterns that save bits are listed, unless
+	the search had an ``importance`` function."""
 	uncompressed: int | float
 	""":math:`L(D)`, in bits."""
 	largest_size: int
@@ -140,7 +145,8 @@ class MiningResult:
 	complete: bool
 	"""Whether every pattern that ``max_size`` and ``min_instances`` allow was
 	searched. ``False`` when the search stopped because the next size could have had
-	too many instances, or did not fit on the disk."""
+	too many instances or did not fit on the disk, or when a ``watch`` function stopped
+	it."""
 	stopped: str
 	"""Why the search ended."""
 	sizes: tuple[SizeCount, ...]

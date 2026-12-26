@@ -8,7 +8,7 @@ from itgm.cli import mine as command
 from itgm.codes import CodeConfig, EliasGamma
 from itgm.compression import Mode
 from itgm.io import read_dataset
-from itgm.mining import mine, open_run
+from itgm.mining import Miner, mine, open_run
 from tests.itgm.cli.run import doc_example, run
 
 DATA = doc_example("compression-data")
@@ -132,3 +132,11 @@ def test_size_in_bytes(text, value):
 def test_bad_sizes(text):
 	with pytest.raises(argparse.ArgumentTypeError):
 		command.size_in_bytes(text)
+
+
+def test_a_search_with_functions_cannot_be_resumed(tmp_path):
+	miner = Miner(read_dataset(DATA), output=tmp_path / "run", filter=lambda c: True)
+	miner.step()
+	r = run(["mine", "--resume", str(tmp_path / "run")])
+	assert (r.status, r.out) == (1, "")
+	assert "has a function for filter" in r.err

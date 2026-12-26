@@ -229,6 +229,29 @@ pattern, so none is dropped wrongly.
 Growing a pattern can make its score better or worse, so a poor score is no reason to
 drop a pattern: it may lead to a good one.
 
+### Filtering
+
+A user's [filter](../guide/mining.md#filter) can **prune** patterns: they are neither
+reported nor extended. A pattern $P$ is then found exactly when some sequence of patterns
+leads to it, starting from a single edge (or a single vertex, for patterns without edges),
+each one step larger than the one before, with none of them pruned, $P$ included, and all
+having enough instances.
+
+*Proof.* A pattern that is found was extended from one that was found and not pruned, so
+such a sequence exists. For the other direction, go along the sequence. If $Q$ is found and
+not pruned, its instance list is complete by Theorem 2, which uses
+only the list of the pattern being extended. Every place on $Q$ is tried, so the next
+pattern in the sequence is built. A duplicate check only decides whether it was built
+before, by comparing it with patterns of the same size that were, and those include the
+pruned ones. $\blacksquare$
+
+So the result depends on neither the order of the search nor the duplicate check. A pruned
+pattern can still be part of a larger one that is found, if that one can be built another
+way. When a rule has the property that every pattern containing a forbidden one is forbidden
+too, such as "no vertex has label $x$", there is no other way, and pruning loses nothing that
+the rule allows. Dropping patterns with fewer than `min_instances` disjoint instances is
+such a rule.
+
 ### Memory and Disk
 
 The instance lists grow the fastest with the size of the patterns. A search with a

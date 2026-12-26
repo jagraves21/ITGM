@@ -27,6 +27,7 @@ from itgm.mining import Run, check_run, combine_run, open_run
 DESCRIPTION = __doc__
 
 SORTS = {
+	"importance": lambda p: (-p.importance, p.mdl, p.size, p.id),
 	"saved": lambda p: (-p.bits_saved, p.size, p.id),
 	"total": lambda p: (p.mdl, p.size, p.id),
 	"size": lambda p: (p.size, p.id),
@@ -51,8 +52,8 @@ def configure(parser: argparse.ArgumentParser) -> None:
 	p.add_argument(
 		"--sort",
 		choices=list(SORTS),
-		default="saved",
-		help="the order; saved and instances put the most first (default: %(default)s)",
+		help="the order; importance, saved and instances put the most first (default: "
+		"importance if the search had a function for it, otherwise saved)",
 	)
 	p.add_argument("--limit", type=count, metavar="N", help="print only the first N")
 	add_precision_option(p)
@@ -106,7 +107,11 @@ def _info(run: Run, args: argparse.Namespace) -> None:
 
 
 def _list(run: Run, args: argparse.Namespace) -> None:
-	patterns = sorted(run.patterns(), key=SORTS[args.sort])
+	ranked = run.settings.importance
+	if args.sort == "importance" and not ranked:
+		raise MiningError("the search had no importance function to sort by")
+	key = SORTS[args.sort or ("importance" if ranked else "saved")]
+	patterns = sorted(run.patterns(), key=key)
 	print("\n".join(pattern_table(patterns[: args.limit], args.precision)))
 
 
