@@ -125,7 +125,8 @@ def test_initial_patterns(tmp_path):
 	pattern, labels = tmp_path / "p.itgm", tmp_path / "p.labels"
 	pattern.write_text("itgm graph 1\ngraph 2\nv 0 0\nv 1 1\nd 0 -> 1 : 0\n")
 	labels.write_text(
-		"itgm labels 1\n[vertex]\n0 γ\n1 α\n[undirected]\n0 ω\n[directed]\n0 τ\n"
+		"itgm labels 1\n[vertex]\n0 γ\n1 α\n[undirected]\n0 ω\n[directed]\n0 τ\n",
+		encoding="utf-8",
 	)
 	data = read_dataset(DATA)
 	out = ok(DATA, "--initial-patterns", pattern, "--max-size", 2)
