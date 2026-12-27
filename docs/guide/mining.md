@@ -293,12 +293,18 @@ patterns with many instances each: the time then goes to scoring, and a beam sco
 pattern that it builds. [Mining](../theory/mining.md#beam-search) compares widths on
 several graphs.
 
-### Best-First and Depth-First Search
+### One Pattern at a Time
 
-These two extend one pattern at a time instead of one size, so they reach large patterns
-early. `--search best-first` always extends the best pattern found so far.
-`--search depth-first` extends the best of those that came from the last one, and goes
-back when there are none. They stop once they have found `--max-patterns`:
+Three searches extend one pattern at a time instead of one size, so they reach large
+patterns early:
+
+- `--search best-first` always extends the best pattern found so far.
+- `--search depth-first` extends the best of those that came from the last one, and goes
+  back when there are none.
+- `--search random` goes from small patterns to large ones by random walks, and extends
+  the first one on its way that was not extended yet.
+
+They stop once they have found `--max-patterns`:
 
 ```console
 $ itgm mine docs/examples/toy-labeled-graph/toy-labeled-graph.itgm --top 1 --search best-first --max-patterns 200
@@ -317,12 +323,28 @@ has then found what the full search finds, and the patterns only have other numb
 Without `--max-size`, a pattern is left out if extending it could bring more than
 1,000,000 instances into memory; the last line says how many were.
 
-Both are good at finding a good pattern fast, and can then spend a long time on patterns
-that look much like it. On the random graph above, best-first search found a pattern that
-saves 350 bits within a second, but nothing better than 352 within a minute. A beam
-search was slower at first and then overtook it, with 491 bits. Depth-first search dives to
-very large patterns, which take long to extend.
-[Mining](../theory/mining.md#best-first-and-depth-first-search) compares them all.
+Best-first and depth-first search are good at finding a good pattern fast, and can then
+spend a long time on patterns that look much like it. On the random graph above,
+best-first search found a pattern that saves 350 bits within a second, but nothing better
+than 352 within a minute. A beam search was slower at first and then overtook it, with 491
+bits. Depth-first search dives to very large patterns, which take long to extend.
+
+A random search gets away from such patterns. At each step of a walk, it draws 8 of the
+patterns one step larger and goes to the best of them. `--draws` changes the 8: with 1,
+the walk is fully random, and with more it is less so. The same `--seed` gives the same
+walks, and it is 0 if you do not give one. On the random graph, four seeds found 365 to
+400 bits in a minute. Trying several seeds is a good use of a random search:
+
+```console
+$ itgm mine docs/examples/toy-labeled-graph/toy-labeled-graph.itgm --top 1 --search random --seed 1 --max-patterns 500
+L(D) = 583
+rank  pattern  size  instances  L(H)  L(D|H)  total  saved
+1     188      12    4          181   219     400    183
+searched up to size 13: it reached max_patterns 500
+```
+
+If a search is slow at large patterns, try `--selection greedy`, which scores them faster.
+[Mining](../theory/mining.md#one-pattern-at-a-time) compares them all.
 
 These searches keep everything in memory and cannot be resumed, so `--output` does not
 work with them yet.
@@ -406,8 +428,8 @@ says whether a search is sure to have missed nothing that its other settings all
 (True, True)
 ```
 
-`search="best-first"` and `"depth-first"` ask for the
-[searches that extend one pattern at a time](#best-first-and-depth-first-search), and
+`search="best-first"`, `"depth-first"` and `"random"` ask for the
+[searches that extend one pattern at a time](#one-pattern-at-a-time), and
 `max_patterns` says when they end:
 
 ```pycon
@@ -417,6 +439,9 @@ says whether a search is sure to have missed nothing that its other settings all
 >>> first = mine(data, top_k=3, max_size=3, search="best-first")
 >>> [p.bits_saved for p in first.patterns], first.complete
 ([99, 92, 73], True)
+>>> walks = mine(data, top_k=3, search="random", draws=4, seed=1, max_patterns=300)
+>>> [p.bits_saved for p in walks.patterns]
+[183, 157, 157]
 ```
 
 They take no `output`, but `save` can save their results. With a `Miner`, each `step`
@@ -554,9 +579,8 @@ and the `best` patterns of the sizes that are finished.
 
 A search that is stopped returns the best patterns of the sizes it finished. What it had
 found of the next size is left out, so note patterns in `watch` if you need those too.
-A best-first or depth-first search keeps everything it found, and reports no finished
-sizes.
-`complete` is then `False`, and `stopped` gives the reason.
+A best-first, depth-first or random search keeps everything it found, and reports no
+finished sizes. `complete` is then `False`, and `stopped` gives the reason.
 
 ### With a Results Folder
 

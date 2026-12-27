@@ -72,6 +72,8 @@ const char* search_name(SearchBy search) {
 		return "depth-first";
 	case SearchBy::best_first:
 		return "best-first";
+	case SearchBy::random:
+		return "random";
 	}
 	return "";
 }
@@ -98,9 +100,20 @@ void Settings::check() const {
 	if (max_patterns) {
 		if (!one_at_a_time(search)) {
 			throw MiningError(
-			    "max_patterns is only for search=\"depth-first\" and \"best-first\"");
+			    "max_patterns is only for a depth-first, best-first or random search");
 		}
 		check_int("max_patterns", *max_patterns, 1);
+	}
+	if (search != SearchBy::random && (draws || seed)) {
+		throw MiningError(std::string(draws ? "draws" : "seed") +
+		                  " is only for search=\"random\"");
+	}
+	if (draws) {
+		check_int("draws", *draws, 1);
+		if (*draws > max_draws) {
+			throw MiningError("draws must be at most " + std::to_string(max_draws) +
+			                  ", got " + std::to_string(*draws));
+		}
 	}
 }
 
@@ -249,6 +262,10 @@ std::vector<std::pair<std::string, std::string>> Settings::values() const {
 		                                    ? max_patterns
 											: std::optional(default_max_patterns)));
 	}
+	if (search == SearchBy::random) {
+		out.emplace_back("draws", std::to_string(draws.value_or(default_draws)));
+		out.emplace_back("seed", std::to_string(seed.value_or(0)));
+	}
 	return out;
 }
 
@@ -303,6 +320,12 @@ Settings Settings::parse(const std::map<std::string, std::string>& values) {
 		}
 		if (in.has("max-patterns") && in.text("max-patterns") != "none") {
 			s.max_patterns = in.small("max-patterns");
+		}
+		if (in.has("draws")) {
+			s.draws = in.small("draws");
+		}
+		if (in.has("seed")) {
+			s.seed = in.number("seed", std::numeric_limits<std::uint64_t>::max());
 		}
 		s.check();
 	} catch (const FormatError&) {

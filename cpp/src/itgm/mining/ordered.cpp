@@ -1,9 +1,8 @@
-// Depth-first and best-first search, which extend one pattern at a time.
+// Searches that extend one pattern at a time: depth-first, best-first and random.
 //
-// The search keeps the patterns that are still to be extended, and takes the best one
-// next: for best-first the best of all, and for depth-first the best of those that came
-// from the last pattern extended or, if there are none left, from the one before it.
-// itgm.mining.ordered in Python explains why it finds what a breadth-first search does.
+// The search keeps the patterns that are still to be extended, and detail/waiting.hpp
+// says which one is next. itgm.mining.ordered in Python explains why it finds what a
+// breadth-first search does.
 #include <algorithm>
 #include <new>
 #include <utility>
@@ -91,7 +90,7 @@ void Miner::find_single(int size) {
 }
 
 void Miner::extend_next() {
-	Ordered::Waiting& x = ordered_->next(settings_.search);
+	detail::Item& x = ordered_->waiting->next();
 	const int size = x.size + 1;
 	Built& built = ordered_->built[size];
 	if (!built.check) {
@@ -104,14 +103,15 @@ void Miner::extend_next() {
 		keep(level, size);
 		throw;
 	}
-	take();
-	keep(level, size);
+	const int parent = take();
+	keep(level, size, parent);
 	++ordered_->extended;
 	report_within(NewLevel{}, Event::extended, size);
 }
 
-// Adds the patterns of a step to the search.
-void Miner::keep(NewLevel& level, int size) {
+// Adds the patterns of a step to the search. parent is the pattern that was extended,
+// if the step was finished.
+void Miner::keep(NewLevel& level, int size, std::optional<int> parent) {
 	Ordered& o = *ordered_;
 	const auto at = static_cast<std::size_t>(size);
 	if (at_.sizes.size() == at) {
@@ -128,9 +128,7 @@ void Miner::keep(NewLevel& level, int size) {
 		}
 		o.links.insert(level.links.begin(), level.links.end());
 	}
-	if (size != settings_.max_size) {
-		wait(level, size);
-	}
+	wait(level, size, parent);
 	const auto top_k = static_cast<std::size_t>(settings_.top_k);
 	const std::size_t second = scorer_->two_stage() ? std::max(rescored, top_k) : 0;
 	detail::Shortlist& shortlist =
@@ -148,41 +146,42 @@ void Miner::keep(NewLevel& level, int size) {
 }
 
 // Adds the patterns of a step to those that wait to be extended.
-void Miner::wait(NewLevel& level, int size) {
+void Miner::wait(NewLevel& level, int size, std::optional<int> parent) {
 	Ordered& o = *ordered_;
-	std::vector<Ordered::Waiting> waiting;
-	for (std::size_t i = 0; i < level.ranked.size(); ++i) {
-		const Ranked& x = level.ranked[i];
-		waiting.push_back({detail::Rank(x), std::move(level.known[i]), size,
-		                   x.pattern.num_instances});
+	std::vector<detail::Item> items;
+	if (size != settings_.max_size) {
+		for (std::size_t i = 0; i < level.ranked.size(); ++i) {
+			const Ranked& x = level.ranked[i];
+			items.push_back({detail::Rank(x), std::move(level.known[i]), size,
+			                 x.pattern.num_instances});
+		}
 	}
-	std::sort(waiting.begin(), waiting.end());
-	for (const Ordered::Waiting& x : waiting) {
+	std::sort(items.begin(), items.end());
+	std::set<int> children;
+	for (const detail::Item& x : items) {
 		o.ids.insert(x.known.id);
 		o.held += x.num_instances;
-	}
-	if (settings_.search == SearchBy::best_first) {
-		for (Ordered::Waiting& x : waiting) {
-			o.waiting.push_back(std::move(x));
-			std::push_heap(o.waiting.begin(), o.waiting.end(), Ordered::Later{});
+		if (!parent) {
+			children.insert(x.known.id);
 		}
-	} else {
-		std::move(waiting.rbegin(), waiting.rend(), std::back_inserter(o.waiting));
 	}
+	if (parent) {
+		for (const Link& x : level.links) {
+			children.insert(x.second);
+		}
+	}
+	o.waiting->add(std::move(items), parent, children);
 }
 
-// Takes the next pattern off the waiting ones.
-void Miner::take() {
+// Takes the next pattern off the waiting ones, and returns its ID.
+int Miner::take() {
 	Ordered& o = *ordered_;
-	if (settings_.search == SearchBy::best_first) {
-		std::pop_heap(o.waiting.begin(), o.waiting.end(), Ordered::Later{});
-	}
-	const int id = o.waiting.back().known.id;
-	const int size = o.waiting.back().size;
-	o.held -= o.waiting.back().num_instances;
-	o.waiting.pop_back();
+	const detail::Item x = o.waiting->take();
+	const int id = x.known.id;
 	o.ids.erase(id);
-	release(id, size);
+	o.held -= x.num_instances;
+	release(id, x.size);
+	return id;
 }
 
 // Lets go of a pattern's instances if nothing needs them any more.
@@ -205,7 +204,7 @@ void Miner::skip() {
 		throw MiningError("there is no pattern to skip");
 	}
 	const Busy busy(busy_);
-	take();
+	ordered_->waiting->left_out(take());
 	++ordered_->skipped;
 }
 

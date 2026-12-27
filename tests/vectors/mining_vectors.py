@@ -20,13 +20,12 @@ from itgm.mining import MiningResult, mine
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.places import AUTOMORPHISMS, canonical_generators
 from itgm.mining.scoring import SELECTIONS
-from itgm.mining.settings import ONE_AT_A_TIME
 from tests.itgm.cli.run import DOC_EXAMPLES, run
 from tests.itgm.mining.helpers import bipartite, complete, cycle, star, undirected
 from tests.vectors.compression_vectors import lines, text
 from tests.vectors.forms import real
 
-SEARCHES, BEAMS, ORDERED = 32, 12, 12
+SEARCHES, BEAMS, ORDERED, RANDOM = 32, 12, 12, 12
 LEAST, MOST = 8, 60  # the patterns that each search finds
 
 
@@ -111,6 +110,7 @@ def searches() -> dict:
 			*random_searches(16, SEARCHES),
 			*random_searches(17, BEAMS, beam),
 			*random_searches(18, ORDERED, one_at_a_time),
+			*random_searches(19, RANDOM, random_walks),
 		],
 	}
 
@@ -121,8 +121,17 @@ def beam(rng: random.Random) -> dict:
 
 def one_at_a_time(rng: random.Random) -> dict:
 	return {
-		"search": rng.choice(ONE_AT_A_TIME),
+		"search": rng.choice(["depth-first", "best-first"]),
 		"max_patterns": rng.choice([None, 20, 50]),
+	}
+
+
+def random_walks(rng: random.Random) -> dict:
+	return {
+		"search": "random",
+		"max_patterns": rng.choice([None, 20, 50]),
+		"draws": rng.choice([1, 2, 8]),
+		"seed": rng.choice([0, rng.getrandbits(64)]),
 	}
 
 

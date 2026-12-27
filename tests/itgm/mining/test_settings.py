@@ -15,7 +15,14 @@ from itgm.mining import Settings
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.places import AUTOMORPHISMS
 from itgm.mining.scoring import SELECTIONS
-from itgm.mining.settings import BEAM_WIDTH, MAX_PATTERNS, SAVE_INSTANCES
+from itgm.mining.settings import (
+	BEAM_WIDTH,
+	DRAWS,
+	MAX_DRAWS,
+	MAX_PATTERNS,
+	ONE_AT_A_TIME,
+	SAVE_INSTANCES,
+)
 
 PLAIN = Settings(GraphType())
 flags, limits = st.booleans(), st.none() | st.integers(1, 10**12)
@@ -64,7 +71,7 @@ def test_a_beam_reads_back(width):
 	assert not {"search", "beam-width"} & PLAIN.values().keys()
 
 
-@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+@pytest.mark.parametrize("search", ONE_AT_A_TIME)
 def test_an_ordered_search_reads_back(search):
 	usual = replace(PLAIN, search=search)
 	assert usual.max_patterns == MAX_PATTERNS
@@ -77,6 +84,18 @@ def test_an_ordered_search_reads_back(search):
 		assert s.run_number("data") == usual.run_number("data")
 	assert usual.run_number("data") != PLAIN.run_number("data")
 	assert "max-patterns" not in PLAIN.values()
+
+
+def test_a_random_search_reads_back():
+	usual = replace(PLAIN, search="random")
+	assert (usual.draws, usual.seed) == (DRAWS, 0)
+	assert replace(PLAIN, search="random", draws=DRAWS, seed=0) == usual
+	most = replace(PLAIN, search="random", draws=MAX_DRAWS, seed=2**64 - 1)
+	for s in (usual, most):
+		assert Settings.parse(s.values()) == s
+	assert most.run_number("data") != usual.run_number("data")
+	other = replace(PLAIN, search="best-first")
+	assert not {"draws", "seed"} & {*PLAIN.values(), *other.values()}
 
 
 def test_the_run_number():
@@ -118,10 +137,16 @@ def test_bad_values():
 		({"search": "deep"}, "unknown search 'deep'.*'breadth-first', 'beam'"),
 		({"search": "beam", "beam_width": 0}, "beam_width must be an int >= 1"),
 		({"beam_width": 5}, 'only for search="beam"'),
-		({"max_patterns": 5}, 'only for search="depth-first" and "best-first"'),
+		({"max_patterns": 5}, "only for a depth-first, best-first or random search"),
 		({"search": "beam", "max_patterns": 5}, "max_patterns is only for"),
 		({"search": "best-first", "beam_width": 5}, "beam_width is only for"),
 		({"search": "best-first", "max_patterns": 0}, "max_patterns must be an int"),
+		({"draws": 5}, 'draws is only for search="random"'),
+		({"search": "best-first", "seed": 5}, 'seed is only for search="random"'),
+		({"search": "random", "draws": 0}, "draws must be an int >= 1"),
+		({"search": "random", "draws": 1001}, "draws must be at most 1000, got 1001"),
+		({"search": "random", "seed": -1}, "seed must be an int >= 0"),
+		({"search": "random", "seed": 1 << 64}, "seed must be less than 2.64"),
 	):
 		with pytest.raises(MiningError, match=message):
 			replace(PLAIN, **how)

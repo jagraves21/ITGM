@@ -100,7 +100,17 @@ ordered = st.fixed_dictionaries(
 		"max_patterns": st.sampled_from([None, 1, 10, 40, 10**12]),
 	}
 )
-in_memory = st.one_of(how, st.builds(lambda x, y: x | y, plain, ordered))
+walks = st.fixed_dictionaries(
+	{
+		"search": st.just("random"),
+		"max_patterns": st.sampled_from([None, 10, 40]),
+		"draws": st.sampled_from([None, 1, 2, 1000]),
+		"seed": st.one_of(st.none(), st.integers(0, 2**64 - 1)),
+	}
+)
+in_memory = st.one_of(
+	how, st.builds(lambda x, y: x | y, plain, st.one_of(ordered, walks))
+)
 
 
 @settings(max_examples=200)

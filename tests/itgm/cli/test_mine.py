@@ -9,6 +9,7 @@ from itgm.codes import CodeConfig, EliasGamma
 from itgm.compression import Mode
 from itgm.io import read_dataset
 from itgm.mining import Miner, mine, open_run
+from itgm.mining.settings import DRAWS, ONE_AT_A_TIME
 from tests.itgm.cli.run import doc_example, run
 
 DATA = doc_example("compression-data")
@@ -88,7 +89,7 @@ def test_a_beam_that_may_miss_better_patterns():
 	assert "needs --search beam" in fails(DATA, "--beam-width", 3)
 
 
-@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+@pytest.mark.parametrize("search", ONE_AT_A_TIME)
 def test_an_ordered_search(tmp_path, search):
 	last = ok(DATA, "--search", search, "--max-patterns", 9).splitlines()[-1]
 	assert last.endswith("it reached max_patterns 9")
@@ -98,6 +99,16 @@ def test_an_ordered_search(tmp_path, search):
 	assert f"--output does not work with --search {search} yet" in message
 	assert not (tmp_path / "run").exists()
 	assert "needs --search best-first" in fails(DATA, "--max-patterns", 3)
+
+
+def test_a_random_search():
+	how = (DATA, "--search", "random", "--max-patterns", 60)
+	assert ok(*how) == ok(*how, "--seed", 0, "--draws", DRAWS)
+	assert len({ok(*how, "--seed", seed) for seed in range(4)}) > 1
+	assert "seed must be less than 2^64" in fails(*how, "--seed", 1 << 64)
+	assert "draws must be an int >= 1, got 0" in fails(*how, "--draws", 0)
+	assert "--draws needs --search random" in fails(DATA, "--draws", 3)
+	assert "--seed needs --search random" in fails(DATA, "--seed", 3)
 
 
 def test_stopping_and_resuming(tmp_path):

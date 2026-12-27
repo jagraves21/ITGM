@@ -3,8 +3,8 @@
 // Miner searches one pattern size at a time: Miner::step extends every pattern of the
 // last size (breadth-first search), or the best ones (beam search), by one edge or
 // label, in every way that occurs in the data, and scores the new patterns. mine() runs
-// it to the end. In a depth-first or best-first search, a step extends one pattern
-// instead of one size.
+// it to the end. In a depth-first, best-first or random search, a step extends one
+// pattern instead of one size.
 //
 //     itgm::mining::Settings settings;
 //     settings.max_size = 4;
@@ -39,8 +39,8 @@ namespace itgm::mining {
 class DiskStore;
 
 // How many instances one size may have, in memory, when mine() chooses the largest
-// size. In a depth-first or best-first search, how many all the patterns that are still
-// to be extended may have together.
+// size. In a search that extends one pattern at a time, how many all the patterns that
+// are still to be extended may have together.
 inline constexpr std::uint64_t max_instances = 1'000'000;
 
 // A pattern of the last size, to be extended.
@@ -85,9 +85,9 @@ struct NextCount {
 // go, but a watch function can stop it: call step while finished is false, result at
 // any time, and finish at the end. Settings::max_size is only written down for resume.
 //
-// In a depth-first or best-first search, the first step finds the single vertices and
-// edges, and each other one extends one pattern, unless it has max_size. skip leaves
-// the next pattern out. Settings::max_patterns is only written down.
+// In a depth-first, best-first or random search, the first step finds the single
+// vertices and edges, and each other one extends one pattern, unless it has max_size.
+// skip leaves the next pattern out. Settings::max_patterns is only written down.
 //
 // A miner is not for several threads at once. step and count_next throw MiningError
 // when called while one of them runs, for example from one of the hooks.
@@ -117,8 +117,8 @@ public:
 		return settings_;
 	}
 
-	// The last size searched, or -1 before the first step. In a depth-first or
-	// best-first search, the largest size that was looked for.
+	// The last size searched, or -1 before the first step. In a search that extends one
+	// pattern at a time, the largest size that was looked for.
 	int size() const {
 		return static_cast<int>(at_.sizes.size()) - 1;
 	}
@@ -139,18 +139,18 @@ public:
 	// does, and a MemoryStore does not. If a watch function stops the search before the
 	// size is finished, nothing of that size is kept.
 	//
-	// A depth-first or best-first search extends one pattern. If it is stopped inside,
-	// it keeps what it found, and if this throws, the search cannot go on.
+	// A depth-first, best-first or random search extends one pattern. If it is stopped
+	// inside, it keeps what it found, and if this throws, the search cannot go on.
 	void step();
-	// Leaves out the pattern that a depth-first or best-first search would extend next.
-	// The result is then never complete.
+	// Leaves out the pattern that a depth-first, best-first or random search would
+	// extend next. The result is then never complete.
 	void skip();
 
 	// The most instances that the patterns of the next size can have together: the
 	// number of ways to add one edge or label to an instance of the last size. It can
-	// count an instance once for each step back from it. In a depth-first or best-first
-	// search, the instances of the patterns that are still to be extended, and the most
-	// that the next step can add.
+	// count an instance once for each step back from it. In a search that extends one
+	// pattern at a time, the instances of the patterns that are still to be extended,
+	// and the most that the next step can add.
 	std::uint64_t count_next();
 	// The same, one by one: for each pattern of the last size, or for those that wait
 	// together and for the next one.
@@ -159,8 +159,8 @@ public:
 	// disk limit, or without a folder, max_instances.
 	bool next_fits();
 
-	// The finished sizes. A depth-first or best-first search leaves best, last and
-	// links empty, and patterns without their second scores; see best and
+	// The finished sizes. A search that extends one pattern at a time leaves best, last
+	// and links empty, and patterns without their second scores; see best and
 	// extension_graph.
 	const Checkpoint& checkpoint() const {
 		return at_;
@@ -228,9 +228,9 @@ private:
 	void step_ordered();
 	void find_single(int size);
 	void extend_next();
-	void keep(NewLevel& level, int size);
-	void wait(NewLevel& level, int size);
-	void take();
+	void keep(NewLevel& level, int size, std::optional<int> parent = std::nullopt);
+	void wait(NewLevel& level, int size, std::optional<int> parent);
+	int take();
 	void release(int id, int size);
 
 	std::shared_ptr<const Dataset> dataset_;
@@ -254,11 +254,11 @@ private:
 // instances is scored on its own. Without a max_size, the search goes on while the next
 // size is sure to fit: in memory, at most max_instances instances, and on the disk,
 // within max_disk. The result says how far it got. Ties go to the smaller pattern, then
-// to the one with the smallest instance. For a depth-first or best-first search, see
-// Settings::search. With an importance function, the best patterns
-// are those with the largest importance, whether or not they save bits. With two-stage
-// selection, a filter sees the greedy score, and importance is asked again for the
-// patterns that are scored again.
+// to the one with the smallest instance. For the other ways to search, see
+// Settings::search. With an importance function, the best patterns are those with the
+// largest importance, whether or not they save bits. With two-stage selection, a filter
+// sees the greedy score, and importance is asked again for the patterns that are scored
+// again.
 //
 // folder is a new folder to search in. The disk then holds the instances of each size,
 // the results are saved there (see saved.hpp), and resume can go on with a run that was

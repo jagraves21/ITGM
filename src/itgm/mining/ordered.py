@@ -1,9 +1,7 @@
-"""Depth-first and best-first search, which extend one pattern at a time.
+"""Searches that extend one pattern at a time: depth-first, best-first and random.
 
-:class:`OrderedSearch` keeps the patterns that are still to be extended, and takes the
-best one next: for ``"best-first"`` the best of all, and for ``"depth-first"`` the best
-of those that came from the last pattern extended or, if there are none left, from the
-one before it. "Best" is by the score of the first stage, or by the user's importance.
+:class:`OrderedSearch` keeps the patterns that are still to be extended, and
+:mod:`~itgm.mining.waiting` says which one is next.
 
 A breadth-first search has every pattern of a size before it goes on. Here the patterns
 of all sizes are found side by side, so what a breadth-first search does once for each
@@ -23,8 +21,6 @@ from __future__ import annotations
 from bisect import insort
 from collections.abc import Callable, Iterable, Iterator
 from contextlib import suppress
-from dataclasses import dataclass
-from heapq import heappop, heappush
 
 from itgm.errors import MiningError
 from itgm.graphs import Dataset, Graph
@@ -35,28 +31,15 @@ from itgm.mining.scoring import RESCORED
 from itgm.mining.search import (
 	BUSY,
 	Built,
-	Known,
 	Ranked,
 	Report,
 	Search,
 	_NewLevel,
 	_Stopped,
 )
-from itgm.mining.settings import BEST_FIRST, Settings
+from itgm.mining.settings import Settings
 from itgm.mining.store import InstanceList, Store
-
-
-@dataclass(frozen=True)
-class _Waiting:
-	"""A pattern to be extended."""
-
-	rank: tuple
-	known: Known
-	size: int
-	num_instances: int
-
-	def __lt__(self, other: _Waiting) -> bool:
-		return (self.rank, self.known.number) < (other.rank, other.known.number)
+from itgm.mining.waiting import Item, waiting_for
 
 
 class Shortlist:
@@ -103,7 +86,7 @@ class Shortlist:
 
 
 class OrderedSearch(Search):
-	"""A depth-first or best-first search. The arguments are checked already.
+	"""A search that extends one pattern at a time. The arguments are checked already.
 
 	The first :meth:`step` finds the single vertices and edges, and each other one
 	extends a pattern. Patterns of the settings' ``max_size`` are not extended.
@@ -113,8 +96,8 @@ class OrderedSearch(Search):
 		self, data: Dataset, settings: Settings, hooks: Hooks, store: Store
 	) -> None:
 		super().__init__(data, settings, hooks, store)
-		self._waiting: list[_Waiting] = []
-		"""For ``"best-first"`` a heap, and for ``"depth-first"`` a stack."""
+		self._waiting = waiting_for(settings)
+		self._needs_links |= self._waiting.needs_children
 		self._numbers: set[int] = set()
 		"""The IDs of the waiting patterns."""
 		self._held = 0
@@ -158,7 +141,7 @@ class OrderedSearch(Search):
 
 	@property
 	def exhausted(self) -> bool:
-		return bool(self.sizes) and not self._waiting
+		return bool(self.sizes) and not len(self._waiting)
 
 	# -- searching ----------------------------------------------------------------
 
@@ -197,7 +180,7 @@ class OrderedSearch(Search):
 		self._keep(new, size)
 
 	def _extend_next(self) -> None:
-		x, new = self._next_waiting(), _NewLevel()
+		x, new = self._waiting.next, _NewLevel()
 		size = x.size + 1
 		if size not in self._built:
 			self._built[size] = Built(self.settings.duplicates)
@@ -207,12 +190,13 @@ class OrderedSearch(Search):
 			self._keep(new, size)
 			raise
 		self._take()
-		self._keep(new, size)
+		self._keep(new, size, x.number)
 		self._extended += 1
 		self._report_within(_NewLevel(), "extended", size)
 
-	def _keep(self, new: _NewLevel, size: int) -> None:
-		"""Add the patterns of a step, which all have this size, to the search."""
+	def _keep(self, new: _NewLevel, size: int, parent: int | None = None) -> None:
+		"""Add the patterns of a step, which all have this size, to the search.
+		``parent`` is the pattern that was extended, if the step was finished."""
 		if len(self.sizes) == size:
 			self.sizes = (*self.sizes, SizeCount(0, 0))
 		patterns, instances = self.sizes[size]
@@ -225,8 +209,7 @@ class OrderedSearch(Search):
 		if self.settings.extension_graph:
 			self._found += [x.pattern for x in new.ranked]
 			self._links |= new.links
-		if size != self.settings.max_size:
-			self._wait(new, size)
+		self._wait(new, size, parent)
 		if size not in self._shortlists:
 			again = max(RESCORED, self.settings.top_k) if self._scorer.two_stage else 0
 			self._shortlists[size] = Shortlist(again, self.settings.top_k)
@@ -237,33 +220,30 @@ class OrderedSearch(Search):
 					self._release(out, size)
 			self._release(x.pattern.id, size)
 
-	def _wait(self, new: _NewLevel, size: int) -> None:
+	def _wait(self, new: _NewLevel, size: int, parent: int | None) -> None:
 		"""Add the patterns of a step to those that wait to be extended."""
-		waiting = sorted(
-			_Waiting(x.rank, known, size, x.pattern.num_instances)
-			for x, known in zip(new.ranked, new.known, strict=True)
-		)
-		for x in waiting:
-			self._numbers.add(x.known.number)
+		items = []
+		if size != self.settings.max_size:
+			items = sorted(
+				Item(x.rank, known, size, x.pattern.num_instances)
+				for x, known in zip(new.ranked, new.known, strict=True)
+			)
+		for x in items:
+			self._numbers.add(x.number)
 			self._held += x.num_instances
-		if self.settings.search == BEST_FIRST:
-			for x in waiting:
-				heappush(self._waiting, x)
+		if parent is None:
+			children = {x.number for x in items}
 		else:
-			self._waiting += reversed(waiting)
+			children = {child for _, child in new.links}
+		self._waiting.add(items, parent, children)
 
-	def _next_waiting(self) -> _Waiting:
-		return self._waiting[0 if self.settings.search == BEST_FIRST else -1]
-
-	def _take(self) -> None:
+	def _take(self) -> Item:
 		"""Take the next pattern off the waiting ones."""
-		if self.settings.search == BEST_FIRST:
-			x = heappop(self._waiting)
-		else:
-			x = self._waiting.pop()
-		self._numbers.remove(x.known.number)
+		x = self._waiting.take()
+		self._numbers.remove(x.number)
 		self._held -= x.num_instances
-		self._release(x.known.number, x.size)
+		self._release(x.number, x.size)
+		return x
 
 	def _release(self, number: int, size: int) -> None:
 		"""Let go of a pattern's instances if nothing needs them any more."""
@@ -301,8 +281,8 @@ class OrderedSearch(Search):
 				count += self._extender.count_edges()
 			return [(0, 0, count)]
 		out = [(0, 0, self._held)]
-		if self._waiting:
-			known = self._next_waiting().known
+		if len(self._waiting):
+			known = self._waiting.next.known
 			graph = known.graph
 			instances = self._store.load(known.number, graph)
 			count = self._extender.count(graph, instances)
@@ -313,5 +293,5 @@ class OrderedSearch(Search):
 		"""Leave out the next pattern instead of extending it."""
 		if self._busy:
 			raise MiningError(BUSY)
-		self._take()
+		self._waiting.left_out(self._take().number)
 		self.skipped += 1

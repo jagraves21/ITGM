@@ -29,14 +29,15 @@ what it finds. The function itself cannot be saved. They are only written down w
 are true, so other runs look the same as before there were such functions."""
 
 BREADTH_FIRST, BEAM = "breadth-first", "beam"
-DEPTH_FIRST, BEST_FIRST = "depth-first", "best-first"
-SEARCHES = (BREADTH_FIRST, BEAM, DEPTH_FIRST, BEST_FIRST)
+DEPTH_FIRST, BEST_FIRST, RANDOM = "depth-first", "best-first", "random"
+SEARCHES = (BREADTH_FIRST, BEAM, DEPTH_FIRST, BEST_FIRST, RANDOM)
 """How to search. ``"breadth-first"`` extends every pattern of one size after another,
 and ``"beam"`` only the best ``beam_width`` of each size. The others extend one pattern
-at a time: ``"depth-first"`` the best of those that came from the last one, and
-``"best-first"`` the best of all."""
+at a time: ``"depth-first"`` the best of those that came from the last one,
+``"best-first"`` the best of all, and ``"random"`` one that a random walk from a small
+pattern to larger ones comes to."""
 
-ONE_AT_A_TIME = (DEPTH_FIRST, BEST_FIRST)
+ONE_AT_A_TIME = (DEPTH_FIRST, BEST_FIRST, RANDOM)
 
 BEAM_WIDTH = 50
 """The ``beam_width`` of a beam search that is not given one."""
@@ -45,10 +46,15 @@ MAX_PATTERNS = 10_000
 """The ``max_patterns`` of a search that extends one pattern at a time and has neither
 that nor a ``max_size``. Without a limit, it could go on forever."""
 
+DRAWS, MAX_DRAWS = 8, 1000
+"""The ``draws`` of a random search that is not given any, and the most it can have."""
+
 _SEARCH = {
 	"search": SEARCHES[1:],
 	"beam_width": (BEAM,),
 	"max_patterns": ONE_AT_A_TIME,
+	"draws": (RANDOM,),
+	"seed": (RANDOM,),
 }
 """The settings that are only written down for some searches, and which. A breadth-first
 search has none of them, so such runs look the same as before there were others."""
@@ -94,6 +100,10 @@ class Settings:
 	max_patterns: int | None = None
 	"""Only for the searches that extend one pattern at a time, which get
 	:data:`MAX_PATTERNS` with neither this nor a ``max_size``."""
+	draws: int | None = None
+	"""Only for a random search, which gets :data:`DRAWS` without one."""
+	seed: int | None = None
+	"""Only for a random search, which gets 0 without one."""
 
 	def __post_init__(self) -> None:
 		check_int("top_k", self.top_k, 1)
@@ -120,8 +130,24 @@ class Settings:
 				check_int("max_patterns", self.max_patterns, 1)
 		elif self.max_patterns is not None:
 			raise MiningError(
-				'max_patterns is only for search="depth-first" and "best-first"'
+				"max_patterns is only for a depth-first, best-first or random search"
 			)
+		if self.search == RANDOM:
+			if self.draws is None:
+				object.__setattr__(self, "draws", DRAWS)
+			if self.seed is None:
+				object.__setattr__(self, "seed", 0)
+			check_int("draws", self.draws, 1)
+			if self.draws > MAX_DRAWS:
+				most = f"at most {MAX_DRAWS}, got {self.draws}"
+				raise MiningError(f"draws must be {most}")
+			check_int("seed", self.seed, 0)
+			if self.seed >= 1 << 64:
+				raise MiningError(f"seed must be less than 2^64, got {self.seed}")
+		elif self.draws is not None:
+			raise MiningError('draws is only for search="random"')
+		elif self.seed is not None:
+			raise MiningError('seed is only for search="random"')
 
 	def values(self) -> dict[str, str]:
 		"""The settings as text, by the names that ``run.txt`` gives them."""

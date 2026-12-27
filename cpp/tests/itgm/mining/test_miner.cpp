@@ -41,6 +41,10 @@ Settings settings_of(const json& how) {
 	if (how.contains("max_patterns") && !how.at("max_patterns").is_null()) {
 		s.max_patterns = how.at("max_patterns").get<int>();
 	}
+	if (how.contains("seed")) {
+		s.draws = how.at("draws").get<int>();
+		s.seed = how.at("seed").get<std::uint64_t>();
+	}
 	return s;
 }
 
@@ -228,9 +232,10 @@ TEST_CASE("a beam search") {
 	CHECK(narrowed > 0);
 }
 
-TEST_CASE("depth-first and best-first search") {
+TEST_CASE("extending one pattern at a time") {
 	std::mt19937 rng(6);
-	for (SearchBy search : {SearchBy::depth_first, SearchBy::best_first}) {
+	for (SearchBy search :
+	     {SearchBy::depth_first, SearchBy::best_first, SearchBy::random}) {
 		CAPTURE(search_name(search));
 		for (int tried = 0; tried < 30; ++tried) {
 			const Graph graph = itgm_test::random_graph(rng, 7, 10);

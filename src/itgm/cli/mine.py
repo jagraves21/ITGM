@@ -4,11 +4,11 @@ Every connected pattern is grown one edge or label at a time and scored by
 L(H) + L(D|H), as itgm score does. The best ones are printed, next to L(D), if
 they save bits. With --search beam only the best patterns of each size are grown
 further, which is faster but can miss better ones. Without --max-size the search
-stops by itself before a size that may not fit. With --search best-first or
-depth-first one pattern is grown at a time, and the search stops after
---max-patterns; large patterns are reached early. With --output the search uses
-the disk and saves its results to a new folder, which itgm results reads; a run
-that was stopped goes on with --resume.
+stops by itself before a size that may not fit. With --search best-first,
+depth-first or random one pattern is grown at a time, and the search stops
+after --max-patterns; large patterns are reached early. With --output the
+search uses the disk and saves its results to a new folder, which itgm results
+reads; a run that was stopped goes on with --resume.
 """
 
 from __future__ import annotations
@@ -40,8 +40,10 @@ from itgm.mining.scoring import SELECTIONS
 from itgm.mining.settings import (
 	BEAM,
 	BEAM_WIDTH,
+	DRAWS,
 	MAX_PATTERNS,
 	ONE_AT_A_TIME,
+	RANDOM,
 	SAVE_INSTANCES,
 	SEARCHES,
 )
@@ -104,8 +106,9 @@ def configure(parser: argparse.ArgumentParser) -> None:
 		choices=list(SEARCHES),
 		default=SEARCHES[0],
 		help="breadth-first grows every pattern, and beam only the best of each size; "
-		"best-first always grows the best pattern found so far, and depth-first the "
-		"best of those grown from the last one (default: %(default)s)",
+		"best-first always grows the best pattern found so far, depth-first the best "
+		"of those grown from the last one, and random the first one on a random walk "
+		"to larger and larger patterns (default: %(default)s)",
 	)
 	group.add_argument(
 		"--beam-width",
@@ -118,8 +121,21 @@ def configure(parser: argparse.ArgumentParser) -> None:
 		"--max-patterns",
 		type=count,
 		metavar="N",
-		help="how many patterns a best-first or depth-first search may find (default: "
-		f"{MAX_PATTERNS} without --max-size, else no limit)",
+		help="how many patterns a best-first, depth-first or random search may find "
+		f"(default: {MAX_PATTERNS} without --max-size, else no limit)",
+	)
+	group.add_argument(
+		"--draws",
+		type=count,
+		metavar="N",
+		help="how many patterns a random search draws at each step of a walk, to go to "
+		f"the best of them; more is less random (default: {DRAWS})",
+	)
+	group.add_argument(
+		"--seed",
+		type=count,
+		metavar="N",
+		help="another number gives a random search other walks (default: 0)",
 	)
 	group.add_argument(
 		"--selection",
@@ -234,7 +250,13 @@ def _search(args: argparse.Namespace) -> MiningResult:
 		if args.output is not None:
 			raise MiningError(f"--output does not work with --search {args.search} yet")
 	elif args.max_patterns is not None:
-		raise MiningError("--max-patterns needs --search best-first or depth-first")
+		raise MiningError(
+			"--max-patterns needs --search best-first, depth-first or random"
+		)
+	if args.search != RANDOM:
+		for dest in ("draws", "seed"):
+			if getattr(args, dest) is not None:
+				raise MiningError(f"--{dest} needs --search random")
 	data, t = _data(args)
 	return mine(
 		data,
@@ -256,6 +278,8 @@ def _search(args: argparse.Namespace) -> MiningResult:
 		search=args.search,
 		beam_width=args.beam_width,
 		max_patterns=args.max_patterns,
+		draws=args.draws,
+		seed=args.seed,
 	)
 
 

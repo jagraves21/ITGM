@@ -54,12 +54,16 @@ enum class SearchBy {
 	depth_first,
 	// Extend one pattern at a time: the best that was found so far.
 	best_first,
+	// Extend one pattern at a time: the first one to extend on a random walk from a
+	// single vertex or edge to larger and larger patterns.
+	random,
 };
 
 inline constexpr SearchBy searches[] = {SearchBy::breadth_first, SearchBy::beam,
-                                        SearchBy::depth_first, SearchBy::best_first};
+                                        SearchBy::depth_first, SearchBy::best_first,
+                                        SearchBy::random};
 
-// "breadth-first", "beam", "depth-first" or "best-first".
+// "breadth-first", "beam", "depth-first", "best-first" or "random".
 const char* search_name(SearchBy search);
 // Throws MiningError for an unknown name.
 SearchBy search_from_name(const std::string& name);
@@ -67,14 +71,19 @@ SearchBy search_from_name(const std::string& name);
 // The beam_width of a beam search that is not given one.
 inline constexpr int default_beam_width = 50;
 
-// Whether a search is depth-first or best-first.
+// Whether a search extends one pattern at a time.
 inline constexpr bool one_at_a_time(SearchBy search) {
-	return search == SearchBy::depth_first || search == SearchBy::best_first;
+	return search == SearchBy::depth_first || search == SearchBy::best_first ||
+	       search == SearchBy::random;
 }
 
 // The max_patterns of such a search that has neither that nor a max_size. Without a
 // limit, it could go on forever.
 inline constexpr int default_max_patterns = 10'000;
+
+// The draws of a random search that is not given any, and the most it can have.
+inline constexpr int default_draws = 8;
+inline constexpr int max_draws = 1000;
 
 // What a search is asked for.
 struct Settings {
@@ -119,16 +128,22 @@ struct Settings {
 	// missing.
 	SearchBy search = SearchBy::breadth_first;
 	std::optional<int> beam_width;
-	// A depth-first or best-first search reaches large patterns early, and ends once it
-	// has found max_patterns. If it ends because nothing is left to extend, it found
-	// what a breadth-first search finds. Without a max_size, it leaves out a pattern if
-	// the instances in memory could then be more than max_instances. It has no results
-	// folder. Only these searches may have max_patterns; with neither that nor a
-	// max_size, a Miner sets it to default_max_patterns.
+	// A search that extends one pattern at a time reaches large patterns early, and
+	// ends once it has found max_patterns. If it ends because nothing is left to
+	// extend, it found what a breadth-first search finds. Without a max_size, it leaves
+	// out a pattern if the instances in memory could then be more than max_instances.
+	// It has no results folder. Only these searches may have max_patterns; with neither
+	// that nor a max_size, a Miner sets it to default_max_patterns.
 	std::optional<int> max_patterns;
+	// At each step of its walks, a random search draws this many of the patterns one
+	// step larger at random and goes to the best of them, so more draws are less
+	// random. The same seed gives the same walks. Only a random search may have these,
+	// which a Miner sets to default_draws and 0 if they are missing.
+	std::optional<int> draws;
+	std::optional<std::uint64_t> seed;
 
-	// Throws MiningError for a number that is too small, or for a beam_width or
-	// max_patterns with a search that does not have it.
+	// Throws MiningError for a number that is too small, or for one that the way to
+	// search does not have.
 	void check() const;
 
 	// The settings as text, with the names that a results folder gives them, in order.

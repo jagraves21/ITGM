@@ -15,24 +15,13 @@
 #include <vector>
 
 #include "itgm/errors.hpp"
+#include "itgm/mining/detail/waiting.hpp"
 #include "itgm/mining/duplicates.hpp"
 #include "itgm/mining/miner.hpp"
 
 namespace itgm::mining {
 
 namespace detail {
-
-// Where a pattern stands. Lower is better.
-struct Rank {
-	double unimportance; // 0 without an importance function
-	double mdl;
-	int size;
-	std::vector<int> smallest;
-
-	explicit Rank(const Ranked& x);
-
-	friend bool operator<(const Rank& a, const Rank& b);
-};
 
 // The best k patterns, best first.
 std::vector<Ranked> best_of(const std::vector<Ranked>& items, std::size_t k);
@@ -110,44 +99,22 @@ private:
 	std::atomic<bool>& busy_;
 };
 
-// What a depth-first or best-first search knows besides its Checkpoint, whose best and
-// last patterns and links it does not use, and whose patterns have their first scores.
+// What a search that extends one pattern at a time knows besides its Checkpoint, whose
+// best and last patterns and links it does not use, and whose patterns have their first
+// scores.
 struct Miner::Ordered {
-	// A pattern to be extended.
-	struct Waiting {
-		detail::Rank rank;
-		Known known;
-		int size;
-		std::size_t num_instances;
+	explicit Ordered(const Settings& settings)
+	    : waiting(detail::waiting_for(settings)) {}
 
-		friend bool operator<(const Waiting& a, const Waiting& b) {
-			if (a.rank < b.rank || b.rank < a.rank) {
-				return a.rank < b.rank;
-			}
-			return a.known.id < b.known.id;
-		}
-	};
-	// The first one of a heap is the largest.
-	struct Later {
-		bool operator()(const Waiting& a, const Waiting& b) const {
-			return b < a;
-		}
-	};
-
-	std::vector<Waiting> waiting; // a heap for best-first, a stack for depth-first
-	std::unordered_set<int> ids;  // of the waiting patterns
-	std::uint64_t held = 0;       // how many instances those have together
-	std::map<int, Built> built;   // by size
+	std::unique_ptr<detail::Waiting> waiting;
+	std::unordered_set<int> ids; // of the waiting patterns
+	std::uint64_t held = 0;      // how many instances those have together
+	std::map<int, Built> built;  // by size
 	std::map<int, detail::Shortlist> shortlists;
 	std::set<Link> links;
 	std::size_t extended = 0;
 	std::size_t skipped = 0;
 	bool failed = false;
-
-	// The pattern to extend next.
-	Waiting& next(SearchBy search) {
-		return search == SearchBy::best_first ? waiting.front() : waiting.back();
-	}
 };
 
 } // namespace itgm::mining

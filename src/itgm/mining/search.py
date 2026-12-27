@@ -132,6 +132,7 @@ class Search:
 		self._next = 0
 		self._busy = False
 		self._report: Report | None = None
+		self._needs_links = settings.extension_graph
 		if start is not None and start.sizes:
 			# A theoretical length can differ in its last digit when worked out again.
 			self._scorer.uncompressed = start.uncompressed
@@ -278,7 +279,7 @@ class Search:
 		their size that were built before."""
 		check, ids = built.check, built.ids
 		lookup = self.settings.automorphisms == "lookup"
-		links = self.settings.extension_graph
+		links = self._needs_links
 		instances = self._store.load(known.number, known.graph)
 		if known.generators is None:
 			known.generators = canonical_generators(known.graph)
