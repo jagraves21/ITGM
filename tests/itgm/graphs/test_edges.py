@@ -3,7 +3,15 @@
 import pytest
 
 from itgm.errors import GraphError
-from itgm.graphs.edges import DirectedEdge, UndirectedEdge
+from itgm.graphs.edges import (
+	BOTH,
+	HEAD,
+	MEMBER,
+	TAIL,
+	DirectedEdge,
+	UndirectedEdge,
+	edge_ends,
+)
 from itgm.graphs.labels import Part
 
 
@@ -65,3 +73,8 @@ class TestEdges:
 	def test_repr(self):
 		assert repr(UndirectedEdge([1, 0])) == "UndirectedEdge({0, 1})"
 		assert repr(DirectedEdge(0, 1, 2)) == "DirectedEdge({0}, {1}, labels={2})"
+
+
+def test_edge_ends():
+	assert edge_ends(UndirectedEdge({2, 0})) == ((0, MEMBER), (2, MEMBER))
+	assert edge_ends(DirectedEdge({3, 1}, {1, 0})) == ((0, HEAD), (1, BOTH), (3, TAIL))

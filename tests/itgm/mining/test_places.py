@@ -9,16 +9,14 @@ from hypothesis import given, settings
 from itgm import DirectedEdge, Graph, UndirectedEdge
 from itgm.codes import canonical_order
 from itgm.codes.canonical import relabel
+from itgm.codes.permutations import compose, inverse
+from itgm.graphs.edges import edge_ends
 from itgm.mining.places import (
 	canonical_generators,
-	compose,
-	edge_ends,
 	edge_generators,
-	inverse,
 	lookup_generators,
 	move_place,
 	orbit,
-	reduced,
 	stabilizer,
 )
 from tests.itgm.mining.helpers import (
@@ -174,11 +172,3 @@ def test_edge_generators():
 	assert edge_generators(undirected(2, [(0, 1)], [0, 1])) == []
 	assert edge_generators(Graph(2, [DirectedEdge(0, 1)])) == []
 	assert edge_generators(Graph(3, [DirectedEdge({0, 1}, 2)])) == [(1, 0, 2)]
-
-
-def test_reduced_keeps_the_group_with_few_generators():
-	everything = list(permutations(range(5)))
-	kept = reduced(everything, 5)
-	assert len(kept) == 10
-	assert group(kept, 5) == set(everything)
-	assert reduced([(0, 1, 2)], 3) == []

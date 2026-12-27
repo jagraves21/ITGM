@@ -64,18 +64,6 @@ TEST_CASE("edge generators") {
 	CHECK(edge_generators(Graph(3, {Edge::directed({0, 1}, {2})})) == List{{1, 0, 2}});
 }
 
-TEST_CASE("reduced keeps the group with few generators") {
-	Permutation a{0, 1, 2, 3, 4};
-	std::vector<Permutation> everything;
-	do {
-		everything.push_back(a);
-	} while (std::next_permutation(a.begin(), a.end()));
-	const auto kept = reduced(everything, 5);
-	CHECK(kept.size() == 10);
-	CHECK(group(kept, 5).size() == 120);
-	CHECK(reduced({{0, 1, 2}}, 3).empty());
-}
-
 TEST_CASE("an orbit and the members that fix its first place") {
 	const Graph g = itgm_test::star(4);
 	const auto generators = canonical_generators(g);

@@ -17,7 +17,15 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from itgm import GraphType, Labeling, _backend, _pure
+from itgm import (
+	DirectedEdge,
+	Graph,
+	GraphType,
+	Labeling,
+	UndirectedEdge,
+	_backend,
+	_pure,
+)
 from itgm.codes.bits import BitReader
 from itgm.codes.canonical import CANONICAL_FORMS, relabel
 from itgm.codes.config import CodeConfig
@@ -97,8 +105,6 @@ def test_is_isomorphic_on_pairs(g, h):
 def test_canonical_order_of_large_sparse_graphs():
 	# Many small, alike components and long paths: the cases the component
 	# search and splitter refinement are for.
-	from itgm import Graph, UndirectedEdge
-
 	rng = random.Random(5)
 	n = 300
 	edges = [UndirectedEdge({v, v + 1}) for v in range(0, 120, 2)]
@@ -178,8 +184,6 @@ def test_large_subset_ranks(n, k):
 
 
 def test_the_cpp_copy_of_a_graph_is_kept():
-	from itgm import Graph, UndirectedEdge
-
 	g = Graph(3, [UndirectedEdge({0, 1})])
 	first = cpp._graph(g)
 	assert cpp._graph(g) is first
@@ -199,8 +203,6 @@ def test_length_checks_match(g):
 
 
 def test_lengths_move_to_cpp_on_the_second_call():
-	from itgm import Graph, UndirectedEdge
-
 	g = Graph(3, [UndirectedEdge({0, 1})])
 	code = GraphCode(g.minimal_type(), g.alphabets)
 	first = cpp.code_length(code, g, False)
@@ -235,6 +237,36 @@ def test_find_instances(case):
 	assert all(type(x.vertices) is tuple and type(x.edges) is tuple for x in found)
 	for limit in (0, len(found) - 1, len(found), 2**70):
 		same_outcome("find_instances", d, h, max(0, limit))
+
+
+@pytest.mark.parametrize("family", ["simple", "directed", "mixed", "hyper"])
+def test_find_larger_patterns(family):
+	"""Patterns cut out of larger graphs, with few labels, so many are symmetric."""
+	rng = random.Random(family)
+	for _ in range(25):
+		n = 14
+		edges = []
+		for _ in range(18):
+			ends = rng.sample(range(n), 3)
+			if family == "hyper":
+				edges.append(UndirectedEdge(ends[: rng.randint(1, 3)]))
+			elif family == "directed" or (family == "mixed" and rng.random() < 0.5):
+				edges.append(DirectedEdge(ends[0], ends[1]))
+			else:
+				edges.append(UndirectedEdge(ends[:2]))
+		d = Graph(n, edges)
+		chosen = [rng.randrange(18)]
+		for _ in range(rng.randint(1, 5)):
+			on = {v for e in chosen for v in edges[e].all_vertices()}
+			around = {e for v in on for e in d.incident_edges(v)} - {*chosen}
+			chosen += rng.sample(sorted(around), min(1, len(around)))
+		on = sorted({v for e in chosen for v in edges[e].all_vertices()})
+		new = [*on, *(v for v in range(n) if v not in on)]
+		moved = relabel(d, new, chosen)
+		h = Graph(len(on), moved.edges)
+		outcome, found = same_outcome("find_instances", d, h, 20_000)
+		assert outcome == "ok"
+		assert found
 
 
 def same_length(*args):
@@ -285,8 +317,6 @@ def test_compressed_length_of_bad_instances(case, data):
 
 
 def test_bad_compression_arguments():
-	from itgm import Graph, UndirectedEdge
-
 	d = Graph(4, [UndirectedEdge({0, 1}), UndirectedEdge({2, 3})])
 	h = Graph(2, [UndirectedEdge({0, 1})])
 	good = Instance([0, 1], [0])
@@ -352,8 +382,6 @@ def test_select_instances_by_theoretical_length(case):
 
 
 def test_the_first_compressed_length_is_found_in_python():
-	from itgm import Graph, UndirectedEdge
-
 	d = Graph(4, [UndirectedEdge({0, 1}), UndirectedEdge({2, 3})])
 	h = Graph(2, [UndirectedEdge({0, 1})])
 	args = (d, h, (Instance([0, 1], [0]),), "lossless", None, CodeConfig(), False, True)
@@ -364,8 +392,6 @@ def test_the_first_compressed_length_is_found_in_python():
 
 
 def test_graphs_with_a_cpp_copy_can_be_pickled_and_copied():
-	from itgm import Graph, UndirectedEdge
-
 	g = Graph(3, [UndirectedEdge({0, 1})])
 	cpp._graph(g)
 	for other in (pickle.loads(pickle.dumps(g)), copy.copy(g), copy.deepcopy(g)):
@@ -376,8 +402,6 @@ def test_graphs_with_a_cpp_copy_can_be_pickled_and_copied():
 
 @pytest.mark.skipif(os.name == "nt", reason="os.kill ends the process on Windows")
 def test_ctrl_c_stops_the_finder():
-	from itgm import Graph, UndirectedEdge
-
 	n = 60  # millions of paths: far more than a second of work
 	d = Graph(n, [UndirectedEdge({u, v}) for u in range(n) for v in range(u)])
 	h = Graph(6, [UndirectedEdge({x, x + 1}) for x in range(5)])

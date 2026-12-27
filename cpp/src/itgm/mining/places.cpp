@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <map>
-#include <numeric>
 #include <tuple>
 
 #include "itgm/codes/canonical.hpp"
@@ -10,16 +9,12 @@
 
 namespace itgm::mining {
 
+using codes::identity;
+
 namespace {
 
 std::size_t at(int i) {
 	return static_cast<std::size_t>(i);
-}
-
-Permutation identity(int n) {
-	Permutation a(at(n));
-	std::iota(a.begin(), a.end(), 0);
-	return a;
 }
 
 // Generators of every permutation of 0 .. n-1 that moves points only inside a group.
@@ -70,22 +65,6 @@ std::size_t PlaceHash::operator()(const Place& place) const {
 	return seed;
 }
 
-Ends edge_ends(const Edge& edge) {
-	Ends out;
-	if (!edge.is_directed()) {
-		for (int v : edge.vertices()) {
-			out.emplace_back(v, member);
-		}
-		return out;
-	}
-	for (int v : edge.all_vertices()) {
-		const bool in_head = detail::contains(edge.head(), v);
-		const bool in_tail = detail::contains(edge.tail(), v);
-		out.emplace_back(v, in_head ? (in_tail ? both : head) : tail);
-	}
-	return out;
-}
-
 Ends move_ends(const Ends& ends, const Permutation& a) {
 	Ends out;
 	out.reserve(ends.size());
@@ -98,57 +77,6 @@ Ends move_ends(const Ends& ends, const Permutation& a) {
 
 Place move_place(const Place& place, const Permutation& a) {
 	return {place.kind, move_ends(place.inside, a), place.outside};
-}
-
-// -- permutations -------------------------------------------------------------------
-
-Permutation compose(const Permutation& a, const Permutation& b) {
-	Permutation out;
-	out.reserve(b.size());
-	for (int x : b) {
-		out.push_back(a[at(x)]);
-	}
-	return out;
-}
-
-Permutation inverse(const Permutation& a) {
-	Permutation out(a.size());
-	for (std::size_t x = 0; x < a.size(); ++x) {
-		out[at(a[x])] = static_cast<int>(x);
-	}
-	return out;
-}
-
-std::vector<Permutation> reduced(const std::vector<Permutation>& generators, int n) {
-	// One permutation is kept for each pair of the first point moved and where it goes,
-	// with its inverse. A second one with the same pair is replaced by its product with
-	// the inverse of the first, which moves only later points.
-	std::map<std::pair<int, int>, std::pair<Permutation, Permutation>> kept;
-	for (Permutation a : generators) {
-		while (true) {
-			int x = 0;
-			while (x < n && a[at(x)] == x) {
-				++x;
-			}
-			if (x == n) {
-				break;
-			}
-			const std::pair key(x, a[at(x)]);
-			const auto it = kept.find(key);
-			if (it == kept.end()) {
-				Permutation back = inverse(a);
-				kept.emplace(key, std::pair(std::move(a), std::move(back)));
-				break;
-			}
-			a = compose(it->second.second, a);
-		}
-	}
-	std::vector<Permutation> out;
-	out.reserve(kept.size());
-	for (auto& item : kept) {
-		out.push_back(std::move(item.second.first));
-	}
-	return out;
 }
 
 Orbit::Orbit(const Place& place, const std::vector<Permutation>& generators, int n) {

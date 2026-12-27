@@ -34,7 +34,7 @@ use them.
 
 - [Graph types](docs/theory/graph-types.md): simple graphs, self-loops, multigraphs, directed and mixed graphs, hypergraphs, labels, and the example graphs.
 - [How graphs are encoded](docs/theory/encoding.md): the integer, subset and matrix codes, the graph code, codeword lengths, views and canonical forms, with the example graphs' codewords.
-- [Graph compression](docs/theory/compression.md): collapsing, non-collapsing and lossless compression by a pattern's instances, attachments versus port labels, $L(D \mid H)$, the weaknesses and biases of the lossy modes, and choosing which non-overlapping instances to use.
+- [Graph compression](docs/theory/compression.md): collapsing, non-collapsing and lossless compression by a pattern's instances, attachments versus port labels, $L(D \mid H)$, the weaknesses and biases of the lossy modes, finding every instance of a pattern once, and choosing which non-overlapping instances to use.
 - [Mining](docs/theory/mining.md): how the miner builds every pattern, five ways to recognize a pattern built before, with proofs, and how they compare.
 
 ## Features (Planned)

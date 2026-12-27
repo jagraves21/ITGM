@@ -41,9 +41,9 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import NamedTuple
 
+from itgm.codes.permutations import Permutation
 from itgm.compression import Instance
 from itgm.graphs.graph import Graph
-from itgm.mining.places import Permutation
 from itgm.mining.result import MinedPattern, SizeCount
 
 SEARCH, SEARCH_GRAPHS = "search.txt", "search.itgm"

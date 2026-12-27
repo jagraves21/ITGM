@@ -12,7 +12,7 @@
 namespace itgm::compression::detail {
 
 // The data's edges by their ends, to match pattern edges against. The data and the
-// pattern must outlive it.
+// pattern must outlive it. Not for several threads at once.
 class Matcher {
 public:
 	Matcher(const Graph& data, const Graph& pattern);
@@ -54,6 +54,9 @@ private:
 	struct Hash {
 		std::size_t operator()(const Key& key) const;
 	};
+	using Index = std::unordered_map<Key, std::vector<int>, Hash>;
+	// The data edges by their ends, built when first used.
+	const Index& index() const;
 	// The data edges at the image of pattern edge k, or nullptr.
 	const std::vector<int>* at_image(int k, const std::vector<int>& f) const;
 	bool fits(int edge, int k) const;
@@ -64,7 +67,7 @@ private:
 	// For each pattern edge, the last one before it with the same ends and labels, or
 	// -1.
 	std::vector<int> twin_;
-	std::unordered_map<Key, std::vector<int>, Hash> at_;
+	mutable Index index_;
 };
 
 } // namespace itgm::compression::detail

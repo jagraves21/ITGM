@@ -41,8 +41,8 @@ from struct import Struct
 from typing import IO, NamedTuple
 
 from itgm.errors import FormatError
+from itgm.graphs.edges import Ends, edge_ends
 from itgm.graphs.graph import Graph
-from itgm.mining.places import Ends, edge_ends
 from itgm.mining.store import InstanceList
 
 VERSION = 1

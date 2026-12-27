@@ -52,3 +52,9 @@ TEST_CASE("comparing edges") {
 	CHECK((a < b) != (b < a));
 	CHECK((endpoints_less(a, c) || endpoints_less(c, a)));
 }
+
+TEST_CASE("edge ends") {
+	CHECK(edge_ends(Edge::undirected({2, 0})) == Ends{{0, member}, {2, member}});
+	CHECK(edge_ends(Edge::directed({3, 1}, {1, 0})) ==
+	      Ends{{0, head}, {1, both}, {3, tail}});
+}

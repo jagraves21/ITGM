@@ -100,6 +100,27 @@ TEST_CASE("the finder agrees with trying every map") {
 	}
 }
 
+TEST_CASE("a very symmetric pattern is quick to find") {
+	std::vector<IntSet> edges;
+	for (int x = 1; x < 15; ++x) {
+		edges.push_back({0, x});
+	}
+	const Graph star = undirected(15, edges);
+	edges.resize(12);
+	const auto found = find_instances(star, undirected(13, edges)); // 12! ways each
+	CHECK(found.size() == 91);
+	CHECK(std::all_of(found.begin(), found.end(), [](const Instance& x) {
+		return std::is_sorted(x.vertices.begin(), x.vertices.end());
+	}));
+}
+
+TEST_CASE("each loop of a pattern gets its own edge") {
+	const Graph data = undirected(3, {{0, 1, 2}, {1}, {2}});
+	const Graph pattern = undirected(3, {{0, 1, 2}, {0}, {1}});
+	CHECK(find_instances(data, pattern) ==
+	      std::vector<Instance>{Instance({1, 2, 0}, {0, 1, 2})});
+}
+
 TEST_CASE("a symmetric pattern is found once") {
 	const Graph k4 = undirected(4, {{0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}, {2, 3}});
 	const Graph triangle = undirected(3, {{0, 1}, {1, 2}, {0, 2}});
