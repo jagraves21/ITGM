@@ -1,5 +1,7 @@
 """Tests for src/itgm/compression/find.py."""
 
+from itertools import combinations
+
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -83,6 +85,31 @@ def test_a_symmetric_pattern_is_found_once():
 	triangle = undirected(3, (0, 1), (1, 2), (0, 2))
 	found = find_instances(k4, triangle)
 	assert [x.vertices for x in found] == [(0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)]
+
+
+def test_a_very_symmetric_pattern_is_quick_to_find():
+	star = undirected(15, *[(0, x) for x in range(1, 15)])
+	leaves = undirected(13, *[(0, x) for x in range(1, 13)])  # fits in 12! ways each
+	found = find_instances(star, leaves)
+	assert [x.vertices for x in found] == [
+		(0, *xs) for xs in combinations(range(1, 15), 12)
+	]
+	assert all(x.edges == tuple(v - 1 for v in x.vertices[1:]) for x in found)
+	k9 = undirected(9, *combinations(range(9), 2))
+	k8 = undirected(8, *combinations(range(8), 2))
+	assert [x.vertices for x in find_instances(k9, k8)] == [*combinations(range(9), 8)]
+
+
+def test_symmetric_hyperedges_and_loops():
+	triples = undirected(6, (0, 1, 2), (2, 3, 4), (1, 4, 5), (3,))
+	pattern = undirected(5, (0, 1, 2), (2, 3, 4))
+	assert [x.vertices for x in find_instances(triples, pattern)] == [
+		(0, 1, 2, 3, 4),
+		(0, 2, 1, 4, 5),
+		(1, 5, 4, 2, 3),
+	]
+	looped = undirected(3, (0, 1, 2), (2,))
+	assert [x.vertices for x in find_instances(triples, looped)] == [(2, 4, 3)]
 
 
 def test_parallel_edges():

@@ -23,21 +23,25 @@ from functools import cached_property
 from itertools import product
 from math import prod
 
-from itgm.graphs.edges import DirectedEdge, Edge, UndirectedEdge
+from itgm.codes.permutations import Permutation
+from itgm.graphs.edges import (
+	BOTH,
+	HEAD,
+	MEMBER,
+	TAIL,
+	DirectedEdge,
+	Edge,
+	Ends,
+	UndirectedEdge,
+	edge_ends,
+)
 from itgm.graphs.graph import Graph
 from itgm.graphs.graph_type import Labeling
 from itgm.graphs.labels import Part
 from itgm.mining.places import (
-	BOTH,
 	EDGE_LABEL,
-	HEAD,
-	MEMBER,
-	TAIL,
 	VERTEX_LABEL,
-	Ends,
-	Permutation,
 	Place,
-	edge_ends,
 	lookup_generators,
 	move_ends,
 	move_place,

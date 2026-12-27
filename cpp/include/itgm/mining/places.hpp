@@ -23,18 +23,15 @@
 #include <utility>
 #include <vector>
 
+#include "itgm/codes/permutations.hpp"
 #include "itgm/graphs/graph.hpp"
 
 namespace itgm::mining {
 
-// a[x] is where vertex x goes.
-using Permutation = std::vector<int>;
-
-// What a vertex is to an edge.
-enum Role : int { member = 0, tail = 1, head = 2, both = 3 };
-
-// An edge's (vertex, role) pairs, sorted.
-using Ends = std::vector<std::pair<int, int>>;
+using codes::compose;
+using codes::inverse;
+using codes::Permutation;
+using codes::reduced;
 
 // The kinds of the places that add a label.
 inline constexpr int edge_label = -1;
@@ -72,19 +69,10 @@ struct PlaceHash {
 	std::size_t operator()(const Place& place) const;
 };
 
-// The vertices of edge with their roles.
-Ends edge_ends(const Edge& edge);
 // ends with each vertex x replaced by a[x].
 Ends move_ends(const Ends& ends, const Permutation& a);
 // The place that automorphism a turns place into.
 Place move_place(const Place& place, const Permutation& a);
-
-// First b, then a.
-Permutation compose(const Permutation& a, const Permutation& b);
-Permutation inverse(const Permutation& a);
-// At most n (n - 1) / 2 permutations of 0 .. n-1 that generate the same group as
-// generators (Sims' filter).
-std::vector<Permutation> reduced(const std::vector<Permutation>& generators, int n);
 
 // Everything that the group turns a place into, each with one member of the group that
 // does it. The place itself comes first, with the identity.

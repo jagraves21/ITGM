@@ -138,3 +138,20 @@ class DirectedEdge:
 
 
 Edge = UndirectedEdge | DirectedEdge
+
+
+# What a vertex is to an edge.
+MEMBER, TAIL, HEAD, BOTH = 0, 1, 2, 3
+
+Ends = tuple[tuple[int, int], ...]
+"""An edge's ``(vertex, role)`` pairs, sorted."""
+
+
+def edge_ends(edge: Edge) -> Ends:
+	"""The vertices of ``edge`` with their roles."""
+	if isinstance(edge, UndirectedEdge):
+		return tuple((v, MEMBER) for v in sorted(edge.vertices))
+	return tuple(
+		(v, (BOTH if v in edge.tail else HEAD) if v in edge.head else TAIL)
+		for v in sorted(edge.all_vertices())
+	)

@@ -8,6 +8,7 @@
 
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include "itgm/graphs/labels.hpp"
@@ -99,5 +100,14 @@ private:
 
 bool endpoints_less(const Edge& a, const Edge& b);
 bool same_endpoints(const Edge& a, const Edge& b);
+
+// What a vertex is to an edge.
+enum Role : int { member = 0, tail = 1, head = 2, both = 3 };
+
+// An edge's (vertex, role) pairs, sorted.
+using Ends = std::vector<std::pair<int, int>>;
+
+// The vertices of edge with their roles.
+Ends edge_ends(const Edge& edge);
 
 } // namespace itgm

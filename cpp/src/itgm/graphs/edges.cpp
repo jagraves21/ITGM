@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <iterator>
 
+#include "itgm/detail/sets.hpp"
 #include "itgm/detail/text.hpp"
 #include "itgm/errors.hpp"
 
@@ -130,6 +131,22 @@ std::string Edge::repr() const {
 	}
 	return "DirectedEdge(" + detail::set_repr(minus_) + ", " + detail::set_repr(plus_) +
 	       labels + ")";
+}
+
+Ends edge_ends(const Edge& edge) {
+	Ends out;
+	if (!edge.is_directed()) {
+		for (int v : edge.vertices()) {
+			out.emplace_back(v, member);
+		}
+		return out;
+	}
+	for (int v : edge.all_vertices()) {
+		const bool in_head = detail::contains(edge.head(), v);
+		const bool in_tail = detail::contains(edge.tail(), v);
+		out.emplace_back(v, in_head ? (in_tail ? both : head) : tail);
+	}
+	return out;
 }
 
 } // namespace itgm

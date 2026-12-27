@@ -119,6 +119,47 @@ found once and kept with the graph, and each length adjusts them for the edges
 the instances touch, so scoring many patterns on one data graph costs little
 more than the instances themselves.
 
+## Finding Instances
+
+`bench_finding.py` times `find_instances` on patterns of different shapes in graphs of
+different types. The path has 5 vertices, the star 5 leaves, and `grown-4` is a pattern
+of 4 edges cut out of the data graph itself.
+
+```bash
+ITGM_FORCE_PURE=1 python benchmarks/bench_finding.py
+python benchmarks/bench_finding.py  # the C++ backend
+```
+
+From a run in December 2026 on one Linux machine, in seconds. *Before* is the first
+version of the finder, which neither skipped the [equivalent
+ways](../docs/theory/compression.md#finding-the-instances) to lay a symmetric pattern
+nor looked at the kinds of edges before trying a vertex:
+
+| Graph | Pattern | Instances | Python, Before | Python | C++, Before | C++ |
+| --- | --- | --- | --- | --- | --- | --- |
+| `simple` | `path-5` | 125,986 | 3.7 | 0.67 | 0.63 | 0.22 |
+| `simple` | `square` | 23 | 0.079 | 0.045 | 0.0074 | 0.0016 |
+| `simple` | `star-5` | 7,131 | 10 | 0.1 | 0.83 | 0.008 |
+| `dense` | `square` | 18,674 | 1.7 | 0.13 | 0.19 | 0.023 |
+| `dense` | `clique-4` | 268 | 0.14 | 0.021 | 0.016 | 0.0018 |
+| `labeled` | `grown-1` | 449 | 0.068 | 0.035 | 0.0062 | 0.0017 |
+| `labeled` | `grown-4` | 40 | 0.051 | 0.045 | 0.0066 | 0.002 |
+| `labeled` | `grown-8` | 1 | 0.087 | 0.043 | 0.0064 | 0.0018 |
+| `directed` | `grown-3` | 3,933 | 0.12 | 0.052 | 0.014 | 0.0057 |
+| `directed` | `grown-6` | 33,141 | 1.5 | 0.19 | 0.16 | 0.052 |
+| `multigraph` | `grown-3` | 1,946 | 0.067 | 0.032 | 0.007 | 0.0036 |
+| `multigraph` | `grown-6` | 17,522 | 0.57 | 0.12 | 0.065 | 0.024 |
+| `hypergraph` | `grown-2` | 54 | 0.026 | 0.055 | 0.0054 | 0.0045 |
+| `hypergraph` | `grown-6` | 3 | 0.03 | 0.043 | 0.0057 | 0.0034 |
+| `general` | `grown-1` | 2 | 0.0052 | 0.016 | 0.00081 | 0.001 |
+| `general` | `grown-4` | 1 | 0.0065 | 0.0087 | 0.001 | 0.001 |
+
+The C++ times are those of the Python API. The gain is largest for symmetric patterns: a
+star with 5 equal leaves can be laid over each of its instances in 120 ways, of which
+only one is now tried. In the small cases at the bottom, looking through the data graph
+once takes most of the time, so there is little to gain, and with hyperedges pure Python
+even loses a few hundredths of a second.
+
 ## Instance Selection
 
 `bench_selection.py` times `find_instances` and `select_instances` where choosing is

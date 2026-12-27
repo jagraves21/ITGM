@@ -36,9 +36,10 @@ from collections import Counter, defaultdict
 from itgm import _backend
 from itgm.codes.canonical import canonical_graph
 from itgm.errors import CompressionError
+from itgm.graphs.edges import edge_ends
 from itgm.graphs.graph import Graph
 from itgm.mining.extend import Extension, Key, KeyMaker, Parent, Step
-from itgm.mining.places import Place, edge_ends
+from itgm.mining.places import Place
 from itgm.mining.store import InstanceList
 
 

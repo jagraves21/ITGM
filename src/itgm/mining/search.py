@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 
+from itgm.codes.permutations import Permutation
 from itgm.compression import Method, Selection
 from itgm.errors import MiningError
 from itgm.graphs import Dataset
@@ -18,7 +19,7 @@ from itgm.graphs.graph import Graph
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.extend import Extender, Parent
 from itgm.mining.hooks import Candidate, Hooks, Verdict
-from itgm.mining.places import Permutation, canonical_generators, edge_generators
+from itgm.mining.places import canonical_generators, edge_generators
 from itgm.mining.result import MinedPattern, Progress, SizeCount
 from itgm.mining.scoring import RESCORED, Scorer
 from itgm.mining.settings import Settings
