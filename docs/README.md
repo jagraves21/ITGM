@@ -1,0 +1,17 @@
+# Documentation
+
+ITGM finds the patterns that describe a graph in the fewest bits. The documentation has
+three parts:
+
+- [**`guide/`**](guide/) shows how to use ITGM: the command-line tools, the Python and
+  C++ libraries, and the files they read and write. It is the place to start if you want
+  to encode, compress or mine a graph. Everything in it can be used without the theory.
+- [**`theory/`**](theory/) explains what ITGM computes and why: the kinds of graphs, the
+  codes that turn them into bits, compressing a graph by a pattern, and the search for
+  the best patterns. It has the definitions and proofs, and the experiments behind the
+  defaults.
+- [**`examples/`**](examples/) holds the small graphs that both of the others use, each
+  with its file, its label names if it has any, and a picture. The commands in the guide
+  run on these files.
+
+The [main README](../README.md) shows how to install ITGM and has the roadmap.
