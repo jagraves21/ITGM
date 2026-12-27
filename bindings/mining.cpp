@@ -31,11 +31,13 @@ namespace {
 using namespace itgm::mining;
 
 // (top_k, min_instances, duplicates, automorphisms, selection, mode, graph type,
-// config, theoretical, extension graph, importance, filter); the last two say whether
+// config, theoretical, extension graph, importance, filter, search, beam width,
+// largest size, most patterns, instances to save); importance and filter say whether
 // there is such a function.
 using SettingsData =
     std::tuple<int, int, std::string, std::string, std::string, std::string, TypeData,
-	           ConfigData, bool, bool, bool, bool, std::optional<int>>;
+	           ConfigData, bool, bool, bool, bool, std::string, std::optional<int>,
+	           std::optional<int>, std::optional<int>, std::string>;
 // See pattern_data.
 using PatternData =
     std::tuple<int, std::shared_ptr<Graph>, int, double, double, double, std::size_t,
@@ -111,7 +113,7 @@ public:
 	    : theoretical_(std::get<8>(how)) {
 		const auto& [top_k, min_instances, duplicates, automorphisms, selection, mode,
 		             type, config, theoretical, extension_graph, importance, filter,
-		             beam_width] = how;
+		             search, beam_width, max_size, max_patterns, save_instances] = how;
 		Settings s;
 		s.top_k = top_k;
 		s.min_instances = min_instances;
@@ -123,8 +125,11 @@ public:
 		s.config = make_config(config);
 		s.theoretical = theoretical;
 		s.extension_graph = extension_graph;
-		s.search = beam_width ? SearchBy::beam : SearchBy::breadth_first;
+		s.search = search_from_name(search);
 		s.beam_width = beam_width;
+		s.max_size = max_size;
+		s.max_patterns = max_patterns;
+		s.save_instances = save_instances_from_name(save_instances);
 		std::shared_ptr<Store> store = std::move(memory);
 		if (!store) {
 			store = std::make_shared<PyStore>(*this);
@@ -168,6 +173,31 @@ public:
 			out.append(py::make_tuple(x.num_vertices, x.num_edges, x.instances));
 		}
 		return out;
+	}
+
+	// The rest is for a search that extends one pattern at a time.
+	bool exhausted() const {
+		return miner_->exhausted();
+	}
+	void skip() {
+		miner_->skip();
+	}
+	// The best patterns, best first.
+	py::list ordered_best() const {
+		py::list out;
+		for (const MinedPattern& p : miner_->best()) {
+			out.append(pattern_data(p));
+		}
+		return out;
+	}
+	// Every pattern, and the links between them.
+	py::tuple extension_graph() const {
+		const ExtensionGraph graph = miner_->extension_graph();
+		py::list patterns;
+		for (const MinedPattern& p : graph.patterns) {
+			patterns.append(pattern_data(p));
+		}
+		return py::make_tuple(patterns, graph.links);
 	}
 
 	py::object uncompressed() const {
@@ -394,7 +424,7 @@ void bind_mining(py::module_& m) {
 		    return length_object(length, c.theoretical);
 	    });
 
-	py::class_<PyMiner>(m, "Miner", "A search, one pattern size at a time.")
+	py::class_<PyMiner>(m, "Miner", "A search, one step at a time.")
 	    .def(py::init<const Graph&, const SettingsData&, std::shared_ptr<MemoryStore>,
 		              std::optional<CheckpointData>>(),
 		     py::arg("data"), py::arg("settings"), py::arg("memory"),
@@ -406,7 +436,11 @@ void bind_mining(py::module_& m) {
 	    .def("sizes", &PyMiner::sizes)
 	    .def("best", &PyMiner::best, py::arg("known"))
 	    .def("patterns", &PyMiner::patterns, py::arg("first"))
-	    .def("links", &PyMiner::links, py::arg("first"));
+	    .def("links", &PyMiner::links, py::arg("first"))
+	    .def("exhausted", &PyMiner::exhausted)
+	    .def("skip", &PyMiner::skip)
+	    .def("ordered_best", &PyMiner::ordered_best)
+	    .def("extension_graph", &PyMiner::extension_graph);
 }
 
 } // namespace itgm_bindings

@@ -17,7 +17,8 @@ TEST_CASE("names") {
 		CHECK(search_from_name(search_name(s)) == s);
 	}
 	CHECK(mining_error([] { search_from_name("x"); }) ==
-	      "unknown search 'x'; expected one of 'breadth-first', 'beam'");
+	      "unknown search 'x'; expected one of 'breadth-first', 'beam', 'depth-first', "
+	      "'best-first'");
 	CHECK(mining_error([] { automorphisms_from_name("x"); }) ==
 	      "unknown automorphisms 'x'; expected one of 'canonical', 'lookup'");
 	CHECK(mining_error([] { save_instances_from_name("x"); }) ==
@@ -34,6 +35,13 @@ TEST_CASE("numbers that are too small") {
 	s.beam_width = 0;
 	CHECK(mining_error([&] { s.check(); }) == "beam_width must be an int >= 1, got 0");
 	s.beam_width.reset();
+	s.max_patterns = 0;
+	CHECK(mining_error([&] { s.check(); }) ==
+	      "max_patterns is only for search=\"depth-first\" and \"best-first\"");
+	s.search = SearchBy::depth_first;
+	CHECK(mining_error([&] { s.check(); }) ==
+	      "max_patterns must be an int >= 1, got 0");
+	s.max_patterns.reset();
 	s.max_size = -1;
 	CHECK(mining_error([&] { s.check(); }) == "max_size must be an int >= 0, got -1");
 	s.min_instances = 0;
@@ -44,10 +52,10 @@ TEST_CASE("numbers that are too small") {
 }
 
 TEST_CASE("settings read back") {
-	std::vector<Settings> all(4);
+	std::vector<Settings> all(5);
 	all[0].graph_type = itgm::GraphType();
 	all[1].graph_type = itgm::GraphType::general();
-	all[2] = all[3] = all[0];
+	all[2] = all[3] = all[4] = all[0];
 	Settings& s = all[1];
 	s.top_k = 3;
 	s.min_instances = 1;
@@ -63,6 +71,10 @@ TEST_CASE("settings read back") {
 	s.max_disk = 20'000'000'000;
 	s.search = SearchBy::beam;
 	s.beam_width = 8;
+	all[2].search = SearchBy::depth_first;
+	all[2].max_size = 3;
+	all[4].search = SearchBy::best_first;
+	all[4].max_patterns = 5;
 	all[2].graph_type->vertex_labeling = itgm::Labeling::single;
 	all[3].graph_type->directedness = itgm::Directedness::directed;
 	for (const Settings& x : all) {
@@ -73,6 +85,7 @@ TEST_CASE("settings read back") {
 		CHECK(again.max_disk == x.max_disk);
 		CHECK(again.search == x.search);
 		CHECK(again.beam_width == x.beam_width);
+		CHECK(again.max_patterns == x.max_patterns);
 	}
 	CHECK(all[0].values().size() == 22);
 	CHECK(s.values().size() == 26);

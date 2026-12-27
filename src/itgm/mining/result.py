@@ -145,7 +145,8 @@ class MiningResult:
 	complete: bool
 	"""Whether the search did all that it was asked for. ``False`` when it stopped
 	because the next size could have had too many instances or did not fit on the disk,
-	or when a ``watch`` function stopped it. See also :attr:`exhaustive`."""
+	or at ``max_patterns``, or when a ``watch`` function stopped it. See also
+	:attr:`exhaustive`."""
 	stopped: str
 	"""Why the search ended."""
 	sizes: tuple[SizeCount, ...]

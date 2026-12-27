@@ -63,7 +63,17 @@ SaveInstances save_instances_from_name(const std::string& name) {
 }
 
 const char* search_name(SearchBy search) {
-	return search == SearchBy::beam ? "beam" : "breadth-first";
+	switch (search) {
+	case SearchBy::breadth_first:
+		return "breadth-first";
+	case SearchBy::beam:
+		return "beam";
+	case SearchBy::depth_first:
+		return "depth-first";
+	case SearchBy::best_first:
+		return "best-first";
+	}
+	return "";
 }
 
 SearchBy search_from_name(const std::string& name) {
@@ -84,6 +94,13 @@ void Settings::check() const {
 			throw MiningError("beam_width is only for search=\"beam\"");
 		}
 		check_int("beam_width", *beam_width, 1);
+	}
+	if (max_patterns) {
+		if (!one_at_a_time(search)) {
+			throw MiningError(
+			    "max_patterns is only for search=\"depth-first\" and \"best-first\"");
+		}
+		check_int("max_patterns", *max_patterns, 1);
 	}
 }
 
@@ -221,8 +238,16 @@ std::vector<std::pair<std::string, std::string>> Settings::values() const {
 	// Nor are these for a breadth-first search.
 	if (search != SearchBy::breadth_first) {
 		out.emplace_back("search", search_name(search));
+	}
+	if (search == SearchBy::beam) {
 		out.emplace_back("beam-width",
 		                 std::to_string(beam_width.value_or(default_beam_width)));
+	}
+	if (one_at_a_time(search)) {
+		out.emplace_back("max-patterns",
+		                 number_or_none(max_patterns || max_size
+		                                    ? max_patterns
+											: std::optional(default_max_patterns)));
 	}
 	return out;
 }
@@ -276,6 +301,9 @@ Settings Settings::parse(const std::map<std::string, std::string>& values) {
 		if (in.has("beam-width")) {
 			s.beam_width = in.small("beam-width");
 		}
+		if (in.has("max-patterns") && in.text("max-patterns") != "none") {
+			s.max_patterns = in.small("max-patterns");
+		}
 		s.check();
 	} catch (const FormatError&) {
 		throw;
@@ -288,6 +316,7 @@ Settings Settings::parse(const std::map<std::string, std::string>& values) {
 std::uint64_t Settings::run_number(const std::string& data_text) const {
 	Settings plain = *this;
 	plain.max_size.reset();
+	plain.max_patterns.reset();
 	plain.max_disk.reset();
 	plain.combine = false;
 	std::string text;

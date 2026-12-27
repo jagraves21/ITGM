@@ -116,6 +116,11 @@ class Store(ABC):
 	def drop(self, number: int) -> None:  # noqa: B027
 		"""The list of this pattern is not needed to search further."""
 
+	def discard(self, number: int) -> None:
+		"""The same from a search that knows itself which lists the result needs, so
+		that this one can go in any case."""
+		self.drop(number)
+
 	def commit(self, level: Level) -> None:  # noqa: B027
 		"""The size being built is finished."""
 
@@ -153,6 +158,9 @@ class MemoryStore(Store):
 	def drop(self, number: int) -> None:
 		if self._keep == "none":
 			del self._lists[number]
+
+	def discard(self, number: int) -> None:
+		self._lists.pop(number, None)
 
 	def commit(self, level: Level) -> None:
 		if self._keep == "best":

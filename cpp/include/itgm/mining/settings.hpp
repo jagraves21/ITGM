@@ -50,17 +50,31 @@ enum class SearchBy {
 	breadth_first,
 	// Extend only the best beam_width patterns of each size.
 	beam,
+	// Extend one pattern at a time: the best of those that came from the last one.
+	depth_first,
+	// Extend one pattern at a time: the best that was found so far.
+	best_first,
 };
 
-inline constexpr SearchBy searches[] = {SearchBy::breadth_first, SearchBy::beam};
+inline constexpr SearchBy searches[] = {SearchBy::breadth_first, SearchBy::beam,
+                                        SearchBy::depth_first, SearchBy::best_first};
 
-// "breadth-first" or "beam".
+// "breadth-first", "beam", "depth-first" or "best-first".
 const char* search_name(SearchBy search);
 // Throws MiningError for an unknown name.
 SearchBy search_from_name(const std::string& name);
 
 // The beam_width of a beam search that is not given one.
 inline constexpr int default_beam_width = 50;
+
+// Whether a search is depth-first or best-first.
+inline constexpr bool one_at_a_time(SearchBy search) {
+	return search == SearchBy::depth_first || search == SearchBy::best_first;
+}
+
+// The max_patterns of such a search that has neither that nor a max_size. Without a
+// limit, it could go on forever.
+inline constexpr int default_max_patterns = 10'000;
 
 // What a search is asked for.
 struct Settings {
@@ -105,9 +119,16 @@ struct Settings {
 	// missing.
 	SearchBy search = SearchBy::breadth_first;
 	std::optional<int> beam_width;
+	// A depth-first or best-first search reaches large patterns early, and ends once it
+	// has found max_patterns. If it ends because nothing is left to extend, it found
+	// what a breadth-first search finds. Without a max_size, it leaves out a pattern if
+	// the instances in memory could then be more than max_instances. It has no results
+	// folder. Only these searches may have max_patterns; with neither that nor a
+	// max_size, a Miner sets it to default_max_patterns.
+	std::optional<int> max_patterns;
 
-	// Throws MiningError for a number that is too small, or for a beam_width without a
-	// beam search.
+	// Throws MiningError for a number that is too small, or for a beam_width or
+	// max_patterns with a search that does not have it.
 	void check() const;
 
 	// The settings as text, with the names that a results folder gives them, in order.
@@ -116,9 +137,9 @@ struct Settings {
 	// The settings that values wrote. Throws FormatError if one is missing or wrong.
 	static Settings parse(const std::map<std::string, std::string>& values);
 	// A number that tells runs apart: a checksum of the data graph, as the text of an
-	// .itgm file, and of the settings other than max_size, max_disk and combine, which
-	// do not change what a run finds. Its upper half is a CRC-32 and its lower half an
-	// Adler-32.
+	// .itgm file, and of the settings other than max_size, max_patterns, max_disk and
+	// combine, which only say how far it gets and in how many files. Its upper half is
+	// a CRC-32 and its lower half an Adler-32.
 	std::uint64_t run_number(const std::string& data_text) const;
 };
 

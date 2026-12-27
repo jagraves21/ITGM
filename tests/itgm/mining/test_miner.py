@@ -24,6 +24,7 @@ from itgm.mining import Miner, MiningResult, mine, miner
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.extend import Extender
 from itgm.mining.places import AUTOMORPHISMS
+from itgm.mining.saved import check_run, open_run
 from itgm.mining.scoring import SELECTIONS
 from tests.itgm.compression.helpers import hypergraph_example, thesis_data
 from tests.itgm.mining.helpers import (
@@ -393,6 +394,222 @@ def test_importance_and_filter_steer_a_beam():
 		assert patterns[parent].num_instances == least
 	# A hidden pattern can be extended, and hiding all of them changes no step.
 	assert grown(filter=lambda c: "hide")[0] == grown()[0]
+
+
+# -- depth-first and best-first search --------------------------------------------
+
+ordered = st.sampled_from(["depth-first", "best-first"])
+
+
+@settings(max_examples=80)
+@given(
+	st.one_of(mining_graphs(max_vertices=8, max_edges=10), multi_label_graphs(5, 5)),
+	ordered,
+	st.sampled_from(list(CHECKS)),
+	st.sampled_from(AUTOMORPHISMS),
+	st.sampled_from(SELECTIONS),
+	st.sampled_from([None, 3, 4]),
+	st.sampled_from([1, 3, 12]),
+	st.booleans(),
+)
+def test_any_order_finds_the_same(
+	data, search, duplicates, automorphisms, selection, max_size, top_k, functions
+):
+	how = {"selection": selection, "max_size": max_size, "top_k": top_k}
+	how |= {"extension_graph": True, "save_instances": "all"}
+	if functions:
+		# The importance changes with the second stage, and can get better or worse.
+		how["importance"] = lambda c: c.data_length % 7 - len(c.instances)
+		how["filter"] = lambda c: ("keep", "hide", "keep", "prune")[
+			(len(c.all_instances) + c.graph.num_vertices) % 4
+		]
+	full = mine(data, **how)
+	other = mine(
+		data, search=search, duplicates=duplicates, automorphisms=automorphisms, **how
+	)
+	assert other.complete and other.exhaustive
+	assert (other.sizes, other.stopped) == (full.sizes, full.stopped)
+	assert (other.uncompressed, other.largest_size) == (
+		full.uncompressed,
+		full.largest_size,
+	)
+	assert [(p.mdl, p.size, p.importance) for p in other.patterns] == [
+		(p.mdl, p.size, p.importance) for p in full.patterns
+	]
+
+	def named(result):
+		graph = result.extension_graph
+		names = [
+			(canonical_graph(p.graph), p.mdl, p.num_instances, p.hidden)
+			for p in graph.patterns
+		]
+		assert [p.id for p in graph.patterns] == list(range(len(names)))
+		for p in graph.patterns:
+			assert len(result.instances(p.id)) == p.num_instances
+		return set(names), {(names[a], names[b]) for a, b in graph.links}
+
+	assert named(other) == named(full)
+
+
+@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+def test_the_order_of_a_search(search):
+	data = read_graph(EXAMPLES / SINGLE_LABEL_TOY / f"{SINGLE_LABEL_TOY}.itgm")
+	key = Extender(data).key
+	smallest, new, waiting, extended = [], [], [], []
+
+	def rank(p):
+		return p.mdl, p.size, key(p.graph, *smallest[p.id])
+
+	def keep(candidate):
+		smallest.append(candidate.all_instances.row(0))
+		return True
+
+	def watch(status):
+		if status.pattern is not None:
+			new.append(status.pattern)
+			return
+		lists = [x for x in waiting if x]
+		if search == "best-first":
+			lists.sort(key=lambda x: min(map(rank, x)), reverse=True)
+		parent = min(lists[-1], key=rank)
+		lists[-1].remove(parent)
+		extended.append(parent)
+		assert status.size == parent.size + 1
+		assert {p.size for p in new} <= {status.size}
+		waiting.append(new.copy())
+		new.clear()
+		assert status.extended == len(extended)
+		assert status.to_extend == len(extended) + sum(map(len, waiting))
+
+	m = Miner(data, search=search, selection="greedy", filter=keep, watch=watch)
+	m.step()
+	waiting.append(new.copy())
+	new.clear()
+	for _ in range(60):
+		m.step()
+	assert len({p.size for p in extended}) > 3
+
+
+@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+def test_limits_of_an_ordered_search(search):
+	data = read_graph(EXAMPLES / SINGLE_LABEL_TOY / f"{SINGLE_LABEL_TOY}.itgm")
+	result = mine(data, search=search, max_patterns=100)
+	assert result.stopped == "it reached max_patterns 100"
+	assert not result.complete and not result.exhaustive
+	assert 100 <= sum(x.patterns for x in result.sizes) < 200
+	assert result.largest_size > 3  # it reaches large patterns early
+	assert result.patterns
+	assert mine(data, search=search, max_size=0).sizes == mine(data, max_size=0).sizes
+	assert mine(Graph(3), search=search) == mine(Graph(3))
+
+
+@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+def test_an_ordered_search_keeps_the_memory_small(search, monkeypatch):
+	data = complete(6)
+	how = {"search": search, "min_instances": 1, "selection": "greedy"}
+	monkeypatch.setattr(miner, "MAX_INSTANCES", 100)
+	# The 6 vertices and 15 edges fit, but not the 120 ways to extend an edge.
+	result = mine(data, **how)
+	assert not result.complete
+	assert "not extended, to keep at most 100 inst" in result.stopped
+	assert result.largest_size == 1
+	monkeypatch.setattr(miner, "MAX_INSTANCES", 20)
+	result = mine(data, **how)
+	assert result.stopped == "the data has more than 20 vertices and edges"
+	assert not result.patterns and not result.complete
+
+
+@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+def test_stepping_through_an_ordered_search(search):
+	data = read_graph(EXAMPLES / SINGLE_LABEL_TOY / f"{SINGLE_LABEL_TOY}.itgm")
+	m = Miner(data, search=search, max_size=3)
+	with pytest.raises(MiningError, match="no pattern to skip"):
+		m.skip()
+	most = m.count_next()
+	m.step()
+	assert sum(x.instances for x in m.result().sizes) <= most
+	assert m.size == 1
+	while not m.finished:
+		held, most = len(m._store), m.count_next()
+		before = m.result().sizes
+		m.step()
+		assert len(m._store) >= held - 1
+		new = sum(x.instances for x in m.result().sizes)
+		assert new - sum(x.instances for x in before) <= most
+	assert len(m._store) == 0
+	assert m.finish(True, "it reached max_size 3") == mine(
+		data, search=search, max_size=3
+	)
+	with pytest.raises(MiningError, match="finished"):
+		m.step()
+	with pytest.raises(MiningError, match="cannot skip"):
+		Miner(data).skip()
+	m = Miner(data, search=search, max_size=3)
+	m.step()
+	while not m.finished:
+		m.skip()
+	assert not m.result().complete
+	assert len(m._store) == 0
+
+
+@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+@pytest.mark.parametrize("count", [1, 5, 40, 90])
+def test_stopping_an_ordered_search(search, count):
+	data = read_graph(EXAMPLES / SINGLE_LABEL_TOY / f"{SINGLE_LABEL_TOY}.itgm")
+
+	def watch(status):
+		if status.pattern is not None and status.pattern.id == count - 1:
+			status.stop("enough")
+
+	result = mine(data, search=search, watch=watch, extension_graph=True)
+	assert result.stopped == "enough" and not result.complete
+	# Everything found before is there.
+	assert [p.id for p in result.extension_graph.patterns] == list(range(count))
+	assert sum(x.patterns for x in result.sizes) == count
+
+
+@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+def test_an_ordered_search_that_fails(search):
+	data = read_graph(EXAMPLES / SINGLE_LABEL_TOY / f"{SINGLE_LABEL_TOY}.itgm")
+
+	def fail(candidate):
+		if candidate.size == 3:
+			raise ZeroDivisionError("mine")
+		return True
+
+	m = Miner(data, search=search, filter=fail)
+	with pytest.raises(ZeroDivisionError, match="mine"):
+		while True:
+			m.step()
+	assert m.result().patterns
+	with pytest.raises(MiningError, match="cannot go on"):
+		m.step()
+
+
+@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+def test_saving_an_ordered_search(tmp_path, search):
+	data = read_graph(EXAMPLES / SINGLE_LABEL_TOY / f"{SINGLE_LABEL_TOY}.itgm")
+	with pytest.raises(MiningError, match=f"a {search} search has no output folder"):
+		mine(data, search=search, output=tmp_path / "run")
+	assert not (tmp_path / "run").exists()
+	for i, how in enumerate(({"max_size": 3}, {"max_patterns": 60})):
+		result = mine(
+			data, search=search, extension_graph=True, save_instances="all", **how
+		)
+		result.save(tmp_path / str(i))
+		with open_run(tmp_path / str(i)) as run:
+			assert run.settings == result._origin.settings
+			again = run.result()
+			assert again.complete == result.complete
+			assert [run.with_instances(p) for p in run.patterns()] == list(
+				result.extension_graph.patterns
+			)
+			for p in result.patterns:
+				assert list(run.instances(p.id)) == list(result.instances(p.id))
+		assert check_run(tmp_path / str(i)) == []
+	kept = mine(data, search=search, save_instances="all", max_size=3)
+	for p in kept.patterns:
+		assert len(kept.instances(p.id)) == p.num_instances
 
 
 def test_choosing_the_largest_size(monkeypatch):

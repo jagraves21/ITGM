@@ -88,6 +88,18 @@ def test_a_beam_that_may_miss_better_patterns():
 	assert "needs --search beam" in fails(DATA, "--beam-width", 3)
 
 
+@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+def test_an_ordered_search(tmp_path, search):
+	last = ok(DATA, "--search", search, "--max-patterns", 9).splitlines()[-1]
+	assert last.endswith("it reached max_patterns 9")
+	out = ok(DATA, "--search", search, "--max-size", 3).splitlines()
+	assert out[-1] == "searched up to size 3: it reached max_size 3"
+	message = fails(DATA, "--search", search, "-o", tmp_path / "run")
+	assert f"--output does not work with --search {search} yet" in message
+	assert not (tmp_path / "run").exists()
+	assert "needs --search best-first" in fails(DATA, "--max-patterns", 3)
+
+
 def test_stopping_and_resuming(tmp_path):
 	folder = tmp_path / "run"
 	out = ok(DATA, "-o", folder, "--max-disk", 4000)

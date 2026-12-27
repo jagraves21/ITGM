@@ -293,6 +293,40 @@ patterns with many instances each: the time then goes to scoring, and a beam sco
 pattern that it builds. [Mining](../theory/mining.md#beam-search) compares widths on
 several graphs.
 
+### Best-First and Depth-First Search
+
+These two extend one pattern at a time instead of one size, so they reach large patterns
+early. `--search best-first` always extends the best pattern found so far.
+`--search depth-first` extends the best of those that came from the last one, and goes
+back when there are none. They stop once they have found `--max-patterns`:
+
+```console
+$ itgm mine docs/examples/toy-labeled-graph/toy-labeled-graph.itgm --top 1 --search best-first --max-patterns 200
+L(D) = 583
+rank  pattern  size  instances  L(H)  L(D|H)  total  saved
+1     92       12    4          181   219     400    183
+searched up to size 13: it reached max_patterns 200
+```
+
+Patterns are numbered from 0 in the order they are found, so the best one of the full
+search was the 93rd here. The full search finds it as the last of 1,993.
+
+With neither `--max-patterns` nor `--max-size`, the limit is 10,000 patterns. With only
+`--max-size`, there is none, and the search ends when no pattern is left to extend. It
+has then found what the full search finds, and the patterns only have other numbers.
+Without `--max-size`, a pattern is left out if extending it could bring more than
+1,000,000 instances into memory; the last line says how many were.
+
+Both are good at finding a good pattern fast, and can then spend a long time on patterns
+that look much like it. On the random graph above, best-first search found a pattern that
+saves 350 bits within a second, but nothing better than 352 within a minute. A beam
+search was slower at first and then overtook it, with 491 bits. Depth-first search dives to
+very large patterns, which take long to extend.
+[Mining](../theory/mining.md#best-first-and-depth-first-search) compares them all.
+
+These searches keep everything in memory and cannot be resumed, so `--output` does not
+work with them yet.
+
 ### Other Options
 
 `--duplicates` and `--automorphisms` choose between ways to do the same work. They change
@@ -371,6 +405,22 @@ says whether a search is sure to have missed nothing that its other settings all
 >>> beam.exhaustive, beam == mine(data, top_k=3, max_size=3)
 (True, True)
 ```
+
+`search="best-first"` and `"depth-first"` ask for the
+[searches that extend one pattern at a time](#best-first-and-depth-first-search), and
+`max_patterns` says when they end:
+
+```pycon
+>>> first = mine(data, top_k=3, search="best-first", max_patterns=100)
+>>> [p.bits_saved for p in first.patterns], first.complete, first.stopped
+([183, 157, 157], False, 'it reached max_patterns 100')
+>>> first = mine(data, top_k=3, max_size=3, search="best-first")
+>>> [p.bits_saved for p in first.patterns], first.complete
+([99, 92, 73], True)
+```
+
+They take no `output`, but `save` can save their results. With a `Miner`, each `step`
+after the first extends one pattern, and `skip` leaves the next one out.
 
 ## Your Own Functions
 
@@ -504,6 +554,8 @@ and the `best` patterns of the sizes that are finished.
 
 A search that is stopped returns the best patterns of the sizes it finished. What it had
 found of the next size is left out, so note patterns in `watch` if you need those too.
+A best-first or depth-first search keeps everything it found, and reports no finished
+sizes.
 `complete` is then `False`, and `stopped` gives the reason.
 
 ### With a Results Folder

@@ -328,3 +328,53 @@ python benchmarks/bench_mining.py --beams --repeat 1 --graphs small-labeled toy-
 These are the C++ backend's times in December 2026, on a machine with 4 cores: medians of
 3 runs for the first three graphs, and single runs for the others, whose times vary by a
 second or more.
+
+## Ways to Search
+
+`--searches` gives every [way to search](../docs/theory/mining.md#the-search) the same
+time, without a largest size. The first columns are the bits that the best pattern found
+within 1, 3 and 10 seconds saves, by its first score:
+
+```bash
+python benchmarks/bench_mining.py --searches --graphs karate small-labeled toy-labeled \
+	toy-multi-labeled large-labeled large-multi-labeled
+```
+
+| Graph | Search | 1 s | 3 s | 10 s | Patterns | Largest size | Ended after (s) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `karate` | breadth-first | 208 | 208 | 208 | 23 | 5 |  |
+| `karate` | beam | 208 | 208 | 208 | 23 | 5 |  |
+| `karate` | depth-first | 208 | 208 | 208 | 19 | 6 |  |
+| `karate` | best-first | 208 | 208 | 208 | 19 | 6 |  |
+| `small-labeled` | breadth-first | 267 | 297 | 297 | 7,514 | 5 | 3.2 |
+| `small-labeled` | beam | 297 | 350 | 350 | 9,166 | 11 |  |
+| `small-labeled` | depth-first | 350 | 352 | 352 | 789 | 39 |  |
+| `small-labeled` | best-first | 350 | 352 | 352 | 3,813 | 21 |  |
+| `toy-labeled` | breadth-first | 141 | 183 | 183 | 1,993 | 12 | 1.1 |
+| `toy-labeled` | beam | 183 | 183 | 183 | 842 | 12 | 0.3 |
+| `toy-labeled` | depth-first | 183 | 183 | 183 | 1,993 | 12 | 1.2 |
+| `toy-labeled` | best-first | 183 | 183 | 183 | 1,993 | 12 | 1.2 |
+| `toy-multi-labeled` | breadth-first | 7 | 7 | 7 | 643 | 8 | 0.4 |
+| `toy-multi-labeled` | beam | 7 | 7 | 7 | 473 | 8 | 0.2 |
+| `toy-multi-labeled` | depth-first | 7 | 7 | 7 | 643 | 8 | 0.4 |
+| `toy-multi-labeled` | best-first | 7 | 7 | 7 | 643 | 8 | 0.4 |
+| `large-labeled` | breadth-first | 13,480 | 16,099 | 18,874 | 272 | 3 |  |
+| `large-labeled` | beam | 13,480 | 16,099 | 18,874 | 272 | 3 |  |
+| `large-labeled` | depth-first | 13,480 | 15,912 | 18,874 | 57 | 5 |  |
+| `large-labeled` | best-first | 0 | 13,480 | 18,874 | 34 | 3 |  |
+| `large-multi-labeled` | breadth-first | 0 | 2,675 | 3,334 | 2,101 | 3 |  |
+| `large-multi-labeled` | beam | 0 | 2,230 | 3,334 | 1,452 | 3 |  |
+| `large-multi-labeled` | depth-first | 0 | 2,230 | 3,334 | 82 | 3 |  |
+| `large-multi-labeled` | best-first | 0 | 2,230 | 3,334 | 82 | 3 |  |
+
+A longer search of `small-labeled` found these:
+
+| Search | 10 s | 30 s | 60 s | Patterns | Largest size |
+| --- | --- | --- | --- | --- | --- |
+| beam | 350 | 445 | 491 | 24,652 | 20 |
+| depth-first | 352 | 352 | 364 | 1,429 | 42 |
+| best-first | 352 | 352 | 352 | 21,977 | 37 |
+
+These are single runs of the C++ backend in December 2026, on a machine with 4 cores,
+with three searches at a time for `karate`, the `large` graphs and the second table. What
+was found by a given second varies between runs.

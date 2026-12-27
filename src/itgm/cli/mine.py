@@ -4,7 +4,9 @@ Every connected pattern is grown one edge or label at a time and scored by
 L(H) + L(D|H), as itgm score does. The best ones are printed, next to L(D), if
 they save bits. With --search beam only the best patterns of each size are grown
 further, which is faster but can miss better ones. Without --max-size the search
-stops by itself before a size that may not fit. With --output the search uses
+stops by itself before a size that may not fit. With --search best-first or
+depth-first one pattern is grown at a time, and the search stops after
+--max-patterns; large patterns are reached early. With --output the search uses
 the disk and saves its results to a new folder, which itgm results reads; a run
 that was stopped goes on with --resume.
 """
@@ -35,7 +37,14 @@ from itgm.mining import MiningResult, mine, resume
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.places import AUTOMORPHISMS
 from itgm.mining.scoring import SELECTIONS
-from itgm.mining.settings import BEAM, BEAM_WIDTH, SAVE_INSTANCES, SEARCHES
+from itgm.mining.settings import (
+	BEAM,
+	BEAM_WIDTH,
+	MAX_PATTERNS,
+	ONE_AT_A_TIME,
+	SAVE_INSTANCES,
+	SEARCHES,
+)
 
 DESCRIPTION = __doc__
 
@@ -94,8 +103,9 @@ def configure(parser: argparse.ArgumentParser) -> None:
 		"--search",
 		choices=list(SEARCHES),
 		default=SEARCHES[0],
-		help="breadth-first grows every pattern, and beam only the best of each size "
-		"(default: %(default)s)",
+		help="breadth-first grows every pattern, and beam only the best of each size; "
+		"best-first always grows the best pattern found so far, and depth-first the "
+		"best of those grown from the last one (default: %(default)s)",
 	)
 	group.add_argument(
 		"--beam-width",
@@ -103,6 +113,13 @@ def configure(parser: argparse.ArgumentParser) -> None:
 		metavar="N",
 		help="how many patterns of each size a beam search grows further (default: "
 		f"{BEAM_WIDTH})",
+	)
+	group.add_argument(
+		"--max-patterns",
+		type=count,
+		metavar="N",
+		help="how many patterns a best-first or depth-first search may find (default: "
+		f"{MAX_PATTERNS} without --max-size, else no limit)",
 	)
 	group.add_argument(
 		"--selection",
@@ -213,6 +230,11 @@ def _search(args: argparse.Namespace) -> MiningResult:
 				raise MiningError(f"{name} needs a folder to save to; add --output")
 	if args.beam_width is not None and args.search != BEAM:
 		raise MiningError("--beam-width needs --search beam")
+	if args.search in ONE_AT_A_TIME:
+		if args.output is not None:
+			raise MiningError(f"--output does not work with --search {args.search} yet")
+	elif args.max_patterns is not None:
+		raise MiningError("--max-patterns needs --search best-first or depth-first")
 	data, t = _data(args)
 	return mine(
 		data,
@@ -233,6 +255,7 @@ def _search(args: argparse.Namespace) -> MiningResult:
 		combine=args.combine,
 		search=args.search,
 		beam_width=args.beam_width,
+		max_patterns=args.max_patterns,
 	)
 
 

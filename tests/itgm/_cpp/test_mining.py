@@ -94,10 +94,17 @@ beam = st.fixed_dictionaries(
 	{"search": st.just("beam"), "beam_width": st.sampled_from([1, 2, 5, 10**12])}
 )
 how = st.builds(lambda x, y: x | y, plain, st.one_of(st.just({}), beam))
+ordered = st.fixed_dictionaries(
+	{
+		"search": st.sampled_from(["depth-first", "best-first"]),
+		"max_patterns": st.sampled_from([None, 1, 10, 40, 10**12]),
+	}
+)
+in_memory = st.one_of(how, st.builds(lambda x, y: x | y, plain, ordered))
 
 
-@settings(max_examples=150)
-@given(data_graphs, how)
+@settings(max_examples=200)
+@given(data_graphs, in_memory)
 def test_both_backends_find_the_same(data, how):
 	"""The same patterns, built the same way, with the same IDs, scores, links and
 	instance lists."""
@@ -131,8 +138,8 @@ def test_both_backends_write_the_same_files(tmp_path_factory, data, how, size, s
 	assert contents(folder / "part") == contents(folder / "full")
 
 
-@settings(max_examples=60)
-@given(data_graphs, how, st.integers(1, 40))
+@settings(max_examples=100)
+@given(data_graphs, in_memory, st.integers(1, 40))
 def test_both_backends_ask_the_same(data, how, stop_at):
 	"""The functions are called with the same patterns in the same order, and what they
 	say has the same effect."""

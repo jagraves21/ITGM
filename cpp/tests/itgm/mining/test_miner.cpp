@@ -34,7 +34,12 @@ Settings settings_of(const json& how) {
 	s.extension_graph = true;
 	if (how.contains("search")) {
 		s.search = search_from_name(how.at("search"));
+	}
+	if (how.contains("beam_width")) {
 		s.beam_width = how.at("beam_width").get<int>();
+	}
+	if (how.contains("max_patterns") && !how.at("max_patterns").is_null()) {
+		s.max_patterns = how.at("max_patterns").get<int>();
 	}
 	return s;
 }
@@ -137,6 +142,9 @@ TEST_CASE("a search goes on from a checkpoint") {
 	for (const auto& c : file.at("cases")) {
 		const Graph data = itgm_test::graph_from(c.at("data"));
 		const Settings settings = settings_of(c.at("settings"));
+		if (one_at_a_time(settings.search)) {
+			continue; // these have no checkpoints
+		}
 		const int last = static_cast<int>(c.at("sizes").size()) - 1;
 		const auto store = std::make_shared<MemoryStore>(MemoryStore::Keep::all);
 		auto miner =
@@ -218,6 +226,78 @@ TEST_CASE("a beam search") {
 		CHECK_FALSE(m.result(false).exhaustive());
 	}
 	CHECK(narrowed > 0);
+}
+
+TEST_CASE("depth-first and best-first search") {
+	std::mt19937 rng(6);
+	for (SearchBy search : {SearchBy::depth_first, SearchBy::best_first}) {
+		CAPTURE(search_name(search));
+		for (int tried = 0; tried < 30; ++tried) {
+			const Graph graph = itgm_test::random_graph(rng, 7, 10);
+			CAPTURE(graph.repr());
+			Settings s;
+			s.max_size = 3;
+			s.min_instances = 1;
+			s.extension_graph = true;
+			const auto full = mine(graph, s);
+			s.search = search;
+			const auto result = mine(graph, s);
+			CHECK(result.exhaustive());
+			CHECK(result.sizes == full.sizes);
+			CHECK(result.stopped == full.stopped);
+			CHECK(result.extension_graph->links.size() ==
+			      full.extension_graph->links.size());
+			REQUIRE(result.patterns.size() == full.patterns.size());
+			for (std::size_t i = 0; i < full.patterns.size(); ++i) {
+				CHECK(result.patterns[i].mdl() == full.patterns[i].mdl());
+				CHECK(result.patterns[i].size == full.patterns[i].size);
+			}
+
+			s.extension_graph = false;
+			const auto store = std::make_shared<MemoryStore>();
+			Miner m(graph, s, {}, store);
+			CHECK(mining_error([&] { m.skip(); }) == "there is no pattern to skip");
+			for (int i = 0; !m.finished(); ++i) {
+				CHECK(m.count_next() >= m.next_counts()[0].instances);
+				if (i == 5) {
+					m.skip();
+				} else {
+					m.step();
+				}
+			}
+			CHECK(store->size() == 0);
+		}
+	}
+	Settings s;
+	CHECK(mining_error([&] { Miner(cycle(4), s).skip(); }) ==
+	      "a breadth-first search cannot skip a pattern");
+	s.search = SearchBy::best_first;
+	s.min_instances = 1;
+	CHECK(mine(cycle(9), s).origin->settings.max_patterns == default_max_patterns);
+	s.max_patterns = 4;
+	const auto part = mine(cycle(9), s);
+	CHECK(part.stopped == "it reached max_patterns 4");
+	CHECK_FALSE(part.complete);
+	CHECK(part.sizes.size() == 4);
+	CHECK(mining_error([&] { mine(cycle(9), s, {}, "never-made"); }) ==
+	      "a best-first search has no results folder yet: it keeps everything in "
+	      "memory, and save_result can save its result");
+	Checkpoint at;
+	at.sizes.push_back({1, 1});
+	CHECK(mining_error([&] { Miner(cycle(9), s, {}, nullptr, at); }) ==
+	      "a best-first search cannot start from a checkpoint");
+	Hooks fails;
+	fails.filter = [](const Candidate& c) -> Verdict {
+		return c.size() < 2 ? Verdict::keep : throw std::bad_alloc();
+	};
+	Miner m(cycle(9), s, fails);
+	m.step();
+	CHECK_THROWS_AS(m.step(), std::bad_alloc);
+	CHECK(mining_error([&] { m.step(); }) ==
+	      "the search failed before, so it cannot go on");
+	CHECK(mining_error([&] { mine(cycle(9), s, fails); }) ==
+	      "out of memory after finding 2 patterns; use a smaller max_size or "
+	      "max_patterns");
 }
 
 TEST_CASE("repeated triangles") {
