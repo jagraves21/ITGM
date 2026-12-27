@@ -50,7 +50,7 @@ from itgm.mining.settings import (
 
 DESCRIPTION = __doc__
 
-_WITH_RESUME = {"resume", "max_size", "max_disk", "precision"}
+_WITH_RESUME = {"resume", "max_size", "max_patterns", "max_disk", "precision"}
 """The options that can be given with ``--resume``."""
 
 _UNITS = {"KB": 10**3, "MB": 10**6, "GB": 10**9, "TB": 10**12}
@@ -196,7 +196,8 @@ def configure(parser: argparse.ArgumentParser) -> None:
 		"--resume",
 		metavar="FOLDER",
 		help="go on with the stopped run in this folder, without DATA; only "
-		"--max-size and --max-disk can be changed",
+		"--max-disk and --max-size, or --max-patterns if one pattern is grown at a "
+		"time, can be changed",
 	)
 	group.add_argument(
 		"--theoretical",
@@ -236,7 +237,9 @@ def _search(args: argparse.Namespace) -> MiningResult:
 					f"{name} cannot be given with --resume: the folder has the data "
 					"and the settings"
 				)
-		return resume(args.resume, args.max_size, args.max_disk)
+		return resume(
+			args.resume, args.max_size, args.max_disk, max_patterns=args.max_patterns
+		)
 	if args.input is None:
 		raise MiningError("give a DATA file, or --resume with a folder")
 	if args.output is None:
@@ -246,10 +249,7 @@ def _search(args: argparse.Namespace) -> MiningResult:
 				raise MiningError(f"{name} needs a folder to save to; add --output")
 	if args.beam_width is not None and args.search != BEAM:
 		raise MiningError("--beam-width needs --search beam")
-	if args.search in ONE_AT_A_TIME:
-		if args.output is not None:
-			raise MiningError(f"--output does not work with --search {args.search} yet")
-	elif args.max_patterns is not None:
+	if args.max_patterns is not None and args.search not in ONE_AT_A_TIME:
 		raise MiningError(
 			"--max-patterns needs --search best-first, depth-first or random"
 		)
@@ -343,7 +343,10 @@ def run(args: argparse.Namespace) -> int:
 		width = result._origin.settings.beam_width
 		print(f"beam width {width}: other patterns were not extended and may be better")
 	if folder and not result.complete:
-		print(f"go on with: itgm mine --resume {folder} --max-disk SIZE")
+		more = "--max-disk SIZE"
+		if result.stopped.startswith("it reached max_patterns"):
+			more = "--max-patterns N"
+		print(f"go on with: itgm mine --resume {folder} {more}")
 	return OK
 
 

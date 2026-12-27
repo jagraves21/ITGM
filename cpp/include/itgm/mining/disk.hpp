@@ -22,6 +22,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -70,10 +71,54 @@ private:
 	std::uint64_t unseen_;
 };
 
-// Keeps the instance lists, and everything else a search needs to go on later, in a
-// results folder. A Miner with a folder makes its own; only it calls these functions.
-// They throw DiskError when the disk is too small.
-class DiskStore : public Store {
+// What the stores that use a results folder share. A Miner with a folder makes its own
+// store; only it calls the functions, which throw DiskError when the disk is too small.
+class FolderStore : public Store {
+public:
+	~FolderStore() override;
+
+	const std::filesystem::path& folder() const {
+		return folder_;
+	}
+
+protected:
+	FolderStore(std::filesystem::path folder,
+	            const std::shared_ptr<const Dataset>& data, const Settings& settings,
+	            std::uint64_t run, ByteOrder order);
+
+	// Writes the files with the data graph, and then others with first, to a new
+	// folder.
+	void create_files(const std::vector<std::pair<std::string, std::string>>& data,
+	                  const std::function<void()>& first);
+	// The byte order of a run's files, which are closed.
+	static ByteOrder closed(Run& run);
+	// Writes run.txt.
+	void describe(const std::string& state, const std::string& reason = "",
+	              const Progress* progress = nullptr);
+	// Whether there is room for this many more bytes.
+	bool room(std::uint64_t needed) const;
+	// Writes run.txt to the final files, and the checkpoint with which settle puts them
+	// all in place, now or when the run is resumed. Of the other files, it leaves those
+	// with the data and those to keep.
+	void replace_files(detail::ResultWriter& out, const std::string& state,
+	                   const std::string& reason, const Progress& progress,
+	                   std::vector<std::string> keep = {});
+	// Removes files that are not complete, and those that were to replace others.
+	void remove_temporary();
+	std::function<void(itgm::detail::File&, std::string_view)> writer();
+
+	std::filesystem::path folder_;
+	Settings settings_;
+	std::shared_ptr<const Graph> data_;
+	std::uint64_t run_;
+	ByteOrder order_;
+	Disk disk_;
+	std::unique_ptr<detail::ResultWriter> result_;
+};
+
+// Keeps the instance lists, and everything else that a search of one size after another
+// needs to go on later, in a results folder.
+class DiskStore : public FolderStore {
 public:
 	// Starts a run in a new folder. The settings must have the data's graph type.
 	static std::shared_ptr<DiskStore> create(const std::filesystem::path& folder,
@@ -83,10 +128,6 @@ public:
 	// limits to use from now on.
 	static std::shared_ptr<DiskStore> resume(Run& run, const Settings& settings);
 	~DiskStore() override;
-
-	const std::filesystem::path& folder() const {
-		return folder_;
-	}
 
 	void start(int size) override;
 	void save(int id, const std::shared_ptr<const Graph>& pattern,
@@ -111,10 +152,7 @@ private:
 	DiskStore(std::filesystem::path folder, const std::shared_ptr<const Dataset>& data,
 	          const Settings& settings, std::uint64_t run, ByteOrder order);
 
-	void
-	create_files(const std::vector<std::pair<std::string, std::string>>& data_files);
-	void describe(const std::string& state, const std::string& reason = "",
-	              const Progress* progress = nullptr);
+	void create_first();
 	std::map<std::string, std::uint64_t> append(const Level& level);
 	void write_checkpoint(const Level& level, bool theoretical,
 	                      const std::map<std::string, std::uint64_t>& lengths);
@@ -124,13 +162,6 @@ private:
 	                                         const std::vector<MinedPattern>& patterns,
 	                                         std::vector<std::string>& warnings);
 
-	std::filesystem::path folder_;
-	Settings settings_;
-	std::shared_ptr<const Graph> data_;
-	std::uint64_t run_;
-	ByteOrder order_;
-	Disk disk_;
-	std::unique_ptr<detail::ResultWriter> result_;
 	std::unique_ptr<InstanceFile> last_;  // the instances of the last finished size
 	std::unique_ptr<InstanceWriter> new_; // those of the size being built
 	int size_ = -1;

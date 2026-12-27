@@ -90,7 +90,7 @@ def _info(run: Run, args: argparse.Namespace) -> None:
 	state = run.state
 	if state != "running":
 		state = f"{state}: {run.stopped}"
-	elif run.checkpoint is not None:
+	elif run.unfinished:
 		state = "not finished; it can be resumed"
 	total = run.uncompressed
 	rows = [
@@ -128,7 +128,7 @@ def _show(run: Run, args: argparse.Namespace) -> None:
 		):
 			print(" ".join([f"{name}:", *map(str, ids or ["none"])]))
 	saved = run.settings.save_instances
-	if saved == "none" and run.checkpoint is None:
+	if saved == "none" and not run.unfinished:
 		return
 	what, found = "chosen instances", None
 	if saved == "all":

@@ -4,7 +4,7 @@
 :class:`itgm.mining.search.Search`, and finds the same patterns in the same order. The
 user's functions still run in Python: C++ calls them through :class:`_Calls`. In memory,
 the instance lists stay in C++; with a results folder, C++ hands them to the
-:class:`~itgm.mining.disk.DiskStore`.
+:class:`~itgm.mining.disk.DiskStore` or :class:`~itgm.mining.spilling.SpillingStore`.
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from itgm.mining.hooks import Candidate, Hooks
 from itgm.mining.result import MinedPattern, Progress, SizeCount
 from itgm.mining.search import BUSY, Ranked, Report, Start
 from itgm.mining.settings import Settings
+from itgm.mining.state import Found, Known, SearchState, Walks
 from itgm.mining.store import InstanceList, Level, Store
 
 
@@ -160,13 +161,16 @@ class _Calls:
 		self._new[number] = self._graph(graph)
 		self._search.store.save(number, self._new[number], _instance_list(instances))
 
-	def load(self, number: int) -> array:
+	def load(self, number: int, core: _core.Graph) -> array:
 		search = self._search
-		graph = self._new.get(number) or search.graphs[number]
+		graph = self._new.get(number) or search.graphs.get(number) or self._graph(core)
 		return search.store.load(number, graph).numbers
 
 	def drop(self, number: int) -> None:
 		self._search.store.drop(number)
+
+	def discard(self, number: int) -> None:
+		self._search.store.discard(number)
 
 	def abandon(self) -> None:
 		self._search.store.abandon()
@@ -203,6 +207,26 @@ class _Calls:
 		search.graphs, search.committed = self._new, mined
 
 
+def _state_data(state: SearchState) -> tuple:
+	"""A state as C++ takes it; see ``StateData`` in ``bindings/mining.cpp``."""
+	walks = state.walks
+	return (
+		state.uncompressed,
+		list(state.sizes),
+		list(state.found),
+		[(x.number, _graph(x.graph), x.generators) for x in state.waiting],
+		[
+			[(_pattern_data(x), y and _pattern_data(y)) for x, y in shortlist]
+			for shortlist in state.best
+		],
+		state.extended,
+		state.skipped,
+		walks and (walks.random, walks.at, walks.next, walks.start, walks.children),
+		[_pattern_data(p) for p in state.patterns],
+		state.links,
+	)
+
+
 def _mined(data: tuple, graph: Graph) -> MinedPattern:
 	number, _, *lengths, chosen, importance, hidden = data
 	instances = tuple(Instance._of(*x) for x in chosen)
@@ -218,7 +242,7 @@ class Search:
 		settings: Settings,
 		hooks: Hooks,
 		store: Store,
-		start: Start | None = None,
+		start: Start | SearchState | None = None,
 	) -> None:
 		self.data, self.settings = data, settings
 		self.hooks, self.store = hooks, store
@@ -245,15 +269,21 @@ class Search:
 			settings.draws,
 			settings.seed,
 		)
-		checkpoint = start and (
-			start.uncompressed,
-			list(start.sizes),
-			start.next_id,
-			[(_pattern_data(x.pattern), x.smallest) for x in start.best],
-			[(x.number, _graph(x.graph), x.generators) for x in start.last],
-		)
+		checkpoint = state = None
+		if isinstance(start, SearchState):
+			state = _state_data(start)
+		elif start is not None:
+			checkpoint = (
+				start.uncompressed,
+				list(start.sizes),
+				start.next_id,
+				[(_pattern_data(x.pattern), x.smallest) for x in start.best],
+				[(x.number, _graph(x.graph), x.generators) for x in start.last],
+			)
 		memory = store.core if isinstance(store, MemoryStore) else None
-		self._core = _core.Miner(_graph(data[0]), how, memory, checkpoint)
+		self._core = _core.Miner(
+			_graph(data[0]), how, memory, checkpoint, state, store.saves_state
+		)
 		self._stepping = False
 		self.uncompressed = self._core.uncompressed()
 		self._begin(start)
@@ -311,13 +341,9 @@ class OrderedSearch(Search):
 	"""See :class:`itgm.mining.ordered.OrderedSearch`. Everything stays in C++ until it
 	is asked for."""
 
-	def __init__(
-		self, data: Dataset, settings: Settings, hooks: Hooks, store: Store
-	) -> None:
-		super().__init__(data, settings, hooks, store)
-
-	def _begin(self, start: Start | None) -> None:
-		self.skipped = 0
+	def _begin(self, start: SearchState | None) -> None:
+		self.graphs = {}
+		self.skipped = 0 if start is None else start.skipped
 
 	def _update(self) -> None:
 		pass
@@ -345,5 +371,25 @@ class OrderedSearch(Search):
 		return links
 
 	def skip(self) -> None:
-		self._core.skip()
+		self._core.skip(_Calls(self, None))
 		self.skipped += 1
+
+	@property
+	def state(self) -> SearchState:
+		found, waiting, best, extended, walks = self._core.state()
+
+		def mined(data: tuple | None) -> MinedPattern | None:
+			return data and _mined(data, _from_core(data[1]))
+
+		return SearchState(
+			uncompressed=self.uncompressed,
+			sizes=self.sizes,
+			found=[Found(*x) for x in found],
+			waiting=[Known(number, _from_core(x), a) for number, x, a in waiting],
+			best=[[(mined(x), mined(y)) for x, y in shortlist] for shortlist in best],
+			extended=extended,
+			skipped=self.skipped,
+			walks=walks and Walks(*walks),
+			patterns=self.patterns,
+			links=self.links,
+		)

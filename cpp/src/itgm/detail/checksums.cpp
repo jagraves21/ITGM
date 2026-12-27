@@ -37,8 +37,8 @@ std::uint32_t byte(std::string_view data, std::size_t i) {
 
 } // namespace
 
-std::uint32_t crc32(std::string_view data) {
-	std::uint32_t c = 0xFFFFFFFFU;
+std::uint32_t crc32(std::string_view data, std::uint32_t before) {
+	std::uint32_t c = ~before;
 	std::size_t i = 0;
 	for (; i + 8 <= data.size(); i += 8) {
 		std::uint32_t next = 0;

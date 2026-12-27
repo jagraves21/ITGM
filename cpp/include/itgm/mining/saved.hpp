@@ -20,8 +20,9 @@
 // binary.hpp describes the .bin files. While a run is going on, or when it stopped
 // early, the folder also has a checkpoint.txt (see disk.hpp). A Run can read it then
 // too: it has every pattern found so far, and nothing of the size that was not
-// finished. The files are the same, byte for byte, as those of itgm.mining in Python,
-// and each can read and resume the other's.
+// finished. A search that extends one pattern at a time has a search.txt and two other
+// kinds of files instead (see spilling.hpp). The files are the same, byte for byte, as
+// those of itgm.mining in Python, and each can read and resume the other's.
 //
 //     itgm::mining::Run run("results");
 //     const auto best = run.top().front();
@@ -121,7 +122,9 @@ public:
 	bool complete() const {
 		return state_ == "finished";
 	}
-	// Set if the run can be resumed.
+	// Whether the run can be resumed.
+	bool unfinished() const;
+	// Where a search one size at a time is, if it can be resumed.
 	const std::optional<SavedCheckpoint>& checkpoint() const {
 		return checkpoint_;
 	}
@@ -181,7 +184,7 @@ public:
 	               std::optional<bool> every = std::nullopt);
 
 private:
-	friend class DiskStore;
+	friend class FolderStore;
 	friend std::vector<std::string> check_run(const std::filesystem::path& folder);
 
 	RecordFile<PatternRecord>& scores();

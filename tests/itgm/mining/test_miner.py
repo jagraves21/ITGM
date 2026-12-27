@@ -590,9 +590,6 @@ def test_an_ordered_search_that_fails(search):
 @pytest.mark.parametrize("search", ONE_AT_A_TIME)
 def test_saving_an_ordered_search(tmp_path, search):
 	data = read_graph(EXAMPLES / SINGLE_LABEL_TOY / f"{SINGLE_LABEL_TOY}.itgm")
-	with pytest.raises(MiningError, match=f"a {search} search has no output folder"):
-		mine(data, search=search, output=tmp_path / "run")
-	assert not (tmp_path / "run").exists()
 	for i, how in enumerate(({"max_size": 3}, {"max_patterns": 60})):
 		result = mine(
 			data, search=search, extension_graph=True, save_instances="all", **how

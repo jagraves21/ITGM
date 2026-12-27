@@ -28,7 +28,7 @@ import warnings
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager, suppress
 from pathlib import Path
-from typing import IO
+from typing import IO, Self
 
 from itgm.errors import DiskError, MiningError
 from itgm.graphs import Dataset, Graph
@@ -46,6 +46,7 @@ from itgm.mining.result import MinedPattern, Progress
 from itgm.mining.saved import (
 	ALL,
 	CHECKPOINT,
+	CHOSEN,
 	DATA,
 	FINAL,
 	FINISHED,
@@ -54,6 +55,7 @@ from itgm.mining.saved import (
 	IMPORTANCE,
 	LABELS,
 	LINKS,
+	LISTS,
 	PART,
 	RUN,
 	RUNNING,
@@ -76,6 +78,7 @@ from itgm.mining.saved import (
 	write_text,
 )
 from itgm.mining.settings import Settings
+from itgm.mining.state import SEARCH, SEARCH_GRAPHS
 from itgm.mining.store import InstanceList, Level, Store
 
 GB = 10**9
@@ -158,9 +161,8 @@ def _replace_text(path: Path, text: str) -> None:
 	_sync_folder(path.parent)
 
 
-class DiskStore(Store):
-	"""Keeps the instance lists, and everything else a search needs to go on later, in a
-	results folder."""
+class FolderStore(Store):
+	"""What the stores that use a results folder share."""
 
 	def __init__(
 		self,
@@ -176,21 +178,18 @@ class DiskStore(Store):
 		self._width = number_width(self._data)
 		self._result = ResultWriter(folder, self._data, run, order, disk.write)
 		self._packer = self._result.packer
-		self._last: InstanceFile | None = None
-		"""The instances of the last finished size."""
-		self._new: InstanceWriter | None = None
-		self._size = -1
-		self._lengths: dict[str, int] = {}
-		self._growing = [GRAPHS, SCORES]
-		if settings.extension_graph:
-			self._growing += LINKS
-		if settings.importance:
-			self._growing.append(IMPORTANCE)
+		self._begin()
 
-	# -- starting -----------------------------------------------------------------
+	def _begin(self) -> None:
+		"""Set the attributes of a store that has nothing yet."""
+		raise NotImplementedError
+
+	def _create_first(self) -> None:
+		"""Write the first files after those with the data graph."""
+		raise NotImplementedError
 
 	@classmethod
-	def create(cls, folder: Path, data: Dataset, settings: Settings) -> DiskStore:
+	def create(cls, folder: Path, data: Dataset, settings: Settings) -> Self:
 		"""Start a run in a new folder."""
 		check_new(folder)
 		files = data_files(data)
@@ -199,7 +198,11 @@ class DiskStore(Store):
 		order = ResultWriter(folder, data[0], run).order
 		self = cls(folder, data, settings, run, disk, order)
 		try:
-			self._create_files(files)
+			with _failures():
+				folder.mkdir(parents=True, exist_ok=True)
+				for name, text in files.items():
+					write_text(folder / name, text, disk.write)
+				self._create_first()
 		except BaseException:
 			with suppress(OSError):  # the folder was empty before
 				for path in folder.iterdir():
@@ -207,46 +210,14 @@ class DiskStore(Store):
 			raise
 		return self
 
-	def _create_files(self, files: dict[str, str]) -> None:
-		folder, disk = self.folder, self._disk
-		with _failures():
-			folder.mkdir(parents=True, exist_ok=True)
-			for name, text in files.items():
-				write_text(folder / name, text, disk.write)
-			write_text(folder / GRAPHS, graphs_head(self._data), disk.write)
-			kinds = {SCORES: PATTERNS, **LINKS, IMPORTANCE: IMPORTANCES}
-			for name, kind in kinds.items():
-				if name in self._growing:
-					with open(folder / name, "wb") as f:
-						disk.write(f, header(kind, self.run, self._order))
-						sync(f)
-			for name in self._growing:
-				self._lengths[name] = (folder / name).stat().st_size
-			self._describe(RUNNING)
-			first = Level(-1, [], [], {}, 0, Progress(0, (), ()), {})
-			self._write_checkpoint(first, self._lengths)
-
 	@classmethod
-	def resume(
-		cls, folder: Path, data: Dataset, settings: Settings, run: Run
-	) -> DiskStore:
-		"""Go on with a stopped ``run`` in its folder. ``settings`` are its settings,
-		with the limits to use from now on."""
+	def _again(cls, folder: Path, data: Dataset, settings: Settings, run: Run) -> Self:
+		"""A store for a run that goes on."""
 		disk = Disk(folder, 0)
 		disk.limit = disk_limit(folder, settings.max_disk, disk.used)
 		order = run._records(SCORES, PATTERNS).order
 		run.close()
-		self = cls(folder, data, settings, run.number, disk, order)
-		with _failures():
-			self._undo()
-			for size, path in size_files(folder).items():
-				if size < self._size and settings.save_instances != "all":
-					path.unlink()
-			disk.measure()
-			self._describe(RUNNING)
-		if self._size >= 0:
-			self._last = InstanceFile(folder / size_file(self._size), run.number)
-		return self
+		return cls(folder, data, settings, run.number, disk, order)
 
 	def _describe(
 		self, state: str, reason: str = "", progress: Progress | None = None
@@ -254,6 +225,87 @@ class DiskStore(Store):
 		"""Write ``run.txt``."""
 		text = run_text(self.run, self.settings, state, reason, progress)
 		_replace_text(self.folder / RUN, text)
+
+	def _remove(self, *suffixes: str) -> None:
+		"""Remove the files whose names end so."""
+		for path in self.folder.iterdir():
+			if path.name.endswith(suffixes):
+				path.unlink()
+
+	def _room(self, needed: int) -> bool:
+		"""Whether there is room for this many more bytes."""
+		free = shutil.disk_usage(self.folder).free
+		return needed <= min(self._disk.limit - self._disk.used, free)
+
+	def _replace_files(
+		self,
+		out: ResultWriter,
+		state: str,
+		reason: str,
+		progress: Progress,
+		keep: Sequence[str] = (),
+	) -> None:
+		"""Write ``run.txt`` to the final files, and the checkpoint with which
+		:func:`settle` puts them all in place, now or when the run is resumed. Of the
+		other files, it leaves those with the data and those to ``keep``."""
+		text = run_text(self.run, self.settings, state, reason, progress)
+		write_text(out.path(RUN), text, self._disk.write)
+		_sync_folder(self.folder)
+		lines = [("number", f"{self.run:016x}"), ("state", FINISHING)]
+		lines += [("keep", name) for name in (DATA, LABELS, *keep, *out.names)]
+		_replace_text(self.folder / CHECKPOINT, format_text("checkpoint", lines))
+
+
+class DiskStore(FolderStore):
+	"""Keeps the instance lists, and everything else that a search of one size after
+	another needs to go on later, in a results folder."""
+
+	def _begin(self) -> None:
+		self._last: InstanceFile | None = None
+		"""The instances of the last finished size."""
+		self._new: InstanceWriter | None = None
+		self._size = -1
+		self._lengths: dict[str, int] = {}
+		self._growing = [GRAPHS, SCORES]
+		if self.settings.extension_graph:
+			self._growing += LINKS
+		if self.settings.importance:
+			self._growing.append(IMPORTANCE)
+
+	# -- starting -----------------------------------------------------------------
+
+	def _create_first(self) -> None:
+		folder, disk = self.folder, self._disk
+		write_text(folder / GRAPHS, graphs_head(self._data), disk.write)
+		kinds = {SCORES: PATTERNS, **LINKS, IMPORTANCE: IMPORTANCES}
+		for name, kind in kinds.items():
+			if name in self._growing:
+				with open(folder / name, "wb") as f:
+					disk.write(f, header(kind, self.run, self._order))
+					sync(f)
+		for name in self._growing:
+			self._lengths[name] = (folder / name).stat().st_size
+		self._describe(RUNNING)
+		first = Level(-1, [], [], {}, 0, Progress(0, (), ()), {})
+		self._write_checkpoint(first, self._lengths)
+
+	@classmethod
+	def resume(
+		cls, folder: Path, data: Dataset, settings: Settings, run: Run
+	) -> DiskStore:
+		"""Go on with a stopped ``run`` in its folder. ``settings`` are its settings,
+		with the limits to use from now on."""
+		self = cls._again(folder, data, settings, run)
+		with _failures():
+			self._undo()
+			for size, path in size_files(folder).items():
+				if size < self._size and settings.save_instances != "all":
+					path.unlink()
+			self._disk.measure()
+			self._describe(RUNNING)
+		if self._size >= 0:
+			self._last = InstanceFile(folder / size_file(self._size), run.number)
+		return self
 
 	# -- the instances ------------------------------------------------------------
 
@@ -283,9 +335,7 @@ class DiskStore(Store):
 
 	def fits(self, numbers: int) -> bool:
 		"""Whether there is room for this many more instance numbers."""
-		needed = numbers * self._width
-		free = shutil.disk_usage(self.folder).free
-		return needed <= min(self._disk.limit - self._disk.used, free)
+		return self._room(numbers * self._width)
 
 	# -- finishing a size ---------------------------------------------------------
 
@@ -386,9 +436,7 @@ class DiskStore(Store):
 			return
 		checkpoint = Checkpoint(path, self.settings.theoretical)
 		self._size, self._lengths = checkpoint.size, checkpoint.lengths
-		for path in self.folder.iterdir():
-			if path.name.endswith((PART, FINAL)):
-				path.unlink()
+		self._remove(PART, FINAL)
 		for kind in ("size", "chosen"):
 			for size, path in size_files(self.folder, kind).items():
 				if size > self._size:
@@ -439,13 +487,7 @@ class DiskStore(Store):
 				keep = []
 				if save == "all":
 					keep = self._final_instances(out, patterns)
-				text = run_text(self.run, self.settings, FINISHED, reason, progress)
-				write_text(out.path(RUN), text, self._disk.write)
-				_sync_folder(folder)
-				lines = [("number", f"{self.run:016x}"), ("state", FINISHING)]
-				lines += [("keep", name) for name in (DATA, LABELS, *keep)]
-				lines += [("keep", name) for name in out.names]
-				_replace_text(folder / CHECKPOINT, format_text("checkpoint", lines))
+				self._replace_files(out, FINISHED, reason, progress, keep)
 		except BaseException:
 			with suppress(OSError):
 				self._undo()
@@ -484,6 +526,12 @@ def _state(checkpoint: Path) -> str:
 	return dict(read_text(checkpoint, "checkpoint")).get("state", "")
 
 
+def is_settling(folder: Path) -> bool:
+	"""Whether new files are ready to replace the others."""
+	path = folder / CHECKPOINT
+	return path.is_file() and _state(path) == FINISHING
+
+
 def settle(folder: Path) -> None:
 	"""Put the final files in place and remove the rest, as the checkpoint says."""
 	lines = read_text(folder / CHECKPOINT, "checkpoint")
@@ -502,9 +550,9 @@ def settle(folder: Path) -> None:
 
 def _own_files(folder: Path) -> Iterator[Path]:
 	"""The files that a run made, other than the checkpoint."""
-	fixed = {GRAPHS, SCORES, IMPORTANCE, *LINKS}
-	fixed.update(path.name for path in size_files(folder).values())
-	fixed.update(path.name for path in size_files(folder, "chosen").values())
+	fixed = {GRAPHS, SCORES, IMPORTANCE, CHOSEN, SEARCH, SEARCH_GRAPHS, *LINKS}
+	for kind in ("size", "chosen", LISTS):
+		fixed.update(path.name for path in size_files(folder, kind).values())
 	for path in list(folder.iterdir()):
 		if path.name in fixed or path.name.endswith((PART, FINAL)):
 			yield path
@@ -516,9 +564,11 @@ def open_stopped(folder: Path) -> Run | None:
 	at = folder / CHECKPOINT
 	if at.is_file() and _state(at) == FINISHING:
 		settle(folder)
-		return None
+		with Run(folder) as run:
+			if run.complete:
+				return None
 	run = Run(folder)
-	if run.checkpoint is not None:
+	if run.unfinished:
 		return run
 	state = "finished" if run.complete else "ran in memory, so it cannot be resumed"
 	raise MiningError(f"the run in {folder} {'is ' if run.complete else ''}{state}")

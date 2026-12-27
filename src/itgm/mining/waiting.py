@@ -17,12 +17,13 @@ A :class:`Waiting` holds the patterns that are still to be extended:
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from heapq import heappop, heappush
 
 from itgm.mining.search import Known
 from itgm.mining.settings import BEST_FIRST, DEPTH_FIRST, Settings
+from itgm.mining.state import Found, Walks
 
 
 @dataclass(frozen=True)
@@ -72,6 +73,21 @@ class Waiting(ABC):
 	def left_out(self, number: int) -> None:  # noqa: B027
 		"""The pattern that was taken last is not extended."""
 
+	@abstractmethod
+	def __iter__(self) -> Iterator[Item]:
+		"""The patterns, in an order that :meth:`restore` takes."""
+
+	@property
+	def walks(self) -> Walks | None:
+		"""What a random search needs to go on, besides the patterns."""
+		return None
+
+	@abstractmethod
+	def restore(
+		self, items: Sequence[Item], found: Sequence[Found], walks: Walks | None
+	) -> None:
+		"""Go on where another one was. ``found`` are all patterns by ID."""
+
 
 class BestFirst(Waiting):
 	def __init__(self) -> None:
@@ -93,6 +109,14 @@ class BestFirst(Waiting):
 	def take(self) -> Item:
 		return heappop(self._heap)
 
+	def __iter__(self) -> Iterator[Item]:
+		return iter(sorted(self._heap, key=lambda x: x.number))
+
+	def restore(
+		self, items: Sequence[Item], found: Sequence[Found], walks: Walks | None
+	) -> None:
+		self._heap = sorted(items)  # a sorted list is a heap
+
 
 class DepthFirst(Waiting):
 	def __init__(self) -> None:
@@ -113,18 +137,26 @@ class DepthFirst(Waiting):
 	def take(self) -> Item:
 		return self._stack.pop()
 
+	def __iter__(self) -> Iterator[Item]:
+		return iter(self._stack)
+
+	def restore(
+		self, items: Sequence[Item], found: Sequence[Found], walks: Walks | None
+	) -> None:
+		self._stack = list(items)
+
 
 class Random:
 	"""Random numbers that are the same in Python and C++: SplitMix64, by G. L. Steele,
 	D. Lea and C. H. Flood, "Fast Splittable Pseudorandom Number Generators" (2014)."""
 
 	def __init__(self, seed: int) -> None:
-		self._state = seed
+		self.state = seed
 
 	def below(self, n: int) -> int:
 		"""A number from 0 to ``n - 1``, for an ``n`` of at most 32 bits."""
-		self._state = (self._state + 0x9E3779B97F4A7C15) % (1 << 64)
-		x = self._state
+		self.state = (self.state + 0x9E3779B97F4A7C15) % (1 << 64)
+		x = self.state
 		x = (x ^ x >> 30) * 0xBF58476D1CE4E5B9 % (1 << 64)
 		x = (x ^ x >> 27) * 0x94D049BB133111EB % (1 << 64)
 		x ^= x >> 31
@@ -217,6 +249,38 @@ class RandomWalks(Waiting):
 	def left_out(self, number: int) -> None:
 		self._close(number)
 		self._at = None
+
+	def __iter__(self) -> Iterator[Item]:
+		return iter(sorted(self._items.values(), key=lambda x: x.number))
+
+	@property
+	def walks(self) -> Walks:
+		return Walks(
+			self._random.state,
+			self._at,
+			None if self._next is None else self._next.number,
+			self._start,
+			self._children,
+		)
+
+	def restore(
+		self, items: Sequence[Item], found: Sequence[Found], walks: Walks | None
+	) -> None:
+		assert walks is not None
+		self._random.state = walks.random
+		self._items = {x.number: x for x in items}
+		self._at = walks.at
+		self._next = None if walks.next is None else self._items[walks.next]
+		self._start = list(walks.start)
+		self._children = {x: list(there) for x, there in walks.children.items()}
+		numbers = (*self._items, *self._children)
+		self._ranks = {x: found[x].rank for x in numbers}
+		self._parents = {x: [] for x in numbers}
+		for x in self._start:
+			self._parents[x].append(None)
+		for parent, children in self._children.items():
+			for x in children:
+				self._parents[x].append(parent)
 
 
 def waiting_for(settings: Settings) -> Waiting:

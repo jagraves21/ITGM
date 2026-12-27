@@ -284,9 +284,6 @@ TEST_CASE("extending one pattern at a time") {
 	CHECK(part.stopped == "it reached max_patterns 4");
 	CHECK_FALSE(part.complete);
 	CHECK(part.sizes.size() == 4);
-	CHECK(mining_error([&] { mine(cycle(9), s, {}, "never-made"); }) ==
-	      "a best-first search has no results folder yet: it keeps everything in "
-	      "memory, and save_result can save its result");
 	Checkpoint at;
 	at.sizes.push_back({1, 1});
 	CHECK(mining_error([&] { Miner(cycle(9), s, {}, nullptr, at); }) ==

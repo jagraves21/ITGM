@@ -10,6 +10,7 @@
 
 #include "itgm/mining/miner.hpp"
 #include "itgm/mining/settings.hpp"
+#include "itgm/mining/state.hpp"
 
 namespace itgm::mining::detail {
 
@@ -20,7 +21,12 @@ struct Rank {
 	int size;
 	std::vector<int> smallest;
 
-	explicit Rank(const Ranked& x);
+	explicit Rank(const Ranked& x)
+	    : Rank(x.pattern.importance, x.pattern.mdl(), x.pattern.size, x.smallest) {}
+	explicit Rank(const FoundPattern& x)
+	    : Rank(x.importance, x.mdl, x.size, x.smallest) {}
+	Rank(std::optional<double> importance, double mdl, int size,
+	     std::vector<int> smallest);
 
 	friend bool operator<(const Rank& a, const Rank& b);
 };
@@ -61,6 +67,17 @@ public:
 	virtual Item take() = 0;
 	// The pattern that was taken last is not extended.
 	virtual void left_out(int /*id*/) {}
+
+	// The patterns, in an order that restore takes.
+	virtual std::vector<const Item*> items() const = 0;
+	// What a random search needs to go on, besides the patterns.
+	virtual std::optional<Walks> walks() const {
+		return std::nullopt;
+	}
+	// Goes on where another one was. found are all patterns by ID.
+	virtual void restore(std::vector<Item> items,
+	                     const std::vector<FoundPattern>& found,
+	                     const std::optional<Walks>& walks) = 0;
 };
 
 // What a search with these settings, which are complete, starts with.

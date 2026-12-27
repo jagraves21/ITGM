@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import os
 import time
+from collections.abc import Sequence
+from contextlib import suppress
 from dataclasses import replace
 from pathlib import Path
 
@@ -42,6 +44,8 @@ from itgm.mining.settings import (
 	Settings,
 	check_int,
 )
+from itgm.mining.spilling import SpillingStore
+from itgm.mining.state import SearchState
 from itgm.mining.store import Store
 
 MAX_INSTANCES = 1_000_000
@@ -127,11 +131,6 @@ class Miner:
 			draws=draws,
 			seed=seed,
 		)
-		if output is not None and search in ONE_AT_A_TIME:
-			raise MiningError(
-				f"a {search} search has no output folder yet: it keeps everything in "
-				"memory, and the result's save() can save it"
-			)
 		hooks = Hooks(importance, filter, watch)
 		# A type that cannot be coded is found before there is a folder.
 		GraphCode(graph_type, graph.alphabets, settings.config)
@@ -142,7 +141,8 @@ class Miner:
 			folder, store = None, _backend.active().memory_store(keep)
 		else:
 			folder = Path(output)
-			store = DiskStore.create(folder, data, settings)
+			kind = SpillingStore if search in ONE_AT_A_TIME else DiskStore
+			store = kind.create(folder, data, settings)
 		self._begin(data, settings, hooks, folder, store)
 
 	def _begin(
@@ -152,7 +152,7 @@ class Miner:
 		hooks: Hooks,
 		folder: Path | None,
 		store: Store,
-		start: Start | None = None,
+		start: Start | SearchState | None = None,
 	) -> None:
 		self.data, self.settings = data[0], settings
 		self.stopped = ""
@@ -164,6 +164,11 @@ class Miner:
 	@classmethod
 	def _resumed(cls, run: Run, settings: Settings, hooks: Hooks) -> Miner:
 		"""Go on with a stopped run."""
+		if settings.search in ONE_AT_A_TIME:
+			store, state = SpillingStore.resume(run.folder, run.dataset, settings, run)
+			self = cls.__new__(cls)
+			self._begin(run.dataset, settings, hooks, run.folder, store, state)
+			return self
 		checkpoint = run.checkpoint
 		start = Start(
 			uncompressed=run.uncompressed if run.sizes else 0,
@@ -219,10 +224,40 @@ class Miner:
 
 		A depth-first, best-first or random search extends one pattern. If it is stopped
 		inside, it keeps what it found, and if the step raises, the search cannot go
-		on."""
+		on. An output folder is only brought up to date every few minutes and by
+		:meth:`finish`. After a step that raised, the search can be resumed from what
+		the folder has."""
 		if self.finished:
 			raise MiningError("the search is finished")
 		self._search.step(None if self._hooks.watch is None else self._report)
+		if self._spills and self._store.due:
+			self._save_state()
+
+	@property
+	def _num_found(self) -> int:
+		return sum(x.patterns for x in self._search.sizes)
+
+	@property
+	def _spills(self) -> bool:
+		"""Whether this is a search one pattern at a time with an output folder."""
+		return self._folder is not None and self._one_at_a_time
+
+	def _save_state(self, reason: str | None = None) -> None:
+		"""Bring the output folder of such a search up to date."""
+		began = time.monotonic()
+		patterns, links = self._saved_patterns()
+		self._store.save_state(
+			began, self._search.state, self._progress(), patterns, links, reason
+		)
+
+	def _saved_patterns(
+		self,
+	) -> tuple[Sequence[MinedPattern], Sequence[tuple[int, int]] | None]:
+		"""The patterns that an output folder keeps, by ID, and the steps between
+		them."""
+		if self.settings.extension_graph:
+			return self._search.patterns, self._search.links
+		return sorted(self._search.best, key=lambda p: p.id), None
 
 	def _report(
 		self,
@@ -274,9 +309,17 @@ class Miner:
 		most = max((len(e.all_vertices()) for e in self.data.edges), default=1)
 		parallel = self.data.minimal_type().multi
 		numbers = 0
-		for n, m, count in self._search.next_counts():
+		counts = self._search.next_counts()
+		if self._spills and self.size >= 0:
+			counts = counts[1:]  # the others are in the store already
+		for n, m, count in counts:
 			numbers += count * (max(n + most - 1, most) + (m + 1) * parallel)
-		return self._store.fits(numbers)
+		if not self._spills:
+			return self._store.fits(numbers)
+		found = self._num_found
+		if not self._store.fits(numbers, found) and self._store.garbage:
+			self._save_state()
+		return self._store.fits(numbers, found)
 
 	def _progress(self) -> Progress:
 		search = self._search
@@ -287,6 +330,32 @@ class Miner:
 	def _complete(self) -> bool:
 		skipped = self._search.skipped if self._one_at_a_time else 0
 		return self._exhausted and not skipped
+
+	def _finish_spilling(self, result: MiningResult) -> None:
+		try:
+			if result.complete:
+				self._store.finish(
+					result.stopped, result._origin.progress, *self._saved_patterns()
+				)
+			else:
+				self._save_state(result.stopped)
+				self._store.close()
+		except DiskError as exc:
+			why = f"{exc} while writing the results"
+			self._stop_spilling(why, result.complete)
+			raise DiskError(
+				f"{why}; the run can be resumed with a larger max_disk"
+			) from None
+
+	def _stop_spilling(self, reason: str, save: bool = True) -> None:
+		"""Leave a run that can be resumed: from where the search is now if that can be
+		saved, and else from the last time that it was."""
+		if save:
+			with suppress(DiskError, MiningError):
+				self._save_state(reason)
+				self._store.close()
+				return
+		self._store.stop(reason)
 
 	def result(self, complete: bool | None = None, stopped: str = "") -> MiningResult:
 		"""The best patterns so far. ``complete`` defaults to whether nothing is left to
@@ -323,6 +392,9 @@ class Miner:
 		"""
 		result = self.result(complete, stopped)
 		if self._folder is None:
+			return result
+		if self._spills:
+			self._finish_spilling(result)
 			return result
 		progress = result._origin.progress
 		if result.complete:
@@ -392,8 +464,8 @@ def mine(
 	large patterns early, and end once they have found ``max_patterns``, which defaults
 	to :data:`~itgm.mining.settings.MAX_PATTERNS` without a ``max_size``. If they end
 	because nothing is left to extend, they found what a breadth-first search finds.
-	Without a ``max_size``, they leave out a pattern if the instances in memory could
-	then be more than :data:`MAX_INSTANCES`. They do not take an ``output``.
+	In memory and without a ``max_size``, they leave out a pattern if the instances
+	could then be more than :data:`MAX_INSTANCES`.
 
 	``"random"`` is like them, but gets to the next pattern by a random walk from a
 	single vertex or edge to larger and larger patterns. At each step it draws
@@ -419,7 +491,9 @@ def mine(
 
 	``output`` is a new folder to search in. The disk then holds the instances of each
 	size, the results are saved there (see :mod:`~itgm.mining.saved`), and
-	:func:`resume` can go on with a run that was stopped. Its files take at most
+	:func:`resume` can go on with a run that was stopped. A search that extends one
+	pattern at a time writes there what does not fit in memory, and saves the rest every
+	few minutes (see :mod:`~itgm.mining.spilling`). The files take at most
 	``max_disk`` bytes at a time: by default 10 GB, or less if half of the free space is
 	less or if that would leave less than 5 GB free. Without ``output``, everything
 	stays in memory, and :meth:`~itgm.mining.result.MiningResult.save` can save the
@@ -483,12 +557,17 @@ def resume(
 	importance: Importance | None = None,
 	filter: Filter | None = None,
 	watch: Watch | None = None,
+	max_patterns: int | None = None,
 ) -> MiningResult:
 	"""Go on with a search that was stopped, from the last size that it finished.
 
 	``folder`` is the ``output`` of :func:`mine`. It holds the data graph and the
 	settings, so nothing else is needed. A new ``max_size`` or ``max_disk`` replaces the
 	one given before. The result is the same as if the search had never stopped.
+
+	A search that extends one pattern at a time goes on from the last time that it was
+	saved: where it ended, or if it was interrupted, a few minutes before. It takes a
+	new ``max_patterns``, but not another ``max_size``.
 
 	Functions cannot be saved. If the search had an ``importance`` function or a
 	``filter``, give the same one again. ``watch`` can be a new one, or left out.
@@ -512,6 +591,15 @@ def resume(
 					f"the search was started without {name}, so it cannot be resumed "
 					"with it"
 				)
+		if max_patterns is not None:
+			settings = replace(settings, max_patterns=max_patterns)
+		if settings.search in ONE_AT_A_TIME and max_size not in (
+			None,
+			settings.max_size,
+		):
+			raise MiningError(
+				f"a {settings.search} search cannot be resumed with another max_size"
+			)
 		if max_size is not None:
 			check_int("max_size", max_size, 0)
 			if max_size < len(run.sizes) - 1:
@@ -569,32 +657,25 @@ def _run_open(miner: Miner) -> MiningResult:
 
 def _run_ordered(miner: Miner) -> MiningResult:
 	"""The same for a search that extends one pattern at a time."""
-	max_size, most = miner.settings.max_size, miner.settings.max_patterns
-	left_out = 0
-
-	def found() -> int:
-		return sum(x.patterns for x in miner._search.sizes)
-
 	try:
-		while not miner.finished:
-			if most is not None and found() >= most:
-				return miner.finish(False, f"it reached max_patterns {most}")
-			if max_size is not None or miner.next_fits():
-				miner.step()
-			elif miner.size < 0:
-				why = f"the data has more than {MAX_INSTANCES:,} vertices and edges"
-				return miner.finish(False, why)
-			else:
-				miner.skip()
-				left_out += 1
-	except MemoryError:
-		raise MiningError(
-			f"out of memory after finding {found():,} patterns; use a smaller max_size "
-			"or max_patterns"
+		why = _extend_all(miner)
+	except (MemoryError, DiskError) as exc:
+		what = "out of memory" if isinstance(exc, MemoryError) else str(exc)
+		why = f"{what} after finding {miner._num_found:,} patterns"
+		if miner._folder is None:
+			raise MiningError(
+				f"{why}; use a smaller max_size or max_patterns"
+			) from None
+		miner._stop_spilling(why)
+		kind, more = MiningError, ""
+		if isinstance(exc, DiskError):
+			kind, more = DiskError, " with a larger max_disk"
+		raise kind(
+			f"{why}; the run can be resumed{more} from the last time that it was saved"
 		) from None
-	if not miner._exhausted:
-		return miner.finish(False)
-	if left_out:
+	if why or not miner._exhausted:
+		return miner.finish(False, why)
+	if left_out := miner._search.skipped:
 		return miner.finish(
 			False,
 			f"{left_out:,} {'pattern was' if left_out == 1 else 'patterns were'} not "
@@ -602,6 +683,25 @@ def _run_ordered(miner: Miner) -> MiningResult:
 			f"{MAX_INSTANCES:,} instances in memory",
 		)
 	return _finish(miner)
+
+
+def _extend_all(miner: Miner) -> str:
+	"""Extend one pattern after another. Returns why that ended before a ``watch``
+	function stopped it or nothing was left, or an empty text."""
+	on_disk, open_end = miner._folder is not None, miner.settings.max_size is None
+	most = miner.settings.max_patterns
+	while not miner.finished:
+		if most is not None and miner._num_found >= most:
+			return f"it reached max_patterns {most}"
+		if not open_end or miner.next_fits():
+			miner.step()
+		elif on_disk:
+			return "the instances of the next patterns may not fit in max_disk"
+		elif miner.size < 0:
+			return f"the data has more than {MAX_INSTANCES:,} vertices and edges"
+		else:
+			miner.skip()
+	return ""
 
 
 def _finish(miner: Miner) -> MiningResult:

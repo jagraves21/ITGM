@@ -17,6 +17,18 @@ struct Later {
 	}
 };
 
+// Pointers to the items in a container, by ID.
+template <typename Container, typename Pointer>
+std::vector<const Item*> by_id(const Container& container, Pointer&& pointer) {
+	std::vector<const Item*> out;
+	for (const auto& x : container) {
+		out.push_back(pointer(x));
+	}
+	std::sort(out.begin(), out.end(),
+	          [](const Item* a, const Item* b) { return a->known.id < b->known.id; });
+	return out;
+}
+
 class BestFirst : public Waiting {
 public:
 	std::size_t size() const override {
@@ -37,6 +49,14 @@ public:
 		Item out = std::move(heap_.back());
 		heap_.pop_back();
 		return out;
+	}
+	std::vector<const Item*> items() const override {
+		return by_id(heap_, [](const Item& x) { return &x; });
+	}
+	void restore(std::vector<Item> items, const std::vector<FoundPattern>& /*found*/,
+	             const std::optional<Walks>& /*walks*/) override {
+		heap_ = std::move(items);
+		std::make_heap(heap_.begin(), heap_.end(), Later{});
 	}
 
 private:
@@ -60,6 +80,17 @@ public:
 		stack_.pop_back();
 		return out;
 	}
+	std::vector<const Item*> items() const override {
+		std::vector<const Item*> out;
+		for (const Item& x : stack_) {
+			out.push_back(&x);
+		}
+		return out;
+	}
+	void restore(std::vector<Item> items, const std::vector<FoundPattern>& /*found*/,
+	             const std::optional<Walks>& /*walks*/) override {
+		stack_ = std::move(items);
+	}
 
 private:
 	std::vector<Item> stack_;
@@ -79,6 +110,9 @@ public:
 		x = (x ^ (x >> 27)) * 0x94D049BB133111EBU;
 		x ^= x >> 31;
 		return static_cast<std::size_t>(((x >> 32) * std::uint64_t{n}) >> 32);
+	}
+	std::uint64_t state() const {
+		return state_;
 	}
 
 private:
@@ -148,6 +182,50 @@ public:
 	void left_out(int id) override {
 		close(id);
 		at_ = start;
+	}
+
+	std::vector<const Item*> items() const override {
+		return by_id(items_, [](const auto& x) { return &x.second; });
+	}
+
+	std::optional<Walks> walks() const override {
+		Walks out;
+		out.random = random_.state();
+		if (at_ != start) {
+			out.at = at_;
+		}
+		out.next = next_;
+		out.start = start_;
+		for (const auto& [id, open] : open_) {
+			if (!open.children.empty()) {
+				out.children.emplace(id, open.children);
+			}
+		}
+		return out;
+	}
+
+	void restore(std::vector<Item> items, const std::vector<FoundPattern>& found,
+	             const std::optional<Walks>& walks) override {
+		random_ = Random(walks->random);
+		at_ = walks->at.value_or(start);
+		next_ = walks->next;
+		start_ = walks->start;
+		for (Item& x : items) {
+			open_.emplace(x.known.id, Open{x.rank, {}, {}});
+			items_.emplace(x.known.id, std::move(x));
+		}
+		for (const auto& [id, children] : walks->children) {
+			const FoundPattern& x = found.at(static_cast<std::size_t>(id));
+			open_.emplace(id, Open{Rank(x), children, {}});
+		}
+		for (int id : start_) {
+			open_.at(id).parents.push_back(start);
+		}
+		for (const auto& [parent, children] : walks->children) {
+			for (int id : children) {
+				open_.at(id).parents.push_back(parent);
+			}
+		}
 	}
 
 private:

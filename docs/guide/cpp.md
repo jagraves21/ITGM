@@ -72,7 +72,7 @@ file formats in `itgm::io`. The headers mirror the Python modules:
 | `itgm/mining/miner.hpp` | `itgm.mining` | `mine`, `resume`, `Miner` |
 | `itgm/mining/settings.hpp`, `hooks.hpp`, `result.hpp` | `itgm.mining` | `Settings`; `Hooks`, `Candidate`, `Status`, `Verdict`; `MiningResult`, `MinedPattern`, `ExtensionGraph` |
 | `itgm/mining/saved.hpp` | `itgm.mining` | `Run`, `save_result`, `combine_run`, `check_run`, for results folders |
-| `itgm/mining/extend.hpp`, `places.hpp`, `duplicates.hpp`, `scoring.hpp`, `store.hpp`, `disk.hpp`, `binary.hpp` | the same modules | the parts of the search and of its results folders |
+| `itgm/mining/extend.hpp`, `places.hpp`, `duplicates.hpp`, `scoring.hpp`, `store.hpp`, `disk.hpp`, `spilling.hpp`, `state.hpp`, `binary.hpp` | the same modules | the parts of the search and of its results folders |
 | `itgm/io/native.hpp` | `itgm.io` | `read_graph`, `read_dataset`, `write_graph`, `write_dataset` |
 | `itgm/io/label_maps.hpp` | `itgm.io` | `read_label_maps`, `write_label_maps` |
 | `itgm/io/instances.hpp` | `itgm.io` | `read_instances`, `write_instances` |

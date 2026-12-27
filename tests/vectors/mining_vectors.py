@@ -263,6 +263,37 @@ def folder_steps() -> list[tuple[dict[str, str], list[str]]]:
 			],
 		),
 		(graphs[3], [f"{small} --save-instances none --max-size 4", f"{go_on}"]),
+		(
+			named,
+			[
+				f"{mine_all} --search best-first --extension-graph --max-patterns 9",
+				"results info run",
+				"results show run 5 --limit 1",
+				"results check run",
+				"results combine run",
+				f"{go_on} --max-size 3",
+				f"{go_on} --max-patterns 14",
+				f"{go_on} --max-patterns 1000",
+				"results info run",
+			],
+		),
+		(
+			graphs[1],
+			[
+				"mine data.itgm -o run --max-disk 7KB --min-instances 1 "
+				"--search random --seed 3 --automorphisms lookup",
+				"results info run",
+				f"{go_on} --max-patterns 30",
+			],
+		),
+		(
+			graphs[2],
+			[
+				"mine data.itgm -o run --max-disk 20MB --min-instances 1 "
+				"--search depth-first --max-patterns 12",
+				f"{go_on} --max-patterns 60",
+			],
+		),
 	]
 
 

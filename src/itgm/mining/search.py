@@ -22,6 +22,7 @@ from itgm.mining.places import Permutation, canonical_generators, edge_generator
 from itgm.mining.result import MinedPattern, Progress, SizeCount
 from itgm.mining.scoring import RESCORED, Scorer
 from itgm.mining.settings import Settings
+from itgm.mining.state import Known, rank
 from itgm.mining.store import InstanceList, Level, Store
 
 Report = Callable[[str, int, int, int, int, "MinedPattern | None"], bool]
@@ -30,16 +31,6 @@ size, how many patterns were found, how many were extended, how many there are t
 extend, and the new pattern."""
 
 BUSY = "the search is busy: a step has not returned yet"
-
-
-@dataclass
-class Known:
-	"""A pattern of the last size, to be extended."""
-
-	number: int
-	graph: Graph
-	generators: list[Permutation] | None
-	"""``None`` until they are needed, if they come from the canonical search."""
 
 
 @dataclass(frozen=True)
@@ -55,8 +46,7 @@ class Ranked:
 		"""Lower is better. Lengths and importances are rounded so that theoretical
 		lengths, and what is worked out from them, can tie."""
 		p = self.pattern
-		key = (round(p.mdl, 6), p.size, self.smallest)
-		return key if p.importance is None else (-float(f"{p.importance:.9g}"), *key)
+		return rank(p.mdl, p.size, p.importance, self.smallest)
 
 
 @dataclass(frozen=True)
@@ -96,6 +86,10 @@ class Built:
 		self.ids: list[int | None] = []
 		"""The ID of each pattern that the check knows, or ``None`` if it was
 		dropped."""
+		self.before: dict[tuple[int, ...], int] = {}
+		"""The IDs of the patterns that were found before the search was stopped and
+		resumed, by the keys of their smallest instances. The check does not know
+		them."""
 
 
 class Search:
@@ -290,6 +284,10 @@ class Search:
 			if i is None:
 				found = extension.collect()
 				i = check.add(extension, found)
+				if i == len(ids) and built.before:
+					key = self._extender.key(extension.graph, *found.row(0))
+					if key in built.before:
+						ids.append(built.before[key])
 				if i == len(ids):
 					number = self._add(new, size, extension.graph, found, None)
 					ids.append(number)

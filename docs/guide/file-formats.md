@@ -123,6 +123,18 @@ file. While a search runs, or after it stopped early, the folder also has a
 `checkpoint.txt` that says what is finished, and one file of chosen instances for each
 size.
 
+A search that extends [one pattern at a time](mining.md#one-pattern-at-a-time) has these
+files instead until it is finished, and all others as in the table:
+
+| File | Holds |
+| --- | --- |
+| `search.txt` | where the search is: a line for each pattern found, which ones wait to be extended, and the scores of those that can be among the best |
+| `search.itgm` | the graphs of these patterns, as one dataset |
+| `lists-0001.instances.bin`, ... | every instance of the patterns that are still needed |
+
+The comments at the top of `src/itgm/mining/state.py` describe the lines of `search.txt`.
+Its last line is a checksum of both files.
+
 ### Binary Files
 
 The `.bin` files hold fixed-width numbers. Each starts with the same 40-byte header:

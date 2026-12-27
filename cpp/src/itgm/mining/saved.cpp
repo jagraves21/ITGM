@@ -11,6 +11,7 @@
 #include "itgm/io/label_maps.hpp"
 #include "itgm/io/native.hpp"
 #include "itgm/mining/detail/folder.hpp"
+#include "itgm/mining/detail/values.hpp"
 
 namespace itgm::mining {
 
@@ -18,8 +19,6 @@ namespace fs = std::filesystem;
 namespace files = itgm::detail;
 
 namespace detail {
-
-namespace {
 
 bool is_there(const fs::path& path) {
 	std::error_code error;
@@ -30,6 +29,8 @@ bool is_file(const fs::path& path) {
 	std::error_code error;
 	return fs::is_regular_file(path, error);
 }
+
+namespace {
 
 // The size in a name such as size-0001.instances.bin, or -1.
 int size_in(const std::string& name, const std::string& kind) {
@@ -131,7 +132,7 @@ std::string run_text(std::uint64_t run, const Settings& settings,
 // -- writing ------------------------------------------------------------------------
 
 void check_new(const fs::path& folder) {
-	if (is_there(folder / checkpoint_file)) {
+	if (is_there(folder / checkpoint_file) || is_there(folder / search_file)) {
 		throw MiningError(folder.string() +
 		                  " already holds a run that can be resumed; resume it or "
 		                  "choose another folder");
@@ -164,12 +165,20 @@ std::string graphs_head(const Graph& data) {
 	       std::to_string(a.undirected()) + " " + std::to_string(a.directed()) + "\n";
 }
 
+std::string graph_name(int id) {
+	return "# pattern " + std::to_string(id) + "\n";
+}
+
+std::string graph_text(const Graph& graph) {
+	// Without the two lines before the graph.
+	const std::string file = io::format_dataset(graph);
+	return file.substr(file.find('\n', file.find('\n') + 1) + 1);
+}
+
 PatternRecord add_block(const MinedPattern& pattern, std::uint64_t position,
                         std::string& blocks) {
-	const std::string name = "# pattern " + std::to_string(pattern.id) + "\n";
-	// Without the two lines before the graph.
-	const std::string file = io::format_dataset(*pattern.graph);
-	const std::string text = file.substr(file.find('\n', file.find('\n') + 1) + 1);
+	const std::string name = graph_name(pattern.id);
+	const std::string text = graph_text(*pattern.graph);
 	blocks += name + text;
 	PatternRecord x;
 	x.id = static_cast<std::uint64_t>(pattern.id);
@@ -282,6 +291,20 @@ void ResultWriter::lists(const std::string& name, const Patterns& patterns,
 	dest.close();
 }
 
+void ResultWriter::instances(const Patterns& patterns, const Load& load, bool combine) {
+	if (combine) {
+		lists(all_file, patterns, load);
+		return;
+	}
+	std::map<int, Patterns> by_size;
+	for (const MinedPattern* p : patterns) {
+		by_size[p->size].push_back(p);
+	}
+	for (const auto& [size, alike] : by_size) {
+		lists(size_file(size), alike, load);
+	}
+}
+
 void ResultWriter::chosen(const Patterns& patterns, const std::string& name) {
 	lists(name, patterns, [](const MinedPattern& p) {
 		std::vector<int> numbers;
@@ -365,20 +388,9 @@ void save_result(const MiningResult& result, const fs::path& given) {
 		out.chosen(patterns);
 	}
 	if (settings.save_instances == SaveInstances::all) {
-		const auto load = [&](const MinedPattern& p) {
-			return result.instances.at(p.id);
-		};
-		if (settings.combine) {
-			out.lists(all_file, patterns, load);
-		} else {
-			std::map<int, ResultWriter::Patterns> by_size;
-			for (const MinedPattern* p : patterns) {
-				by_size[p->size].push_back(p);
-			}
-			for (const auto& [size, alike] : by_size) {
-				out.lists(size_file(size), alike, load);
-			}
-		}
+		out.instances(
+		    patterns, [&](const MinedPattern& p) { return result.instances.at(p.id); },
+		    settings.combine);
 	}
 	write_text(folder / run_file, text); // last: without it, the folder is not a run
 }
@@ -386,69 +398,6 @@ void save_result(const MiningResult& result, const fs::path& given) {
 // -- reading ------------------------------------------------------------------------
 
 namespace {
-
-// Reads the values of run.txt or checkpoint.txt. Its errors name the file.
-class Values {
-public:
-	Values(const fs::path& path, const Lines& lines) : path_(path) {
-		for (const auto& [key, value] : lines) {
-			values_[key] = value;
-		}
-	}
-
-	const std::map<std::string, std::string>& all() const {
-		return values_;
-	}
-	const std::string& text(const std::string& key) const {
-		const auto it = values_.find(key);
-		if (it == values_.end()) {
-			throw damaged("it has no " + key);
-		}
-		return it->second;
-	}
-	FormatError damaged(const std::string& how) const {
-		return FormatError(path_.string() + " is damaged: " + how);
-	}
-	FormatError not_a_number(const std::string& text) const {
-		return damaged(files::py_repr(text) + " is not a number that belongs there");
-	}
-
-	std::uint64_t number(const std::string& text, int base = 10) const {
-		const std::string known =
-		    std::string("0123456789abcdef").substr(0, static_cast<std::size_t>(base));
-		if (text.empty() || text.size() > (base == 16 ? 16 : 19) ||
-		    text.find_first_not_of(known) != std::string::npos) {
-			throw not_a_number(text);
-		}
-		return std::stoull(text, nullptr, base);
-	}
-	int small(const std::string& text) const {
-		const std::uint64_t x = number(text);
-		if (x > static_cast<std::uint64_t>(std::numeric_limits<int>::max())) {
-			throw not_a_number(text);
-		}
-		return static_cast<int>(x);
-	}
-	double real(const std::string& text) const {
-		char* end = nullptr;
-		const double x = std::strtod(text.c_str(), &end);
-		if (text.empty() || *end != '\0') {
-			throw not_a_number(text);
-		}
-		return x;
-	}
-	std::vector<int> ints(const std::string& text) const {
-		std::vector<int> out;
-		for (const std::string& x : files::split_ws(text)) {
-			out.push_back(small(x));
-		}
-		return out;
-	}
-
-private:
-	fs::path path_;
-	std::map<std::string, std::string> values_;
-};
 
 Progress parse_progress(const Values& values, const Lines& lines) {
 	Progress out;
@@ -464,19 +413,6 @@ Progress parse_progress(const Values& values, const Lines& lines) {
 		}
 	}
 	out.top = values.ints(values.text("top"));
-	return out;
-}
-
-// The parts of text between separators.
-std::vector<std::string> split_at(const std::string& text,
-                                  const std::string& separator) {
-	std::vector<std::string> out;
-	std::size_t start = 0;
-	for (std::size_t end = 0; (end = text.find(separator, start)) != std::string::npos;
-	     start = end + separator.size()) {
-		out.push_back(text.substr(start, end - start));
-	}
-	out.push_back(text.substr(start));
 	return out;
 }
 
@@ -559,6 +495,10 @@ Run::Run(const fs::path& folder) : folder_(files::plain_path(folder)) {
 	    (folder_ / data_file).string(),
 	    is_file(names) ? std::optional<std::string>(names.string()) : std::nullopt));
 	graphs_head_ = graphs_head(data());
+}
+
+bool Run::unfinished() const {
+	return checkpoint_ || is_file(folder_ / search_file);
 }
 
 void Run::close() {
@@ -730,8 +670,12 @@ InstanceList Run::chosen(int id) {
 
 InstanceList Run::instances(int id) {
 	const MinedPattern p = pattern(id);
-	for (const std::string& name : {all_file, size_file(p.size)}) {
-		if (auto found = list(folder_ / name, p)) {
+	std::vector<fs::path> paths = {folder_ / all_file, folder_ / size_file(p.size)};
+	for (const auto& item : size_files(folder_, lists_kind)) {
+		paths.push_back(item.second);
+	}
+	for (const fs::path& path : paths) {
+		if (auto found = list(path, p)) {
 			return std::move(*found);
 		}
 	}
@@ -744,7 +688,7 @@ InstanceList Run::instances(int id) {
 }
 
 MinedPattern Run::with_instances(MinedPattern p) {
-	if (settings_.save_instances != SaveInstances::none || checkpoint_) {
+	if (settings_.save_instances != SaveInstances::none || unfinished()) {
 		p.instances = chosen(p.id).instances();
 	}
 	return p;
@@ -831,7 +775,7 @@ bool combine_run(const fs::path& given) {
 	{
 		const Run run(given);
 		const fs::path& folder = run.folder();
-		if (run.checkpoint()) {
+		if (run.unfinished()) {
 			throw MiningError("the run in " + folder.string() +
 			                  " has not finished, and needs its files as they are; "
 			                  "resume it first");
@@ -879,6 +823,13 @@ std::vector<fs::path> Run::instance_files() {
 		}
 		if (last >= 0 && !is_there(folder_ / size_file(last))) {
 			found.push_back(folder_ / size_file(last)); // missing, which will be told
+		}
+		return found;
+	}
+	if (unfinished()) {
+		found.push_back(folder_ / chosen_file);
+		for (const auto& item : size_files(folder_, lists_kind)) {
+			found.push_back(item.second);
 		}
 		return found;
 	}
@@ -967,6 +918,11 @@ std::vector<std::string> check_run(const fs::path& folder) {
 			sorted(file);
 			for (const ListRecord& x : file.records()) {
 				const auto it = saved.find(x.id);
+				if (it == saved.end() &&
+				    path.filename().string().rfind(lists_kind, 0) == 0) {
+					attempt([&] { file.numbers(x); });
+					continue;
+				}
 				if (it == saved.end()) {
 					problems.push_back(path.string() + " has instances of pattern " +
 					                   std::to_string(x.id) + ", which is not saved");
