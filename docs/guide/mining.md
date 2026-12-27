@@ -516,7 +516,10 @@ from](#starting-from-your-own-patterns). Here, one is a man with a high income:
 >>> vertex, edge = data.label_maps.vertex.index, data.label_maps.undirected.index
 >>> man = Graph(
 ... 	3,
-... 	[UndirectedEdge([0, 1], [edge("Gender")]), UndirectedEdge([0, 2], [edge("Income")])],
+... 	[
+... 		UndirectedEdge([0, 1], [edge("Gender")]),
+... 		UndirectedEdge([0, 2], [edge("Income")]),
+... 	],
 ... 	[vertex("Person"), vertex("Male"), vertex("High")],
 ... )
 >>> result = mine(data, max_size=3, initial_patterns=man)
