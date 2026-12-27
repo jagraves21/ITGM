@@ -18,7 +18,7 @@ These properties are independent and can be combined to describe a wide range of
 
 ## Documentation
 
-The documentation has two parts. The guide shows how to use the library and the
+The [documentation](docs/) has two parts. The guide shows how to use the library and the
 tools; the theory explains the codes, for anyone interested, and is not needed to
 use them.
 
