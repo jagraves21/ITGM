@@ -81,15 +81,23 @@ void configure(Parser& p) {
 	    choice("--search", "search", names_of(mining::searches, mining::search_name),
 	           "breadth-first"),
 	    "breadth-first grows every pattern, and beam only the best of each size; "
-	    "best-first always grows the best pattern found so far, and depth-first the "
-	    "best of those grown from the last one (default: %(default)s)");
+	    "best-first always grows the best pattern found so far, depth-first the best "
+	    "of those grown from the last one, and random the first one on a random walk "
+	    "to larger and larger patterns (default: %(default)s)");
 	add(search, number("--beam-width", "beam_width", "N"),
 	    "how many patterns of each size a beam search grows further (default: " +
 	        std::to_string(mining::default_beam_width) + ")");
 	add(search, number("--max-patterns", "max_patterns", "N"),
-	    "how many patterns a best-first or depth-first search may find (default: " +
+	    "how many patterns a best-first, depth-first or random search may find "
+	    "(default: " +
 	        std::to_string(mining::default_max_patterns) +
 	        " without --max-size, else no limit)");
+	add(search, number("--draws", "draws", "N"),
+	    "how many patterns a random search draws at each step of a walk, to go to the "
+	    "best of them; more is less random (default: " +
+	        std::to_string(mining::default_draws) + ")");
+	add(search, number("--seed", "seed", "N"),
+	    "another number gives a random search other walks (default: 0)");
 	add(search,
 	    choice("--selection", "selection",
 	           names_of(mining::selections, mining::selection_name), "two-stage"),
@@ -244,7 +252,15 @@ MiningResult search(const Args& args, Streams& s) {
 			throw MiningError("--output does not work with --search " + by + " yet");
 		}
 	} else if (args.get("max_patterns")) {
-		throw MiningError("--max-patterns needs --search best-first or depth-first");
+		throw MiningError(
+		    "--max-patterns needs --search best-first, depth-first or random");
+	}
+	if (by != "random") {
+		for (const std::string dest : {"draws", "seed"}) {
+			if (args.get(dest)) {
+				throw MiningError("--" + dest + " needs --search random");
+			}
+		}
 	}
 	const Dataset source = read_input(args, s);
 	const Graph graph = one_graph(source, args.get("graph"));
@@ -273,6 +289,10 @@ MiningResult search(const Args& args, Streams& s) {
 	settings.search = mining::search_from_name(by);
 	settings.beam_width = small(args, "beam_width");
 	settings.max_patterns = small(args, "max_patterns");
+	settings.draws = small(args, "draws");
+	if (const auto text = args.get("seed")) {
+		settings.seed = std::stoull(*text);
+	}
 	std::string output = args.get("output").value_or("");
 	if (output.empty() && args.get("output")) {
 		output = "."; // an empty path is the current folder, as in Python
@@ -441,13 +461,12 @@ Command mine_command() {
 	    "grown\n"
 	    "further, which is faster but can miss better ones. Without --max-size the "
 	    "search\n"
-	    "stops by itself before a size that may not fit. With --search best-first or\n"
-	    "depth-first one pattern is grown at a time, and the search stops after\n"
-	    "--max-patterns; large patterns are reached early. With --output the search "
-	    "uses\n"
-	    "the disk and saves its results to a new folder, which itgm results reads; a "
-	    "run\n"
-	    "that was stopped goes on with --resume.\n",
+	    "stops by itself before a size that may not fit. With --search best-first,\n"
+	    "depth-first or random one pattern is grown at a time, and the search stops\n"
+	    "after --max-patterns; large patterns are reached early. With --output the\n"
+	    "search uses the disk and saves its results to a new folder, which itgm "
+	    "results\n"
+	    "reads; a run that was stopped goes on with --resume.\n",
 	    configure, run};
 }
 

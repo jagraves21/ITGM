@@ -18,7 +18,7 @@ TEST_CASE("names") {
 	}
 	CHECK(mining_error([] { search_from_name("x"); }) ==
 	      "unknown search 'x'; expected one of 'breadth-first', 'beam', 'depth-first', "
-	      "'best-first'");
+	      "'best-first', 'random'");
 	CHECK(mining_error([] { automorphisms_from_name("x"); }) ==
 	      "unknown automorphisms 'x'; expected one of 'canonical', 'lookup'");
 	CHECK(mining_error([] { save_instances_from_name("x"); }) ==
@@ -37,11 +37,21 @@ TEST_CASE("numbers that are too small") {
 	s.beam_width.reset();
 	s.max_patterns = 0;
 	CHECK(mining_error([&] { s.check(); }) ==
-	      "max_patterns is only for search=\"depth-first\" and \"best-first\"");
+	      "max_patterns is only for a depth-first, best-first or random search");
 	s.search = SearchBy::depth_first;
 	CHECK(mining_error([&] { s.check(); }) ==
 	      "max_patterns must be an int >= 1, got 0");
 	s.max_patterns.reset();
+	s.seed = 3;
+	CHECK(mining_error([&] { s.check(); }) == "seed is only for search=\"random\"");
+	s.draws = 0;
+	CHECK(mining_error([&] { s.check(); }) == "draws is only for search=\"random\"");
+	s.search = SearchBy::random;
+	CHECK(mining_error([&] { s.check(); }) == "draws must be an int >= 1, got 0");
+	s.draws = max_draws + 1;
+	CHECK(mining_error([&] { s.check(); }) == "draws must be at most 1000, got 1001");
+	s.draws = max_draws;
+	CHECK(mining_error([&] { s.check(); }) == "no error");
 	s.max_size = -1;
 	CHECK(mining_error([&] { s.check(); }) == "max_size must be an int >= 0, got -1");
 	s.min_instances = 0;
@@ -52,10 +62,10 @@ TEST_CASE("numbers that are too small") {
 }
 
 TEST_CASE("settings read back") {
-	std::vector<Settings> all(5);
+	std::vector<Settings> all(6);
 	all[0].graph_type = itgm::GraphType();
 	all[1].graph_type = itgm::GraphType::general();
-	all[2] = all[3] = all[4] = all[0];
+	all[2] = all[3] = all[4] = all[5] = all[0];
 	Settings& s = all[1];
 	s.top_k = 3;
 	s.min_instances = 1;
@@ -75,6 +85,10 @@ TEST_CASE("settings read back") {
 	all[2].max_size = 3;
 	all[4].search = SearchBy::best_first;
 	all[4].max_patterns = 5;
+	all[5].search = SearchBy::random;
+	all[5].max_patterns = 5;
+	all[5].draws = 3;
+	all[5].seed = 18446744073709551615U;
 	all[2].graph_type->vertex_labeling = itgm::Labeling::single;
 	all[3].graph_type->directedness = itgm::Directedness::directed;
 	for (const Settings& x : all) {
@@ -86,6 +100,8 @@ TEST_CASE("settings read back") {
 		CHECK(again.search == x.search);
 		CHECK(again.beam_width == x.beam_width);
 		CHECK(again.max_patterns == x.max_patterns);
+		CHECK(again.draws == x.draws);
+		CHECK(again.seed == x.seed);
 	}
 	CHECK(all[0].values().size() == 22);
 	CHECK(s.values().size() == 26);

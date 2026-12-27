@@ -3,7 +3,8 @@
 :class:`Miner` searches one pattern size at a time: :meth:`Miner.step` extends every
 pattern of the last size (breadth-first search), or the best ones (beam search), by one
 edge or label, in every way that occurs in the data, and scores the new patterns.
-In a depth-first or best-first search, a step extends one pattern instead of one size.
+In a depth-first, best-first or random search, a step extends one pattern instead of one
+size.
 :func:`mine` runs it to the end.
 """
 
@@ -45,8 +46,8 @@ from itgm.mining.store import Store
 
 MAX_INSTANCES = 1_000_000
 """How many instances one size may have, in memory, when :func:`mine` chooses the
-largest size. In a depth-first or best-first search, how many all the patterns that are
-still to be extended may have together."""
+largest size. In a search that extends one pattern at a time, how many all the patterns
+that are still to be extended may have together."""
 
 
 class Miner:
@@ -59,10 +60,10 @@ class Miner:
 	end. The arguments are those of :func:`mine`; ``max_size`` is only written down for
 	:func:`resume`.
 
-	With ``search="depth-first"`` or ``"best-first"``, the first :meth:`step` finds the
-	single vertices and edges, and each other one extends one pattern, unless it has
-	``max_size``. :meth:`skip` leaves the next pattern out. ``max_patterns`` is only
-	written down."""
+	With ``search="depth-first"``, ``"best-first"`` or ``"random"``, the first
+	:meth:`step` finds the single vertices and edges, and each other one extends one
+	pattern, unless it has ``max_size``. :meth:`skip` leaves the next pattern out.
+	``max_patterns`` is only written down."""
 
 	def __init__(
 		self,
@@ -88,6 +89,8 @@ class Miner:
 		search: str = BREADTH_FIRST,
 		beam_width: int | None = None,
 		max_patterns: int | None = None,
+		draws: int | None = None,
+		seed: int | None = None,
 	) -> None:
 		if isinstance(data, Graph):
 			data = Dataset(data)
@@ -121,6 +124,8 @@ class Miner:
 			search=search,
 			beam_width=beam_width,
 			max_patterns=max_patterns,
+			draws=draws,
+			seed=seed,
 		)
 		if output is not None and search in ONE_AT_A_TIME:
 			raise MiningError(
@@ -188,8 +193,8 @@ class Miner:
 
 	@property
 	def size(self) -> int:
-		"""The last size searched, or -1 before the first step. In a depth-first or
-		best-first search, the largest size that was looked for."""
+		"""The last size searched, or -1 before the first step. In a search
+		that extends one pattern at a time, the largest size that was looked for."""
 		return len(self._search.sizes) - 1
 
 	@property
@@ -212,8 +217,9 @@ class Miner:
 		If a ``watch`` function stops the search before the size is finished, nothing
 		of that size is kept.
 
-		A depth-first or best-first search extends one pattern. If it is stopped inside,
-		it keeps what it found, and if the step raises, the search cannot go on."""
+		A depth-first, best-first or random search extends one pattern. If it is stopped
+		inside, it keeps what it found, and if the step raises, the search cannot go
+		on."""
 		if self.finished:
 			raise MiningError("the search is finished")
 		self._search.step(None if self._hooks.watch is None else self._report)
@@ -239,8 +245,8 @@ class Miner:
 		self.stopped = " ".join(str(reason).split()) or "it was stopped"
 
 	def skip(self) -> None:
-		"""Leave out the pattern that a depth-first or best-first search would extend
-		next. The result is then never complete."""
+		"""Leave out the pattern that a depth-first, best-first or random search
+		would extend next. The result is then never complete."""
 		if not self._one_at_a_time:
 			raise MiningError(f"a {self.settings.search} search cannot skip a pattern")
 		if self.finished or self.size < 0:
@@ -249,8 +255,8 @@ class Miner:
 
 	def count_next(self) -> int:
 		"""The most instances that the patterns of the next size can have together. In a
-		depth-first or best-first search, the instances of the patterns that are still
-		to be extended, and the most that the next step can add.
+		search that extends one pattern at a time, the instances of the patterns that
+		are still to be extended, and the most that the next step can add.
 
 		It is the number of ways to add one edge or label to an instance of the last
 		size, or of the next pattern, so it can count an instance once for each step
@@ -361,6 +367,8 @@ def mine(
 	search: str = BREADTH_FIRST,
 	beam_width: int | None = None,
 	max_patterns: int | None = None,
+	draws: int | None = None,
+	seed: int | None = None,
 ) -> MiningResult:
 	"""The ``top_k`` patterns with the smallest :math:`L(H) + L(D \\mid H)`.
 
@@ -386,6 +394,13 @@ def mine(
 	because nothing is left to extend, they found what a breadth-first search finds.
 	Without a ``max_size``, they leave out a pattern if the instances in memory could
 	then be more than :data:`MAX_INSTANCES`. They do not take an ``output``.
+
+	``"random"`` is like them, but gets to the next pattern by a random walk from a
+	single vertex or edge to larger and larger patterns. At each step it draws
+	``draws`` of the patterns one step larger (:data:`~itgm.mining.settings.DRAWS` by
+	default) at random and goes to the best of them, so more draws are less random. It
+	starts again when it cannot go on. The same ``seed``, 0 by default, gives the same
+	walks.
 
 	``duplicates`` is how a pattern reached before is recognized (see
 	:mod:`~itgm.mining.duplicates`), and ``automorphisms`` where the symmetries of a
@@ -455,6 +470,8 @@ def mine(
 		search=search,
 		beam_width=beam_width,
 		max_patterns=max_patterns,
+		draws=draws,
+		seed=seed,
 	)
 	return _run(miner)
 
@@ -551,7 +568,7 @@ def _run_open(miner: Miner) -> MiningResult:
 
 
 def _run_ordered(miner: Miner) -> MiningResult:
-	"""The same for a depth-first or best-first search."""
+	"""The same for a search that extends one pattern at a time."""
 	max_size, most = miner.settings.max_size, miner.settings.max_patterns
 	left_out = 0
 

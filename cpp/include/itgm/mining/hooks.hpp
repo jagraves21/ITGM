@@ -92,7 +92,7 @@ private:
 enum class Event {
 	pattern,  // a new pattern was found
 	extended, // every extension of a pattern of the size before was tried
-	size,     // a size was finished; never in a depth-first or best-first search
+	size,     // a size was finished, unless one pattern is extended at a time
 };
 
 // "pattern", "extended" or "size".
@@ -110,22 +110,22 @@ public:
 	// How many patterns of this size were found so far, without pruned ones.
 	std::size_t found;
 	// How many patterns of the size before were extended so far, and how many there
-	// are. In a depth-first or best-first search, how many of any size were extended,
-	// and how many there are with those waiting for it.
+	// are. In a search that extends one pattern at a time, how many of any size were
+	// extended, and how many there are with those waiting for it.
 	std::size_t extended;
 	std::size_t to_extend;
 	// The time since the search was started.
 	double seconds;
 
-	// The best patterns of the sizes that are finished, best first. In a depth-first or
-	// best-first search, those found before the last step.
+	// The best patterns of the sizes that are finished, best first. In a search that
+	// extends one pattern at a time, those found before the last step.
 	std::vector<MinedPattern> best() const;
 	// How many patterns and instances the finished sizes have.
 	const std::vector<SizeCount>& sizes() const;
 	// The result of the sizes that are finished.
 	MiningResult result() const;
 	// Ends the search once watch returns. What was found of an unfinished size is left
-	// out of the result; a depth-first or best-first search keeps it.
+	// out of the result; a search that extends one pattern at a time keeps it.
 	void stop(const std::string& reason = "the watch function stopped it") const;
 
 private:

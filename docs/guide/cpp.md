@@ -95,8 +95,8 @@ The differences from Python come from the language:
   those of `Hooks`, which see label numbers, not names. The results folder is the
   last argument of `mine` and the first of `resume`. What Python gives as a warning is
   in `MiningResult::warnings`. The ways to search are
-  `SearchBy::breadth_first`, `beam`, `depth_first` and `best_first`, and `exhaustive()`
-  is a function of `MiningResult`.
+  `SearchBy::breadth_first`, `beam`, `depth_first`, `best_first` and `random`, and
+  `exhaustive()` is a function of `MiningResult`.
 - `Score`, `Selection` and `MinedPattern` hold lengths as `double`s, which are whole numbers unless
   the lengths are theoretical.
 - Vertex and label sets are sorted `std::vector<int>`s, and `GraphType`'s flags

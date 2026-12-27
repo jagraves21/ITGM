@@ -26,6 +26,7 @@ from itgm.mining.extend import Extender
 from itgm.mining.places import AUTOMORPHISMS
 from itgm.mining.saved import check_run, open_run
 from itgm.mining.scoring import SELECTIONS
+from itgm.mining.settings import ONE_AT_A_TIME
 from tests.itgm.compression.helpers import hypergraph_example, thesis_data
 from tests.itgm.mining.helpers import (
 	brute_force,
@@ -396,9 +397,9 @@ def test_importance_and_filter_steer_a_beam():
 	assert grown(filter=lambda c: "hide")[0] == grown()[0]
 
 
-# -- depth-first and best-first search --------------------------------------------
+# -- extending one pattern at a time ----------------------------------------------
 
-ordered = st.sampled_from(["depth-first", "best-first"])
+ordered = st.sampled_from(ONE_AT_A_TIME)
 
 
 @settings(max_examples=80)
@@ -490,7 +491,7 @@ def test_the_order_of_a_search(search):
 	assert len({p.size for p in extended}) > 3
 
 
-@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+@pytest.mark.parametrize("search", ONE_AT_A_TIME)
 def test_limits_of_an_ordered_search(search):
 	data = read_graph(EXAMPLES / SINGLE_LABEL_TOY / f"{SINGLE_LABEL_TOY}.itgm")
 	result = mine(data, search=search, max_patterns=100)
@@ -503,7 +504,7 @@ def test_limits_of_an_ordered_search(search):
 	assert mine(Graph(3), search=search) == mine(Graph(3))
 
 
-@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+@pytest.mark.parametrize("search", ONE_AT_A_TIME)
 def test_an_ordered_search_keeps_the_memory_small(search, monkeypatch):
 	data = complete(6)
 	how = {"search": search, "min_instances": 1, "selection": "greedy"}
@@ -519,7 +520,7 @@ def test_an_ordered_search_keeps_the_memory_small(search, monkeypatch):
 	assert not result.patterns and not result.complete
 
 
-@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+@pytest.mark.parametrize("search", ONE_AT_A_TIME)
 def test_stepping_through_an_ordered_search(search):
 	data = read_graph(EXAMPLES / SINGLE_LABEL_TOY / f"{SINGLE_LABEL_TOY}.itgm")
 	m = Miner(data, search=search, max_size=3)
@@ -552,7 +553,7 @@ def test_stepping_through_an_ordered_search(search):
 	assert len(m._store) == 0
 
 
-@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+@pytest.mark.parametrize("search", ONE_AT_A_TIME)
 @pytest.mark.parametrize("count", [1, 5, 40, 90])
 def test_stopping_an_ordered_search(search, count):
 	data = read_graph(EXAMPLES / SINGLE_LABEL_TOY / f"{SINGLE_LABEL_TOY}.itgm")
@@ -568,7 +569,7 @@ def test_stopping_an_ordered_search(search, count):
 	assert sum(x.patterns for x in result.sizes) == count
 
 
-@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+@pytest.mark.parametrize("search", ONE_AT_A_TIME)
 def test_an_ordered_search_that_fails(search):
 	data = read_graph(EXAMPLES / SINGLE_LABEL_TOY / f"{SINGLE_LABEL_TOY}.itgm")
 
@@ -586,7 +587,7 @@ def test_an_ordered_search_that_fails(search):
 		m.step()
 
 
-@pytest.mark.parametrize("search", ["depth-first", "best-first"])
+@pytest.mark.parametrize("search", ONE_AT_A_TIME)
 def test_saving_an_ordered_search(tmp_path, search):
 	data = read_graph(EXAMPLES / SINGLE_LABEL_TOY / f"{SINGLE_LABEL_TOY}.itgm")
 	with pytest.raises(MiningError, match=f"a {search} search has no output folder"):

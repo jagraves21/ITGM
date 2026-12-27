@@ -242,6 +242,8 @@ class Search:
 			_small(settings.max_size),
 			_small(settings.max_patterns),
 			settings.save_instances,
+			settings.draws,
+			settings.seed,
 		)
 		checkpoint = start and (
 			start.uncompressed,

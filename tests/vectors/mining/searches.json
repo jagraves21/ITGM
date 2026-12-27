@@ -26491,6 +26491,4992 @@
 					]
 				}
 			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 2\ngraph 7\nv 0 0\nv 1 1\nv 2 1\nv 3 0\nv 4 0\nv 5 1\nv 6 1\nu 1 5 : 0\nu 2 4 : 1\nu 3 4 : 1\nu 0 6 : 1\nu 1 6 : 1\nu 1 2 : 1\nu 2 3 : 0\n",
+			"settings": {
+				"top_k": 3,
+				"max_size": 4,
+				"min_instances": 1,
+				"duplicates": "isomorphism",
+				"automorphisms": "lookup",
+				"selection": "two-stage",
+				"mode": "non-collapsing",
+				"theoretical": false,
+				"search": "random",
+				"max_patterns": null,
+				"draws": 8,
+				"seed": 0
+			},
+			"functions": [],
+			"uncompressed": 75,
+			"complete": true,
+			"stopped": "it reached max_size 4",
+			"sizes": [
+				[
+					2,
+					7
+				],
+				[
+					5,
+					7
+				],
+				[
+					7,
+					9
+				],
+				[
+					9,
+					11
+				],
+				[
+					11,
+					12
+				]
+			],
+			"best": [
+				5,
+				13,
+				17
+			],
+			"links": [
+				"2 7",
+				"2 15",
+				"2 31",
+				"3 24",
+				"4 8",
+				"4 15",
+				"5 7",
+				"5 8",
+				"5 9",
+				"6 9",
+				"6 24",
+				"6 31",
+				"6 32",
+				"7 10",
+				"7 16",
+				"8 10",
+				"8 11",
+				"9 11",
+				"9 16",
+				"9 19",
+				"9 20",
+				"10 12",
+				"11 12",
+				"11 13",
+				"11 14",
+				"15 10",
+				"15 29",
+				"16 12",
+				"16 17",
+				"16 18",
+				"19 13",
+				"19 17",
+				"19 21",
+				"20 14",
+				"20 18",
+				"20 21",
+				"20 22",
+				"20 23",
+				"24 19",
+				"24 25",
+				"24 26",
+				"25 17",
+				"25 27",
+				"25 28",
+				"26 21",
+				"26 27",
+				"29 12",
+				"29 28",
+				"29 30",
+				"31 16",
+				"31 25",
+				"31 29",
+				"31 33",
+				"32 20",
+				"32 26",
+				"32 33",
+				"33 18",
+				"33 22",
+				"33 27",
+				"33 30"
+			],
+			"patterns": [
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 1\nv 0 0\n",
+					"size": 0,
+					"pattern_length": 3,
+					"data_length": 82,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 : ",
+						"3 : ",
+						"4 : "
+					],
+					"instances": [
+						"0 : ",
+						"3 : ",
+						"4 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 1\nv 0 1\n",
+					"size": 0,
+					"pattern_length": 3,
+					"data_length": 82,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 : ",
+						"2 : ",
+						"5 : ",
+						"6 : "
+					],
+					"instances": [
+						"1 : ",
+						"2 : ",
+						"5 : ",
+						"6 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 1\nu 0 1 : 0\n",
+					"size": 1,
+					"pattern_length": 15,
+					"data_length": 64,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 2 : 6"
+					],
+					"instances": [
+						"3 2 : 6"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 1\nv 1 1\nu 0 1 : 0\n",
+					"size": 1,
+					"pattern_length": 15,
+					"data_length": 64,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 5 : 0"
+					],
+					"instances": [
+						"1 5 : 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 1\n",
+					"size": 1,
+					"pattern_length": 15,
+					"data_length": 64,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 4 : 2"
+					],
+					"instances": [
+						"3 4 : 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 1\nu 0 1 : 1\n",
+					"size": 1,
+					"pattern_length": 15,
+					"data_length": 52,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 6 : 3",
+						"4 2 : 1"
+					],
+					"instances": [
+						"4 2 : 1",
+						"0 6 : 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 1\nv 1 1\nu 0 1 : 1\n",
+					"size": 1,
+					"pattern_length": 15,
+					"data_length": 64,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 2 : 5"
+					],
+					"instances": [
+						"1 6 : 4",
+						"1 2 : 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 1\nv 2 0\nu 0 1 : 1\nu 1 2 : 0\n",
+					"size": 2,
+					"pattern_length": 21,
+					"data_length": 51,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 2 3 : 1 6"
+					],
+					"instances": [
+						"4 2 3 : 1 6"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 1\nv 2 0\nu 0 1 : 1\nu 0 2 : 1\n",
+					"size": 2,
+					"pattern_length": 21,
+					"data_length": 51,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 2 3 : 1 2"
+					],
+					"instances": [
+						"4 2 3 : 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nu 0 1 : 1\nu 1 2 : 1\n",
+					"size": 2,
+					"pattern_length": 21,
+					"data_length": 52,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 6 1 : 3 4"
+					],
+					"instances": [
+						"4 2 1 : 1 5",
+						"0 6 1 : 3 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 1\nv 2 0\nu 0 1 : 1\nu 0 2 : 1\nu 1 2 : 0\n",
+					"size": 3,
+					"pattern_length": 27,
+					"data_length": 46,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 2 3 : 1 2 6"
+					],
+					"instances": [
+						"4 2 3 : 1 2 6"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 1\nv 2 0\nv 3 1\nu 0 1 : 1\nu 0 2 : 1\nu 1 3 : 1\n",
+					"size": 3,
+					"pattern_length": 32,
+					"data_length": 41,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 2 3 1 : 1 2 5"
+					],
+					"instances": [
+						"4 2 3 1 : 1 2 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 1\nv 2 0\nv 3 1\nu 0 1 : 1\nu 0 2 : 1\nu 1 3 : 1\nu 1 2 : 0\n",
+					"size": 4,
+					"pattern_length": 37,
+					"data_length": 36,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 2 3 1 : 1 2 5 6"
+					],
+					"instances": [
+						"4 2 3 1 : 1 2 5 6"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 5\nv 0 0\nv 1 1\nv 2 0\nv 3 1\nv 4 1\nu 0 1 : 1\nu 0 2 : 1\nu 1 3 : 1\nu 3 4 : 0\n",
+					"size": 4,
+					"pattern_length": 41,
+					"data_length": 29,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 2 3 1 5 : 1 2 5 0"
+					],
+					"instances": [
+						"4 2 3 1 5 : 1 2 5 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 5\nv 0 0\nv 1 1\nv 2 0\nv 3 1\nv 4 1\nu 0 1 : 1\nu 0 2 : 1\nu 1 3 : 1\nu 3 4 : 1\n",
+					"size": 4,
+					"pattern_length": 41,
+					"data_length": 29,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 2 3 1 6 : 1 2 5 4"
+					],
+					"instances": [
+						"4 2 3 1 6 : 1 2 5 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nu 0 1 : 1\nu 0 2 : 0\n",
+					"size": 2,
+					"pattern_length": 21,
+					"data_length": 51,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 4 2 : 2 6"
+					],
+					"instances": [
+						"3 4 2 : 2 6"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 1\nv 2 0\nv 3 1\nu 0 1 : 1\nu 1 2 : 0\nu 1 3 : 1\n",
+					"size": 3,
+					"pattern_length": 32,
+					"data_length": 41,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 2 3 1 : 1 6 5"
+					],
+					"instances": [
+						"4 2 3 1 : 1 6 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 5\nv 0 0\nv 1 1\nv 2 0\nv 3 1\nv 4 1\nu 0 1 : 1\nu 1 2 : 0\nu 1 3 : 1\nu 3 4 : 0\n",
+					"size": 4,
+					"pattern_length": 41,
+					"data_length": 29,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 2 3 1 5 : 1 6 5 0"
+					],
+					"instances": [
+						"4 2 3 1 5 : 1 6 5 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 5\nv 0 0\nv 1 1\nv 2 0\nv 3 1\nv 4 1\nu 0 1 : 1\nu 1 2 : 0\nu 1 3 : 1\nu 3 4 : 1\n",
+					"size": 4,
+					"pattern_length": 41,
+					"data_length": 29,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 2 3 1 6 : 1 6 5 4"
+					],
+					"instances": [
+						"4 2 3 1 6 : 1 6 5 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 1\nu 0 1 : 1\nu 1 2 : 1\nu 2 3 : 0\n",
+					"size": 3,
+					"pattern_length": 32,
+					"data_length": 41,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 6 1 5 : 3 4 0"
+					],
+					"instances": [
+						"4 2 1 5 : 1 5 0",
+						"0 6 1 5 : 3 4 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 1\nv 2 1\nv 3 1\nu 0 1 : 1\nu 1 2 : 1\nu 2 3 : 1\n",
+					"size": 3,
+					"pattern_length": 32,
+					"data_length": 41,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 6 1 2 : 3 4 5"
+					],
+					"instances": [
+						"4 2 1 6 : 1 5 4",
+						"0 6 1 2 : 3 4 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 5\nv 0 0\nv 1 1\nv 2 1\nv 3 1\nv 4 1\nu 0 1 : 1\nu 1 2 : 1\nu 2 3 : 0\nu 2 4 : 1\n",
+					"size": 4,
+					"pattern_length": 41,
+					"data_length": 30,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 6 1 5 2 : 3 4 0 5"
+					],
+					"instances": [
+						"4 2 1 5 6 : 1 5 0 4",
+						"0 6 1 5 2 : 3 4 0 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 5\nv 0 0\nv 1 1\nv 2 1\nv 3 1\nv 4 0\nu 0 1 : 1\nu 1 2 : 1\nu 2 3 : 1\nu 3 4 : 0\n",
+					"size": 4,
+					"pattern_length": 41,
+					"data_length": 30,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 6 1 2 3 : 3 4 5 6"
+					],
+					"instances": [
+						"0 6 1 2 3 : 3 4 5 6"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 5\nv 0 0\nv 1 1\nv 2 1\nv 3 1\nv 4 0\nu 0 1 : 1\nu 1 2 : 1\nu 2 3 : 1\nu 3 4 : 1\n",
+					"size": 4,
+					"pattern_length": 41,
+					"data_length": 30,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 2 1 6 0 : 1 5 4 3"
+					],
+					"instances": [
+						"4 2 1 6 0 : 1 5 4 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 1\nv 1 1\nv 2 1\nu 0 1 : 0\nu 0 2 : 1\n",
+					"size": 2,
+					"pattern_length": 21,
+					"data_length": 52,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 5 2 : 0 5"
+					],
+					"instances": [
+						"1 5 6 : 0 4",
+						"1 5 2 : 0 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 1\nv 1 1\nv 2 1\nv 3 0\nu 0 1 : 0\nu 0 2 : 1\nu 2 3 : 0\n",
+					"size": 3,
+					"pattern_length": 32,
+					"data_length": 41,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 5 2 3 : 0 5 6"
+					],
+					"instances": [
+						"1 5 2 3 : 0 5 6"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 1\nv 1 1\nv 2 1\nv 3 1\nu 0 1 : 0\nu 0 2 : 1\nu 0 3 : 1\n",
+					"size": 3,
+					"pattern_length": 32,
+					"data_length": 41,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 5 6 2 : 0 4 5"
+					],
+					"instances": [
+						"1 5 6 2 : 0 4 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 5\nv 0 1\nv 1 1\nv 2 1\nv 3 1\nv 4 0\nu 0 1 : 0\nu 0 2 : 1\nu 0 3 : 1\nu 2 4 : 0\n",
+					"size": 4,
+					"pattern_length": 41,
+					"data_length": 30,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 5 2 6 3 : 0 5 4 6"
+					],
+					"instances": [
+						"1 5 2 6 3 : 0 5 4 6"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 5\nv 0 1\nv 1 1\nv 2 1\nv 3 0\nv 4 0\nu 0 1 : 0\nu 0 2 : 1\nu 2 3 : 0\nu 3 4 : 1\n",
+					"size": 4,
+					"pattern_length": 41,
+					"data_length": 29,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 5 2 3 4 : 0 5 6 2"
+					],
+					"instances": [
+						"1 5 2 3 4 : 0 5 6 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 1\nu 0 1 : 1\nu 0 2 : 0\nu 2 3 : 1\n",
+					"size": 3,
+					"pattern_length": 32,
+					"data_length": 41,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 4 2 1 : 2 6 5"
+					],
+					"instances": [
+						"3 4 2 1 : 2 6 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 5\nv 0 0\nv 1 0\nv 2 1\nv 3 1\nv 4 1\nu 0 1 : 1\nu 0 2 : 0\nu 2 3 : 1\nu 3 4 : 1\n",
+					"size": 4,
+					"pattern_length": 41,
+					"data_length": 29,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 4 2 1 6 : 2 6 5 4"
+					],
+					"instances": [
+						"3 4 2 1 6 : 2 6 5 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 1\nv 1 1\nv 2 0\nu 0 1 : 1\nu 0 2 : 0\n",
+					"size": 2,
+					"pattern_length": 21,
+					"data_length": 52,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 1 3 : 5 6"
+					],
+					"instances": [
+						"2 1 3 : 5 6"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 1\nv 1 1\nv 2 1\nu 0 1 : 1\nu 0 2 : 1\n",
+					"size": 2,
+					"pattern_length": 21,
+					"data_length": 52,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 6 2 : 4 5"
+					],
+					"instances": [
+						"1 6 2 : 4 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 1\nv 1 1\nv 2 1\nv 3 0\nu 0 1 : 1\nu 0 2 : 1\nu 1 3 : 0\n",
+					"size": 3,
+					"pattern_length": 32,
+					"data_length": 41,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 2 6 3 : 5 4 6"
+					],
+					"instances": [
+						"1 2 6 3 : 5 4 6"
+					]
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 1\nv 2 0\nv 3 0\nd 1 -> 3 : 1\nd 0 -> 1 : 0\nd 2 -> 3 : 0 1\nd 2 -> 0 : 0 1\nd 0 -> 2 : 0 1\nd 3 -> 2 : 1\n",
+			"settings": {
+				"top_k": 1,
+				"max_size": null,
+				"min_instances": 1,
+				"duplicates": "isomorphism",
+				"automorphisms": "lookup",
+				"selection": "greedy",
+				"mode": "non-collapsing",
+				"theoretical": true,
+				"search": "random",
+				"max_patterns": 50,
+				"draws": 2,
+				"seed": 5068461874092325902
+			},
+			"functions": [
+				"filter"
+			],
+			"uncompressed": 63.07655202,
+			"complete": false,
+			"stopped": "it reached max_patterns 50",
+			"sizes": [
+				[
+					2,
+					4
+				],
+				[
+					2,
+					7
+				],
+				[
+					14,
+					22
+				],
+				[
+					7,
+					7
+				],
+				[
+					11,
+					11
+				],
+				[
+					5,
+					5
+				],
+				[
+					4,
+					4
+				],
+				[
+					3,
+					3
+				],
+				[
+					2,
+					2
+				],
+				[
+					1,
+					1
+				],
+				[
+					0,
+					0
+				]
+			],
+			"best": [
+				14
+			],
+			"links": [
+				"3 4",
+				"3 5",
+				"3 6",
+				"3 7",
+				"3 8",
+				"3 9",
+				"3 10",
+				"3 11",
+				"3 12",
+				"3 13",
+				"3 14",
+				"3 15",
+				"3 16",
+				"3 17",
+				"14 18",
+				"14 19",
+				"14 20",
+				"14 21",
+				"14 22",
+				"14 23",
+				"14 24",
+				"19 25",
+				"19 26",
+				"19 27",
+				"19 28",
+				"19 29",
+				"19 30",
+				"20 27",
+				"20 46",
+				"20 47",
+				"20 48",
+				"20 49",
+				"20 50",
+				"28 31",
+				"28 32",
+				"28 33",
+				"28 34",
+				"28 35",
+				"33 36",
+				"33 37",
+				"33 38",
+				"33 39",
+				"38 40",
+				"38 41",
+				"38 42",
+				"41 43",
+				"41 44",
+				"43 45"
+			],
+			"patterns": [
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 1\nv 0 0\n",
+					"size": 0,
+					"pattern_length": 4.0,
+					"data_length": 65.416402023,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 : ",
+						"2 : ",
+						"3 : "
+					],
+					"instances": [
+						"0 : ",
+						"2 : ",
+						"3 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 1\nv 0 1\n",
+					"size": 0,
+					"pattern_length": 4.0,
+					"data_length": 65.416402023,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 : "
+					],
+					"instances": [
+						"1 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 0\nd 0 -> 1 : 0\n",
+					"size": 1,
+					"pattern_length": 16.0,
+					"data_length": 50.859265021,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"2 3 : 2"
+					],
+					"instances": [
+						"2 3 : 2",
+						"2 0 : 3",
+						"0 2 : 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 0\nd 0 -> 1 : 1\n",
+					"size": 1,
+					"pattern_length": 16.0,
+					"data_length": 49.859265021,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 2 : 5"
+					],
+					"instances": [
+						"2 3 : 2",
+						"2 0 : 3",
+						"0 2 : 4",
+						"3 2 : 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 0\nd 0 -> 1 : 0 1\n",
+					"size": 2,
+					"pattern_length": 19.0,
+					"data_length": 50.859265021,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"2 3 : 2"
+					],
+					"instances": [
+						"2 3 : 2",
+						"2 0 : 3",
+						"0 2 : 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nd 0 -> 1 : 1\nd 0 -> 2 : 0\n",
+					"size": 2,
+					"pattern_length": 23.813781191,
+					"data_length": 37.428491035,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"2 0 3 : 3 2"
+					],
+					"instances": [
+						"2 0 3 : 3 2",
+						"2 3 0 : 2 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nd 0 -> 1 : 1\nd 0 -> 2 : 0\n",
+					"size": 2,
+					"pattern_length": 23.813781191,
+					"data_length": 36.428491035,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 1 : 4 1"
+					],
+					"instances": [
+						"0 2 1 : 4 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nd 0 -> 1 : 1\nd 2 -> 0 : 0\n",
+					"size": 2,
+					"pattern_length": 23.813781191,
+					"data_length": 37.428491035,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 3 0 : 2 4"
+					],
+					"instances": [
+						"2 3 0 : 2 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 0\nd 0 -> 1 : 1\nd 1 -> 0 : 0\n",
+					"size": 2,
+					"pattern_length": 20.169925001,
+					"data_length": 43.657456932,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 : 5 2"
+					],
+					"instances": [
+						"3 2 : 5 2",
+						"0 2 : 4 3",
+						"2 0 : 3 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nd 0 -> 1 : 1\nd 1 -> 2 : 0\n",
+					"size": 2,
+					"pattern_length": 23.813781191,
+					"data_length": 36.428491035,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 0 : 5 3"
+					],
+					"instances": [
+						"0 2 3 : 4 2",
+						"3 2 0 : 5 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nd 0 -> 1 : 1\nd 1 -> 2 : 0\n",
+					"size": 2,
+					"pattern_length": 23.813781191,
+					"data_length": 36.428491035,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 0 1 : 3 1"
+					],
+					"instances": [
+						"2 0 1 : 3 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nd 0 -> 1 : 1\nd 2 -> 1 : 0\n",
+					"size": 2,
+					"pattern_length": 23.813781191,
+					"data_length": 36.428491035,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 2 0 : 5 4"
+					],
+					"instances": [
+						"3 2 0 : 5 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nd 0 -> 1 : 1\nd 0 -> 2 : 1\n",
+					"size": 2,
+					"pattern_length": 23.813781191,
+					"data_length": 37.428491035,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 3 0 : 2 3"
+					],
+					"instances": [
+						"2 3 0 : 2 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\n",
+					"size": 2,
+					"pattern_length": 23.813781191,
+					"data_length": 36.428491035,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"2 0 3 : 3 5"
+					],
+					"instances": [
+						"2 3 0 : 2 4",
+						"2 0 3 : 3 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nd 0 -> 1 : 1\nd 2 -> 0 : 1\n",
+					"size": 2,
+					"pattern_length": 23.813781191,
+					"data_length": 35.428491035,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 2 1 : 5 0"
+					],
+					"instances": [
+						"3 2 1 : 5 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 0\nd 0 -> 1 : 1\nd 1 -> 0 : 1\n",
+					"size": 2,
+					"pattern_length": 20.169925001,
+					"data_length": 43.657456932,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 3 : 2 5"
+					],
+					"instances": [
+						"2 3 : 2 5",
+						"2 0 : 3 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nd 0 -> 1 : 1\nd 2 -> 1 : 1\n",
+					"size": 2,
+					"pattern_length": 23.813781191,
+					"data_length": 36.428491035,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 3 : 4 5"
+					],
+					"instances": [
+						"0 2 3 : 4 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nd 0 -> 1 : 1\nd 2 -> 1 : 1\n",
+					"size": 2,
+					"pattern_length": 23.813781191,
+					"data_length": 36.428491035,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 3 1 : 2 0"
+					],
+					"instances": [
+						"2 3 1 : 2 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 0 : 0\n",
+					"size": 3,
+					"pattern_length": 30.784634846,
+					"data_length": 30.813781191,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 2 1 : 5 0 2"
+					],
+					"instances": [
+						"3 2 1 : 5 0 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0\n",
+					"size": 3,
+					"pattern_length": 35.562719427,
+					"data_length": 17.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 3 -> 1 : 0\n",
+					"size": 3,
+					"pattern_length": 35.562719427,
+					"data_length": 17.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 4"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 3 -> 2 : 0\n",
+					"size": 3,
+					"pattern_length": 35.562719427,
+					"data_length": 16.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 1"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 0 : 1\n",
+					"size": 3,
+					"pattern_length": 30.784634846,
+					"data_length": 30.813781191,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 2 1 : 5 0 2"
+					],
+					"instances": [
+						"3 2 1 : 5 0 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 1\n",
+					"size": 3,
+					"pattern_length": 35.562719427,
+					"data_length": 17.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 3 -> 1 : 1\n",
+					"size": 3,
+					"pattern_length": 35.562719427,
+					"data_length": 17.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 4"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0 1\n",
+					"size": 4,
+					"pattern_length": 40.562719427,
+					"data_length": 17.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0\nd 1 -> 0 : 0\n",
+					"size": 4,
+					"pattern_length": 42.65944547,
+					"data_length": 15.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 2"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0\nd 3 -> 1 : 0\n",
+					"size": 4,
+					"pattern_length": 42.65944547,
+					"data_length": 15.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 4"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0\nd 3 -> 2 : 0\n",
+					"size": 4,
+					"pattern_length": 42.65944547,
+					"data_length": 14.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 1"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0\nd 1 -> 0 : 1\n",
+					"size": 4,
+					"pattern_length": 42.65944547,
+					"data_length": 15.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 2"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0\nd 3 -> 1 : 1\n",
+					"size": 4,
+					"pattern_length": 42.65944547,
+					"data_length": 15.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 4"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0 1\nd 3 -> 2 : 0\n",
+					"size": 5,
+					"pattern_length": 48.65944547,
+					"data_length": 14.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 1"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0\nd 3 -> 2 : 0\nd 1 -> 0 : 0\n",
+					"size": 5,
+					"pattern_length": 49.840705711,
+					"data_length": 13.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 1 2"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0\nd 3 -> 2 : 0\nd 3 -> 1 : 0\n",
+					"size": 5,
+					"pattern_length": 49.840705711,
+					"data_length": 13.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 1 4"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 1 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0\nd 3 -> 2 : 0\nd 1 -> 0 : 1\n",
+					"size": 5,
+					"pattern_length": 49.840705711,
+					"data_length": 13.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 1 2"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0\nd 3 -> 2 : 0\nd 3 -> 1 : 1\n",
+					"size": 5,
+					"pattern_length": 49.840705711,
+					"data_length": 13.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 1 4"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 1 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0 1\nd 3 -> 2 : 0\nd 3 -> 1 : 0\n",
+					"size": 6,
+					"pattern_length": 56.840705711,
+					"data_length": 13.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 1 4"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 1 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0\nd 3 -> 2 : 0\nd 3 -> 1 : 0 1\n",
+					"size": 6,
+					"pattern_length": 56.840705711,
+					"data_length": 13.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 1 4"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 1 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0\nd 3 -> 2 : 0\nd 3 -> 1 : 0\nd 1 -> 0 : 0\n",
+					"size": 6,
+					"pattern_length": 57.07655202,
+					"data_length": 4.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 1 4 2"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 1 4 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0\nd 3 -> 2 : 0\nd 3 -> 1 : 0\nd 1 -> 0 : 1\n",
+					"size": 6,
+					"pattern_length": 57.07655202,
+					"data_length": 4.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 1 4 2"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 1 4 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0\nd 3 -> 2 : 0\nd 3 -> 1 : 0\nd 1 -> 0 : 0 1\n",
+					"size": 7,
+					"pattern_length": 65.07655202,
+					"data_length": 4.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 1 4 2"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 1 4 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0 1\nd 3 -> 2 : 0\nd 3 -> 1 : 0\nd 1 -> 0 : 0\n",
+					"size": 7,
+					"pattern_length": 65.07655202,
+					"data_length": 4.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 1 4 2"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 1 4 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0\nd 3 -> 2 : 0\nd 3 -> 1 : 0 1\nd 1 -> 0 : 0\n",
+					"size": 7,
+					"pattern_length": 65.07655202,
+					"data_length": 4.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 1 4 2"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 1 4 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0 1\nd 3 -> 2 : 0\nd 3 -> 1 : 0\nd 1 -> 0 : 0 1\n",
+					"size": 8,
+					"pattern_length": 64.07655202,
+					"data_length": 4.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 1 4 2"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 1 4 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0 1\nd 3 -> 2 : 0\nd 3 -> 1 : 0 1\nd 1 -> 0 : 0\n",
+					"size": 8,
+					"pattern_length": 64.07655202,
+					"data_length": 4.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 1 4 2"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 1 4 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 1 -> 3 : 0 1\nd 3 -> 2 : 0\nd 3 -> 1 : 0 1\nd 1 -> 0 : 0 1\n",
+					"size": 9,
+					"pattern_length": 63.07655202,
+					"data_length": 4.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 3 1 4 2"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 3 1 4 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 3 -> 1 : 0 1\n",
+					"size": 4,
+					"pattern_length": 40.562719427,
+					"data_length": 17.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 4"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 3 -> 1 : 0\nd 1 -> 0 : 0\n",
+					"size": 4,
+					"pattern_length": 42.65944547,
+					"data_length": 15.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 4 2"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 4 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 3 -> 1 : 0\nd 3 -> 2 : 0\n",
+					"size": 4,
+					"pattern_length": 42.65944547,
+					"data_length": 14.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 4 1"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 4 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 3 -> 1 : 0\nd 1 -> 0 : 1\n",
+					"size": 4,
+					"pattern_length": 42.65944547,
+					"data_length": 15.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 4 2"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 4 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 2 -> 0 : 1\nd 3 -> 1 : 0\nd 1 -> 3 : 1\n",
+					"size": 4,
+					"pattern_length": 42.65944547,
+					"data_length": 15.584962501,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 1 0 : 5 0 4 3"
+					],
+					"instances": [
+						"3 2 1 0 : 5 0 4 3"
+					]
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 0 2\ngraph 6\nv 0 1\nv 1 1\nv 2 0\nv 3 0\nv 4 1\nv 5 0\nu 1 4\nd 4 -> 2 : 0\nu 1 2\nd 5 -> 0 : 1\nu 0 3\nd 3 -> 0 : 1\n",
+			"settings": {
+				"top_k": 10,
+				"max_size": 3,
+				"min_instances": 1,
+				"duplicates": "smallest",
+				"automorphisms": "lookup",
+				"selection": "swaps",
+				"mode": "lossless-ports",
+				"theoretical": false,
+				"search": "random",
+				"max_patterns": null,
+				"draws": 2,
+				"seed": 0
+			},
+			"functions": [],
+			"uncompressed": 67,
+			"complete": true,
+			"stopped": "it reached max_size 3",
+			"sizes": [
+				[
+					2,
+					6
+				],
+				[
+					4,
+					6
+				],
+				[
+					6,
+					6
+				],
+				[
+					2,
+					2
+				]
+			],
+			"best": [],
+			"links": [
+				"2 6",
+				"2 7",
+				"2 8",
+				"2 9",
+				"3 6",
+				"3 12",
+				"4 7",
+				"4 12",
+				"5 8",
+				"5 9",
+				"5 13",
+				"6 10",
+				"7 10",
+				"8 11",
+				"9 11",
+				"12 10",
+				"13 11"
+			],
+			"patterns": [
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 1\nv 0 0\n",
+					"size": 0,
+					"pattern_length": 4,
+					"data_length": 81,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [],
+					"instances": [
+						"2 : ",
+						"3 : ",
+						"5 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 1\nv 0 1\n",
+					"size": 0,
+					"pattern_length": 4,
+					"data_length": 81,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [],
+					"instances": [
+						"0 : ",
+						"1 : ",
+						"4 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 2\nv 0 0\nv 1 1\nu 0 1\n",
+					"size": 1,
+					"pattern_length": 15,
+					"data_length": 78,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 0 : 4",
+						"2 1 : 2"
+					],
+					"instances": [
+						"2 1 : 2",
+						"3 0 : 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 2\nv 0 1\nv 1 1\nu 0 1\n",
+					"size": 1,
+					"pattern_length": 15,
+					"data_length": 84,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 4 : 0"
+					],
+					"instances": [
+						"1 4 : 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 2\nv 0 1\nv 1 0\nd 0 -> 1 : 0\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 77,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 2 : 1"
+					],
+					"instances": [
+						"4 2 : 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 2\nv 0 0\nv 1 1\nd 0 -> 1 : 1\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 81,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 0 : 5"
+					],
+					"instances": [
+						"5 0 : 3",
+						"3 0 : 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nu 0 1\nu 1 2\n",
+					"size": 2,
+					"pattern_length": 20,
+					"data_length": 73,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 1 4 : 2 0"
+					],
+					"instances": [
+						"2 1 4 : 2 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nu 0 1\nd 2 -> 0 : 0\n",
+					"size": 2,
+					"pattern_length": 28,
+					"data_length": 63,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 1 4 : 2 1"
+					],
+					"instances": [
+						"2 1 4 : 2 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 2\nv 0 0\nv 1 1\nu 0 1\nd 0 -> 1 : 1\n",
+					"size": 2,
+					"pattern_length": 23,
+					"data_length": 68,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 0 : 4 5"
+					],
+					"instances": [
+						"3 0 : 4 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 0\nu 0 1\nd 2 -> 1 : 1\n",
+					"size": 2,
+					"pattern_length": 28,
+					"data_length": 66,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 0 5 : 4 3"
+					],
+					"instances": [
+						"3 0 5 : 4 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nu 0 1\nu 1 2\nd 2 -> 0 : 0\n",
+					"size": 3,
+					"pattern_length": 30,
+					"data_length": 50,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 1 4 : 2 0 1"
+					],
+					"instances": [
+						"2 1 4 : 2 0 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 0\nu 0 1\nd 0 -> 1 : 1\nd 2 -> 1 : 1\n",
+					"size": 3,
+					"pattern_length": 33,
+					"data_length": 47,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 0 5 : 4 5 3"
+					],
+					"instances": [
+						"3 0 5 : 4 5 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 1\nv 1 0\nv 2 1\nd 0 -> 1 : 0\nu 0 2\n",
+					"size": 2,
+					"pattern_length": 28,
+					"data_length": 63,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 2 1 : 1 0"
+					],
+					"instances": [
+						"4 2 1 : 1 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 0\nd 0 -> 1 : 1\nd 2 -> 1 : 1\n",
+					"size": 2,
+					"pattern_length": 24,
+					"data_length": 62,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"5 0 3 : 3 5"
+					],
+					"instances": [
+						"5 0 3 : 3 5"
+					]
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 1\nv 2 0\nv 3 0\nu 0 3 : 0 1\nu 2 3 : 0 1\nu 1 2 : 0 1\n",
+			"settings": {
+				"top_k": 10,
+				"max_size": 3,
+				"min_instances": 1,
+				"duplicates": "lookup",
+				"automorphisms": "canonical",
+				"selection": "exact",
+				"mode": "non-collapsing",
+				"theoretical": false,
+				"search": "random",
+				"max_patterns": 20,
+				"draws": 2,
+				"seed": 3045142672396477566
+			},
+			"functions": [
+				"filter"
+			],
+			"uncompressed": 36,
+			"complete": false,
+			"stopped": "it reached max_patterns 20",
+			"sizes": [
+				[
+					2,
+					4
+				],
+				[
+					2,
+					4
+				],
+				[
+					8,
+					10
+				],
+				[
+					10,
+					11
+				]
+			],
+			"best": [],
+			"links": [
+				"2 4",
+				"2 5",
+				"2 6",
+				"2 7",
+				"2 8",
+				"3 4",
+				"3 7",
+				"3 15",
+				"3 16",
+				"3 17",
+				"5 9",
+				"5 10",
+				"5 11",
+				"6 10",
+				"6 12",
+				"6 13",
+				"6 14",
+				"17 18",
+				"17 19",
+				"17 20",
+				"17 21"
+			],
+			"patterns": [
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 1\nv 0 0\n",
+					"size": 0,
+					"pattern_length": 4,
+					"data_length": 40,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 : ",
+						"2 : ",
+						"3 : "
+					],
+					"instances": [
+						"0 : ",
+						"2 : ",
+						"3 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 1\nv 0 1\n",
+					"size": 0,
+					"pattern_length": 4,
+					"data_length": 40,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 : "
+					],
+					"instances": [
+						"1 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 0\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 28,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 3 : 0"
+					],
+					"instances": [
+						"0 3 : 0",
+						"2 3 : 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 1\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 28,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 3 : 0"
+					],
+					"instances": [
+						"0 3 : 0",
+						"2 3 : 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 0 1\n",
+					"size": 2,
+					"pattern_length": 19,
+					"data_length": 28,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 3 : 0"
+					],
+					"instances": [
+						"0 3 : 0",
+						"2 3 : 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nu 0 1 : 0\nu 0 2 : 0\n",
+					"size": 2,
+					"pattern_length": 22,
+					"data_length": 21,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 0 2 : 0 1"
+					],
+					"instances": [
+						"3 0 2 : 0 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nu 0 1 : 0\nu 0 2 : 0\n",
+					"size": 2,
+					"pattern_length": 22,
+					"data_length": 21,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 3 1 : 1 2"
+					],
+					"instances": [
+						"2 3 1 : 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nu 0 1 : 0\nu 0 2 : 1\n",
+					"size": 2,
+					"pattern_length": 22,
+					"data_length": 21,
+					"optimal": true,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 0 2 : 0 1"
+					],
+					"instances": [
+						"3 0 2 : 0 1",
+						"3 2 0 : 1 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nu 0 1 : 0\nu 0 2 : 1\n",
+					"size": 2,
+					"pattern_length": 22,
+					"data_length": 21,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 3 1 : 1 2"
+					],
+					"instances": [
+						"2 3 1 : 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nu 0 1 : 0 1\nu 0 2 : 0\n",
+					"size": 3,
+					"pattern_length": 26,
+					"data_length": 21,
+					"optimal": true,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 0 2 : 0 1"
+					],
+					"instances": [
+						"3 0 2 : 0 1",
+						"3 2 0 : 1 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 0\nv 3 1\nu 0 1 : 0\nu 0 2 : 0\nu 1 3 : 0\n",
+					"size": 3,
+					"pattern_length": 33,
+					"data_length": 5,
+					"optimal": true,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 0 1 : 1 0 2"
+					],
+					"instances": [
+						"3 2 0 1 : 1 0 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 0\nv 3 1\nu 0 1 : 0\nu 0 2 : 0\nu 1 3 : 1\n",
+					"size": 3,
+					"pattern_length": 33,
+					"data_length": 5,
+					"optimal": true,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"3 2 0 1 : 1 0 2"
+					],
+					"instances": [
+						"3 2 0 1 : 1 0 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nu 0 1 : 0 1\nu 0 2 : 0\n",
+					"size": 3,
+					"pattern_length": 26,
+					"data_length": 21,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 3 1 : 1 2"
+					],
+					"instances": [
+						"2 3 1 : 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nu 0 1 : 0\nu 0 2 : 0 1\n",
+					"size": 3,
+					"pattern_length": 26,
+					"data_length": 21,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 3 1 : 1 2"
+					],
+					"instances": [
+						"2 3 1 : 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nu 0 1 : 0\nu 0 2 : 0\nu 1 3 : 1\n",
+					"size": 3,
+					"pattern_length": 33,
+					"data_length": 5,
+					"optimal": true,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"2 3 1 0 : 1 2 0"
+					],
+					"instances": [
+						"2 3 1 0 : 1 2 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nu 0 1 : 1\nu 0 2 : 0\n",
+					"size": 2,
+					"pattern_length": 22,
+					"data_length": 21,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 3 1 : 1 2"
+					],
+					"instances": [
+						"2 3 1 : 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nu 0 1 : 1\nu 0 2 : 1\n",
+					"size": 2,
+					"pattern_length": 22,
+					"data_length": 21,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 0 2 : 0 1"
+					],
+					"instances": [
+						"3 0 2 : 0 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nu 0 1 : 1\nu 0 2 : 1\n",
+					"size": 2,
+					"pattern_length": 22,
+					"data_length": 21,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 3 1 : 1 2"
+					],
+					"instances": [
+						"2 3 1 : 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nu 0 1 : 0 1\nu 0 2 : 1\n",
+					"size": 3,
+					"pattern_length": 26,
+					"data_length": 21,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 3 1 : 1 2"
+					],
+					"instances": [
+						"2 3 1 : 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nu 0 1 : 1\nu 0 2 : 0 1\n",
+					"size": 3,
+					"pattern_length": 26,
+					"data_length": 21,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 3 1 : 1 2"
+					],
+					"instances": [
+						"2 3 1 : 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nu 0 1 : 1\nu 0 2 : 1\nu 1 3 : 0\n",
+					"size": 3,
+					"pattern_length": 33,
+					"data_length": 5,
+					"optimal": true,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"2 3 1 0 : 1 2 0"
+					],
+					"instances": [
+						"2 3 1 0 : 1 2 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nu 0 1 : 1\nu 0 2 : 1\nu 1 3 : 1\n",
+					"size": 3,
+					"pattern_length": 33,
+					"data_length": 5,
+					"optimal": true,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"2 3 1 0 : 1 2 0"
+					],
+					"instances": [
+						"2 3 1 0 : 1 2 0"
+					]
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 2\ngraph 7\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 1\nd 2 -> 4 : 1\nd 0 -> 3 : 1\nd 5 -> 6 : 0\nu 2 6 : 1\nd 5 -> 4 : 1\n",
+			"settings": {
+				"top_k": 10,
+				"max_size": 4,
+				"min_instances": 1,
+				"duplicates": "lookup",
+				"automorphisms": "canonical",
+				"selection": "auto",
+				"mode": "non-collapsing",
+				"theoretical": false,
+				"search": "random",
+				"max_patterns": 50,
+				"draws": 1,
+				"seed": 0
+			},
+			"functions": [],
+			"uncompressed": 67,
+			"complete": true,
+			"stopped": "it reached max_size 4",
+			"sizes": [
+				[
+					2,
+					7
+				],
+				[
+					3,
+					5
+				],
+				[
+					4,
+					4
+				],
+				[
+					4,
+					4
+				],
+				[
+					1,
+					1
+				]
+			],
+			"best": [
+				4
+			],
+			"links": [
+				"2 5",
+				"2 13",
+				"3 6",
+				"3 13",
+				"4 5",
+				"4 6",
+				"4 7",
+				"5 11",
+				"5 12",
+				"6 8",
+				"6 9",
+				"7 9",
+				"7 12",
+				"8 10",
+				"9 10",
+				"11 10",
+				"12 10",
+				"13 8",
+				"13 11"
+			],
+			"patterns": [
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 1\nv 0 0\n",
+					"size": 0,
+					"pattern_length": 4,
+					"data_length": 74,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 : ",
+						"1 : ",
+						"2 : ",
+						"3 : ",
+						"4 : ",
+						"5 : "
+					],
+					"instances": [
+						"0 : ",
+						"1 : ",
+						"2 : ",
+						"3 : ",
+						"4 : ",
+						"5 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 1\nv 0 1\n",
+					"size": 0,
+					"pattern_length": 4,
+					"data_length": 74,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"6 : "
+					],
+					"instances": [
+						"6 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 1\nu 0 1 : 1\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 57,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 6 : 3"
+					],
+					"instances": [
+						"2 6 : 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 1\nd 0 -> 1 : 0\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 61,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"5 6 : 2"
+					],
+					"instances": [
+						"5 6 : 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 0\nd 0 -> 1 : 1\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 48,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 3 : 1",
+						"2 4 : 0"
+					],
+					"instances": [
+						"2 4 : 0",
+						"0 3 : 1",
+						"5 4 : 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nd 0 -> 1 : 1\nu 0 2 : 1\n",
+					"size": 2,
+					"pattern_length": 29,
+					"data_length": 44,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 4 6 : 0 3"
+					],
+					"instances": [
+						"2 4 6 : 0 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nd 0 -> 1 : 1\nd 0 -> 2 : 0\n",
+					"size": 2,
+					"pattern_length": 24,
+					"data_length": 48,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"5 4 6 : 4 2"
+					],
+					"instances": [
+						"5 4 6 : 4 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nd 0 -> 1 : 1\nd 2 -> 1 : 1\n",
+					"size": 2,
+					"pattern_length": 24,
+					"data_length": 48,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 4 5 : 0 4"
+					],
+					"instances": [
+						"2 4 5 : 0 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 0 -> 2 : 0\nu 2 3 : 1\n",
+					"size": 3,
+					"pattern_length": 39,
+					"data_length": 32,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"5 4 6 2 : 4 2 3"
+					],
+					"instances": [
+						"5 4 6 2 : 4 2 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 0 -> 2 : 0\nd 3 -> 1 : 1\n",
+					"size": 3,
+					"pattern_length": 36,
+					"data_length": 32,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"5 4 6 2 : 4 2 0"
+					],
+					"instances": [
+						"5 4 6 2 : 4 2 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 0 -> 2 : 0\nu 2 3 : 1\nd 3 -> 1 : 1\n",
+					"size": 4,
+					"pattern_length": 48,
+					"data_length": 25,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"5 4 6 2 : 4 2 3 0"
+					],
+					"instances": [
+						"5 4 6 2 : 4 2 3 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nu 0 2 : 1\nd 3 -> 2 : 0\n",
+					"size": 3,
+					"pattern_length": 39,
+					"data_length": 32,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 4 6 5 : 0 3 2"
+					],
+					"instances": [
+						"2 4 6 5 : 0 3 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nu 0 2 : 1\nd 3 -> 1 : 1\n",
+					"size": 3,
+					"pattern_length": 39,
+					"data_length": 32,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 4 6 5 : 0 3 4"
+					],
+					"instances": [
+						"2 4 6 5 : 0 3 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 1\nv 2 0\nu 0 1 : 1\nd 2 -> 1 : 0\n",
+					"size": 2,
+					"pattern_length": 29,
+					"data_length": 44,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 6 5 : 3 2"
+					],
+					"instances": [
+						"2 6 5 : 3 2"
+					]
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 0 1\nv 3 0\nu 0 2 : 0\nu 1 2 : 1\nu 2 3 : 0\n",
+			"settings": {
+				"top_k": 1,
+				"max_size": 3,
+				"min_instances": 1,
+				"duplicates": "auto",
+				"automorphisms": "canonical",
+				"selection": "two-stage",
+				"mode": "non-collapsing",
+				"theoretical": false,
+				"search": "random",
+				"max_patterns": null,
+				"draws": 1,
+				"seed": 10356094643656219491
+			},
+			"functions": [],
+			"uncompressed": 39,
+			"complete": true,
+			"stopped": "it reached max_size 3",
+			"sizes": [
+				[
+					2,
+					5
+				],
+				[
+					5,
+					7
+				],
+				[
+					6,
+					9
+				],
+				[
+					4,
+					5
+				]
+			],
+			"best": [
+				15
+			],
+			"links": [
+				"0 6",
+				"1 6",
+				"2 7",
+				"2 13",
+				"2 14",
+				"3 7",
+				"3 8",
+				"3 9",
+				"4 14",
+				"4 16",
+				"5 9",
+				"5 16",
+				"7 10",
+				"7 12",
+				"8 10",
+				"8 11",
+				"9 11",
+				"9 12",
+				"13 10",
+				"13 15",
+				"14 12",
+				"14 15",
+				"16 12"
+			],
+			"patterns": [
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 1\nv 0 0\n",
+					"size": 0,
+					"pattern_length": 4,
+					"data_length": 37,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 : ",
+						"1 : ",
+						"2 : ",
+						"3 : "
+					],
+					"instances": [
+						"0 : ",
+						"1 : ",
+						"2 : ",
+						"3 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 1\nv 0 1\n",
+					"size": 0,
+					"pattern_length": 4,
+					"data_length": 37,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 : "
+					],
+					"instances": [
+						"2 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 0\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 25,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 : 0"
+					],
+					"instances": [
+						"0 2 : 0",
+						"2 3 : 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 1\nu 0 1 : 0\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 25,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 : 0"
+					],
+					"instances": [
+						"0 2 : 0",
+						"3 2 : 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 1\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 25,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 2 : 1"
+					],
+					"instances": [
+						"1 2 : 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 1\nu 0 1 : 1\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 25,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 2 : 1"
+					],
+					"instances": [
+						"1 2 : 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 1\nv 0 0 1\n",
+					"size": 1,
+					"pattern_length": 7,
+					"data_length": 37,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 : "
+					],
+					"instances": [
+						"2 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 0 1\nu 0 1 : 0\n",
+					"size": 2,
+					"pattern_length": 20,
+					"data_length": 25,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 : 0"
+					],
+					"instances": [
+						"0 2 : 0",
+						"3 2 : 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 1\nv 2 0\nu 0 1 : 0\nu 1 2 : 0\n",
+					"size": 2,
+					"pattern_length": 22,
+					"data_length": 18,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 3 : 0 2"
+					],
+					"instances": [
+						"0 2 3 : 0 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 1\nv 2 0\nu 0 1 : 0\nu 1 2 : 1\n",
+					"size": 2,
+					"pattern_length": 22,
+					"data_length": 18,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 1 : 0 1"
+					],
+					"instances": [
+						"0 2 1 : 0 1",
+						"3 2 1 : 2 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0 1\nv 2 0\nu 0 1 : 0\nu 1 2 : 0\n",
+					"size": 3,
+					"pattern_length": 27,
+					"data_length": 18,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 3 : 0 2"
+					],
+					"instances": [
+						"0 2 3 : 0 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 1\nv 2 0\nv 3 0\nu 0 1 : 0\nu 1 2 : 0\nu 1 3 : 1\n",
+					"size": 3,
+					"pattern_length": 33,
+					"data_length": 5,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 3 1 : 0 2 1"
+					],
+					"instances": [
+						"0 2 3 1 : 0 2 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0 1\nv 2 0\nu 0 1 : 0\nu 1 2 : 1\n",
+					"size": 3,
+					"pattern_length": 27,
+					"data_length": 18,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 1 : 0 1"
+					],
+					"instances": [
+						"0 2 1 : 0 1",
+						"3 2 1 : 2 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nu 0 1 : 0\nu 0 2 : 0\n",
+					"size": 2,
+					"pattern_length": 22,
+					"data_length": 18,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 0 3 : 0 2"
+					],
+					"instances": [
+						"2 0 3 : 0 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nu 0 1 : 0\nu 0 2 : 1\n",
+					"size": 2,
+					"pattern_length": 22,
+					"data_length": 18,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 0 1 : 0 1"
+					],
+					"instances": [
+						"2 0 1 : 0 1",
+						"2 3 1 : 2 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 4\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nu 0 1 : 0\nu 0 2 : 1\nu 0 3 : 0\n",
+					"size": 3,
+					"pattern_length": 33,
+					"data_length": 5,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 0 1 3 : 0 1 2"
+					],
+					"instances": [
+						"2 0 1 3 : 0 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 0\nv 1 0 1\nu 0 1 : 1\n",
+					"size": 2,
+					"pattern_length": 20,
+					"data_length": 25,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 2 : 1"
+					],
+					"instances": [
+						"1 2 : 1"
+					]
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 0 2 2\ngraph 8\nu 0 1 3 : 0 1\nu 0 1 3 5 : 0\nu 0 1 2 4 : 0 1\nu 0 2 3 5 : 0 1\nu 1 3 5 7 : 0 1\nu 2 4 6 : 1\nu 2 5 6 7 : 1\n",
+			"settings": {
+				"top_k": 1,
+				"max_size": 3,
+				"min_instances": 1,
+				"duplicates": "smallest",
+				"automorphisms": "canonical",
+				"selection": "greedy",
+				"mode": "lossless",
+				"theoretical": false,
+				"search": "random",
+				"max_patterns": 20,
+				"draws": 8,
+				"seed": 0
+			},
+			"functions": [
+				"filter"
+			],
+			"uncompressed": 92,
+			"complete": false,
+			"stopped": "it reached max_patterns 20",
+			"sizes": [
+				[
+					1,
+					8
+				],
+				[
+					4,
+					11
+				],
+				[
+					4,
+					11
+				],
+				[
+					13,
+					32
+				]
+			],
+			"best": [],
+			"links": [
+				"3 5",
+				"3 6",
+				"3 7",
+				"3 8",
+				"8 9",
+				"8 10",
+				"8 11",
+				"8 12",
+				"8 13",
+				"8 14",
+				"8 15",
+				"8 16",
+				"8 17",
+				"8 18",
+				"8 19",
+				"8 20",
+				"8 21"
+			],
+			"patterns": [
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 1\n",
+					"size": 0,
+					"pattern_length": 3,
+					"data_length": 102,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"0 : ",
+						"1 : ",
+						"2 : ",
+						"3 : ",
+						"4 : ",
+						"5 : ",
+						"6 : ",
+						"7 : "
+					],
+					"instances": [
+						"0 : ",
+						"1 : ",
+						"2 : ",
+						"3 : ",
+						"4 : ",
+						"5 : ",
+						"6 : ",
+						"7 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 3\nu 0 1 2 : 0\n",
+					"size": 1,
+					"pattern_length": 14,
+					"data_length": 86,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 1 3 : 0"
+					],
+					"instances": [
+						"0 1 3 : 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 4\nu 0 1 2 3 : 0\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 86,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 3 5 7 : 4"
+					],
+					"instances": [
+						"0 1 3 5 : 1",
+						"0 1 2 4 : 2",
+						"0 2 3 5 : 3",
+						"1 3 5 7 : 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 3\nu 0 1 2 : 1\n",
+					"size": 1,
+					"pattern_length": 14,
+					"data_length": 75,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"0 1 3 : 0",
+						"2 4 6 : 5"
+					],
+					"instances": [
+						"0 1 3 : 0",
+						"2 4 6 : 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 4\nu 0 1 2 3 : 1\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 84,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 5 6 7 : 6"
+					],
+					"instances": [
+						"0 1 2 4 : 2",
+						"0 2 3 5 : 3",
+						"1 3 5 7 : 4",
+						"2 5 6 7 : 6"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 3\nu 0 1 2 : 0 1\n",
+					"size": 2,
+					"pattern_length": 17,
+					"data_length": 85,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 1 3 : 0"
+					],
+					"instances": [
+						"0 1 3 : 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 5\nu 0 1 2 : 1\nu 0 1 3 4 : 0\n",
+					"size": 2,
+					"pattern_length": 24,
+					"data_length": 75,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"1 3 0 5 7 : 0 4"
+					],
+					"instances": [
+						"0 1 3 2 4 : 0 2",
+						"0 3 1 2 5 : 0 3",
+						"1 3 0 5 7 : 0 4",
+						"2 4 6 0 1 : 5 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 4\nu 0 1 2 : 1\nu 0 1 2 3 : 0\n",
+					"size": 2,
+					"pattern_length": 20,
+					"data_length": 77,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"0 1 3 5 : 0 1"
+					],
+					"instances": [
+						"0 1 3 5 : 0 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 5\nu 0 1 2 : 1\nu 0 1 3 4 : 1\n",
+					"size": 2,
+					"pattern_length": 24,
+					"data_length": 69,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 6 4 5 7 : 5 6"
+					],
+					"instances": [
+						"0 1 3 2 4 : 0 2",
+						"0 3 1 2 5 : 0 3",
+						"1 3 0 5 7 : 0 4",
+						"2 4 6 0 1 : 5 2",
+						"2 6 4 5 7 : 5 6"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 5\nu 0 1 2 : 0 1\nu 0 1 3 4 : 1\n",
+					"size": 3,
+					"pattern_length": 28,
+					"data_length": 74,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 3 0 5 7 : 0 4"
+					],
+					"instances": [
+						"0 1 3 2 4 : 0 2",
+						"0 3 1 2 5 : 0 3",
+						"1 3 0 5 7 : 0 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 5\nu 0 1 2 : 1\nu 0 1 3 4 : 0 1\n",
+					"size": 3,
+					"pattern_length": 28,
+					"data_length": 74,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"1 3 0 5 7 : 0 4"
+					],
+					"instances": [
+						"0 1 3 2 4 : 0 2",
+						"0 3 1 2 5 : 0 3",
+						"1 3 0 5 7 : 0 4",
+						"2 4 6 0 1 : 5 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 7\nu 0 1 2 : 1\nu 0 1 3 4 : 1\nu 0 2 5 6 : 0\n",
+					"size": 3,
+					"pattern_length": 41,
+					"data_length": 58,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 6 4 5 7 0 1 : 5 6 2"
+					],
+					"instances": [
+						"1 3 0 5 7 2 4 : 0 4 2",
+						"1 0 3 2 4 5 7 : 0 2 4",
+						"2 6 4 5 7 0 1 : 5 6 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 6\nu 0 1 2 : 1\nu 0 1 3 4 : 1\nu 0 2 3 5 : 0\n",
+					"size": 3,
+					"pattern_length": 37,
+					"data_length": 66,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 1 3 2 4 5 : 0 2 3"
+					],
+					"instances": [
+						"0 3 1 2 5 4 : 0 3 2",
+						"0 1 3 2 4 5 : 0 2 3",
+						"3 1 0 5 7 2 : 0 4 3",
+						"3 0 1 5 2 7 : 0 3 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 7\nu 0 1 2 : 1\nu 0 1 3 4 : 1\nu 0 3 5 6 : 0\n",
+					"size": 3,
+					"pattern_length": 41,
+					"data_length": 58,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"2 6 4 5 7 0 3 : 5 6 3"
+					],
+					"instances": [
+						"2 4 6 0 1 3 5 : 5 2 3",
+						"2 6 4 5 7 0 3 : 5 6 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 8\nu 0 1 2 : 1\nu 0 1 3 4 : 1\nu 3 5 6 7 : 0\n",
+					"size": 3,
+					"pattern_length": 47,
+					"data_length": 53,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 6 4 5 7 0 1 3 : 5 6 1"
+					],
+					"instances": [
+						"2 6 4 5 7 0 1 3 : 5 6 1",
+						"2 4 6 1 0 3 5 7 : 5 2 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 7\nu 0 1 2 : 1\nu 0 1 3 4 : 1\nu 3 4 5 6 : 0\n",
+					"size": 3,
+					"pattern_length": 41,
+					"data_length": 58,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"2 6 4 5 7 1 3 : 5 6 4"
+					],
+					"instances": [
+						"2 4 6 0 1 3 5 : 5 2 1",
+						"2 6 4 5 7 1 3 : 5 6 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 7\nu 0 1 2 : 1\nu 0 1 3 4 : 1\nu 0 2 5 6 : 1\n",
+					"size": 3,
+					"pattern_length": 41,
+					"data_length": 58,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"2 4 6 0 1 5 7 : 5 2 6"
+					],
+					"instances": [
+						"1 0 3 2 4 5 7 : 0 2 4",
+						"2 4 6 0 1 5 7 : 5 2 6"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 6\nu 0 1 2 : 1\nu 0 1 3 4 : 1\nu 0 2 3 5 : 1\n",
+					"size": 3,
+					"pattern_length": 37,
+					"data_length": 66,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 1 3 2 4 5 : 0 2 3"
+					],
+					"instances": [
+						"0 1 3 2 4 5 : 0 2 3",
+						"3 1 0 5 7 2 : 0 4 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 7\nu 0 1 2 : 1\nu 0 1 3 4 : 1\nu 0 3 5 6 : 1\n",
+					"size": 3,
+					"pattern_length": 41,
+					"data_length": 58,
+					"optimal": false,
+					"importance": null,
+					"hidden": true,
+					"chosen": [
+						"2 6 4 5 7 0 3 : 5 6 3"
+					],
+					"instances": [
+						"2 4 6 0 1 3 5 : 5 2 3",
+						"2 6 4 5 7 0 3 : 5 6 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 7\nu 0 1 2 : 1\nu 0 1 3 4 : 1\nu 3 5 6 : 1\n",
+					"size": 3,
+					"pattern_length": 41,
+					"data_length": 63,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 3 1 2 5 4 6 : 0 3 5"
+					],
+					"instances": [
+						"0 3 1 2 5 4 6 : 0 3 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 8\nu 0 1 2 : 1\nu 0 1 3 4 : 1\nu 3 5 6 7 : 1\n",
+					"size": 3,
+					"pattern_length": 47,
+					"data_length": 55,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 1 3 2 4 5 6 7 : 0 2 6"
+					],
+					"instances": [
+						"0 1 3 2 4 5 6 7 : 0 2 6",
+						"2 4 6 1 0 3 5 7 : 5 2 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 7\nu 0 1 2 : 1\nu 0 1 3 4 : 1\nu 3 4 5 6 : 1\n",
+					"size": 3,
+					"pattern_length": 41,
+					"data_length": 58,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 6 4 5 7 1 3 : 5 6 4"
+					],
+					"instances": [
+						"0 3 1 2 5 6 7 : 0 3 6",
+						"1 3 0 5 7 2 6 : 0 4 6",
+						"2 6 4 5 7 1 3 : 5 6 4"
+					]
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 0 1\nv 2 1\nu 0 1\nu 1 2\nu 0 2\n",
+			"settings": {
+				"top_k": 3,
+				"max_size": null,
+				"min_instances": 1,
+				"duplicates": "lookup",
+				"automorphisms": "canonical",
+				"selection": "swaps",
+				"mode": "lossless",
+				"theoretical": false,
+				"search": "random",
+				"max_patterns": 20,
+				"draws": 2,
+				"seed": 0
+			},
+			"functions": [
+				"importance"
+			],
+			"uncompressed": 30,
+			"complete": true,
+			"stopped": "no larger pattern has enough instances",
+			"sizes": [
+				[
+					2,
+					4
+				],
+				[
+					4,
+					6
+				],
+				[
+					6,
+					8
+				],
+				[
+					5,
+					5
+				],
+				[
+					1,
+					1
+				],
+				[
+					0,
+					0
+				]
+			],
+			"best": [
+				3,
+				0,
+				1
+			],
+			"links": [
+				"0 11",
+				"1 11",
+				"2 5",
+				"2 6",
+				"3 5",
+				"3 6",
+				"3 12",
+				"3 13",
+				"3 14",
+				"3 15",
+				"4 12",
+				"4 15",
+				"5 7",
+				"5 8",
+				"6 7",
+				"6 8",
+				"6 9",
+				"7 10",
+				"8 10",
+				"9 10",
+				"12 7",
+				"12 17",
+				"13 8",
+				"13 16",
+				"14 9",
+				"14 17",
+				"15 7",
+				"15 16",
+				"15 17",
+				"16 10",
+				"17 10"
+			],
+			"patterns": [
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 1\nv 0 0\n",
+					"size": 0,
+					"pattern_length": 4,
+					"data_length": 30,
+					"optimal": false,
+					"importance": 2.0,
+					"hidden": false,
+					"chosen": [
+						"1 : "
+					],
+					"instances": [
+						"0 : ",
+						"1 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 1\nv 0 1\n",
+					"size": 0,
+					"pattern_length": 4,
+					"data_length": 30,
+					"optimal": false,
+					"importance": 2.0,
+					"hidden": false,
+					"chosen": [
+						"1 : "
+					],
+					"instances": [
+						"1 : ",
+						"2 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 2\nv 0 0\nv 1 0\nu 0 1\n",
+					"size": 1,
+					"pattern_length": 15,
+					"data_length": 22,
+					"optimal": false,
+					"importance": 0.75,
+					"hidden": false,
+					"chosen": [
+						"0 1 : 0"
+					],
+					"instances": [
+						"0 1 : 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 2\nv 0 0\nv 1 1\nu 0 1\n",
+					"size": 1,
+					"pattern_length": 15,
+					"data_length": 22,
+					"optimal": false,
+					"importance": 2.75,
+					"hidden": false,
+					"chosen": [
+						"0 1 : 0"
+					],
+					"instances": [
+						"0 1 : 0",
+						"1 2 : 1",
+						"0 2 : 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 2\nv 0 1\nv 1 1\nu 0 1\n",
+					"size": 1,
+					"pattern_length": 15,
+					"data_length": 22,
+					"optimal": false,
+					"importance": 0.75,
+					"hidden": false,
+					"chosen": [
+						"1 2 : 1"
+					],
+					"instances": [
+						"1 2 : 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 2\nv 0 0 1\nv 1 0\nu 0 1\n",
+					"size": 2,
+					"pattern_length": 19,
+					"data_length": 21,
+					"optimal": false,
+					"importance": 0.5,
+					"hidden": false,
+					"chosen": [
+						"1 0 : 0"
+					],
+					"instances": [
+						"1 0 : 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nu 0 1\nu 0 2\n",
+					"size": 2,
+					"pattern_length": 20,
+					"data_length": 15,
+					"optimal": false,
+					"importance": 1.5,
+					"hidden": false,
+					"chosen": [
+						"1 0 2 : 0 1"
+					],
+					"instances": [
+						"1 0 2 : 0 1",
+						"0 1 2 : 0 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0 1\nv 1 0\nv 2 1\nu 0 1\nu 0 2\n",
+					"size": 3,
+					"pattern_length": 25,
+					"data_length": 14,
+					"optimal": false,
+					"importance": 0.25,
+					"hidden": false,
+					"chosen": [
+						"1 0 2 : 0 1"
+					],
+					"instances": [
+						"1 0 2 : 0 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 0 1\nv 2 1\nu 0 1\nu 0 2\n",
+					"size": 3,
+					"pattern_length": 25,
+					"data_length": 14,
+					"optimal": false,
+					"importance": 0.25,
+					"hidden": false,
+					"chosen": [
+						"0 1 2 : 0 2"
+					],
+					"instances": [
+						"0 1 2 : 0 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nu 0 1\nu 0 2\nu 1 2\n",
+					"size": 3,
+					"pattern_length": 25,
+					"data_length": 9,
+					"optimal": false,
+					"importance": 0.25,
+					"hidden": false,
+					"chosen": [
+						"1 0 2 : 0 1 2"
+					],
+					"instances": [
+						"1 0 2 : 0 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0 1\nv 1 0\nv 2 1\nu 0 1\nu 0 2\nu 1 2\n",
+					"size": 4,
+					"pattern_length": 30,
+					"data_length": 8,
+					"optimal": false,
+					"importance": 0.0,
+					"hidden": false,
+					"chosen": [
+						"1 0 2 : 0 1 2"
+					],
+					"instances": [
+						"1 0 2 : 0 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 1\nv 0 0 1\n",
+					"size": 1,
+					"pattern_length": 7,
+					"data_length": 29,
+					"optimal": false,
+					"importance": 0.75,
+					"hidden": false,
+					"chosen": [
+						"1 : "
+					],
+					"instances": [
+						"1 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 2\nv 0 0 1\nv 1 1\nu 0 1\n",
+					"size": 2,
+					"pattern_length": 19,
+					"data_length": 21,
+					"optimal": false,
+					"importance": 0.5,
+					"hidden": false,
+					"chosen": [
+						"1 2 : 1"
+					],
+					"instances": [
+						"1 2 : 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nu 0 1\nu 0 2\n",
+					"size": 2,
+					"pattern_length": 20,
+					"data_length": 15,
+					"optimal": false,
+					"importance": 0.5,
+					"hidden": false,
+					"chosen": [
+						"0 1 2 : 0 2"
+					],
+					"instances": [
+						"0 1 2 : 0 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 0\nu 0 1\nu 1 2\n",
+					"size": 2,
+					"pattern_length": 20,
+					"data_length": 15,
+					"optimal": false,
+					"importance": 0.5,
+					"hidden": false,
+					"chosen": [
+						"1 2 0 : 1 2"
+					],
+					"instances": [
+						"1 2 0 : 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nu 0 1\nu 1 2\n",
+					"size": 2,
+					"pattern_length": 20,
+					"data_length": 15,
+					"optimal": false,
+					"importance": 1.5,
+					"hidden": false,
+					"chosen": [
+						"0 1 2 : 0 1"
+					],
+					"instances": [
+						"0 1 2 : 0 1",
+						"0 2 1 : 2 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nu 0 1\nu 0 2\nu 1 2\n",
+					"size": 3,
+					"pattern_length": 25,
+					"data_length": 9,
+					"optimal": false,
+					"importance": 0.25,
+					"hidden": false,
+					"chosen": [
+						"0 1 2 : 0 2 1"
+					],
+					"instances": [
+						"0 1 2 : 0 2 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 0 2\ngraph 3\nv 0 0\nv 1 1\nv 2 0 1\nu 0 1\nu 1 2\n",
+					"size": 3,
+					"pattern_length": 25,
+					"data_length": 14,
+					"optimal": false,
+					"importance": 0.25,
+					"hidden": false,
+					"chosen": [
+						"0 2 1 : 2 1"
+					],
+					"instances": [
+						"0 2 1 : 2 1"
+					]
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 0\ngraph 7\nv 0 0 1\nv 1 0 1\nv 2 1\nv 3 0 1\nv 4 0 1\nv 5 0\nv 6 1\nd 3 -> 5\nd 0 -> 1\nd 6 -> 4\nd 1 -> 6\nu 2 5 : 0\nu 3 6 : 1\nu 1 4 : 0\n",
+			"settings": {
+				"top_k": 1,
+				"max_size": 3,
+				"min_instances": 2,
+				"duplicates": "auto",
+				"automorphisms": "canonical",
+				"selection": "exact",
+				"mode": "lossless-ports",
+				"theoretical": false,
+				"search": "random",
+				"max_patterns": 50,
+				"draws": 1,
+				"seed": 12078010920210617426
+			},
+			"functions": [],
+			"uncompressed": 86,
+			"complete": true,
+			"stopped": "it reached max_size 3",
+			"sizes": [
+				[
+					2,
+					11
+				],
+				[
+					5,
+					15
+				],
+				[
+					4,
+					9
+				],
+				[
+					1,
+					2
+				]
+			],
+			"best": [],
+			"links": [
+				"0 6",
+				"1 6",
+				"2 7",
+				"2 8",
+				"3 7",
+				"3 10",
+				"4 8",
+				"4 10",
+				"4 11",
+				"5 11",
+				"7 9",
+				"8 9",
+				"10 9"
+			],
+			"patterns": [
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 1\nv 0 0\n",
+					"size": 0,
+					"pattern_length": 5,
+					"data_length": 119,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [],
+					"instances": [
+						"0 : ",
+						"1 : ",
+						"3 : ",
+						"4 : ",
+						"5 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 1\nv 0 1\n",
+					"size": 0,
+					"pattern_length": 5,
+					"data_length": 119,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [],
+					"instances": [
+						"0 : ",
+						"1 : ",
+						"2 : ",
+						"3 : ",
+						"4 : ",
+						"6 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 2\nv 0 0\nv 1 1\nu 0 1 : 0\n",
+					"size": 1,
+					"pattern_length": 17,
+					"data_length": 114,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"5 2 : 4"
+					],
+					"instances": [
+						"5 2 : 4",
+						"1 4 : 6",
+						"4 1 : 6"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 2\nv 0 0\nv 1 0\nd 0 -> 1\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 122,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 5 : 0"
+					],
+					"instances": [
+						"3 5 : 0",
+						"0 1 : 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 2\nv 0 1\nv 1 0\nd 0 -> 1\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 112,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 1 : 1",
+						"3 5 : 0",
+						"6 4 : 2"
+					],
+					"instances": [
+						"3 5 : 0",
+						"0 1 : 1",
+						"6 4 : 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 2\nv 0 1\nv 1 1\nd 0 -> 1\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 123,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [],
+					"instances": [
+						"0 1 : 1",
+						"6 4 : 2",
+						"1 6 : 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 1\nv 0 0 1\n",
+					"size": 1,
+					"pattern_length": 8,
+					"data_length": 119,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [],
+					"instances": [
+						"0 : ",
+						"1 : ",
+						"3 : ",
+						"4 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 3\nv 0 0\nv 1 1\nv 2 0\nu 0 1 : 0\nd 2 -> 0\n",
+					"size": 2,
+					"pattern_length": 29,
+					"data_length": 99,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 4 0 : 6 1",
+						"5 2 3 : 4 0"
+					],
+					"instances": [
+						"5 2 3 : 4 0",
+						"1 4 0 : 6 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nu 0 1 : 0\nd 2 -> 0\n",
+					"size": 2,
+					"pattern_length": 29,
+					"data_length": 99,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 4 0 : 6 1",
+						"5 2 3 : 4 0"
+					],
+					"instances": [
+						"5 2 3 : 4 0",
+						"1 4 0 : 6 1",
+						"4 1 6 : 6 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 3\nv 0 0\nv 1 1\nv 2 0 1\nu 0 1 : 0\nd 2 -> 0\n",
+					"size": 3,
+					"pattern_length": 34,
+					"data_length": 82,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 4 0 : 6 1",
+						"5 2 3 : 4 0"
+					],
+					"instances": [
+						"5 2 3 : 4 0",
+						"1 4 0 : 6 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 2\nv 0 0 1\nv 1 0\nd 0 -> 1\n",
+					"size": 2,
+					"pattern_length": 20,
+					"data_length": 109,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 1 : 1",
+						"3 5 : 0"
+					],
+					"instances": [
+						"3 5 : 0",
+						"0 1 : 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 2\nv 0 1\nv 1 0 1\nd 0 -> 1\n",
+					"size": 2,
+					"pattern_length": 20,
+					"data_length": 110,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 1 : 1",
+						"6 4 : 2"
+					],
+					"instances": [
+						"0 1 : 1",
+						"6 4 : 2"
+					]
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 0 2 0\ngraph 6\nu 0 3 : 1\nu 2 5 : 1\nu 4 5 : 1\nu 3 5 : 1\nu 0 2 : 1\nu 3 4 : 0\nu 0 1 : 1\n",
+			"settings": {
+				"top_k": 10,
+				"max_size": 3,
+				"min_instances": 1,
+				"duplicates": "canonical",
+				"automorphisms": "lookup",
+				"selection": "auto",
+				"mode": "non-collapsing",
+				"theoretical": false,
+				"search": "random",
+				"max_patterns": null,
+				"draws": 8,
+				"seed": 15680625332185277225
+			},
+			"functions": [],
+			"uncompressed": 64,
+			"complete": true,
+			"stopped": "it reached max_size 3",
+			"sizes": [
+				[
+					1,
+					6
+				],
+				[
+					2,
+					7
+				],
+				[
+					2,
+					11
+				],
+				[
+					6,
+					17
+				]
+			],
+			"best": [
+				4,
+				2,
+				9,
+				6,
+				8,
+				10,
+				5,
+				3,
+				7
+			],
+			"links": [
+				"1 3",
+				"2 3",
+				"2 4",
+				"3 5",
+				"3 6",
+				"3 7",
+				"3 10",
+				"4 5",
+				"4 6",
+				"4 7",
+				"4 8",
+				"4 9"
+			],
+			"patterns": [
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 0\ngraph 1\n",
+					"size": 0,
+					"pattern_length": 2,
+					"data_length": 70,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 : ",
+						"1 : ",
+						"2 : ",
+						"3 : ",
+						"4 : ",
+						"5 : "
+					],
+					"instances": [
+						"0 : ",
+						"1 : ",
+						"2 : ",
+						"3 : ",
+						"4 : ",
+						"5 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 0\ngraph 2\nu 0 1 : 0\n",
+					"size": 1,
+					"pattern_length": 13,
+					"data_length": 53,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 4 : 5"
+					],
+					"instances": [
+						"3 4 : 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 0\ngraph 2\nu 0 1 : 1\n",
+					"size": 1,
+					"pattern_length": 13,
+					"data_length": 42,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 1 : 6",
+						"4 5 : 2"
+					],
+					"instances": [
+						"0 3 : 0",
+						"2 5 : 1",
+						"4 5 : 2",
+						"3 5 : 3",
+						"0 2 : 4",
+						"0 1 : 6"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 0\ngraph 3\nu 0 1 : 1\nu 0 2 : 0\n",
+					"size": 2,
+					"pattern_length": 18,
+					"data_length": 42,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 0 4 : 0 5"
+					],
+					"instances": [
+						"3 0 4 : 0 5",
+						"4 5 3 : 2 5",
+						"3 5 4 : 3 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 0\ngraph 3\nu 0 1 : 1\nu 0 2 : 1\n",
+					"size": 2,
+					"pattern_length": 18,
+					"data_length": 19,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 3 1 : 0 6",
+						"5 2 4 : 1 2"
+					],
+					"instances": [
+						"3 0 5 : 0 3",
+						"0 3 2 : 0 4",
+						"0 3 1 : 0 6",
+						"5 2 4 : 1 2",
+						"5 2 3 : 1 3",
+						"2 0 5 : 4 1",
+						"5 4 3 : 2 3",
+						"0 2 1 : 4 6"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 0\ngraph 4\nu 0 1 : 1\nu 0 2 : 1\nu 0 3 : 0\n",
+					"size": 3,
+					"pattern_length": 28,
+					"data_length": 31,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 0 5 4 : 0 3 5"
+					],
+					"instances": [
+						"3 0 5 4 : 0 3 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 0\ngraph 4\nu 0 1 : 1\nu 0 2 : 1\nu 1 3 : 0\n",
+					"size": 3,
+					"pattern_length": 28,
+					"data_length": 30,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 3 1 4 : 0 6 5"
+					],
+					"instances": [
+						"0 3 2 4 : 0 4 5",
+						"0 3 1 4 : 0 6 5",
+						"5 4 2 3 : 2 1 5",
+						"5 3 2 4 : 3 1 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 0\ngraph 3\nu 0 1 : 1\nu 0 2 : 1\nu 1 2 : 0\n",
+					"size": 3,
+					"pattern_length": 24,
+					"data_length": 37,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"5 4 3 : 2 3 5"
+					],
+					"instances": [
+						"5 4 3 : 2 3 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 0\ngraph 4\nu 0 1 : 1\nu 0 2 : 1\nu 0 3 : 1\n",
+					"size": 3,
+					"pattern_length": 28,
+					"data_length": 30,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 3 2 1 : 0 4 6"
+					],
+					"instances": [
+						"0 3 2 1 : 0 4 6",
+						"5 2 4 3 : 1 2 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 0\ngraph 4\nu 0 1 : 1\nu 0 2 : 1\nu 1 3 : 1\n",
+					"size": 3,
+					"pattern_length": 28,
+					"data_length": 30,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"2 0 5 1 : 4 1 6"
+					],
+					"instances": [
+						"3 5 0 2 : 3 0 1",
+						"0 2 3 5 : 4 0 1",
+						"3 5 0 4 : 3 0 2",
+						"3 0 5 2 : 0 3 4",
+						"3 0 5 1 : 0 3 6",
+						"2 5 0 4 : 1 4 2",
+						"2 5 0 3 : 1 4 3",
+						"2 0 5 1 : 4 1 6"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 2 0\ngraph 4\nu 0 1 : 1\nu 0 2 : 0\nu 2 3 : 1\n",
+					"size": 3,
+					"pattern_length": 28,
+					"data_length": 31,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 0 4 5 : 0 5 2"
+					],
+					"instances": [
+						"3 0 4 5 : 0 5 2"
+					]
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 0\ngraph 5\nv 0 1\nv 1 0\nv 2 1\nv 3 1\nv 4 0\nu 0 1 3 4 : 0 1\nu 0 2 3 : 1\nu 0 2 4 : 0 1\nu 0 2 : 0\n",
+			"settings": {
+				"top_k": 1,
+				"max_size": 3,
+				"min_instances": 1,
+				"duplicates": "isomorphism",
+				"automorphisms": "lookup",
+				"selection": "two-stage",
+				"mode": "lossless",
+				"theoretical": false,
+				"search": "random",
+				"max_patterns": 20,
+				"draws": 2,
+				"seed": 6323119173072093917
+			},
+			"functions": [],
+			"uncompressed": 50,
+			"complete": false,
+			"stopped": "it reached max_patterns 20",
+			"sizes": [
+				[
+					2,
+					5
+				],
+				[
+					6,
+					6
+				],
+				[
+					9,
+					9
+				],
+				[
+					4,
+					4
+				]
+			],
+			"best": [],
+			"links": [
+				"5 12",
+				"5 17",
+				"5 18",
+				"5 19",
+				"5 20",
+				"7 8",
+				"7 9",
+				"7 10",
+				"7 11",
+				"7 12",
+				"11 13",
+				"11 14",
+				"11 15",
+				"11 16"
+			],
+			"patterns": [
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 1\nv 0 0\n",
+					"size": 0,
+					"pattern_length": 4,
+					"data_length": 57,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 : ",
+						"4 : "
+					],
+					"instances": [
+						"1 : ",
+						"4 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 1\nv 0 1\n",
+					"size": 0,
+					"pattern_length": 4,
+					"data_length": 57,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 : ",
+						"2 : ",
+						"3 : "
+					],
+					"instances": [
+						"0 : ",
+						"2 : ",
+						"3 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 1\nu 0 1 2 3 : 0\n",
+					"size": 1,
+					"pattern_length": 20,
+					"data_length": 42,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 4 0 3 : 0"
+					],
+					"instances": [
+						"1 4 0 3 : 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nu 0 1 2 : 0\n",
+					"size": 1,
+					"pattern_length": 17,
+					"data_length": 47,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 2 : 2"
+					],
+					"instances": [
+						"4 0 2 : 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 2\nv 0 1\nv 1 1\nu 0 1 : 0\n",
+					"size": 1,
+					"pattern_length": 16,
+					"data_length": 49,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 : 3"
+					],
+					"instances": [
+						"0 2 : 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 1\nu 0 1 2 3 : 1\n",
+					"size": 1,
+					"pattern_length": 20,
+					"data_length": 42,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 4 0 3 : 0"
+					],
+					"instances": [
+						"1 4 0 3 : 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nu 0 1 2 : 1\n",
+					"size": 1,
+					"pattern_length": 17,
+					"data_length": 47,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 2 : 2"
+					],
+					"instances": [
+						"4 0 2 : 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 3\nv 0 1\nv 1 1\nv 2 1\nu 0 1 2 : 1\n",
+					"size": 1,
+					"pattern_length": 17,
+					"data_length": 46,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 3 : 1"
+					],
+					"instances": [
+						"0 2 3 : 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 3\nv 0 1\nv 1 1\nv 2 1\nu 0 1 2 : 1\nu 0 1 : 0\n",
+					"size": 2,
+					"pattern_length": 22,
+					"data_length": 38,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 3 : 1 3"
+					],
+					"instances": [
+						"0 2 3 : 1 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 4\nv 0 1\nv 1 1\nv 2 1\nv 3 0\nu 0 1 2 : 1\nu 0 1 3 : 0\n",
+					"size": 2,
+					"pattern_length": 26,
+					"data_length": 37,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 3 4 : 1 2"
+					],
+					"instances": [
+						"0 2 3 4 : 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 5\nv 0 1\nv 1 1\nv 2 1\nv 3 0\nv 4 0\nu 0 1 2 : 1\nu 0 1 3 4 : 0\n",
+					"size": 2,
+					"pattern_length": 29,
+					"data_length": 29,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 3 2 1 4 : 1 0"
+					],
+					"instances": [
+						"0 3 2 1 4 : 1 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 4\nv 0 1\nv 1 1\nv 2 1\nv 3 0\nu 0 1 2 : 1\nu 0 1 3 : 1\n",
+					"size": 2,
+					"pattern_length": 26,
+					"data_length": 37,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 3 4 : 1 2"
+					],
+					"instances": [
+						"0 2 3 4 : 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 5\nv 0 1\nv 1 1\nv 2 1\nv 3 0\nv 4 0\nu 0 1 2 : 1\nu 0 1 3 4 : 1\n",
+					"size": 2,
+					"pattern_length": 29,
+					"data_length": 29,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 3 2 1 4 : 1 0"
+					],
+					"instances": [
+						"0 3 2 1 4 : 1 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 4\nv 0 1\nv 1 1\nv 2 1\nv 3 0\nu 0 1 2 : 1\nu 0 1 3 : 0 1\n",
+					"size": 3,
+					"pattern_length": 30,
+					"data_length": 36,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 3 4 : 1 2"
+					],
+					"instances": [
+						"0 2 3 4 : 1 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 4\nv 0 1\nv 1 1\nv 2 1\nv 3 0\nu 0 1 2 : 1\nu 0 1 3 : 1\nu 0 1 : 0\n",
+					"size": 3,
+					"pattern_length": 32,
+					"data_length": 30,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 3 4 : 1 2 3"
+					],
+					"instances": [
+						"0 2 3 4 : 1 2 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 5\nv 0 1\nv 1 1\nv 2 1\nv 3 0\nv 4 0\nu 0 1 2 : 1\nu 0 1 3 : 1\nu 0 2 3 4 : 0\n",
+					"size": 3,
+					"pattern_length": 39,
+					"data_length": 20,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 3 4 1 : 1 2 0"
+					],
+					"instances": [
+						"0 2 3 4 1 : 1 2 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 5\nv 0 1\nv 1 1\nv 2 1\nv 3 0\nv 4 0\nu 0 1 2 : 1\nu 0 1 3 : 1\nu 0 2 3 4 : 1\n",
+					"size": 3,
+					"pattern_length": 39,
+					"data_length": 20,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 2 3 4 1 : 1 2 0"
+					],
+					"instances": [
+						"0 2 3 4 1 : 1 2 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 4\nv 0 0\nv 1 0\nv 2 1\nv 3 1\nu 0 1 2 3 : 0 1\n",
+					"size": 2,
+					"pattern_length": 23,
+					"data_length": 41,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 4 0 3 : 0"
+					],
+					"instances": [
+						"1 4 0 3 : 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 5\nv 0 0\nv 1 0\nv 2 1\nv 3 1\nv 4 1\nu 0 1 2 3 : 1\nu 0 2 4 : 0\n",
+					"size": 2,
+					"pattern_length": 29,
+					"data_length": 25,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 1 0 3 2 : 0 2"
+					],
+					"instances": [
+						"4 1 0 3 2 : 0 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 5\nv 0 0\nv 1 0\nv 2 1\nv 3 1\nv 4 1\nu 0 1 2 3 : 1\nu 2 4 : 0\n",
+					"size": 2,
+					"pattern_length": 30,
+					"data_length": 29,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"1 4 0 3 2 : 0 3"
+					],
+					"instances": [
+						"1 4 0 3 2 : 0 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 2 2 0\ngraph 5\nv 0 0\nv 1 0\nv 2 1\nv 3 1\nv 4 1\nu 0 1 2 3 : 1\nu 0 2 4 : 1\n",
+					"size": 2,
+					"pattern_length": 29,
+					"data_length": 25,
+					"optimal": true,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 1 0 3 2 : 0 2"
+					],
+					"instances": [
+						"4 1 0 3 2 : 0 2"
+					]
+				}
+			]
+		},
+		{
+			"data": "itgm graph 1\nalphabets 0 0 0\ngraph 5\nd 3 -> 2\nd 4 -> 3\nd 3 -> 0\nd 4 -> 0\nd 2 -> 4\nu 0 4\n",
+			"settings": {
+				"top_k": 1,
+				"max_size": null,
+				"min_instances": 1,
+				"duplicates": "lookup",
+				"automorphisms": "canonical",
+				"selection": "greedy",
+				"mode": "non-collapsing",
+				"theoretical": false,
+				"search": "random",
+				"max_patterns": 20,
+				"draws": 2,
+				"seed": 17249721801637696540
+			},
+			"functions": [],
+			"uncompressed": 56,
+			"complete": false,
+			"stopped": "it reached max_patterns 20",
+			"sizes": [
+				[
+					1,
+					5
+				],
+				[
+					2,
+					6
+				],
+				[
+					6,
+					12
+				],
+				[
+					6,
+					6
+				],
+				[
+					3,
+					3
+				],
+				[
+					2,
+					2
+				],
+				[
+					1,
+					1
+				],
+				[
+					0,
+					0
+				]
+			],
+			"best": [
+				2
+			],
+			"links": [
+				"1 3",
+				"1 4",
+				"1 5",
+				"2 3",
+				"2 4",
+				"2 5",
+				"2 15",
+				"2 16",
+				"2 17",
+				"4 6",
+				"4 7",
+				"4 8",
+				"8 9",
+				"8 10",
+				"8 11",
+				"9 12",
+				"9 13",
+				"12 14",
+				"17 8",
+				"17 18",
+				"17 19",
+				"17 20"
+			],
+			"patterns": [
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 1\n",
+					"size": 0,
+					"pattern_length": 3,
+					"data_length": 61,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 : ",
+						"1 : ",
+						"2 : ",
+						"3 : ",
+						"4 : "
+					],
+					"instances": [
+						"0 : ",
+						"1 : ",
+						"2 : ",
+						"3 : ",
+						"4 : "
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 2\nu 0 1\n",
+					"size": 1,
+					"pattern_length": 13,
+					"data_length": 45,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"0 4 : 5"
+					],
+					"instances": [
+						"0 4 : 5"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 2\nd 0 -> 1\n",
+					"size": 1,
+					"pattern_length": 13,
+					"data_length": 34,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 : 3",
+						"3 2 : 0"
+					],
+					"instances": [
+						"3 2 : 0",
+						"4 3 : 1",
+						"3 0 : 2",
+						"4 0 : 3",
+						"2 4 : 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 3\nu 0 1\nd 0 -> 2\n",
+					"size": 2,
+					"pattern_length": 24,
+					"data_length": 33,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 3 : 5 1"
+					],
+					"instances": [
+						"4 0 3 : 5 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 2\nu 0 1\nd 0 -> 1\n",
+					"size": 2,
+					"pattern_length": 20,
+					"data_length": 39,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 : 5 3"
+					],
+					"instances": [
+						"4 0 : 5 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 3\nu 0 1\nd 2 -> 0\n",
+					"size": 2,
+					"pattern_length": 24,
+					"data_length": 33,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 2 : 5 4"
+					],
+					"instances": [
+						"0 4 3 : 5 2",
+						"4 0 2 : 5 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 3\nu 0 1\nd 0 -> 1\nd 0 -> 2\n",
+					"size": 3,
+					"pattern_length": 28,
+					"data_length": 29,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 3 : 5 3 1"
+					],
+					"instances": [
+						"4 0 3 : 5 3 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 3\nu 0 1\nd 0 -> 1\nd 2 -> 0\n",
+					"size": 3,
+					"pattern_length": 28,
+					"data_length": 29,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 2 : 5 3 4"
+					],
+					"instances": [
+						"4 0 2 : 5 3 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 3\nu 0 1\nd 0 -> 1\nd 2 -> 1\n",
+					"size": 3,
+					"pattern_length": 28,
+					"data_length": 29,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 3 : 5 3 2"
+					],
+					"instances": [
+						"4 0 3 : 5 3 2"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 3\nu 0 1\nd 0 -> 1\nd 2 -> 1\nd 0 -> 2\n",
+					"size": 4,
+					"pattern_length": 35,
+					"data_length": 22,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 3 : 5 3 2 1"
+					],
+					"instances": [
+						"4 0 3 : 5 3 2 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 4\nu 0 1\nd 0 -> 1\nd 2 -> 1\nd 3 -> 0\n",
+					"size": 4,
+					"pattern_length": 40,
+					"data_length": 19,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 3 2 : 5 3 2 4"
+					],
+					"instances": [
+						"4 0 3 2 : 5 3 2 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 4\nu 0 1\nd 0 -> 1\nd 2 -> 1\nd 2 -> 3\n",
+					"size": 4,
+					"pattern_length": 40,
+					"data_length": 19,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 3 2 : 5 3 2 0"
+					],
+					"instances": [
+						"4 0 3 2 : 5 3 2 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 4\nu 0 1\nd 0 -> 1\nd 2 -> 1\nd 0 -> 2\nd 3 -> 0\n",
+					"size": 5,
+					"pattern_length": 46,
+					"data_length": 15,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 3 2 : 5 3 2 1 4"
+					],
+					"instances": [
+						"4 0 3 2 : 5 3 2 1 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 4\nu 0 1\nd 0 -> 1\nd 2 -> 1\nd 0 -> 2\nd 2 -> 3\n",
+					"size": 5,
+					"pattern_length": 46,
+					"data_length": 15,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 3 2 : 5 3 2 1 0"
+					],
+					"instances": [
+						"4 0 3 2 : 5 3 2 1 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 4\nu 0 1\nd 0 -> 1\nd 2 -> 1\nd 0 -> 2\nd 3 -> 0\nd 2 -> 3\n",
+					"size": 6,
+					"pattern_length": 52,
+					"data_length": 8,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 3 2 : 5 3 2 1 4 0"
+					],
+					"instances": [
+						"4 0 3 2 : 5 3 2 1 4 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 3\nd 0 -> 1\nd 0 -> 2\n",
+					"size": 2,
+					"pattern_length": 19,
+					"data_length": 34,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 3 0 : 1 3"
+					],
+					"instances": [
+						"3 2 0 : 0 2",
+						"4 3 0 : 1 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 3\nd 0 -> 1\nd 2 -> 0\n",
+					"size": 2,
+					"pattern_length": 19,
+					"data_length": 34,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 2 : 3 4"
+					],
+					"instances": [
+						"3 2 4 : 0 1",
+						"2 4 3 : 4 0",
+						"3 0 4 : 2 1",
+						"4 3 2 : 1 4",
+						"4 0 2 : 3 4"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 3\nd 0 -> 1\nd 2 -> 1\n",
+					"size": 2,
+					"pattern_length": 19,
+					"data_length": 34,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 0 4 : 2 3"
+					],
+					"instances": [
+						"3 0 4 : 2 3"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 4\nd 0 -> 1\nd 2 -> 1\nd 0 -> 3\n",
+					"size": 3,
+					"pattern_length": 29,
+					"data_length": 24,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"3 0 4 2 : 2 3 0"
+					],
+					"instances": [
+						"3 0 4 2 : 2 3 0"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 3\nd 0 -> 1\nd 2 -> 1\nd 0 -> 2\n",
+					"size": 3,
+					"pattern_length": 26,
+					"data_length": 28,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 3 : 3 2 1"
+					],
+					"instances": [
+						"4 0 3 : 3 2 1"
+					]
+				},
+				{
+					"graph": "itgm graph 1\nalphabets 0 0 0\ngraph 4\nd 0 -> 1\nd 2 -> 1\nd 3 -> 0\n",
+					"size": 3,
+					"pattern_length": 29,
+					"data_length": 24,
+					"optimal": false,
+					"importance": null,
+					"hidden": false,
+					"chosen": [
+						"4 0 3 2 : 3 2 4"
+					],
+					"instances": [
+						"4 0 3 2 : 3 2 4"
+					]
+				}
+			]
 		}
 	]
 }

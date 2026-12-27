@@ -31,13 +31,14 @@ namespace {
 using namespace itgm::mining;
 
 // (top_k, min_instances, duplicates, automorphisms, selection, mode, graph type,
-// config, theoretical, extension graph, importance, filter, search, beam width,
-// largest size, most patterns, instances to save); importance and filter say whether
-// there is such a function.
+// config, theoretical, extension graph, importance, filter, search, beam width, largest
+// size, most patterns, instances to save, draws, seed); importance and filter say
+// whether there is such a function.
 using SettingsData =
     std::tuple<int, int, std::string, std::string, std::string, std::string, TypeData,
 	           ConfigData, bool, bool, bool, bool, std::string, std::optional<int>,
-	           std::optional<int>, std::optional<int>, std::string>;
+	           std::optional<int>, std::optional<int>, std::string, std::optional<int>,
+	           std::optional<std::uint64_t>>;
 // See pattern_data.
 using PatternData =
     std::tuple<int, std::shared_ptr<Graph>, int, double, double, double, std::size_t,
@@ -113,7 +114,8 @@ public:
 	    : theoretical_(std::get<8>(how)) {
 		const auto& [top_k, min_instances, duplicates, automorphisms, selection, mode,
 		             type, config, theoretical, extension_graph, importance, filter,
-		             search, beam_width, max_size, max_patterns, save_instances] = how;
+		             search, beam_width, max_size, max_patterns, save_instances, draws,
+		             seed] = how;
 		Settings s;
 		s.top_k = top_k;
 		s.min_instances = min_instances;
@@ -129,6 +131,8 @@ public:
 		s.beam_width = beam_width;
 		s.max_size = max_size;
 		s.max_patterns = max_patterns;
+		s.draws = draws;
+		s.seed = seed;
 		s.save_instances = save_instances_from_name(save_instances);
 		std::shared_ptr<Store> store = std::move(memory);
 		if (!store) {

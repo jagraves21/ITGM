@@ -105,6 +105,10 @@ Settings completed(Settings settings, const Graph& data, const Hooks& hooks) {
 	    !settings.max_patterns) {
 		settings.max_patterns = default_max_patterns;
 	}
+	if (settings.search == SearchBy::random) {
+		settings.draws = settings.draws.value_or(default_draws);
+		settings.seed = settings.seed.value_or(0);
+	}
 	return settings;
 }
 
@@ -129,7 +133,7 @@ Miner::Miner(Dataset data, const Settings& settings, Hooks hooks,
 		store_ = std::make_shared<MemoryStore>(keep);
 	}
 	if (one_at_a_time(settings.search)) {
-		ordered_ = std::make_shared<Ordered>();
+		ordered_ = std::make_shared<Ordered>(settings_);
 	}
 }
 
@@ -267,7 +271,7 @@ void Miner::report_within(const NewLevel& level, Event event, int size,
 			found += at_.sizes[static_cast<std::size_t>(size)].patterns;
 		}
 		const std::size_t extended = ordered_->extended;
-		report(event, size, found, extended, extended + ordered_->waiting.size(),
+		report(event, size, found, extended, extended + ordered_->waiting->size(),
 		       pattern);
 	} else {
 		report(event, size, found, level.extended, at_.last.size(), pattern);
@@ -377,6 +381,8 @@ void Miner::extend_one(NewLevel& level, int size, Known& known, Built& built) {
 	const std::unique_ptr<DuplicateCheck>& check = built.check;
 	std::vector<std::optional<int>>& ids = built.ids;
 	const bool lookup = settings_.automorphisms == Automorphisms::lookup;
+	const bool links =
+	    settings_.extension_graph || (ordered_ && ordered_->waiting->needs_children());
 	const InstanceListPtr instances = store_->load(known.id, known.graph);
 	if (!known.generators) {
 		known.generators = canonical_generators(*known.graph);
@@ -399,7 +405,7 @@ void Miner::extend_one(NewLevel& level, int size, Known& known, Built& built) {
 			}
 		}
 		const auto& id = ids[static_cast<std::size_t>(*i)];
-		if (settings_.extension_graph && id) {
+		if (links && id) {
 			level.links.emplace(known.id, *id);
 		}
 	});
@@ -524,8 +530,8 @@ std::vector<NextCount> Miner::next_counts() {
 	}
 	if (ordered_) {
 		out.push_back({0, 0, ordered_->held});
-		if (!ordered_->waiting.empty()) {
-			out.push_back(next_count(ordered_->next(settings_.search).known));
+		if (ordered_->waiting->size() != 0) {
+			out.push_back(next_count(ordered_->waiting->next().known));
 		}
 		return out;
 	}
@@ -577,7 +583,7 @@ bool Miner::next_fits() {
 
 bool Miner::exhausted() const {
 	if (ordered_) {
-		return size() >= 0 && ordered_->waiting.empty();
+		return size() >= 0 && ordered_->waiting->size() == 0;
 	}
 	return size() >= 1 && at_.last.empty();
 }

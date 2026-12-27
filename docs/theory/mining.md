@@ -166,7 +166,7 @@ compared on small patterns, since the full search has to finish too. For larger 
 nothing shows how much a beam misses. [The
 benchmarks](../../benchmarks/README.md#beam-widths) have more widths and graphs.
 
-### Best-First and Depth-First Search
+### One Pattern at a Time
 
 These searches extend one pattern at a time, of whatever size. They start with the single
 vertices and edges:
@@ -182,11 +182,24 @@ while some pattern is waiting
 the best of those that came from the last pattern extended, or if there are none left,
 from the one before it. "Best" is as in the final result, by the first score.
 
-If nothing is left waiting, both have found the patterns of the breadth-first search with
-the same scores. The proof under [Filtering](#filtering) does not use the order in which
-patterns are extended, only that each one is extended with its complete instance list,
-and that a duplicate check knows every pattern of the same size that was built before. So
-each size keeps its duplicate check until the end. The second stage of the
+**Random sampling** walks from small patterns to large ones. A walk starts at a single
+vertex or edge, and each step goes to a pattern that came from the one before it. When
+the walk comes to a waiting pattern, that one is taken, and the walk goes on from there
+once it was extended. When nothing larger is waiting, a new walk starts. A walk only goes
+where it can still come to a waiting pattern, so every pattern is taken in the end.
+
+Each step draws $m$ of the possible patterns at random, with repetition, and goes to the
+best of them. With $m = 1$, all are equally likely. With $n$ possible patterns, the one of
+rank $r$ is taken with probability $((n - r + 1)^m - (n - r)^m) / n^m$, so a larger $m$
+favors better patterns, but any of them can still be taken. The random numbers are those of
+[SplitMix64](https://doi.org/10.1145/2714064.2660195), so Python and C++ take the same
+walks.
+
+If nothing is left waiting, all three have found the patterns of the breadth-first search
+with the same scores. The proof under [Filtering](#filtering) does not use the order in
+which patterns are extended, only that each one is extended with its complete instance
+list, and that a duplicate check knows every pattern of the same size that was built
+before. So each size keeps its duplicate check until the end. The second stage of the
 [scoring](#scoring) is for the best patterns of each size, which are not known before the
 end. A pattern is therefore scored again as soon as it is among the best of its size so
 far, and goes back to its first score if better ones push it out.
@@ -200,21 +213,45 @@ largest size. It shows the bits that the best pattern found so far saves:
 | | beam | 297 | 350 | 491 | 20 |
 | | depth-first | 350 | 352 | 364 | 42 |
 | | best-first | 350 | 352 | 352 | 37 |
+| | random | 325 | 366 | 398 | 41 |
 | `large-labeled` | breadth-first | 13,480 | 18,874 | | 3 |
 | | beam | 13,480 | 18,874 | | 3 |
 | | depth-first | 13,480 | 18,874 | | 5 |
 | | best-first | 0 | 18,874 | | 3 |
+| | random | 13,480 | 16,962 | 16,962 | 17 |
 
-- On `small-labeled`, both find a good pattern at once and then get stuck: the best
-  waiting patterns are variations of it, and there are very many. A beam search has to
-  spread over all sizes in turn, and overtakes them.
+- On `small-labeled`, best-first and depth-first search find a good pattern at once and
+  then get stuck: the best waiting patterns are variations of it, and there are very many.
+  A beam search has to spread over all sizes in turn, and overtakes them.
 - Depth-first search found only 1,429 patterns in a minute, against 22,000 for best-first
   search. A pattern of size 20 can already be extended in over 100 ways, and each of the
   results has to be built, though most have too few instances. It saves little memory in
   return: after 900 patterns, it had at most 707 instance lists waiting, against 890 for
   best-first search, with about 42,000 instances each time.
-- On `large-labeled`, a few small patterns with many instances take all the time, in every
-  order.
+- Random sampling does not get stuck on `small-labeled`. The best pattern after a minute
+  saves 365 to 400 bits with the seeds 0 to 3, so it depends much on luck. A beam search
+  found a better one.
+- On `large-labeled`, a few small patterns with many instances take all the time in the
+  other searches. Random sampling passes them by. It reaches size 17 but finds nothing
+  better there, and misses the best small pattern.
+
+The number of draws $m$ was chosen by trying four seeds each on `small-labeled`, for a
+minute. These are the bits that the best patterns save:
+
+| $m$ | Seed 0 | Seed 1 | Seed 2 | Seed 3 | Mean |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 346 | 350 | 299 | 310 | 326 |
+| 2 | 372 | 360 | 344 | 342 | 355 |
+| 4 | 223 | 399 | 358 | 366 | 337 |
+| 8 | 398 | 388 | 400 | 365 | 388 |
+| 16 | 371 | 323 | 393 | 386 | 368 |
+| 64 | 366 | 385 | 377 | 378 | 377 |
+
+The default is 8. The seeds differ more than the values from 2 on, so this is no proof
+that 8 is best. The search with 223 bits found only 312 patterns: it came to patterns of
+25 edges with thousands of overlapping instances, and trying to improve the choice of
+disjoint ones took over 10 seconds for some steps. With greedy selection alone, the same
+search found 48,000 patterns and 374 bits.
 
 [The benchmarks](../../benchmarks/README.md#ways-to-search) have more graphs.
 
