@@ -95,9 +95,18 @@ def test_an_ordered_search(tmp_path, search):
 	assert last.endswith("it reached max_patterns 9")
 	out = ok(DATA, "--search", search, "--max-size", 3).splitlines()
 	assert out[-1] == "searched up to size 3: it reached max_size 3"
-	message = fails(DATA, "--search", search, "-o", tmp_path / "run")
-	assert f"--output does not work with --search {search} yet" in message
-	assert not (tmp_path / "run").exists()
+	folder = tmp_path / "run"
+	out = ok(DATA, "--search", search, "--max-patterns", 9, "-o", folder)
+	assert out.endswith(f"go on with: itgm mine --resume {folder} --max-patterns N\n")
+	assert (
+		"stopped: it reached max_patterns 9"
+		in run(["results", "info", str(folder)]).out
+	)
+	assert "cannot be resumed with another max_size" in fails(
+		"--resume", folder, "--max-size", 3
+	)
+	whole = ok(DATA, "--search", search, "--max-patterns", 20)
+	assert ok("--resume", folder, "--max-patterns", 20).startswith(whole)
 	assert "needs --search best-first" in fails(DATA, "--max-patterns", 3)
 
 

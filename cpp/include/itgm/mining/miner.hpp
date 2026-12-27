@@ -32,24 +32,22 @@
 #include "itgm/mining/saved.hpp"
 #include "itgm/mining/scoring.hpp"
 #include "itgm/mining/settings.hpp"
+#include "itgm/mining/state.hpp"
 #include "itgm/mining/store.hpp"
 
 namespace itgm::mining {
 
 class DiskStore;
+class SpillingStore;
+
+namespace detail {
+class Shortlist;
+}
 
 // How many instances one size may have, in memory, when mine() chooses the largest
 // size. In a search that extends one pattern at a time, how many all the patterns that
 // are still to be extended may have together.
 inline constexpr std::uint64_t max_instances = 1'000'000;
-
-// A pattern of the last size, to be extended.
-struct Known {
-	int id = 0;
-	std::shared_ptr<const Graph> graph;
-	// Empty until they are needed, if they come from the canonical search.
-	std::optional<std::vector<Permutation>> generators;
-};
 
 // A pattern in the running for the best ones, and the key of its smallest instance.
 struct Ranked {
@@ -102,6 +100,10 @@ public:
 	// store has the instance lists of the last size.
 	Miner(Dataset data, const Settings& settings, Hooks hooks,
 	      std::shared_ptr<Store> store, Checkpoint checkpoint);
+	// Goes on from the state of a search that extends one pattern at a time, with the
+	// same data and settings, whose store has the instance lists that it needs.
+	Miner(Dataset data, const Settings& settings, Hooks hooks,
+	      std::shared_ptr<Store> store, SearchState state);
 	// Searches in a new results folder.
 	Miner(Dataset data, const Settings& settings, Hooks hooks,
 	      const std::filesystem::path& folder);
@@ -140,7 +142,9 @@ public:
 	// size is finished, nothing of that size is kept.
 	//
 	// A depth-first, best-first or random search extends one pattern. If it is stopped
-	// inside, it keeps what it found, and if this throws, the search cannot go on.
+	// inside, it keeps what it found, and if this throws, the search cannot go on. A
+	// results folder is only brought up to date every few minutes and by finish. After
+	// a step that threw, the search can be resumed from what the folder has.
 	void step();
 	// Leaves out the pattern that a depth-first, best-first or random search would
 	// extend next. The result is then never complete.
@@ -158,6 +162,10 @@ public:
 	// Whether there is sure to be room for the instances of the next size: within the
 	// disk limit, or without a folder, max_instances.
 	bool next_fits();
+
+	// What another miner needs to go on where this search is, which extends one pattern
+	// at a time. Only for a store with saves_state.
+	SearchState state() const;
 
 	// The finished sizes. A search that extends one pattern at a time leaves best, last
 	// and links empty, and patterns without their second scores; see best and
@@ -187,7 +195,8 @@ private:
 	friend class Status;
 	friend MiningResult resume(const std::filesystem::path& folder,
 	                           std::optional<int> max_size,
-	                           std::optional<std::uint64_t> max_disk, Hooks hooks);
+	                           std::optional<std::uint64_t> max_disk, Hooks hooks,
+	                           std::optional<int> max_patterns);
 	friend MiningResult mine(Dataset data, const Settings& settings, Hooks hooks,
 	                         const std::filesystem::path& folder);
 	struct NewLevel;
@@ -224,6 +233,9 @@ private:
 	NextCount next_count(const Known& known) const;
 
 	// For the searches that extend one pattern at a time, in ordered.cpp.
+	void go_on(SearchState state);
+	Built& built_of(int size);
+	detail::Shortlist& shortlist_of(int size);
 	MiningResult search_ordered();
 	void step_ordered();
 	void find_single(int size);
@@ -232,6 +244,12 @@ private:
 	void wait(NewLevel& level, int size, std::optional<int> parent);
 	int take();
 	void release(int id, int size);
+	std::string extend_all();
+	// For those with a results folder.
+	bool spilled_fits(std::uint64_t numbers);
+	void save_state(const std::optional<std::string>& reason = std::nullopt);
+	void finish_spilling(const MiningResult& result);
+	void stop_spilling(const std::string& reason, bool save);
 
 	std::shared_ptr<const Dataset> dataset_;
 	std::shared_ptr<const Graph> data_;
@@ -240,7 +258,8 @@ private:
 	Extender extender_;
 	std::shared_ptr<const Scorer> scorer_;
 	std::shared_ptr<Store> store_;
-	std::shared_ptr<DiskStore> disk_; // store_, if there is a folder
+	std::shared_ptr<DiskStore> disk_; // store_, if there is a folder, or the next one
+	std::shared_ptr<SpillingStore> spilling_; // if one pattern is extended at a time
 	Checkpoint at_;
 	std::shared_ptr<Ordered> ordered_; // if one pattern is extended at a time
 	std::string stopped_;
@@ -276,9 +295,13 @@ MiningResult mine(Dataset data, const Settings& settings = {}, Hooks hooks = {},
 // max_size or max_disk replaces the one given before. The result is the same as if the
 // search had never stopped. Functions cannot be saved: if the search had an importance
 // function or a filter, give the same one again. watch can be a new one, or left out.
+//
+// A search that extends one pattern at a time goes on from the last time that it was
+// saved: where it ended, or if it was interrupted, a few minutes before. It takes a new
+// max_patterns, but not another max_size.
 MiningResult resume(const std::filesystem::path& folder,
                     std::optional<int> max_size = std::nullopt,
                     std::optional<std::uint64_t> max_disk = std::nullopt,
-                    Hooks hooks = {});
+                    Hooks hooks = {}, std::optional<int> max_patterns = std::nullopt);
 
 } // namespace itgm::mining

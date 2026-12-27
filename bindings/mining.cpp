@@ -7,6 +7,7 @@
 // to.
 #include <algorithm>
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -20,6 +21,7 @@
 #include "itgm/mining/miner.hpp"
 #include "itgm/mining/scoring.hpp"
 #include "itgm/mining/settings.hpp"
+#include "itgm/mining/state.hpp"
 #include "itgm/mining/store.hpp"
 
 #include "convert.hpp"
@@ -50,6 +52,21 @@ using KnownData =
 using CheckpointData =
     std::tuple<double, std::vector<std::pair<std::size_t, std::uint64_t>>, int,
 	           std::vector<RankedData>, std::vector<KnownData>>;
+
+// (size, number of instances, L(H) + L(D | H), importance, smallest instance)
+using FoundData =
+    std::tuple<int, std::size_t, double, std::optional<double>, std::vector<int>>;
+using ScoredData = std::pair<PatternData, std::optional<PatternData>>;
+// (random, at, next, start, children)
+using WalksData = std::tuple<std::uint64_t, std::optional<int>, std::optional<int>,
+                             std::vector<int>, std::map<int, std::vector<int>>>;
+// (uncompressed, sizes, found, waiting, best, extended, skipped, walks, patterns,
+// links)
+using StateData =
+    std::tuple<double, std::vector<std::pair<std::size_t, std::uint64_t>>,
+	           std::vector<FoundData>, std::vector<KnownData>,
+	           std::vector<std::vector<ScoredData>>, std::size_t, std::size_t,
+	           std::optional<WalksData>, std::vector<PatternData>, std::vector<Link>>;
 
 // Python has no const graphs; the bindings offer no way to change one.
 std::shared_ptr<Graph> graph_object(const std::shared_ptr<const Graph>& g) {
@@ -91,6 +108,88 @@ MinedPattern make_pattern(PatternData& data) {
 	        hidden};
 }
 
+std::vector<SizeCount>
+make_sizes(const std::vector<std::pair<std::size_t, std::uint64_t>>& data) {
+	std::vector<SizeCount> out;
+	for (const auto& [patterns, instances] : data) {
+		out.push_back({patterns, instances});
+	}
+	return out;
+}
+
+SearchState make_state(StateData& data) {
+	auto& [uncompressed, sizes, found, waiting, best, extended, skipped, walks,
+	       patterns, links] = data;
+	SearchState out;
+	out.uncompressed = uncompressed;
+	out.sizes = make_sizes(sizes);
+	for (auto& [size, num_instances, mdl, importance, smallest] : found) {
+		out.found.push_back(
+		    {size, num_instances, mdl, importance, std::move(smallest)});
+	}
+	for (auto& [id, graph, generators] : waiting) {
+		out.waiting.push_back({id, graph, std::move(generators)});
+	}
+	for (auto& shortlist : best) {
+		auto& scored = out.best.emplace_back();
+		for (auto& [first, second] : shortlist) {
+			scored.push_back({make_pattern(first), std::nullopt});
+			if (second) {
+				scored.back().second = make_pattern(*second);
+			}
+		}
+	}
+	out.extended = extended;
+	out.skipped = skipped;
+	if (walks) {
+		auto& [random, at, next, start, children] = *walks;
+		out.walks = Walks{random, at, next, std::move(start), std::move(children)};
+	}
+	for (PatternData& p : patterns) {
+		out.patterns.push_back(make_pattern(p));
+	}
+	out.links = std::move(links);
+	return out;
+}
+
+// The same without what the other functions of a search give.
+py::tuple state_data(const SearchState& state, bool theoretical) {
+	py::list found;
+	for (const FoundPattern& x : state.found) {
+		found.append(py::make_tuple(x.size, x.num_instances,
+		                            length_object(x.mdl, theoretical), x.importance,
+		                            int_tuple(x.smallest)));
+	}
+	py::list waiting;
+	for (const Known& x : state.waiting) {
+		py::object generators = py::none();
+		if (x.generators) {
+			py::list tuples;
+			for (const Permutation& a : *x.generators) {
+				tuples.append(int_tuple(a));
+			}
+			generators = std::move(tuples);
+		}
+		waiting.append(py::make_tuple(x.id, graph_object(x.graph), generators));
+	}
+	py::list best;
+	for (const auto& shortlist : state.best) {
+		py::list scored;
+		for (const auto& [first, second] : shortlist) {
+			scored.append(py::make_tuple(
+			    pattern_data(first, theoretical),
+			    second ? py::object(pattern_data(*second, theoretical)) : py::none()));
+		}
+		best.append(scored);
+	}
+	py::object walks = py::none();
+	if (state.walks) {
+		const Walks& w = *state.walks;
+		walks = py::make_tuple(w.random, w.at, w.next, w.start, w.children);
+	}
+	return py::make_tuple(found, waiting, best, state.extended, walks);
+}
+
 py::list size_data(const std::vector<SizeCount>& sizes) {
 	py::list out;
 	for (const SizeCount& x : sizes) {
@@ -110,8 +209,9 @@ class PyMiner {
 public:
 	PyMiner(const Graph& data, const SettingsData& how,
 	        std::shared_ptr<MemoryStore> memory,
-	        std::optional<CheckpointData> checkpoint)
-	    : theoretical_(std::get<8>(how)) {
+	        std::optional<CheckpointData> checkpoint, std::optional<StateData> state,
+	        bool saves_state)
+	    : theoretical_(std::get<8>(how)), saves_state_(saves_state) {
 		const auto& [top_k, min_instances, duplicates, automorphisms, selection, mode,
 		             type, config, theoretical, extension_graph, importance, filter,
 		             search, beam_width, max_size, max_patterns, save_instances, draws,
@@ -142,9 +242,7 @@ public:
 		if (checkpoint) {
 			auto& [uncompressed, sizes, next_id, best, last] = *checkpoint;
 			at.uncompressed = uncompressed;
-			for (const auto& [patterns, instances] : sizes) {
-				at.sizes.push_back({patterns, instances});
-			}
+			at.sizes = make_sizes(sizes);
 			at.next_id = next_id;
 			for (auto& [pattern, smallest] : best) {
 				at.best.push_back({make_pattern(pattern), std::move(smallest)});
@@ -153,9 +251,18 @@ public:
 				at.last.push_back({id, graph, std::move(generators)});
 			}
 		}
+		std::optional<SearchState> from;
+		if (state) {
+			from = make_state(*state);
+		}
 		py::gil_scoped_release release;
-		miner_ = std::make_unique<Miner>(data, s, hooks(importance, filter),
-		                                 std::move(store), std::move(at));
+		if (from) {
+			miner_ = std::make_unique<Miner>(data, s, hooks(importance, filter),
+			                                 std::move(store), std::move(*from));
+		} else {
+			miner_ = std::make_unique<Miner>(data, s, hooks(importance, filter),
+			                                 std::move(store), std::move(at));
+		}
 	}
 
 	void step(const py::object& calls, bool watched) {
@@ -183,8 +290,13 @@ public:
 	bool exhausted() const {
 		return miner_->exhausted();
 	}
-	void skip() {
+	void skip(const py::object& calls) {
+		const Calls during(*this, calls);
+		py::gil_scoped_release release;
 		miner_->skip();
+	}
+	py::tuple state() const {
+		return state_data(miner_->state(), theoretical_);
 	}
 	// The best patterns, best first.
 	py::list ordered_best() const {
@@ -280,7 +392,8 @@ private:
 		InstanceListPtr load(int id,
 		                     const std::shared_ptr<const Graph>& pattern) override {
 			py::gil_scoped_acquire gil;
-			const py::buffer numbers = miner_.calls_.attr("load")(id);
+			const py::buffer numbers =
+			    miner_.calls_.attr("load")(id, graph_object(pattern));
 			const py::buffer_info info = numbers.request();
 			if (info.itemsize != sizeof(int) || info.ndim != 1) {
 				throw itgm::MiningError("the store gave no instance list");
@@ -293,6 +406,13 @@ private:
 		void drop(int id) override {
 			py::gil_scoped_acquire gil;
 			miner_.calls_.attr("drop")(id);
+		}
+		void discard(int id) override {
+			py::gil_scoped_acquire gil;
+			miner_.calls_.attr("discard")(id);
+		}
+		bool saves_state() const override {
+			return miner_.saves_state_;
 		}
 		void commit(const Level& level) override {
 			py::gil_scoped_acquire gil;
@@ -366,6 +486,7 @@ private:
 	}
 
 	bool theoretical_;
+	bool saves_state_; // whether the store in Python does
 	bool watched_ = false;
 	py::object calls_;
 	std::unique_ptr<Miner> miner_;
@@ -430,9 +551,9 @@ void bind_mining(py::module_& m) {
 
 	py::class_<PyMiner>(m, "Miner", "A search, one step at a time.")
 	    .def(py::init<const Graph&, const SettingsData&, std::shared_ptr<MemoryStore>,
-		              std::optional<CheckpointData>>(),
+		              std::optional<CheckpointData>, std::optional<StateData>, bool>(),
 		     py::arg("data"), py::arg("settings"), py::arg("memory"),
-		     py::arg("checkpoint"),
+		     py::arg("checkpoint"), py::arg("state"), py::arg("saves_state"),
 		     "Without a store in memory, step and next_counts call that of calls.")
 	    .def("step", &PyMiner::step, py::arg("calls"), py::arg("watched"))
 	    .def("next_counts", &PyMiner::next_counts, py::arg("calls"))
@@ -442,7 +563,8 @@ void bind_mining(py::module_& m) {
 	    .def("patterns", &PyMiner::patterns, py::arg("first"))
 	    .def("links", &PyMiner::links, py::arg("first"))
 	    .def("exhausted", &PyMiner::exhausted)
-	    .def("skip", &PyMiner::skip)
+	    .def("skip", &PyMiner::skip, py::arg("calls"))
+	    .def("state", &PyMiner::state)
 	    .def("ordered_best", &PyMiner::ordered_best)
 	    .def("extension_graph", &PyMiner::extension_graph);
 }

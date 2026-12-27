@@ -38,8 +38,11 @@ from itgm.mining.search import (
 	_Stopped,
 )
 from itgm.mining.settings import Settings
+from itgm.mining.state import Found, SearchState
 from itgm.mining.store import InstanceList, Store
 from itgm.mining.waiting import Item, waiting_for
+
+FAILED = "the search failed before, so it cannot go on"
 
 
 class Shortlist:
@@ -71,6 +74,15 @@ class Shortlist:
 		del self._items[number]
 		return number
 
+	def put(self, first: Ranked, second: Ranked | None) -> None:
+		"""Add the next best pattern of another shortlist."""
+		self._first.append((first.rank, first.pattern.id))
+		self._items[first.pattern.id] = first, second
+
+	def both(self) -> Iterator[tuple[Ranked, Ranked | None]]:
+		"""The patterns with both scores, best first by the first one."""
+		return (self._items[number] for _, number in self._first)
+
 	def second(self) -> Iterator[Ranked]:
 		"""The patterns that count with their second score."""
 		for _, number in self._first[: self._again]:
@@ -93,7 +105,12 @@ class OrderedSearch(Search):
 	``sizes`` counts what was found of each size so far."""
 
 	def __init__(
-		self, data: Dataset, settings: Settings, hooks: Hooks, store: Store
+		self,
+		data: Dataset,
+		settings: Settings,
+		hooks: Hooks,
+		store: Store,
+		start: SearchState | None = None,
 	) -> None:
 		super().__init__(data, settings, hooks, store)
 		self._waiting = waiting_for(settings)
@@ -110,6 +127,72 @@ class OrderedSearch(Search):
 		self._failed = False
 		self.skipped = 0
 		"""How many patterns :meth:`skip` left out."""
+		self._all: list[Found] | None = [] if store.saves_state else None
+		"""Every pattern, by ID, if the search can be resumed."""
+		if start is not None and start.sizes:
+			self._go_on(start)
+
+	# -- stopping and going on ----------------------------------------------------
+
+	@property
+	def state(self) -> SearchState:
+		"""What another search needs to go on where this one is."""
+		if self._busy:
+			raise MiningError(BUSY)
+		if self._failed:
+			raise MiningError(FAILED)
+		assert self._all is not None
+		return SearchState(
+			uncompressed=self.uncompressed,
+			sizes=self.sizes,
+			found=self._all,
+			waiting=[x.known for x in self._waiting],
+			best=[
+				[(x.pattern, y and y.pattern) for x, y in self._shortlists[i].both()]
+				for i in range(len(self.sizes))
+			],
+			extended=self._extended,
+			skipped=self.skipped,
+			walks=self._waiting.walks,
+			patterns=self._found,
+			links=self.links,
+		)
+
+	def _go_on(self, start: SearchState) -> None:
+		found = list(start.found)
+		self._scorer.uncompressed = start.uncompressed
+		self.sizes, self._all, self._next = start.sizes, found, len(found)
+		self._extended, self.skipped = start.extended, start.skipped
+		self._found, self._links = list(start.patterns), set(start.links)
+		items = [
+			Item(
+				found[known.number].rank,
+				known,
+				found[known.number].size,
+				found[known.number].num_instances,
+			)
+			for known in start.waiting
+		]
+		self._waiting.restore(items, found, start.walks)
+		self._numbers = {x.number for x in items}
+		self._held = sum(x.num_instances for x in items)
+		for number, x in enumerate(found):
+			if x.size:
+				self._built_of(x.size).before[x.smallest] = number
+		for size, shortlist in enumerate(start.best):
+			new = self._shortlists[size] = self._shortlist()
+			for first, second in shortlist:
+				smallest = found[first.id].smallest
+				new.put(Ranked(first, smallest), second and Ranked(second, smallest))
+
+	def _built_of(self, size: int) -> Built:
+		if size not in self._built:
+			self._built[size] = Built(self.settings.duplicates)
+		return self._built[size]
+
+	def _shortlist(self) -> Shortlist:
+		again = max(RESCORED, self.settings.top_k) if self._scorer.two_stage else 0
+		return Shortlist(again, self.settings.top_k)
 
 	# -- the result so far --------------------------------------------------------
 
@@ -151,7 +234,7 @@ class OrderedSearch(Search):
 		if self._busy:
 			raise MiningError(BUSY)
 		if self._failed:
-			raise MiningError("the search failed before, so it cannot go on")
+			raise MiningError(FAILED)
 		self._busy, self._report, self._failed = True, report, True
 		try:
 			with suppress(_Stopped):
@@ -182,10 +265,8 @@ class OrderedSearch(Search):
 	def _extend_next(self) -> None:
 		x, new = self._waiting.next, _NewLevel()
 		size = x.size + 1
-		if size not in self._built:
-			self._built[size] = Built(self.settings.duplicates)
 		try:
-			self._extend_one(new, size, x.known, self._built[size])
+			self._extend_one(new, size, x.known, self._built_of(size))
 		except _Stopped:
 			self._keep(new, size)
 			raise
@@ -209,10 +290,15 @@ class OrderedSearch(Search):
 		if self.settings.extension_graph:
 			self._found += [x.pattern for x in new.ranked]
 			self._links |= new.links
+		if self._all is not None:
+			self._all += [
+				Found(size, p.num_instances, p.mdl, p.importance, x.smallest)
+				for x in new.ranked
+				for p in (x.pattern,)
+			]
 		self._wait(new, size, parent)
 		if size not in self._shortlists:
-			again = max(RESCORED, self.settings.top_k) if self._scorer.two_stage else 0
-			self._shortlists[size] = Shortlist(again, self.settings.top_k)
+			self._shortlists[size] = self._shortlist()
 		for x in new.ranked:
 			if not x.pattern.hidden:
 				out = self._shortlists[size].add(x, self._again)

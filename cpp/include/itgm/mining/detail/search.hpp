@@ -26,6 +26,8 @@ namespace detail {
 // The best k patterns, best first.
 std::vector<Ranked> best_of(const std::vector<Ranked>& items, std::size_t k);
 
+void sort_by_id(std::vector<MinedPattern>& patterns);
+
 // The watch function stopped the search inside a step.
 struct StoppedWithin {};
 
@@ -46,6 +48,10 @@ public:
 	// of a pattern that has no room left, which can be the new one.
 	std::optional<int> add(const Ranked& x,
 	                       const std::function<Ranked(const Ranked&)>& again);
+	// Adds the next best pattern of another shortlist.
+	void put(Ranked first, std::optional<Ranked> second);
+	// The patterns with both scores, best first by the first one.
+	std::vector<SearchState::Scored> both() const;
 	// The patterns that count with their second score.
 	std::vector<const Ranked*> second() const;
 	// All of them, with the scores that count.
@@ -79,6 +85,9 @@ struct Miner::Built {
 	std::unique_ptr<DuplicateCheck> check;
 	// The ID of each pattern that the check knows, or nothing if it was dropped.
 	std::vector<std::optional<int>> ids;
+	// The IDs of the patterns that were found before the search was stopped and
+	// resumed, by the keys of their smallest instances. The check does not know them.
+	std::map<std::vector<int>, int> before;
 };
 
 // Marks the miner as busy while it lives.
@@ -115,6 +124,7 @@ struct Miner::Ordered {
 	std::size_t extended = 0;
 	std::size_t skipped = 0;
 	bool failed = false;
+	std::vector<FoundPattern> found; // every pattern, if the search can be resumed
 };
 
 } // namespace itgm::mining

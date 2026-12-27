@@ -2,7 +2,8 @@
 
 The search saves, loads and drops the instance list of each pattern through a
 :class:`Store`, and does not know where the lists are. :class:`MemoryStore` keeps them
-in memory, and :class:`~itgm.mining.disk.DiskStore` in a results folder.
+in memory, and :class:`~itgm.mining.disk.DiskStore` in a results folder. For a search
+that extends one pattern at a time, :class:`~itgm.mining.spilling.SpillingStore` does.
 """
 
 from __future__ import annotations
@@ -129,6 +130,10 @@ class Store(ABC):
 
 	def close(self) -> None:  # noqa: B027
 		"""Close any open files."""
+
+	saves_state = False
+	"""Whether a search that extends one pattern at a time can be resumed, and so must
+	remember every pattern that it found."""
 
 
 class MemoryStore(Store):

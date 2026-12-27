@@ -17,30 +17,6 @@ namespace {
 // How many bytes to write before looking at the free space again.
 constexpr std::uint64_t look_again = 64'000'000;
 
-// Treats a failed write like reaching the limit.
-template <typename Action>
-auto on_disk(Action&& action) {
-	try {
-		return action();
-	} catch (const FileError& e) {
-		throw DiskError(std::string("writing the results failed: ") + e.what());
-	}
-}
-
-// Does what can be done, and leaves the rest.
-template <typename Action>
-void if_possible(Action&& action) {
-	try {
-		action();
-	} catch (const FileError&) {
-	}
-}
-
-bool is_there(const fs::path& path) {
-	std::error_code error;
-	return fs::exists(path, error);
-}
-
 bool ends_with(const std::string& text, const std::string& end) {
 	return text.size() >= end.size() &&
 	       text.compare(text.size() - end.size(), end.size(), end) == 0;
@@ -76,9 +52,11 @@ std::string state_of(const fs::path& checkpoint) {
 
 // The files that a run made, other than the checkpoint.
 std::vector<fs::path> own_files(const fs::path& folder) {
-	std::set<std::string> fixed = {graphs_file, scores_file, importance_file,
-	                               children_file, parents_file};
-	for (const char* kind : {"size", "chosen"}) {
+	std::set<std::string> fixed = {graphs_file,   scores_file,       importance_file,
+	                               children_file, parents_file,      chosen_file,
+	                               search_file,   search_graphs_file};
+	for (const std::string& kind :
+	     {std::string("size"), std::string("chosen"), lists_kind}) {
 		for (const auto& item : size_files(folder, kind)) {
 			fixed.insert(item.second.filename().string());
 		}
@@ -92,8 +70,14 @@ std::vector<fs::path> own_files(const fs::path& folder) {
 	return out;
 }
 
-// Puts the final files in place and removes the rest, as the checkpoint says.
-void settle(const fs::path& folder) {
+} // namespace
+
+bool detail::is_settling(const fs::path& folder) {
+	const fs::path path = folder / checkpoint_file;
+	return is_file(path) && state_of(path) == finishing;
+}
+
+void detail::settle(const fs::path& folder) {
 	const auto keep = SavedCheckpoint::read(folder / checkpoint_file).keep;
 	for (const std::string& name : keep) {
 		if (is_there(folder / (name + final_suffix))) {
@@ -110,8 +94,6 @@ void settle(const fs::path& folder) {
 	files::remove_file(folder / checkpoint_file);
 	files::sync_folder(folder);
 }
-
-} // namespace
 
 // -- the limit ----------------------------------------------------------------------
 
@@ -168,15 +150,86 @@ void Disk::write(files::File& f, std::string_view data) {
 	used += data.size();
 }
 
+// -- what the stores share ------------------------------------------------------------
+
+FolderStore::FolderStore(fs::path folder, const std::shared_ptr<const Dataset>& data,
+                         const Settings& settings, std::uint64_t run, ByteOrder order)
+    : folder_(std::move(folder)), settings_(settings), data_(data, &(*data)[0]),
+      run_(run), order_(order), disk_(folder_),
+      result_(std::make_unique<ResultWriter>(folder_, data_, run_, order_, writer())) {
+	disk_.limit = disk_limit(folder_, settings_.max_disk, disk_.used);
+}
+
+FolderStore::~FolderStore() = default;
+
+Write FolderStore::writer() {
+	return [this](files::File& f, std::string_view bytes) { disk_.write(f, bytes); };
+}
+
+void FolderStore::create_files(const Lines& data, const std::function<void()>& first) {
+	try {
+		on_disk([&] {
+			files::make_folder(folder_);
+			for (const auto& [name, text] : data) {
+				write_text(folder_ / name, text, writer());
+			}
+			first();
+		});
+	} catch (...) {
+		if_possible([&] { // the folder was empty before
+			for (const fs::path& path : files::list_folder(folder_)) {
+				files::remove_file(path);
+			}
+		});
+		throw;
+	}
+}
+
+ByteOrder FolderStore::closed(Run& run) {
+	const ByteOrder order = run.scores().order();
+	run.close();
+	return order;
+}
+
+void FolderStore::describe(const std::string& state, const std::string& reason,
+                           const Progress* progress) {
+	replace_text(folder_ / run_file,
+	             run_text(run_, settings_, state, reason, progress));
+}
+
+bool FolderStore::room(std::uint64_t needed) const {
+	const std::uint64_t left = disk_.limit - std::min(disk_.limit, disk_.used);
+	return needed <= std::min(left, files::free_space(folder_));
+}
+
+void FolderStore::replace_files(ResultWriter& out, const std::string& state,
+                                const std::string& reason, const Progress& progress,
+                                std::vector<std::string> keep) {
+	write_text(out.path(run_file), run_text(run_, settings_, state, reason, &progress),
+	           writer());
+	files::sync_folder(folder_);
+	keep.insert(keep.begin(), {data_file, labels_file});
+	keep.insert(keep.end(), out.names.begin(), out.names.end());
+	Lines lines = {{"number", files::hex(run_)}, {"state", finishing}};
+	for (const std::string& name : keep) {
+		lines.emplace_back("keep", name);
+	}
+	replace_text(folder_ / checkpoint_file, format_text("checkpoint", lines));
+}
+
+void FolderStore::remove_temporary() {
+	for (const fs::path& path : files::list_folder(folder_)) {
+		if (is_temporary(path)) {
+			files::remove_file(path);
+		}
+	}
+}
+
 // -- starting -----------------------------------------------------------------------
 
 DiskStore::DiskStore(fs::path folder, const std::shared_ptr<const Dataset>& data,
                      const Settings& settings, std::uint64_t run, ByteOrder order)
-    : folder_(std::move(folder)), settings_(settings), data_(data, &(*data)[0]),
-      run_(run), order_(order), disk_(folder_),
-      result_(std::make_unique<ResultWriter>(
-          folder_, data_, run_, order_,
-          [this](files::File& f, std::string_view bytes) { disk_.write(f, bytes); })),
+    : FolderStore(std::move(folder), data, settings, run, order),
       growing_({graphs_file, scores_file}) {
 	if (settings.extension_graph) {
 		growing_.push_back(children_file);
@@ -198,28 +251,12 @@ std::shared_ptr<DiskStore> DiskStore::create(const fs::path& given,
 	const std::uint64_t run = settings.run_number(texts[0].second);
 	std::shared_ptr<DiskStore> store(
 	    new DiskStore(folder, data, settings, run, machine_order()));
-	store->disk_.limit = disk_limit(folder, settings.max_disk);
-	try {
-		on_disk([&] { store->create_files(texts); });
-	} catch (...) {
-		if_possible([&] { // the folder was empty before
-			for (const fs::path& path : files::list_folder(folder)) {
-				files::remove_file(path);
-			}
-		});
-		throw;
-	}
+	store->create_files(texts, [&] { store->create_first(); });
 	return store;
 }
 
-void DiskStore::create_files(const Lines& texts) {
-	const auto write = [this](files::File& f, std::string_view data) {
-		disk_.write(f, data);
-	};
-	files::make_folder(folder_);
-	for (const auto& [name, text] : texts) {
-		write_text(folder_ / name, text, write);
-	}
+void DiskStore::create_first() {
+	const Write write = writer();
 	write_text(folder_ / graphs_file, graphs_head(*data_), write);
 	const std::pair<std::string, FileKind> kinds[] = {
 	    {scores_file, FileKind::patterns},
@@ -244,11 +281,9 @@ void DiskStore::create_files(const Lines& texts) {
 
 std::shared_ptr<DiskStore> DiskStore::resume(Run& run, const Settings& settings) {
 	const fs::path& folder = run.folder();
-	const ByteOrder order = run.scores().order();
-	run.close();
+	const ByteOrder order = closed(run);
 	std::shared_ptr<DiskStore> store(
 	    new DiskStore(folder, run.dataset(), settings, run.number(), order));
-	store->disk_.limit = disk_limit(folder, settings.max_disk, store->disk_.used);
 	on_disk([&] {
 		store->undo();
 		for (const auto& [size, path] : size_files(folder)) {
@@ -266,13 +301,6 @@ std::shared_ptr<DiskStore> DiskStore::resume(Run& run, const Settings& settings)
 	return store;
 }
 
-// Writes run.txt.
-void DiskStore::describe(const std::string& state, const std::string& reason,
-                         const Progress* progress) {
-	replace_text(folder_ / run_file,
-	             run_text(run_, settings_, state, reason, progress));
-}
-
 // -- the instances ------------------------------------------------------------------
 
 void DiskStore::start(int size) {
@@ -280,9 +308,9 @@ void DiskStore::start(int size) {
 		throw MiningError("the search was interrupted; resume it from its folder");
 	}
 	on_disk([&] {
-		new_ = std::make_unique<InstanceWriter>(
-		    part_of(folder_ / size_file(size)), run_, number_width(*data_), order_,
-		    [this](files::File& f, std::string_view data) { disk_.write(f, data); });
+		new_ =
+		    std::make_unique<InstanceWriter>(part_of(folder_ / size_file(size)), run_,
+			                                 number_width(*data_), order_, writer());
 	});
 }
 
@@ -315,9 +343,7 @@ InstanceListPtr DiskStore::load(int id, const std::shared_ptr<const Graph>& patt
 }
 
 bool DiskStore::fits(std::uint64_t numbers) const {
-	const std::uint64_t left = disk_.limit - std::min(disk_.limit, disk_.used);
-	return numbers <= std::min(left, files::free_space(folder_)) /
-	                      static_cast<std::uint64_t>(number_width(*data_));
+	return room(numbers * static_cast<std::uint64_t>(number_width(*data_)));
 }
 
 // -- finishing a size ---------------------------------------------------------------
@@ -463,11 +489,7 @@ void DiskStore::undo() {
 	}
 	size_ = checkpoint.size();
 	lengths_ = checkpoint.lengths;
-	for (const fs::path& path : files::list_folder(folder_)) {
-		if (is_temporary(path)) {
-			files::remove_file(path);
-		}
-	}
+	remove_temporary();
 	for (const char* kind : {"size", "chosen"}) {
 		for (const auto& [size, path] : size_files(folder_, kind)) {
 			if (size > size_) {
@@ -505,10 +527,7 @@ std::vector<std::string> DiskStore::finish(const std::string& reason,
                                            const std::vector<MinedPattern>& patterns,
                                            const std::vector<Link>* links) {
 	std::vector<std::string> warnings;
-	const auto write = [this](files::File& f, std::string_view data) {
-		disk_.write(f, data);
-	};
-	ResultWriter out(folder_, data_, run_, order_, write, final_suffix);
+	ResultWriter out(folder_, data_, run_, order_, writer(), final_suffix);
 	close();
 	try {
 		on_disk([&] {
@@ -520,21 +539,11 @@ std::vector<std::string> DiskStore::finish(const std::string& reason,
 			if (settings_.save_instances != SaveInstances::none) {
 				out.chosen(pointers(patterns));
 			}
-			std::vector<std::string> keep = {data_file, labels_file};
+			std::vector<std::string> keep;
 			if (settings_.save_instances == SaveInstances::all) {
-				for (std::string& name : final_instances(out, patterns, warnings)) {
-					keep.push_back(std::move(name));
-				}
+				keep = final_instances(out, patterns, warnings);
 			}
-			write_text(out.path(run_file),
-			           run_text(run_, settings_, finished, reason, &progress), write);
-			files::sync_folder(folder_);
-			keep.insert(keep.end(), out.names.begin(), out.names.end());
-			Lines lines = {{"number", files::hex(run_)}, {"state", finishing}};
-			for (const std::string& name : keep) {
-				lines.emplace_back("keep", name);
-			}
-			replace_text(folder_ / checkpoint_file, format_text("checkpoint", lines));
+			replace_files(out, finished, reason, progress, std::move(keep));
 		});
 	} catch (...) {
 		if_possible([&] { undo(); });
@@ -586,14 +595,14 @@ DiskStore::final_instances(ResultWriter& out, const std::vector<MinedPattern>& p
 
 std::optional<Run> open_stopped(const fs::path& given) {
 	const fs::path folder = files::plain_path(given);
-	const fs::path at = folder / checkpoint_file;
-	std::error_code error;
-	if (fs::is_regular_file(at, error) && state_of(at) == finishing) {
+	if (is_settling(folder)) {
 		settle(folder);
-		return std::nullopt;
+		if (Run(folder).complete()) {
+			return std::nullopt;
+		}
 	}
 	Run run(folder);
-	if (!run.checkpoint()) {
+	if (!run.unfinished()) {
 		throw MiningError("the run in " + folder.string() + " " +
 		                  (run.complete() ? "is finished"
 		                                  : "ran in memory, so it cannot be resumed"));

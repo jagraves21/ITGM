@@ -873,7 +873,7 @@ def mining_arguments() -> list[tuple[list[str], str]]:
 		(["mine", data, "--search", "best-first", "--max-patterns", "30"], ""),
 		(["mine", data, "--search", "depth-first", "--max-size", "3"], ""),
 		(["mine", data, "--search", "depth-first", "--max-patterns", "5"], ""),
-		(["mine", data, "--search", "best-first", "-o", "run"], ""),
+		(["mine", "--resume", "missing", "--max-patterns", "3"], ""),
 		(["mine", data, "--max-patterns", "3"], ""),
 		(["mine", data, "--search", "random", "--max-patterns", "40"], ""),
 		(["mine", data, "--search", "random", "--seed", "7", "--draws", "1"], ""),

@@ -27,8 +27,8 @@ namespace {
 // -- options ------------------------------------------------------------------------
 
 // The options that can be given with --resume.
-const std::vector<std::string> with_resume = {"resume", "max_size", "max_disk",
-                                              "precision"};
+const std::vector<std::string> with_resume = {"resume", "max_size", "max_patterns",
+                                              "max_disk", "precision"};
 // Those that need --output.
 const std::vector<std::string> with_output = {"save_instances", "extension_graph",
                                               "combine", "max_disk"};
@@ -140,8 +140,9 @@ void configure(Parser& p) {
 	Option resume = opt({"--resume"}, "resume");
 	resume.metavar = "FOLDER";
 	add(results, resume,
-	    "go on with the stopped run in this folder, without DATA; only --max-size and "
-	    "--max-disk can be changed");
+	    "go on with the stopped run in this folder, without DATA; only --max-disk and "
+	    "--max-size, or --max-patterns if one pattern is grown at a time, can be "
+	    "changed");
 	add(results, opt({"--theoretical"}, "theoretical", true),
 	    "score by theoretical lengths, and print those");
 	add_precision_option(p, results);
@@ -231,7 +232,8 @@ MiningResult search(const Args& args, Streams& s) {
 			throw MiningError(extra[0] + " cannot be given with --resume: the folder "
 			                             "has the data and the settings");
 		}
-		return mining::resume(*folder, small(args, "max_size"), max_disk);
+		return mining::resume(*folder, small(args, "max_size"), max_disk, {},
+		                      small(args, "max_patterns"));
 	}
 	if (!args.get("input")) {
 		throw MiningError("give a DATA file, or --resume with a folder");
@@ -247,11 +249,8 @@ MiningResult search(const Args& args, Streams& s) {
 		throw MiningError("--beam-width needs --search beam");
 	}
 	const std::string by = *args.get("search");
-	if (mining::one_at_a_time(mining::search_from_name(by))) {
-		if (args.get("output")) {
-			throw MiningError("--output does not work with --search " + by + " yet");
-		}
-	} else if (args.get("max_patterns")) {
+	if (args.get("max_patterns") &&
+	    !mining::one_at_a_time(mining::search_from_name(by))) {
 		throw MiningError(
 		    "--max-patterns needs --search best-first, depth-first or random");
 	}
@@ -340,7 +339,9 @@ int run(const Args& args, Streams& s) {
 		      << ": other patterns were not extended and may be better\n";
 	}
 	if (!folder.empty() && !result.complete) {
-		s.out << "go on with: itgm mine --resume " << folder << " --max-disk SIZE\n";
+		const bool most = result.stopped.rfind("it reached max_patterns", 0) == 0;
+		s.out << "go on with: itgm mine --resume " << folder
+		      << (most ? " --max-patterns N\n" : " --max-disk SIZE\n");
 	}
 	return 0;
 }

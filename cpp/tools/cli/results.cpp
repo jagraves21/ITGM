@@ -61,7 +61,7 @@ int info(const Args& args, Streams& s) {
 	std::string state = run.state();
 	if (state != "running") {
 		state += ": " + run.stopped();
-	} else if (run.checkpoint()) {
+	} else if (run.unfinished()) {
 		state = "not finished; it can be resumed";
 	}
 	std::vector<std::vector<std::string>> rows = {
@@ -175,7 +175,7 @@ int show(const Args& args, Streams& s) {
 		}
 	}
 	const SaveInstances saved = run.settings().save_instances;
-	if (saved == SaveInstances::none && !run.checkpoint()) {
+	if (saved == SaveInstances::none && !run.unfinished()) {
 		return 0;
 	}
 	const bool all = saved == SaveInstances::all;

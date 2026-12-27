@@ -109,6 +109,11 @@ public:
 	virtual void commit(const Level& /*level*/) {}
 	// The size being built cannot be finished.
 	virtual void abandon() {}
+	// Whether a search that extends one pattern at a time can be resumed, and so must
+	// remember every pattern that it found.
+	virtual bool saves_state() const {
+		return false;
+	}
 };
 
 // Keeps the instance lists in memory. Lists can be read from another thread while a

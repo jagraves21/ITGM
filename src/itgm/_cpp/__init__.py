@@ -277,7 +277,7 @@ def search(data, settings, hooks, store, start=None):
 	from itgm.mining.settings import ONE_AT_A_TIME
 
 	if settings.search in ONE_AT_A_TIME:
-		return OrderedSearch(data, settings, hooks, store)
+		return OrderedSearch(data, settings, hooks, store, start)
 	return Search(data, settings, hooks, store, start)
 
 

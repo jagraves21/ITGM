@@ -5769,16 +5769,15 @@
 		{
 			"args": [
 				"mine",
-				"docs/examples/compression-data/compression-data.itgm",
-				"--search",
-				"best-first",
-				"-o",
-				"run"
+				"--resume",
+				"missing",
+				"--max-patterns",
+				"3"
 			],
 			"stdin": "",
 			"status": 1,
 			"stdout": "",
-			"stderr": "itgm mine: error: --output does not work with --search best-first yet\n"
+			"stderr": "itgm mine: error: missing holds no saved run: it has no run.txt\n"
 		},
 		{
 			"args": [

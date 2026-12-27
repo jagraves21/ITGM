@@ -13,6 +13,7 @@
 #include "itgm/interrupt.hpp"
 #include "itgm/mining/detail/search.hpp"
 #include "itgm/mining/disk.hpp"
+#include "itgm/mining/spilling.hpp"
 
 namespace itgm::mining {
 
@@ -32,11 +33,10 @@ double rounded(const char* format, double value) {
 
 namespace detail {
 
-Rank::Rank(const Ranked& x)
-    : unimportance(x.pattern.importance ? -rounded("%.9g", *x.pattern.importance)
-	                                    : 0.0),
-      mdl(rounded("%.6f", x.pattern.mdl())), size(x.pattern.size),
-      smallest(x.smallest) {}
+Rank::Rank(std::optional<double> importance, double mdl_, int size_,
+           std::vector<int> smallest_)
+    : unimportance(importance ? -rounded("%.9g", *importance) : 0.0),
+      mdl(rounded("%.6f", mdl_)), size(size_), smallest(std::move(smallest_)) {}
 
 bool operator<(const Rank& a, const Rank& b) {
 	return std::tie(a.unimportance, a.mdl, a.size, a.smallest) <
@@ -76,6 +76,11 @@ std::vector<Ranked> detail::best_of(const std::vector<Ranked>& items, std::size_
 		best.push_back(items[i]);
 	}
 	return best;
+}
+
+void detail::sort_by_id(std::vector<MinedPattern>& patterns) {
+	std::sort(patterns.begin(), patterns.end(),
+	          [](const MinedPattern& a, const MinedPattern& b) { return a.id < b.id; });
 }
 
 namespace {
@@ -153,17 +158,29 @@ Miner::Miner(Dataset data, const Settings& settings, Hooks hooks,
 	at_ = std::move(checkpoint);
 }
 
+Miner::Miner(Dataset data, const Settings& settings, Hooks hooks,
+             std::shared_ptr<Store> store, SearchState state)
+    : Miner(std::move(data), settings, std::move(hooks), std::move(store)) {
+	if (!ordered_) {
+		throw MiningError("a " + std::string(search_name(settings.search)) +
+		                  " search goes on from a checkpoint");
+	}
+	if (!state.sizes.empty()) {
+		go_on(std::move(state));
+	}
+}
+
 // Settings that do not work are found before there is a folder.
 Miner::Miner(Dataset data, const Settings& settings, Hooks hooks,
              const std::filesystem::path& folder)
     : Miner(std::move(data), settings, std::move(hooks)) {
 	if (ordered_) {
-		throw MiningError("a " + std::string(search_name(settings.search)) +
-		                  " search has no results folder yet: it keeps everything in "
-		                  "memory, and save_result can save its result");
+		spilling_ = SpillingStore::create(folder, dataset_, settings_);
+		store_ = spilling_;
+	} else {
+		disk_ = DiskStore::create(folder, dataset_, settings_);
+		store_ = disk_;
 	}
-	disk_ = DiskStore::create(folder, dataset_, settings_);
-	store_ = disk_;
 }
 
 namespace {
@@ -225,20 +242,33 @@ Checkpoint checkpoint_of(Run& run) {
 } // namespace
 
 Miner::Miner(Run& run, const Settings& settings, Hooks hooks)
-    : Miner(*run.dataset(), settings, std::move(hooks), nullptr, checkpoint_of(run)) {
-	disk_ = DiskStore::resume(run, settings_);
-	store_ = disk_;
+    : Miner(*run.dataset(), settings, std::move(hooks), nullptr,
+	        one_at_a_time(settings.search) ? Checkpoint{} : checkpoint_of(run)) {
+	if (ordered_) {
+		auto [store, state] = SpillingStore::resume(run, settings_);
+		spilling_ = store;
+		store_ = std::move(store);
+		if (!state.sizes.empty()) {
+			go_on(std::move(state));
+		}
+	} else {
+		disk_ = DiskStore::resume(run, settings_);
+		store_ = disk_;
+	}
 }
 
 void Miner::step() {
 	if (finished()) {
 		throw MiningError("the search is finished");
 	}
-	const Busy busy(busy_);
 	if (ordered_) {
 		step_ordered();
+		if (spilling_ && spilling_->due()) {
+			save_state();
+		}
 		return;
 	}
+	const Busy busy(busy_);
 	const std::size_t to_extend = at_.last.size();
 	try {
 		search_next();
@@ -366,7 +396,7 @@ void Miner::search_next() {
 
 // Adds every extension of the patterns of the last size.
 void Miner::extend(NewLevel& level, int size) {
-	Built built{make_check(settings_.duplicates), {}};
+	Built built{make_check(settings_.duplicates), {}, {}};
 	for (Known& known : at_.last) {
 		extend_one(level, size, known, built);
 		store_->drop(known.id);
@@ -395,6 +425,13 @@ void Miner::extend_one(NewLevel& level, int size, Known& known, Built& built) {
 		if (!i) {
 			const InstanceListPtr found = extension.collect();
 			i = check->add(extension, *found);
+			if (static_cast<std::size_t>(*i) == ids.size() && !built.before.empty()) {
+				const auto before = built.before.find(extender_.key(
+				    *extension.graph(), found->vertices(0), found->edges(0)));
+				if (before != built.before.end()) {
+					ids.emplace_back(before->second);
+				}
+			}
 			if (static_cast<std::size_t>(*i) == ids.size()) {
 				const auto id =
 				    add(level, size, extension.graph(), found, std::nullopt);
@@ -560,7 +597,7 @@ std::uint64_t Miner::count_next() {
 }
 
 bool Miner::next_fits() {
-	if (!disk_) {
+	if (!disk_ && !spilling_) {
 		return count_next() <= max_instances;
 	}
 	// An instance takes a number for each vertex, and in the worst case, one for each
@@ -571,14 +608,18 @@ bool Miner::next_fits() {
 	}
 	const bool parallel = data_->minimal_type().multi;
 	std::uint64_t numbers = 0;
-	for (const NextCount& x : next_counts()) {
+	std::vector<NextCount> counts = next_counts();
+	if (spilling_ && size() >= 0) {
+		counts.erase(counts.begin()); // the others are in the store already
+	}
+	for (const NextCount& x : counts) {
 		const std::size_t vertices =
 		    static_cast<std::size_t>(x.num_vertices) + most - 1;
 		const std::size_t edges =
 		    parallel ? static_cast<std::size_t>(x.num_edges) + 1 : 0;
 		numbers += x.instances * (std::max(vertices, most) + edges);
 	}
-	return disk_->fits(numbers);
+	return disk_ ? disk_->fits(numbers) : spilled_fits(numbers);
 }
 
 bool Miner::exhausted() const {
@@ -644,8 +685,8 @@ MiningResult Miner::result(std::optional<bool> complete,
 		}
 	}
 	auto origin = std::make_shared<Origin>(Origin{dataset_, settings_, std::nullopt});
-	if (disk_) {
-		origin->folder = disk_->folder();
+	if (const auto* store = dynamic_cast<const FolderStore*>(store_.get())) {
+		origin->folder = store->folder();
 	}
 	out.origin = std::move(origin);
 	return out;
@@ -669,6 +710,10 @@ void Miner::stop_store(const std::string& reason) {
 
 MiningResult Miner::finish(std::optional<bool> complete, const std::string& reason) {
 	MiningResult out = result(complete, reason);
+	if (spilling_) {
+		finish_spilling(out);
+		return out;
+	}
 	if (!disk_) {
 		return out;
 	}
@@ -683,10 +728,7 @@ MiningResult Miner::finish(std::optional<bool> complete, const std::string& reas
 			                             &out.extension_graph->links);
 		} else {
 			std::vector<MinedPattern> patterns = out.patterns;
-			std::sort(patterns.begin(), patterns.end(),
-			          [](const MinedPattern& a, const MinedPattern& b) {
-				          return a.id < b.id;
-			          });
+			detail::sort_by_id(patterns);
 			out.warnings =
 			    disk_->finish(out.stopped, progress_of(out), patterns, nullptr);
 		}
@@ -771,7 +813,8 @@ MiningResult mine(Dataset data, const Settings& settings, Hooks hooks,
 }
 
 MiningResult resume(const std::filesystem::path& folder, std::optional<int> max_size,
-                    std::optional<std::uint64_t> max_disk, Hooks hooks) {
+                    std::optional<std::uint64_t> max_disk, Hooks hooks,
+                    std::optional<int> max_patterns) {
 	std::optional<Run> run = open_stopped(folder);
 	if (!run) {
 		return Run(folder).result();
@@ -791,6 +834,14 @@ MiningResult resume(const std::filesystem::path& folder, std::optional<int> max_
 	};
 	same("importance", settings.importance, static_cast<bool>(hooks.importance));
 	same("filter", settings.filter, static_cast<bool>(hooks.filter));
+	if (max_patterns) {
+		settings.max_patterns = max_patterns;
+		settings.check();
+	}
+	if (one_at_a_time(settings.search) && max_size && max_size != settings.max_size) {
+		throw MiningError("a " + std::string(search_name(settings.search)) +
+		                  " search cannot be resumed with another max_size");
+	}
 	if (max_size) {
 		const int done = static_cast<int>(run->sizes().size()) - 1;
 		settings.max_size = max_size;

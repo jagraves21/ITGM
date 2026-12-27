@@ -6,6 +6,8 @@ Module                 Contents
 :mod:`.miner`          ``mine``, ``resume`` and ``Miner``, the search one size at
                        a time
 :mod:`.search`         finding and scoring the patterns of one size, in Python
+:mod:`.ordered`        searches that extend one pattern at a time, in Python
+:mod:`.waiting`        which pattern those take next
 :mod:`.hooks`          your own functions to rank, filter and watch: ``Candidate``,
                        ``Verdict`` and ``Status``
 :mod:`.result`         ``MiningResult``, ``MinedPattern`` and ``ExtensionGraph``
@@ -16,6 +18,8 @@ Module                 Contents
 :mod:`.duplicates`     recognizing a pattern that was reached before
 :mod:`.store`          instance lists, and keeping them in memory
 :mod:`.disk`           searching with a results folder, which can be resumed
+:mod:`.spilling`       the same for searches that extend one pattern at a time
+:mod:`.state`          what those need to go on later
 :mod:`.saved`          results folders: writing, reading, combining, checking
 :mod:`.binary`         the ``.bin`` files in them
 :mod:`.settings`       the settings of a search

@@ -262,7 +262,8 @@ itgm mine --resume results --max-disk 50GB
 ```
 
 Only `--max-size` and `--max-disk` can be changed then. A search that did all it was
-asked cannot be resumed.
+asked cannot be resumed. The searches that [extend one pattern at a
+time](#one-pattern-at-a-time) differ a little in this.
 
 ### Beam Search
 
@@ -320,8 +321,9 @@ search was the 93rd here. The full search finds it as the last of 1,993.
 With neither `--max-patterns` nor `--max-size`, the limit is 10,000 patterns. With only
 `--max-size`, there is none, and the search ends when no pattern is left to extend. It
 has then found what the full search finds, and the patterns only have other numbers.
-Without `--max-size`, a pattern is left out if extending it could bring more than
-1,000,000 instances into memory; the last line says how many were.
+In memory and without `--max-size`, a pattern is left out if extending it could bring
+more than 1,000,000 instances into memory; the last line says how many were. With
+`--output`, that limit does not exist.
 
 Best-first and depth-first search are good at finding a good pattern fast, and can then
 spend a long time on patterns that look much like it. On the random graph above,
@@ -346,8 +348,32 @@ searched up to size 13: it reached max_patterns 500
 If a search is slow at large patterns, try `--selection greedy`, which scores them faster.
 [Mining](../theory/mining.md#one-pattern-at-a-time) compares them all.
 
-These searches keep everything in memory and cannot be resumed, so `--output` does not
-work with them yet.
+With `--output`, these searches write the instances that do not fit in memory to the
+disk, and can go on later with more patterns:
+
+```console
+$ itgm mine docs/examples/toy-labeled-graph/toy-labeled-graph.itgm --top 1 --search best-first --max-patterns 50 --output first
+L(D) = 583
+rank  pattern  size  instances  L(H)  L(D|H)  total  saved
+1     35       5     4          68    374     442    141
+searched up to size 8: it reached max_patterns 50
+go on with: itgm mine --resume first --max-patterns N
+$ itgm mine --resume first --max-patterns 200
+L(D) = 583
+rank  pattern  size  instances  L(H)  L(D|H)  total  saved
+1     92       12    4          181   219     400    183
+searched up to size 13: it reached max_patterns 200
+go on with: itgm mine --resume first --max-patterns N
+```
+
+This is the result from above, as if the search had never stopped. `--max-disk` can be
+changed too, but not `--max-size`, because larger patterns were left out all along. If
+the folder is full and there is no `--max-size`, the search stops and can be resumed with
+more room.
+
+The folder is brought up to date every five minutes and when the search ends. A search
+that is interrupted or crashes in between goes on from the last time, so it can lose a
+few minutes. In between, `itgm results` shows the search as it was then.
 
 ### Other Options
 
@@ -444,8 +470,9 @@ says whether a search is sure to have missed nothing that its other settings all
 [183, 157, 157]
 ```
 
-They take no `output`, but `save` can save their results. With a `Miner`, each `step`
-after the first extends one pattern, and `skip` leaves the next one out.
+With an `output`, `resume(folder, max_patterns=N)` goes on until there are `N`. With a
+`Miner`, each `step` after the first extends one pattern, and `skip` leaves the next one
+out.
 
 ## Your Own Functions
 

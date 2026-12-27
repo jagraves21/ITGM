@@ -31,6 +31,8 @@ floating-point numbers, which hold every whole number of bits exactly.
 While a run is going on, or when it stopped early, the folder also has a
 ``checkpoint.txt`` (see :mod:`~itgm.mining.disk`). Everything here can read it then too:
 it has every pattern found so far, and nothing of the size that was not finished.
+A search that extends one pattern at a time has a ``search.txt`` and two other kinds of
+files instead (see :mod:`~itgm.mining.spilling`).
 """
 
 from __future__ import annotations
@@ -76,6 +78,7 @@ from itgm.mining.result import (
 	SizeCount,
 )
 from itgm.mining.settings import Settings
+from itgm.mining.state import SEARCH
 from itgm.mining.store import InstanceList
 
 DATA, LABELS, RUN, CHECKPOINT = (
@@ -95,7 +98,11 @@ FINAL, PART = ".final", ".part"
 RUNNING, STOPPED, FINISHED = "running", "stopped", "finished"
 FINISHING = "finishing"
 
-_SIZE_FILE = re.compile(r"(size|chosen)-([0-9]{4,})\.instances\.bin")
+LISTS = "lists"
+"""The kind of numbered files with the instances that a search one pattern at a time
+still needs. The other kinds are ``size`` and ``chosen``, numbered by size."""
+
+_SIZE_FILE = re.compile(r"(size|chosen|lists)-([0-9]{4,})\.instances\.bin")
 
 Folder = str | os.PathLike
 
@@ -183,7 +190,7 @@ def run_text(
 
 def check_new(folder: Path) -> None:
 	"""Refuse a folder that has something in it."""
-	if (folder / CHECKPOINT).exists():
+	if (folder / CHECKPOINT).exists() or (folder / SEARCH).exists():
 		raise MiningError(
 			f"{folder} already holds a run that can be resumed; resume it or choose "
 			"another folder"
@@ -304,6 +311,19 @@ class ResultWriter:
 			raise
 		dest.close()
 
+	def instances(
+		self,
+		patterns: Sequence[MinedPattern],
+		load: Callable[[MinedPattern], InstanceList],
+		combine: bool,
+	) -> None:
+		"""Write every instance of ``patterns``, by size or all together."""
+		if combine:
+			self.lists(ALL, patterns, load)
+			return
+		for size in sorted({p.size for p in patterns}):
+			self.lists(size_file(size), [p for p in patterns if p.size == size], load)
+
 	def chosen(self, patterns: Iterable[MinedPattern], name: str = CHOSEN) -> None:
 		self.lists(name, patterns, chosen_list)
 
@@ -344,12 +364,7 @@ def save_result(result: MiningResult, folder: Folder) -> None:
 		def load(p: MinedPattern) -> InstanceList:
 			return origin.load(p.id)
 
-		if settings.combine:
-			out.lists(ALL, patterns, load)
-		else:
-			for size in sorted({p.size for p in patterns}):
-				alike = [p for p in patterns if p.size == size]
-				out.lists(size_file(size), alike, load)
+		out.instances(patterns, load, settings.combine)
 	write_text(folder / RUN, text)  # last: without it, the folder is not a run
 
 
@@ -483,6 +498,11 @@ class Run:
 		return self.state == FINISHED
 
 	@property
+	def unfinished(self) -> bool:
+		"""Whether the run can be resumed."""
+		return self.checkpoint is not None or (self.folder / SEARCH).is_file()
+
+	@property
 	def uncompressed(self) -> int | float:
 		""":math:`L(D)`, in bits."""
 		return self.progress.uncompressed
@@ -599,8 +619,12 @@ class Run:
 		"""Every instance of a pattern, overlapping ones included. The search must have
 		saved them, with ``save_instances="all"``."""
 		p = self.pattern(number)
-		for name in (ALL, size_file(p.size)):
-			found = self._list(self.folder / name, p)
+		for path in (
+			self.folder / ALL,
+			self.folder / size_file(p.size),
+			*size_files(self.folder, LISTS).values(),
+		):
+			found = self._list(path, p)
 			if found is not None:
 				return found
 		raise MiningError(
@@ -637,7 +661,7 @@ class Run:
 
 	def with_instances(self, p: MinedPattern) -> MinedPattern:
 		"""``p`` with its chosen instances, if the run saved them."""
-		if self.settings.save_instances == "none" and self.checkpoint is None:
+		if self.settings.save_instances == "none" and not self.unfinished:
 			return p
 		return replace(p, instances=tuple(self.chosen(p.id)))
 
@@ -711,7 +735,7 @@ def combine_run(folder: Folder) -> bool:
 	"""
 	with Run(folder) as run:
 		folder = run.folder
-		if run.checkpoint is not None:
+		if run.unfinished:
 			raise MiningError(
 				f"the run in {folder} has not finished, and needs its files as they "
 				"are; resume it first"
@@ -804,6 +828,9 @@ def check_run(folder: Folder) -> list[str]:
 			problems.extend(file.check())
 			for record in file:
 				p = sizes.get(record.id)
+				if p is None and path.name.startswith(LISTS):
+					attempt(lambda record=record: file.numbers(record))
+					continue
 				if p is None:
 					problems.append(
 						f"{path} has instances of pattern {record.id}, "
@@ -835,6 +862,8 @@ def instance_files(run: Run) -> list[Path]:
 		if last >= 0 and folder / size_file(last) not in found:
 			found.append(folder / size_file(last))  # it is missing, and will be told
 		return found
+	if run.unfinished:
+		return [folder / CHOSEN, *size_files(folder, LISTS).values()]
 	found = [] if save == "none" else [folder / CHOSEN]
 	if save == "all":
 		if (folder / ALL).exists():

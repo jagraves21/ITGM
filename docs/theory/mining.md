@@ -400,6 +400,50 @@ all of them. Every instance of size $N + 1$ is reached by at least one of these,
 are at most $t$. The search goes on if $t$ instances fit. Counting $t$ is much faster than
 building the next size.
 
+A search that extends [one pattern at a time](#one-pattern-at-a-time) can need any list
+next, so it cannot work through its files in order. It keeps lists in memory as long as
+they fit, and there are several ways to choose which ones go to the disk when they do not.
+To compare them, the lists that greedy searches of 25 seconds made and used were recorded,
+and then replayed with room for 1/16 of what all waiting lists take up at most. The table
+shows the megabytes written and read:
+
+| Graph | Search | Write all | Oldest first | Largest first | Worst first | Needed last |
+| --- | --- | --- | --- | --- | --- | --- |
+| `small-labeled` | best-first | 28.0 / 0.1 | 25.5 / 0.1 | 26.2 / 0.8 | 25.4 / 0.0 | 25.5 / 0.0 |
+|  | depth-first | 5.5 / 0.2 | 2.0 / 0.2 | 5.4 / 3.7 | 3.2 / 1.3 | 2.2 / 0.1 |
+|  | random | 23.4 / 0.0 | 19.3 / 0.0 | 21.6 / 2.3 | 20.5 / 0.9 | 19.3 / 0.0 |
+| `large-labeled` | best-first | 21.3 / 0.7 | 19.6 / 0.7 | 19.6 / 0.8 | 18.8 / 0.0 | 19.6 / 0.0 |
+|  | depth-first | 23.3 / 0.0 | 21.8 / 0.0 | 21.8 / 0.4 | 21.8 / 0.4 | 21.8 / 0.0 |
+|  | random | 29.0 / 0.1 | 27.1 / 0.1 | 27.1 / 0.4 | 27.1 / 0.4 | 27.1 / 0.0 |
+| `large-multi-labeled` | best-first | 25.8 / 0.2 | 23.8 / 0.2 | 24.1 / 0.4 | 23.7 / 0.0 | 23.8 / 0.0 |
+|  | depth-first | 29.1 / 0.1 | 27.2 / 0.1 | 27.2 / 0.3 | 27.1 / 0.1 | 27.2 / 0.0 |
+|  | random | 30.7 / 0.0 | 28.7 / 0.0 | 28.7 / 0.3 | 28.7 / 0.2 | 28.7 / 0.0 |
+
+*Write all* writes every new list at once, and forgets the least recently used ones. The
+others write a list only when it has to leave memory: the *oldest*, the *largest*, or the
+one of the pattern that ranks *worst*. Writing the one that is *needed last* or never would
+have to know the future, and shows how little a better choice can save.
+
+Taking the oldest out first does about as well in every case. Most lists are never needed
+again, because the search does not come back to them before it is stopped, and
+those that are needed are mostly new. Taking out the least recently used list gives the
+same numbers, because a list is seldom used twice. All these searches write less than
+1 MB per second, so the disk is not what slows them down.
+
+ITGM therefore keeps up to 50,000,000 numbers, or 200 MB, in memory, and then writes the
+oldest lists to a file of their own until half of that is left. Every five minutes, it
+also writes everything that it needs to go on later: the lists that are only in memory,
+the patterns and scores, and where the search is. The new files take the place of the old
+ones all at once, so a crash at any moment leaves the last complete ones. If saving takes
+long, it is done less often, so that it takes at most about 5% of the time. The files with
+lists that nothing needs any more are removed then. If more than half of what the others
+hold is not needed, the rest is copied to a new file.
+
+A search that goes on later has to recognize the patterns that it found before. The
+duplicate checks are not saved, because they can be larger than everything else. A
+pattern that a check does not know is built, and then looked up by its smallest instance,
+which is saved with every pattern and which no other pattern of its size has.
+
 ## Comparison
 
 The five checks and `auto` searched eight graphs, with the same results on each. The full tables,
