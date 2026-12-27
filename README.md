@@ -224,11 +224,12 @@ Layout and conventions:
 | 14 | Base MDL Miner: Breadth-First Search in Memory or on Disk, in Python | Done |
 | 15 | Miner Hooks: Rank, Filter and Watch the Search with Your Own Functions | Done |
 | 16 | Miner C++ Port and Bindings | Done |
-| 17 | More Search Algorithms: DFS, Beam, Best-First, Random Sampling, Branch and Bound | Done; [No Bound Was Good Enough for Branch and Bound](docs/theory/mining.md#branch-and-bound) |
+| 17 | More Search Algorithms: DFS, Beam, Best-First, Random Sampling | Done |
 | 18 | Seeded Mining and Faster Instance Finding | Planned |
 | 19 | Transaction Setting (Collections of Graphs) | Planned |
 | 20 | Graph-Based Anomaly Detection (GBAD) with the New Codes | To Be Planned |
-| 21 | SUBDUE Codes and Errata C | To Be Planned |
+| 21 | Branch and Bound, If a [Better Bound](docs/theory/mining.md#branch-and-bound) Is Found | Future Work |
+| 22 | SUBDUE Codes and Errata C | To Be Planned |
 
 ## Background
 

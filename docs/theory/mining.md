@@ -259,8 +259,8 @@ search found 48,000 patterns and 374 bits.
 
 Branch and bound would skip a pattern $P$ when no pattern built from it can beat the best
 one found so far. That needs a number that $L(Q) + L(D \mid Q)$ cannot go below for any
-$Q$ that extends $P$. ITGM does not search this way, because the bounds that were tried
-cut off too little.
+$Q$ that extends $P$. ITGM does not search this way yet, because the bounds that were
+tried cut off too little.
 
 Take data with single labels and no hyperedges or loops, in lossless mode. Two facts limit
 what $Q$ can do:
@@ -297,6 +297,11 @@ more steps might save a lot. Without a limit it cuts off nothing: in the toy exa
 in `small-labeled`, every one of the 1,148 patterns tried could, as far as these numbers can
 tell, grow into one that beats the best. To rule that out, one has to look at how the
 surroundings of the instances differ, which is what extending them does.
+
+A better bound is left as future work. The *perfect* column shows how much one could still
+gain: up to size 5 in `small-labeled`, it extends 2% of the instances instead of 70%. It
+would have to compare the surroundings of the instances for less than it costs to extend
+them. Graphs with several labels, hyperedges or loops have not been tried.
 
 ### Recognizing Duplicates
 
