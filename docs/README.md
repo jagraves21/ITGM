@@ -1,7 +1,7 @@
 # Documentation
 
-ITGM finds the patterns that describe a graph in the fewest bits. The documentation has
-three parts:
+ITGM finds the patterns that describe a graph in the fewest bits. The documentation is
+in three folders:
 
 - [**`guide/`**](guide/) shows how to use ITGM: the command-line tools, the Python and
   C++ libraries, and the files they read and write. It is the place to start if you want
