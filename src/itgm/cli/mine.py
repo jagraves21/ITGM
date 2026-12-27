@@ -6,7 +6,8 @@ they save bits. With --search beam only the best patterns of each size are grown
 further, which is faster but can miss better ones. Without --max-size the search
 stops by itself before a size that may not fit. With --search best-first,
 depth-first or random one pattern is grown at a time, and the search stops
-after --max-patterns; large patterns are reached early. With --output the
+after --max-patterns; large patterns are reached early. With --initial-patterns
+only patterns that contain one of those in a file are searched. With --output the
 search uses the disk and saves its results to a new folder, which itgm results
 reads; a run that was stopped goes on with --resume.
 """
@@ -18,21 +19,24 @@ import sys
 import warnings
 
 from itgm.cli.command import OK, script
-from itgm.cli.formats import add_input_options, read_input
+from itgm.cli.formats import add_input_options
 from itgm.cli.options import (
 	add_alphabet_option,
 	add_code_options,
 	add_graph_option,
 	add_precision_option,
 	add_type_options,
-	code_alphabets,
 	config_from_args,
 	table,
-	type_from_args,
 )
-from itgm.cli.patterns import add_mode_option, count, one_graph
+from itgm.cli.patterns import (
+	add_mode_option,
+	add_pattern_file_options,
+	count,
+	read_data_and_patterns,
+)
 from itgm.errors import MiningError
-from itgm.graphs import Dataset, Graph, UndirectedEdge
+from itgm.graphs import Dataset
 from itgm.mining import MiningResult, mine, resume
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.places import AUTOMORPHISMS
@@ -160,6 +164,16 @@ def configure(parser: argparse.ArgumentParser) -> None:
 	)
 	add_mode_option(parser)
 
+	group = parser.add_argument_group("initial patterns")
+	group.add_argument(
+		"--initial-patterns",
+		dest="pattern",
+		metavar="FILE",
+		help="start from the patterns in this file, or -, and find only patterns that "
+		"contain one of them (default: start from every single vertex and edge)",
+	)
+	add_pattern_file_options(group)
+
 	group = parser.add_argument_group("results")
 	group.add_argument(
 		"-o",
@@ -217,18 +231,6 @@ def configure(parser: argparse.ArgumentParser) -> None:
 	)
 
 
-def _data(args: argparse.Namespace):
-	"""The data graph with its label names, and the type that the options give."""
-	source = read_input(args)
-	graph = one_graph(source, args.graph)
-	undirected = any(isinstance(e, UndirectedEdge) for e in graph.edges)
-	t = type_from_args(args, graph.minimal_type(), undirected)
-	alphabets = args.alphabets or code_alphabets(source, t)
-	graph = graph.as_type(t)
-	graph = Graph(graph.num_vertices, graph.edges, graph.vertex_labels, alphabets)
-	return Dataset(graph, source.label_maps), t
-
-
 def _search(args: argparse.Namespace) -> MiningResult:
 	if args.resume is not None:
 		for dest, (default, name) in args.options.items():
@@ -257,9 +259,13 @@ def _search(args: argparse.Namespace) -> MiningResult:
 		for dest in ("draws", "seed"):
 			if getattr(args, dest) is not None:
 				raise MiningError(f"--{dest} needs --search random")
-	data, t = _data(args)
+	if args.pattern is None:
+		for dest in ("pattern_from", "pattern_labels", "pattern_graph"):
+			if getattr(args, dest) is not None:
+				raise MiningError(f"{args.options[dest][1]} needs --initial-patterns")
+	inputs = read_data_and_patterns(args)
 	return mine(
-		data,
+		Dataset(inputs.data, inputs.label_maps),
 		top_k=args.top,
 		max_size=args.max_size,
 		min_instances=args.min_instances,
@@ -267,7 +273,7 @@ def _search(args: argparse.Namespace) -> MiningResult:
 		automorphisms=args.automorphisms,
 		selection=args.selection,
 		mode=args.mode,
-		graph_type=t,
+		graph_type=inputs.type,
 		config=config_from_args(args),
 		theoretical=args.theoretical,
 		save_instances=args.save_instances,
@@ -280,6 +286,7 @@ def _search(args: argparse.Namespace) -> MiningResult:
 		max_patterns=args.max_patterns,
 		draws=args.draws,
 		seed=args.seed,
+		initial_patterns=[pattern for _, pattern in inputs.patterns] or None,
 	)
 
 

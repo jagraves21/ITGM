@@ -23,7 +23,8 @@ non-empty subset of the labels of each vertex and edge. In both cases, an instan
 determines a graph, written $D[C]$, and $C$ is an instance of the pattern $P$ exactly
 when $D[C] \cong P$. The set of all instances of $P$ is $I(P)$. (A pattern with one
 vertex and no edges has data vertices as its instances. Such patterns are scored and can
-gain labels, but larger patterns grow from edges.)
+gain labels, but larger patterns grow from edges, except from a single vertex that is an
+[initial pattern](#initial-patterns).)
 
 An **embedding** of $P$ onto an instance $C$ is an isomorphism from $P$ to $D[C]$. The
 miner stores one embedding $f_C$ for each instance. The others are $f_C \circ \alpha$
@@ -255,6 +256,51 @@ search found 48,000 patterns and 374 bits.
 
 [The benchmarks](../../benchmarks/README.md#ways-to-search) have more graphs.
 
+### Initial Patterns
+
+A search can start from **initial patterns** $P_1, \ldots, P_k$ that the user gives,
+instead of from every single vertex and edge. It finds all instances of each one, and then
+goes on as above. One at a time, all of them are added at the start. Breadth first, $P_i$
+is added when the search comes to its size, before the patterns that are one smaller are
+extended. If an extension gives $P_i$ again, it is recognized like any other pattern.
+
+A single vertex is now extended by edges too. An edge at a single vertex $v$ is one step
+if it and its other vertices have at most one label each. Undoing it leaves one vertex.
+When the edge has several, each of them can be the one that stays, so an instance with a
+single edge can have several steps back, one for each. Theorems 1, 2, 5 and 6 hold with
+these steps too, because their proofs only need that undoing a step gives an instance one
+smaller.
+
+**Theorem 7 (what a search from initial patterns finds).** Let $Q$ be a pattern of which
+some instance contains an instance of $P_i$. Then $P_i = R_0$, $R_1$, ..., $R_m = Q$ exist
+such that $R_{j + 1} = R_j \oplus d_j$ for a place $d_j$. If $Q$ has $t$ disjoint
+instances, so has every $R_j$.
+
+*Proof.* Let $C$ be an instance of $P_i$ inside the instance $T$ of $Q$. If $T = C$, then
+$Q = P_i$ by Theorem 1. Otherwise, a step of $T$ can be undone so that $C$ is still inside
+what is left:
+
+- If an element of $C$ has a label in $T$ that it does not have in $C$, remove that label.
+  The element keeps those of $C$.
+- Otherwise, if an element of $T$ outside $C$ has two or more labels, remove one.
+- Otherwise, $T$ has an edge outside $C$, because $T$ is connected and larger than $C$.
+  Take $C$ as one node and every edge of $T$ outside $C$ as another, and join two nodes
+  when they share a vertex. This graph is connected because $T$ is. A spanning tree of it
+  has at least two leaves, so one is an edge $e$ of $T$. Remove $e$, with the vertices that
+  only it touches. These are outside $C$, so they and $e$ have at most one label each, and
+  what is left is connected.
+
+What is left is an instance of a pattern one step smaller, from which this step leads back
+to $Q$. Repeat this until only $C$ is left. Each $R_j$ has $t$ disjoint instances by
+Theorem 4. $\blacksquare$
+
+The other direction is clear: every pattern that the search builds has an instance that
+contains one of an initial pattern. So the search finds exactly the patterns with enough
+disjoint instances that contain an initial pattern. Their instance lists are complete by
+Theorem 2, because the lists of the initial patterns are, so the first score of each is the
+same as in the full search. The second stage of the [scoring](#scoring) can choose other
+patterns, because it looks at the best of those that were found.
+
 ### Branch and Bound
 
 Branch and bound would skip a pattern $P$ when no pattern built from it can beat the best
@@ -415,8 +461,8 @@ drop a pattern: it may lead to a good one.
 
 A user's [filter](../guide/mining.md#filter) can **prune** patterns: they are neither
 reported nor extended. A pattern $P$ is then found exactly when some sequence of patterns
-leads to it, starting from a single edge (or a single vertex, for patterns without edges),
-each one step larger than the one before, with none of them pruned, $P$ included, and all
+leads to it, starting from a single edge (or a single vertex, for patterns without edges,
+or an [initial pattern](#initial-patterns) if there are any), each one step larger than the one before, with none of them pruned, $P$ included, and all
 having enough instances.
 
 *Proof.* A pattern that is found was extended from one that was found and not pruned, so

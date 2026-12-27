@@ -125,7 +125,14 @@ TEST_CASE("theoretical lengths are saved to the last digit") {
 TEST_CASE("a run stopped at any moment can be resumed") {
 	const TempFolder folder("crash");
 	int way = 0;
-	for (Settings s : ways_to_save()) {
+	auto ways = ways_to_save();
+	ways.push_back(ways[4]);
+	for (const char* rest : {"graph 3\nv 0 0\nv 1 1\nv 2 0\nu 0 1\nu 1 2\n",
+	                         "alphabets 2 0 0\ngraph 1\nv 0 1\n"}) {
+		ways.back().initial_patterns.push_back(
+		    itgm_test::graph_from(std::string("itgm graph 1\n") + rest));
+	}
+	for (Settings s : ways) {
 		CAPTURE(way);
 		s.max_size = 3;
 		s.min_instances = 1;

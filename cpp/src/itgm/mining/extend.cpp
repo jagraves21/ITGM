@@ -57,7 +57,8 @@ std::size_t KeyHash::operator()(const Key& key) const {
 
 // -- the data -----------------------------------------------------------------------
 
-Extender::Extender(std::shared_ptr<const Graph> data) : data_(std::move(data)) {
+Extender::Extender(std::shared_ptr<const Graph> data, bool from_vertices)
+    : data_(std::move(data)), from_vertices_(from_vertices) {
 	const Graph& g = *data_;
 	const GraphType& t = g.minimal_type();
 	multi_ = std::any_of(parts.begin(), parts.end(),
@@ -317,6 +318,9 @@ Extender::undo(const Graph& pattern, const int* vertices, const int* edges) cons
 			continue;
 		}
 		if (pattern.num_edges() == 1) {
+			if (from_vertices_) {
+				undo_only_edge(pattern, vertices, e, whole, out);
+			}
 			continue;
 		}
 		// The vertices that only this edge touches go with it. A label without a token
@@ -348,6 +352,48 @@ Extender::undo(const Graph& pattern, const int* vertices, const int* edges) cons
 		}
 	}
 	return out;
+}
+
+void Extender::undo_only_edge(const Graph& pattern, const int* vertices, int e,
+                              const Key& whole,
+                              std::vector<std::pair<Key, Step>>& out) const {
+	const Edge& edge = pattern.edges()[0];
+	const Ends ends = edge_ends(edge);
+	for (const auto& [left, left_role] : ends) {
+		std::vector<int> gone{e};
+		for (int label : edge.labels()) {
+			gone.push_back(token(edge_tokens_[at(e)], label));
+		}
+		Step step{kind_number(edge), e, 0, {}};
+		bool one_step = true;
+		for (const auto& [x, role] : ends) {
+			const IntSet& labels = pattern.vertex_labels()[at(x)];
+			if (x == left) {
+				continue;
+			}
+			if (labels.size() > 1) {
+				one_step = false;
+				break;
+			}
+			const int v = vertices[x];
+			step.ends.push_back({role, label_number(labels), v});
+			for (int label : labels) {
+				gone.push_back(token(vertex_tokens_[at(v)], label));
+			}
+		}
+		if (!one_step) {
+			continue;
+		}
+		sort_ends(step.ends);
+		// Without an edge, the key has the vertex.
+		Key rest{first_vertex_ + vertices[left]};
+		for (int x : whole) {
+			if (std::find(gone.begin(), gone.end(), x) == gone.end()) {
+				rest.push_back(x);
+			}
+		}
+		out.emplace_back(std::move(rest), std::move(step));
+	}
 }
 
 // -- extensions ---------------------------------------------------------------------
@@ -416,7 +462,8 @@ void Extender::around(const InstanceList& instances, std::size_t i,
 
 std::uint64_t Extender::count(const Graph& pattern,
                               const InstanceList& instances) const {
-	if (!multi_ && pattern.edges().empty()) {
+	const bool grows = from_vertices_ || !pattern.edges().empty();
+	if (!multi_ && !grows) {
 		return 0;
 	}
 	std::size_t used = 0;
@@ -431,7 +478,7 @@ std::uint64_t Extender::count(const Graph& pattern,
 	std::uint64_t total = 0;
 	for (std::size_t i = 0; i < instances.size(); ++i) {
 		itgm::detail::poll_interrupt();
-		if (!pattern.edges().empty()) {
+		if (grows) {
 			around(instances, i, marks, near);
 		}
 		if (!multi_) {
@@ -485,7 +532,7 @@ void Extender::extensions(const Parent& parent,
 		itgm::detail::poll_interrupt();
 		const int* vertices = instances.vertices(i);
 		const int* edges = instances.edges(i);
-		if (!pattern.edges().empty()) {
+		if (from_vertices_ || !pattern.edges().empty()) {
 			for (std::size_t x = 0; x < n; ++x) {
 				where[at(vertices[x])] = to_int(x);
 			}

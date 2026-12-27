@@ -27,7 +27,7 @@ use them.
 - [Using ITGM in Python](docs/guide/python.md): graphs, graph types, getting, measuring and decoding codewords, and finding a pattern's instances and compressing a graph by them.
 - [Using ITGM in C++](docs/guide/cpp.md): building and installing the C++ library and tools, and using the library from C++.
 - [Command-line tools](docs/guide/command-line.md): `itgm convert`, `info`, `encode`, `length` and `decode`, and `score`, `compress`, `decompress` and `instances` for compressing a graph by a pattern.
-- [Finding patterns](docs/guide/mining.md): `itgm mine` and `itgm results`, and the same in Python, for finding the patterns that compress a graph best and saving them, beam, best-first, depth-first and random searches, and ranking, filtering and watching the search with your own functions.
+- [Finding patterns](docs/guide/mining.md): `itgm mine` and `itgm results`, and the same in Python, for finding the patterns that compress a graph best and saving them, beam, best-first, depth-first and random searches, starting from patterns of your own, and ranking, filtering and watching the search with your own functions.
 - [File formats](docs/guide/file-formats.md): the `.itgm`, `.labels` and `.instances` files, the miner's results folders, the example graphs, and the converters.
 
 **Theory**
@@ -45,7 +45,7 @@ use them.
 - Collapsing, non-collapsing and lossless compression (with attachments or port labels) of a graph by instances of a pattern, decompression, and the MDL score $L(H) + L(D \mid H)$.
 - Finding every instance of a pattern in a graph of any type.
 - Choosing non-overlapping instances of a pattern that make $L(D \mid H)$ shortest, with fast heuristics or an exact search.
-- An MDL-based subgraph miner that finds the patterns with the smallest $L(H) + L(D \mid H)$ in a graph of any type, in memory or on disk, with step-by-step control, and your own functions to rank and filter patterns and to watch or stop the search. Beam, best-first, depth-first and random searches reach larger patterns by extending only some patterns, or the best ones first.
+- An MDL-based subgraph miner that finds the patterns with the smallest $L(H) + L(D \mid H)$ in a graph of any type, in memory or on disk, with step-by-step control, and your own functions to rank and filter patterns and to watch or stop the search. Beam, best-first, depth-first and random searches reach larger patterns by extending only some patterns, or the best ones first, and any search can start from patterns of your own.
 - Converters to and from common graph formats and networkx.
 - A C++ backend with Python bindings, plus a pure-Python fallback.
 
@@ -225,7 +225,7 @@ Layout and conventions:
 | 15 | Miner Hooks: Rank, Filter and Watch the Search with Your Own Functions | Done |
 | 16 | Miner C++ Port and Bindings | Done |
 | 17 | More Search Algorithms: DFS, Beam, Best-First, Random Sampling | Done |
-| 18 | Seeded Mining and Faster Instance Finding | Planned |
+| 18 | Seeded Mining and Faster Instance Finding | Done |
 | 19 | Transaction Setting (Collections of Graphs) | Planned |
 | 20 | Graph-Based Anomaly Detection (GBAD) with the New Codes | To Be Planned |
 | 21 | Branch and Bound, If a [Better Bound](docs/theory/mining.md#branch-and-bound) Is Found | Future Work |

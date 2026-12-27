@@ -81,7 +81,8 @@ class Progress:
 class ExtensionGraph:
 	"""Every pattern searched, and which ones grow into which.
 
-	A child is a parent with one more edge or label. A single edge has no parent.
+	A child is a parent with one more edge or label. A single edge has no parent, unless
+	the search started from a single vertex that it was given.
 	"""
 
 	def __init__(
@@ -129,6 +130,8 @@ class Origin:
 	"""The results folder, or ``None`` if the search ran in memory."""
 	load: Callable[[int], Sequence[Instance]]
 	"""Every instance of a pattern."""
+	initial: tuple[Graph, ...] = ()
+	"""The patterns that the search started from, if it was given any."""
 
 
 @dataclass(frozen=True)
@@ -157,10 +160,10 @@ class MiningResult:
 
 	@property
 	def exhaustive(self) -> bool:
-		"""Whether every pattern that ``max_size``, ``min_instances`` and the ``filter``
-		allow was searched. A beam search is exhaustive only if it is
-		:attr:`complete` and no size that it extended had more patterns than its
-		``beam_width``."""
+		"""Whether every pattern that ``max_size``, ``min_instances``, the ``filter``
+		and the ``initial_patterns`` allow was searched. A beam search is exhaustive
+		only if it is :attr:`complete` and no size that it extended had more patterns
+		than its ``beam_width``."""
 		width = self._origin.settings.beam_width
 		return self.complete and (
 			width is None or all(x.patterns <= width for x in self.sizes[:-1])

@@ -151,12 +151,22 @@ void write_text(const fs::path& path, const std::string& text, const Write& writ
 	f.close();
 }
 
-Lines data_files(const Dataset& data) {
+Lines data_files(const Dataset& data, const Settings& settings) {
 	Lines out = {{data_file, io::format_dataset(data)}};
+	if (!settings.initial_patterns.empty()) {
+		out.emplace_back(initial_file,
+		                 io::format_dataset(Dataset(settings.initial_patterns)));
+	}
 	if (data.label_maps().any()) {
 		out.emplace_back(labels_file, io::format_label_maps(data.label_maps()));
 	}
 	return out;
+}
+
+std::uint64_t run_number(const Settings& settings, const Lines& files) {
+	return settings.run_number(files[0].second, settings.initial_patterns.empty()
+	                                                ? std::string()
+													: files[1].second);
 }
 
 std::string graphs_head(const Graph& data) {
@@ -362,8 +372,8 @@ void save_result(const MiningResult& result, const fs::path& given) {
 		                  result.origin->folder->string());
 	}
 	check_new(folder);
-	const Lines texts = data_files(*result.origin->data);
-	const std::uint64_t run = settings.run_number(texts[0].second);
+	const Lines texts = data_files(*result.origin->data, settings);
+	const std::uint64_t run = run_number(settings, texts);
 	Progress progress{result.uncompressed, result.sizes, {}};
 	for (const MinedPattern& p : result.patterns) {
 		progress.top.push_back(p.id);
@@ -494,6 +504,10 @@ Run::Run(const fs::path& folder) : folder_(files::plain_path(folder)) {
 	dataset_ = std::make_shared<const Dataset>(io::read_dataset(
 	    (folder_ / data_file).string(),
 	    is_file(names) ? std::optional<std::string>(names.string()) : std::nullopt));
+	if (values.all().count("initial-patterns") != 0) {
+		settings_.initial_patterns =
+		    io::read_dataset((folder_ / initial_file).string()).graphs();
+	}
 	graphs_head_ = graphs_head(data());
 }
 
@@ -873,8 +887,13 @@ std::vector<std::string> check_run(const fs::path& folder) {
 	};
 	Run run(folder);
 	const fs::path data = run.folder() / data_file;
-	if (run.settings().run_number(files::read_file(data)) != run.number()) {
-		problems.push_back(data.string() + " or the settings in " + run_file +
+	const fs::path initial = run.folder() / initial_file;
+	const bool given = !run.settings().initial_patterns.empty();
+	if (run.settings().run_number(files::read_file(data),
+	                              given ? files::read_file(initial) : "") !=
+	    run.number()) {
+		problems.push_back(data.string() + (given ? ", " + initial.string() : "") +
+		                   " or the settings in " + run_file +
 		                   " changed after the run");
 	}
 	std::map<std::uint64_t, MinedPattern> saved;

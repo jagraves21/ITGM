@@ -118,6 +118,12 @@ TEST_CASE("the run number") {
 	CHECK(s.run_number("data") == number);
 	s.top_k = 11;
 	CHECK(s.run_number("data") != number);
+	const auto before = s.run_number("data", "patterns");
+	s.initial_patterns = {itgm::Graph(1)};
+	CHECK(s.values().back() ==
+	      std::pair<std::string, std::string>("initial-patterns", "yes"));
+	CHECK(s.run_number("data", "patterns") != before);
+	CHECK(s.run_number("data", "patterns") != s.run_number("data", "others"));
 }
 
 TEST_CASE("damaged settings") {

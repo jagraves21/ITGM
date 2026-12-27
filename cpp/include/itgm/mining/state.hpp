@@ -57,6 +57,8 @@ struct SearchState {
 	std::vector<std::vector<Scored>> best; // for each size
 	std::size_t extended = 0;
 	std::size_t skipped = 0;
+	// Whether some of the patterns that the search starts from are still missing.
+	bool starting = false;
 	std::optional<Walks> walks;
 	// Every pattern by its first score, and the steps between them, if the extension
 	// graph is wanted.

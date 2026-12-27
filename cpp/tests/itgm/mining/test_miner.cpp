@@ -18,7 +18,8 @@ using itgm_test::undirected;
 namespace {
 
 // The settings and functions of a search in the shared vectors.
-Settings settings_of(const json& how) {
+Settings settings_of(const json& c) {
+	const json& how = c.at("settings");
 	Settings s;
 	s.top_k = how.at("top_k");
 	if (!how.at("max_size").is_null()) {
@@ -44,6 +45,11 @@ Settings settings_of(const json& how) {
 	if (how.contains("seed")) {
 		s.draws = how.at("draws").get<int>();
 		s.seed = how.at("seed").get<std::uint64_t>();
+	}
+	if (c.contains("initial")) {
+		for (const std::string text : c.at("initial")) {
+			s.initial_patterns.push_back(itgm_test::graph_from(text));
+		}
 	}
 	return s;
 }
@@ -135,8 +141,8 @@ TEST_CASE("searches match the shared vectors, pattern for pattern") {
 	for (const auto& c : file.at("cases")) {
 		CAPTURE(c.at("data").get<std::string>());
 		CAPTURE(c.at("settings").dump());
-		check_result(mine(itgm_test::graph_from(c.at("data")),
-		                  settings_of(c.at("settings")), hooks_of(c.at("functions"))),
+		check_result(mine(itgm_test::graph_from(c.at("data")), settings_of(c),
+		                  hooks_of(c.at("functions"))),
 		             c);
 	}
 }
@@ -145,7 +151,7 @@ TEST_CASE("a search goes on from a checkpoint") {
 	const auto file = itgm_test::load_vectors("mining/searches.json");
 	for (const auto& c : file.at("cases")) {
 		const Graph data = itgm_test::graph_from(c.at("data"));
-		const Settings settings = settings_of(c.at("settings"));
+		const Settings settings = settings_of(c);
 		if (one_at_a_time(settings.search)) {
 			continue; // these have no checkpoints
 		}

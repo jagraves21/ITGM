@@ -10,6 +10,7 @@
 
 #include "itgm/codes/config.hpp"
 #include "itgm/compression/scheme.hpp"
+#include "itgm/graphs/graph.hpp"
 #include "itgm/graphs/graph_type.hpp"
 #include "itgm/mining/duplicates.hpp"
 #include "itgm/mining/scoring.hpp"
@@ -121,6 +122,13 @@ struct Settings {
 	// Whether the search has such a function; see Hooks. A Miner sets both.
 	bool importance = false;
 	bool filter = false;
+	// Patterns to start from instead of every single vertex and edge. The search then
+	// finds only patterns that contain one of them, with the same scores. Each must be
+	// connected and fit the data, with the data's label numbers, and none may be larger
+	// than max_size. All their instances are found first, however many there are. From
+	// a pattern of one vertex, the search goes on to the edges at such vertices. A
+	// results folder has them in a file of their own.
+	std::vector<Graph> initial_patterns;
 	// A beam search scores every pattern it builds, but extends only the best
 	// beam_width of each size, as the same ranking as the final one orders them. It is
 	// faster and can miss the best patterns; see MiningResult::exhaustive. Only a beam
@@ -149,13 +157,15 @@ struct Settings {
 	// The settings as text, with the names that a results folder gives them, in order.
 	// graph_type must be set.
 	std::vector<std::pair<std::string, std::string>> values() const;
-	// The settings that values wrote. Throws FormatError if one is missing or wrong.
+	// The settings that values wrote, without the initial patterns. Throws FormatError
+	// if one is missing or wrong.
 	static Settings parse(const std::map<std::string, std::string>& values);
-	// A number that tells runs apart: a checksum of the data graph, as the text of an
-	// .itgm file, and of the settings other than max_size, max_patterns, max_disk and
-	// combine, which only say how far it gets and in how many files. Its upper half is
-	// a CRC-32 and its lower half an Adler-32.
-	std::uint64_t run_number(const std::string& data_text) const;
+	// A number that tells runs apart: a checksum of the data graph and of the initial
+	// patterns, as the text of .itgm files, and of the settings other than max_size,
+	// max_patterns, max_disk and combine, which only say how far it gets and in how
+	// many files. Its upper half is a CRC-32 and its lower half an Adler-32.
+	std::uint64_t run_number(const std::string& data_text,
+	                         const std::string& initial_text = "") const;
 };
 
 } // namespace itgm::mining

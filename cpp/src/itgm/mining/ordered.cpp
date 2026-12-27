@@ -85,11 +85,8 @@ void Miner::step_ordered() {
 	}
 	ordered_->failed = true;
 	try {
-		if (size() < 0) {
-			find_single(0);
-			if (settings_.max_size != 0) {
-				find_single(1);
-			}
+		if (ordered_->starting) {
+			find_first();
 		} else {
 			extend_next();
 		}
@@ -135,6 +132,7 @@ SearchState Miner::state() const {
 	}
 	out.extended = o.extended;
 	out.skipped = o.skipped;
+	out.starting = o.starting;
 	out.walks = o.waiting->walks();
 	out.patterns = at_.patterns;
 	out.links.assign(o.links.begin(), o.links.end());
@@ -153,6 +151,7 @@ void Miner::go_on(SearchState start) {
 	o.links.insert(start.links.begin(), start.links.end());
 	o.extended = start.extended;
 	o.skipped = start.skipped;
+	o.starting = start.starting;
 	o.found = std::move(start.found);
 	std::vector<detail::Item> items;
 	for (Known& known : start.waiting) {
@@ -164,9 +163,7 @@ void Miner::go_on(SearchState start) {
 	o.waiting->restore(std::move(items), o.found, start.walks);
 	for (std::size_t id = 0; id < o.found.size(); ++id) {
 		const FoundPattern& x = o.found[id];
-		if (x.size != 0) {
-			built_of(x.size).before[x.smallest] = static_cast<int>(id);
-		}
+		built_of(x.size).before[x.smallest] = static_cast<int>(id);
 	}
 	for (std::size_t size = 0; size < start.best.size(); ++size) {
 		detail::Shortlist& shortlist = shortlist_of(static_cast<int>(size));
@@ -182,12 +179,35 @@ void Miner::go_on(SearchState start) {
 	}
 }
 
-// Finds the single vertices, of size 0, or the single edges, of size 1.
-void Miner::find_single(int size) {
+// Finds the single vertices and edges, or the initial patterns. If the search was
+// stopped while it did that and then resumed, finds the rest of them.
+void Miner::find_first() {
+	int last = settings_.max_size == 0 ? 0 : 1;
+	if (!initial_.empty()) {
+		last = initial_.largest();
+	}
+	for (int size = 0; size <= last; ++size) {
+		find_first(size);
+	}
+	ordered_->starting = false;
+}
+
+// The same for one size.
+void Miner::find_first(int size) {
 	NewLevel level;
+	Built& built = built_of(size);
 	try {
-		for (const Found& x :
-		     size == 0 ? extender_.single_vertices() : extender_.single_edges()) {
+		add_initial(level, size, built);
+		initial_.forget(size);
+		std::vector<Found> single;
+		if (initial_.empty()) {
+			single = size == 0 ? extender_.single_vertices() : extender_.single_edges();
+		}
+		for (const Found& x : single) {
+			if (built.before.count(extender_.key(*x.graph, x.instances->vertices(0),
+			                                     x.instances->edges(0))) != 0) {
+				continue;
+			}
 			add(level, size, x.graph, x.instances, edge_generators(*x.graph));
 		}
 	} catch (const detail::StoppedWithin&) {
@@ -329,6 +349,9 @@ std::string Miner::extend_all() {
 			step();
 		} else if (spilling_) {
 			return "the instances of the next patterns may not fit in max_disk";
+		} else if (size() < 0 && !initial_.empty()) {
+			return "the initial patterns have more than " +
+			       itgm::detail::with_commas(max_instances) + " instances";
 		} else if (size() < 0) {
 			return "the data has more than " +
 			       itgm::detail::with_commas(max_instances) + " vertices and edges";

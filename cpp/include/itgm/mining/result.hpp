@@ -65,7 +65,8 @@ struct SizeCount {
 // (parent, child) IDs: the child is the parent with one more edge or label.
 using Link = std::pair<int, int>;
 
-// Every pattern searched, and which ones grow into which. A single edge has no parent.
+// Every pattern searched, and which ones grow into which. A single edge has no
+// parent, unless the search started from a single vertex that it was given.
 struct ExtensionGraph {
 	std::vector<MinedPattern> patterns; // by ID
 	std::vector<Link> links;            // sorted
@@ -101,9 +102,9 @@ struct MiningResult {
 	// What the search was given, for save_result.
 	std::shared_ptr<const Origin> origin;
 
-	// Whether every pattern that max_size, min_instances and the filter allow was
-	// searched. A beam search is exhaustive only if it is complete and no size that it
-	// extended had more patterns than its beam_width.
+	// Whether every pattern that max_size, min_instances, the filter and the initial
+	// patterns allow was searched. A beam search is exhaustive only if it is complete
+	// and no size that it extended had more patterns than its beam_width.
 	bool exhaustive() const;
 };
 

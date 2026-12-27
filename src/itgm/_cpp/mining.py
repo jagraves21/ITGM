@@ -10,6 +10,7 @@ the instance lists stay in C++; with a results folder, C++ hands them to the
 from __future__ import annotations
 
 from array import array
+from collections.abc import Sequence
 
 from itgm import _core
 from itgm._cpp import _MAX_INT, _config, _from_data, _graph, _type
@@ -224,6 +225,7 @@ def _state_data(state: SearchState) -> tuple:
 		walks and (walks.random, walks.at, walks.next, walks.start, walks.children),
 		[_pattern_data(p) for p in state.patterns],
 		state.links,
+		state.starting,
 	)
 
 
@@ -243,6 +245,7 @@ class Search:
 		hooks: Hooks,
 		store: Store,
 		start: Start | SearchState | None = None,
+		initial: Sequence[Graph] = (),
 	) -> None:
 		self.data, self.settings = data, settings
 		self.hooks, self.store = hooks, store
@@ -282,7 +285,13 @@ class Search:
 			)
 		memory = store.core if isinstance(store, MemoryStore) else None
 		self._core = _core.Miner(
-			_graph(data[0]), how, memory, checkpoint, state, store.saves_state
+			_graph(data[0]),
+			how,
+			memory,
+			checkpoint,
+			state,
+			store.saves_state,
+			[_graph(pattern) for pattern in initial],
 		)
 		self._stepping = False
 		self.uncompressed = self._core.uncompressed()
@@ -301,7 +310,7 @@ class Search:
 
 	@property
 	def exhausted(self) -> bool:
-		return len(self.sizes) > 1 and not self.sizes[-1].patterns
+		return self._core.exhausted()
 
 	def step(self, report: Report | None = None) -> None:
 		if self._stepping:
@@ -349,10 +358,6 @@ class OrderedSearch(Search):
 		pass
 
 	@property
-	def exhausted(self) -> bool:
-		return self._core.exhausted()
-
-	@property
 	def sizes(self) -> tuple[SizeCount, ...]:
 		return tuple(SizeCount(*x) for x in self._core.sizes())
 
@@ -376,7 +381,7 @@ class OrderedSearch(Search):
 
 	@property
 	def state(self) -> SearchState:
-		found, waiting, best, extended, walks = self._core.state()
+		found, waiting, best, extended, walks, starting = self._core.state()
 
 		def mined(data: tuple | None) -> MinedPattern | None:
 			return data and _mined(data, _from_core(data[1]))
@@ -392,4 +397,5 @@ class OrderedSearch(Search):
 			walks=walks and Walks(*walks),
 			patterns=self.patterns,
 			links=self.links,
+			starting=starting,
 		)

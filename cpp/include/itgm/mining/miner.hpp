@@ -28,6 +28,7 @@
 #include "itgm/graphs/graph.hpp"
 #include "itgm/mining/extend.hpp"
 #include "itgm/mining/hooks.hpp"
+#include "itgm/mining/initial.hpp"
 #include "itgm/mining/result.hpp"
 #include "itgm/mining/saved.hpp"
 #include "itgm/mining/scoring.hpp"
@@ -69,7 +70,8 @@ struct Checkpoint {
 
 // The most instances of the next size that come from one pattern of the last one, and
 // the pattern's numbers of vertices and edges; those are 0 for the single edges and
-// vertices, which come from no pattern.
+// vertices, which come from no pattern. An initial pattern of the next size counts with
+// its own numbers and all its instances.
 struct NextCount {
 	int num_vertices = 0;
 	int num_edges = 0;
@@ -84,8 +86,9 @@ struct NextCount {
 // any time, and finish at the end. Settings::max_size is only written down for resume.
 //
 // In a depth-first, best-first or random search, the first step finds the single
-// vertices and edges, and each other one extends one pattern, unless it has max_size.
-// skip leaves the next pattern out. Settings::max_patterns is only written down.
+// vertices and edges, or the initial patterns, and each other one extends one pattern,
+// unless it has max_size. skip leaves the next pattern out. Settings::max_patterns is
+// only written down.
 //
 // A miner is not for several threads at once. step and count_next throw MiningError
 // when called while one of them runs, for example from one of the hooks.
@@ -202,7 +205,10 @@ private:
 	struct NewLevel;
 	struct Built;
 	struct Ordered;
+	struct Prepared;
 	class Busy;
+
+	Miner(Prepared given, Hooks hooks, std::shared_ptr<Store> store);
 
 	// Goes on with a stopped run.
 	Miner(Run& run, const Settings& settings, Hooks hooks);
@@ -219,7 +225,10 @@ private:
 	void report_within(const NewLevel& level, Event event, int size,
 	                   const MinedPattern* pattern = nullptr);
 	void search_next();
-	void extend(NewLevel& level, int size);
+	// Adds the initial patterns of a size before any others, unless built has them.
+	void add_initial(NewLevel& level, int size, Built& built);
+	void count_initial(int size, std::vector<NextCount>& out);
+	void extend(NewLevel& level, int size, Built& built);
 	void extend_one(NewLevel& level, int size, Known& known, Built& built);
 	std::optional<int> add(NewLevel& level, int size,
 	                       const std::shared_ptr<const Graph>& graph,
@@ -238,7 +247,8 @@ private:
 	detail::Shortlist& shortlist_of(int size);
 	MiningResult search_ordered();
 	void step_ordered();
-	void find_single(int size);
+	void find_first();
+	void find_first(int size);
 	void extend_next();
 	void keep(NewLevel& level, int size, std::optional<int> parent = std::nullopt);
 	void wait(NewLevel& level, int size, std::optional<int> parent);
@@ -256,6 +266,7 @@ private:
 	Settings settings_;
 	Hooks hooks_;
 	Extender extender_;
+	InitialPatterns initial_;
 	std::shared_ptr<const Scorer> scorer_;
 	std::shared_ptr<Store> store_;
 	std::shared_ptr<DiskStore> disk_; // store_, if there is a folder, or the next one

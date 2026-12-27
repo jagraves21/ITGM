@@ -69,7 +69,9 @@ struct Found {
 // or several instances of one, that differ in the labels they use.
 class Extender {
 public:
-	explicit Extender(std::shared_ptr<const Graph> data);
+	// from_vertices says that patterns without edges get edges too. Without it, they
+	// only get labels, because the search has the single edges anyway.
+	explicit Extender(std::shared_ptr<const Graph> data, bool from_vertices = false);
 
 	const Graph& data() const {
 		return *data_;
@@ -98,8 +100,8 @@ public:
 	std::uint64_t count(const Graph& pattern, const InstanceList& instances) const;
 
 	// Calls visit with every pattern made by adding one step to an instance of parent,
-	// once for each orbit of places, in a fixed order. A pattern without edges only
-	// gets labels. An extension is gone when visit returns.
+	// once for each orbit of places, in a fixed order. Unless from_vertices, a
+	// pattern without edges only gets labels. An extension is gone when visit returns.
 	void extensions(const Parent& parent,
 	                const std::function<void(const Extension&)>& visit) const;
 
@@ -129,7 +131,13 @@ private:
 	void around(const InstanceList& instances, std::size_t i, std::vector<char>& marks,
 	            std::vector<int>& out) const;
 
+	// The part of undo for the only edge of a pattern, which can leave each of its
+	// vertices.
+	void undo_only_edge(const Graph& pattern, const int* vertices, int e,
+	                    const Key& whole, std::vector<std::pair<Key, Step>>& out) const;
+
 	std::shared_ptr<const Graph> data_;
+	bool from_vertices_;
 	bool multi_ = false;
 	std::vector<Ends> ends_;
 	std::vector<Kind> kinds_;    // sorted; a kind's number is its place here

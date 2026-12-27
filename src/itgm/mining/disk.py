@@ -53,6 +53,7 @@ from itgm.mining.saved import (
 	FINISHING,
 	GRAPHS,
 	IMPORTANCE,
+	INITIAL,
 	LABELS,
 	LINKS,
 	LISTS,
@@ -189,11 +190,17 @@ class FolderStore(Store):
 		raise NotImplementedError
 
 	@classmethod
-	def create(cls, folder: Path, data: Dataset, settings: Settings) -> Self:
+	def create(
+		cls,
+		folder: Path,
+		data: Dataset,
+		settings: Settings,
+		initial: Sequence[Graph] = (),
+	) -> Self:
 		"""Start a run in a new folder."""
 		check_new(folder)
-		files = data_files(data)
-		run = settings.run_number(files[DATA])
+		files = data_files(data, initial)
+		run = settings.run_number(files[DATA], files.get(INITIAL, ""))
 		disk = Disk(folder, disk_limit(folder, settings.max_disk))
 		order = ResultWriter(folder, data[0], run).order
 		self = cls(folder, data, settings, run, disk, order)
@@ -252,7 +259,7 @@ class FolderStore(Store):
 		write_text(out.path(RUN), text, self._disk.write)
 		_sync_folder(self.folder)
 		lines = [("number", f"{self.run:016x}"), ("state", FINISHING)]
-		lines += [("keep", name) for name in (DATA, LABELS, *keep, *out.names)]
+		lines += [("keep", name) for name in (DATA, INITIAL, LABELS, *keep, *out.names)]
 		_replace_text(self.folder / CHECKPOINT, format_text("checkpoint", lines))
 
 
