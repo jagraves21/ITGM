@@ -1,5 +1,6 @@
 #include "itgm/codes/permutations.hpp"
 
+#include <cstddef>
 #include <map>
 #include <numeric>
 #include <utility>

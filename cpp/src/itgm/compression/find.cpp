@@ -1,6 +1,8 @@
 #include "itgm/compression/find.hpp"
 
 #include <algorithm>
+#include <cstddef>
+#include <iterator>
 #include <map>
 #include <set>
 #include <string>

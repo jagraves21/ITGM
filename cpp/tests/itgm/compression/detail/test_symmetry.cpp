@@ -3,7 +3,10 @@
 
 #include <algorithm>
 #include <numeric>
+#include <random>
 #include <set>
+#include <utility>
+#include <vector>
 
 #include "itgm/codes/canonical.hpp"
 #include "itgm/codes/permutations.hpp"

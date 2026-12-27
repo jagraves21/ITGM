@@ -1,6 +1,8 @@
 #include "itgm/compression/detail/symmetry.hpp"
 
 #include <algorithm>
+#include <cstddef>
+#include <iterator>
 #include <map>
 #include <numeric>
 
