@@ -255,6 +255,54 @@ search found 48,000 patterns and 374 bits.
 
 [The benchmarks](../../benchmarks/README.md#ways-to-search) have more graphs.
 
+### Branch and Bound
+
+Branch and bound would skip a pattern $P$ when no pattern built from it can beat the best
+one found so far. That needs a number that $L(Q) + L(D \mid Q)$ cannot go below for any
+$Q$ that extends $P$. ITGM does not search this way yet, because the bounds that were
+tried cut off too little.
+
+Take data with single labels and no hyperedges or loops, in lossless mode. Two facts limit
+what $Q$ can do:
+
+- Disjoint instances of $Q$ contain disjoint instances of $P$ ([Theorem
+  4](#building-patterns)), so $Q$ has at most as many. A set of data vertices that meets
+  every instance of $P$ is at least as large as that number.
+- The lengths of $Q$ and of the graph compressed by $k$ instances of it depend only on
+  $k$, on the numbers of vertices and edges of $Q$, and on the edges that stay inside or
+  leave the instances. Each of those edges also needs an attachment. Their number is at
+  least the sum of the $k$ smallest degree sums of instances of $P$, plus the smallest
+  degree for each further vertex, less what the edges of $Q$ take up.
+
+The smallest total over every $k$ and every size of $Q$ that these allow is a bound. In
+the table, a search that knows the best score from the start extends only the patterns
+whose bound is below it. *Counts* leaves out the attachments, and *perfect* knows the
+best score that each pattern leads to. The numbers are the share of all instances that
+are still extended:
+
+| Graph | Largest Size | Counts | With Attachments | Perfect | With Attachments, Top 10 |
+| --- | --- | --- | --- | --- | --- |
+| toy example | 5 | 98% | 26% | 11% | 98% |
+|  | 7 | 100% | 7% | 3% | 100% |
+|  | 9 | 100% | 100% | 12% | 100% |
+| `small-labeled` | 3 | 95% | 84% | 24% | 95% |
+|  | 4 | 89% | 78% | 6% | 89% |
+|  | 5 | 92% | 70% | 2% | 70% |
+| `large-labeled` | 3 | 98% | 95% | 21% | 100% |
+
+The bound was never above the best score that a pattern really led to. It works well only
+in one case, the toy example up to size 7, and stops working there two steps later. A
+larger size limit makes it weaker, because two instances that could grow alike for a few
+more steps might save a lot. Without a limit it cuts off nothing: in the toy example and
+in `small-labeled`, every one of the 1,148 patterns tried could, as far as these numbers can
+tell, grow into one that beats the best. To rule that out, one has to look at how the
+surroundings of the instances differ, which is what extending them does.
+
+A better bound is left as future work. The *perfect* column shows how much one could still
+gain: up to size 5 in `small-labeled`, it extends 2% of the instances instead of 70%. It
+would have to compare the surroundings of the instances for less than it costs to extend
+them. Graphs with several labels, hyperedges or loops have not been tried.
+
 ### Recognizing Duplicates
 
 There are five **duplicate checks**. All give the same answers. By default, the miner
