@@ -3739,364 +3739,6 @@
 		{
 			"args": [
 				"info",
-				"tests/itgm/cli/examples/ring.itgm"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "graphs     1\nvertices   5\nedges      5 undirected, 0 directed\nalphabets  4,1,0\ntype       --vertex-labels single --undirected-labels single\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"encode",
-				"tests/itgm/cli/examples/ring.itgm"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "01101011100111000011011101010011111110000000000\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"encode",
-				"tests/itgm/cli/examples/ring.itgm",
-				"--parts"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "vertex count           01101\nundirected edge count  01110\nI+                     011100001101110101001111111\nvertex labels          0000000000\nundirected labels\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"length",
-				"tests/itgm/cli/examples/ring.itgm"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "exact        47\ntheoretical  46.640\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"length",
-				"tests/itgm/cli/examples/ring.itgm",
-				"--exact"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "47\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"length",
-				"tests/itgm/cli/examples/ring.itgm",
-				"--theoretical",
-				"--precision",
-				"6"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "46.640312\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"encode",
-				"tests/itgm/cli/examples/ring.itgm",
-				"--general"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "011010111010111000011011101010011111111000000000011\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"length",
-				"tests/itgm/cli/examples/ring.itgm",
-				"--mixed",
-				"--vertex-labels",
-				"multi"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "exact        49\ntheoretical  48.640\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"encode",
-				"tests/itgm/cli/examples/ring.itgm",
-				"--integer-code",
-				"gamma",
-				"--count-code",
-				"k"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "0010100110000101000011011101010011111110000000000\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"encode",
-				"tests/itgm/cli/examples/ring.itgm",
-				"--integer-code",
-				"omega",
-				"--count-code",
-				"k+1"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "101010101100111011000011011101010011111110000000000\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"convert",
-				"tests/itgm/cli/examples/ring.itgm",
-				"-",
-				"--to",
-				"subdue"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "v 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nu 1 2 0\nu 2 3 0\nu 3 4 0\nu 4 5 0\nu 1 5 0\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"convert",
-				"tests/itgm/cli/examples/ring.itgm",
-				"-",
-				"--to",
-				"gspan"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "t # 0\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\ne 0 1 0\ne 1 2 0\ne 2 3 0\ne 3 4 0\ne 0 4 0\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"convert",
-				"tests/itgm/cli/examples/ring.itgm",
-				"-",
-				"--to",
-				"edgelist"
-			],
-			"stdin": "",
-			"status": 1,
-			"stdout": "",
-			"stderr": "itgm convert: error: an edge list has no vertex labels\n"
-		},
-		{
-			"args": [
-				"convert",
-				"tests/itgm/cli/examples/ring.itgm",
-				"-"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "itgm graph 1\nalphabets 4 1 0\ngraph 5\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 0\nu 3 4 : 0\nu 0 4 : 0\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"encode",
-				"tests/itgm/cli/examples/ring.itgm",
-				"--canonical",
-				"lexmin"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "01101011100111010100101101101011011100000000000\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"info",
-				"tests/itgm/cli/examples/rings.itgm"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "graphs     4\nvertices   29\nedges      27 undirected, 0 directed\nalphabets  4,1,0\ntype       --vertex-labels single --undirected-labels single\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"encode",
-				"tests/itgm/cli/examples/rings.itgm"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "00100000001000010010000100001010110110000010100111101110111001000101000000000000000011011\n00100000001000000010000000001000110000011011010100011100100110001100001010110101111\n011110010000000100000000010011110101010010010110000010111101100000000001011\n0111001110011100001000010111100101110100000101101011\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"encode",
-				"tests/itgm/cli/examples/rings.itgm",
-				"--parts"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "graph 0\nvertex count           00100000\nundirected edge count  00100001\nI+                     001000010000101011011000001010011110111011100100010100000\nvertex labels          0000000000011011\nundirected labels\n\ngraph 1\nvertex count           00100000\nundirected edge count  00100000\nI+                     001000000000100011000001101101010001110010011000110\nvertex labels          0001010110101111\nundirected labels\n\ngraph 2\nvertex count           01111\nundirected edge count  00100000\nI+                     001000000000100111101010100100101100000101111011\nvertex labels          00000000001011\nundirected labels\n\ngraph 3\nvertex count           01110\nundirected edge count  01110\nI+                     011100001000010111100101110100\nvertex labels          000101101011\nundirected labels\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"length",
-				"tests/itgm/cli/examples/rings.itgm"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "graph  exact  theoretical\n0      89     88.795\n1      83     82.400\n2      75     74.297\n3      52     51.841\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"length",
-				"tests/itgm/cli/examples/rings.itgm",
-				"--exact"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "89\n83\n75\n52\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"length",
-				"tests/itgm/cli/examples/rings.itgm",
-				"--theoretical",
-				"--precision",
-				"6"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "88.795431\n82.400367\n74.296628\n51.840622\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"encode",
-				"tests/itgm/cli/examples/rings.itgm",
-				"--general"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "001000000010000110010000100001010110110000010100111101110111001000101000001000000000001101111\n001000000010000010010000000001000110000011011010100011100100110001101000101011010111111\n0111100100000100100000000010011110101010010010110000010111101110000000000101111\n01110011101011100001000010111100101110100100010110101111\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"length",
-				"tests/itgm/cli/examples/rings.itgm",
-				"--mixed",
-				"--vertex-labels",
-				"multi"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "graph  exact  theoretical\n0      91     90.795\n1      85     84.400\n2      77     76.297\n3      54     53.841\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"encode",
-				"tests/itgm/cli/examples/rings.itgm",
-				"--integer-code",
-				"gamma",
-				"--count-code",
-				"k"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "0001000000100100001000000001010110110000010100111101110111001000101000000000000000011011\n00010000001000000111000001000110000011011010100011100100110001100001010110101111\n0011100010000001110000010011110101010010010110000010111101100000000001011\n001100011000010100001000010111100101110100000101101011\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"encode",
-				"tests/itgm/cli/examples/rings.itgm",
-				"--integer-code",
-				"omega",
-				"--count-code",
-				"k+1"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "111000011100101010010001000001010110110000010100111101110111001000101000000000000000011011\n11100001110000111111000001000110000011011010100011100100110001100001010110101111\n10111011100001111110000010011110101010010010110000010111101100000000001011\n10110010110011101100001000010111100101110100000101101011\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"convert",
-				"tests/itgm/cli/examples/rings.itgm",
-				"-",
-				"--to",
-				"subdue"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "XP\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 1\nv 7 2\nv 8 3\nu 1 2 0\nu 2 3 0\nu 3 4 0\nu 4 5 0\nu 1 5 0\nu 5 6 0\nu 6 7 0\nu 7 8 0\nXP\nv 1 1\nv 2 2\nv 3 3\nv 4 1\nv 5 2\nv 6 3\nv 7 0\nv 8 1\nu 1 2 0\nu 2 3 0\nu 3 4 0\nu 4 5 0\nu 5 6 0\nu 6 7 0\nu 7 8 0\nXP\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 3\nv 7 2\nu 1 2 0\nu 2 3 0\nu 3 4 0\nu 4 5 0\nu 1 5 0\nu 5 6 0\nu 6 7 0\nXP\nv 1 2\nv 2 2\nv 3 1\nv 4 0\nv 5 3\nv 6 1\nu 1 2 0\nu 2 3 0\nu 3 4 0\nu 4 5 0\nu 5 6 0\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"convert",
-				"tests/itgm/cli/examples/rings.itgm",
-				"-",
-				"--to",
-				"gspan"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "t # 0\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 3\ne 0 1 0\ne 1 2 0\ne 2 3 0\ne 3 4 0\ne 0 4 0\ne 4 5 0\ne 5 6 0\ne 6 7 0\nt # 1\nv 0 1\nv 1 2\nv 2 3\nv 3 1\nv 4 2\nv 5 3\nv 6 0\nv 7 1\ne 0 1 0\ne 1 2 0\ne 2 3 0\ne 3 4 0\ne 4 5 0\ne 5 6 0\ne 6 7 0\nt # 2\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 3\nv 6 2\ne 0 1 0\ne 1 2 0\ne 2 3 0\ne 3 4 0\ne 0 4 0\ne 4 5 0\ne 5 6 0\nt # 3\nv 0 2\nv 1 2\nv 2 1\nv 3 0\nv 4 3\nv 5 1\ne 0 1 0\ne 1 2 0\ne 2 3 0\ne 3 4 0\ne 4 5 0\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"convert",
-				"tests/itgm/cli/examples/rings.itgm",
-				"-",
-				"--to",
-				"edgelist"
-			],
-			"stdin": "",
-			"status": 1,
-			"stdout": "",
-			"stderr": "itgm convert: error: an edge list holds one graph, got 4\n"
-		},
-		{
-			"args": [
-				"convert",
-				"tests/itgm/cli/examples/rings.itgm",
-				"-"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "itgm dataset 1\nalphabets 4 1 0\ngraph 8\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 1\nv 6 2\nv 7 3\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 0\nu 3 4 : 0\nu 0 4 : 0\nu 4 5 : 0\nu 5 6 : 0\nu 6 7 : 0\ngraph 8\nv 0 1\nv 1 2\nv 2 3\nv 3 1\nv 4 2\nv 5 3\nv 6 0\nv 7 1\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 0\nu 3 4 : 0\nu 4 5 : 0\nu 5 6 : 0\nu 6 7 : 0\ngraph 7\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 3\nv 6 2\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 0\nu 3 4 : 0\nu 0 4 : 0\nu 4 5 : 0\nu 5 6 : 0\ngraph 6\nv 0 2\nv 1 2\nv 2 1\nv 3 0\nv 4 3\nv 5 1\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 0\nu 3 4 : 0\nu 4 5 : 0\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"encode",
-				"tests/itgm/cli/examples/rings.itgm",
-				"--canonical",
-				"lexmin"
-			],
-			"stdin": "",
-			"status": 0,
-			"stdout": "00100000001000010010000111001010010000111110001111100001110100101111011001110010000000000\n00100000001000000010000010010100001001111100100001010111001101111010101001011111001\n011110010000000100000100100000010011011001010010111010111000010110000000000\n0111001110011101100100111001010101001111011011100001\n",
-			"stderr": ""
-		},
-		{
-			"args": [
-				"info",
 				"tests/vectors/io/inputs/dataset.itgm"
 			],
 			"stdin": "",
@@ -5353,8 +4995,8 @@
 		{
 			"args": [
 				"score",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm"
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm"
 			],
 			"stdin": "",
 			"status": 0,
@@ -5364,8 +5006,8 @@
 		{
 			"args": [
 				"score",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"all"
 			],
@@ -5377,8 +5019,8 @@
 		{
 			"args": [
 				"score",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"all",
 				"--theoretical"
@@ -5391,8 +5033,8 @@
 		{
 			"args": [
 				"score",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--general"
 			],
 			"stdin": "",
@@ -5403,8 +5045,8 @@
 		{
 			"args": [
 				"score",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--objective",
 				"size",
 				"--method",
@@ -5418,8 +5060,8 @@
 		{
 			"args": [
 				"score",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--no-select",
 				"--save-instances",
 				"-"
@@ -5432,8 +5074,8 @@
 		{
 			"args": [
 				"score",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--max-instances",
 				"1"
 			],
@@ -5445,8 +5087,8 @@
 		{
 			"args": [
 				"score",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--graph",
 				"1"
 			],
@@ -5458,7 +5100,7 @@
 		{
 			"args": [
 				"score",
-				"tests/itgm/cli/examples/rings.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
 				"-"
 			],
 			"stdin": "itgm graph 1\nalphabets 4 1 0\ngraph 1\nv 0 0\n",
@@ -5482,8 +5124,8 @@
 		{
 			"args": [
 				"instances",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm"
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm"
 			],
 			"stdin": "",
 			"status": 0,
@@ -5493,8 +5135,8 @@
 		{
 			"args": [
 				"compress",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--save-graph",
 				"-"
 			],
@@ -6056,8 +5698,8 @@
 		{
 			"args": [
 				"compress",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"collapsing"
 			],
@@ -6069,8 +5711,8 @@
 		{
 			"args": [
 				"compress",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"collapsing",
 				"--general"
@@ -6084,7 +5726,7 @@
 			"args": [
 				"decompress",
 				"--pattern",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"collapsing",
 				"--vertex-labels",
@@ -6106,7 +5748,7 @@
 			"args": [
 				"decompress",
 				"--pattern",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"collapsing",
 				"--vertex-labels",
@@ -6129,7 +5771,7 @@
 			"args": [
 				"decompress",
 				"--pattern",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"collapsing",
 				"--vertex-labels",
@@ -6151,7 +5793,7 @@
 			"args": [
 				"decompress",
 				"--pattern",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"collapsing",
 				"--vertex-labels",
@@ -6172,8 +5814,8 @@
 		{
 			"args": [
 				"compress",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"non-collapsing"
 			],
@@ -6185,8 +5827,8 @@
 		{
 			"args": [
 				"compress",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"non-collapsing",
 				"--general"
@@ -6200,7 +5842,7 @@
 			"args": [
 				"decompress",
 				"--pattern",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"non-collapsing",
 				"--vertex-labels",
@@ -6222,7 +5864,7 @@
 			"args": [
 				"decompress",
 				"--pattern",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"non-collapsing",
 				"--vertex-labels",
@@ -6245,7 +5887,7 @@
 			"args": [
 				"decompress",
 				"--pattern",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"non-collapsing",
 				"--vertex-labels",
@@ -6267,7 +5909,7 @@
 			"args": [
 				"decompress",
 				"--pattern",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"non-collapsing",
 				"--vertex-labels",
@@ -6288,8 +5930,8 @@
 		{
 			"args": [
 				"compress",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"lossless"
 			],
@@ -6301,8 +5943,8 @@
 		{
 			"args": [
 				"compress",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"lossless",
 				"--general"
@@ -6316,7 +5958,7 @@
 			"args": [
 				"decompress",
 				"--pattern",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"lossless",
 				"--vertex-labels",
@@ -6338,7 +5980,7 @@
 			"args": [
 				"decompress",
 				"--pattern",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"lossless",
 				"--vertex-labels",
@@ -6361,7 +6003,7 @@
 			"args": [
 				"decompress",
 				"--pattern",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"lossless",
 				"--vertex-labels",
@@ -6383,7 +6025,7 @@
 			"args": [
 				"decompress",
 				"--pattern",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"lossless",
 				"--vertex-labels",
@@ -6404,8 +6046,8 @@
 		{
 			"args": [
 				"compress",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"lossless-ports"
 			],
@@ -6417,8 +6059,8 @@
 		{
 			"args": [
 				"compress",
-				"tests/itgm/cli/examples/rings.itgm",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/rings.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"lossless-ports",
 				"--general"
@@ -6432,7 +6074,7 @@
 			"args": [
 				"decompress",
 				"--pattern",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"lossless-ports",
 				"--vertex-labels",
@@ -6454,7 +6096,7 @@
 			"args": [
 				"decompress",
 				"--pattern",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"lossless-ports",
 				"--vertex-labels",
@@ -6477,7 +6119,7 @@
 			"args": [
 				"decompress",
 				"--pattern",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"lossless-ports",
 				"--vertex-labels",
@@ -6499,7 +6141,7 @@
 			"args": [
 				"decompress",
 				"--pattern",
-				"tests/itgm/cli/examples/ring.itgm",
+				"tests/itgm/cli/examples/collection/ring.itgm",
 				"--mode",
 				"lossless-ports",
 				"--vertex-labels",

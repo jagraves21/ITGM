@@ -101,7 +101,7 @@ def test_errors(tmp_path):
 	assert run(["compress", DATA, PATTERN, "--mode", "all"]).status == 2
 
 
-RINGS = [example("rings"), example("ring")]
+RINGS = [example("collection/rings"), example("collection/ring")]
 
 
 @settings(max_examples=60, deadline=None)

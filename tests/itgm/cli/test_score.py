@@ -167,7 +167,7 @@ def test_viewing_unlabeled_data_as_labeled_labels_the_pattern_too():
 	assert score(plain, plain, *flags).startswith("instances  ")
 
 
-RINGS = [example("rings"), example("ring")]
+RINGS = [example("collection/rings"), example("collection/ring")]
 
 
 def test_a_collection():
@@ -210,7 +210,9 @@ def test_instance_files_of_a_collection(tmp_path):
 def test_a_collection_with_labels_in_some_graphs_only(tmp_path):
 	a, b = Graph(1, (), [0]), Graph(1, alphabets=Graph(1, (), [0]).alphabets)
 	write_dataset(Dataset([a, b]), tmp_path / "x.itgm")
-	assert "no graph type fits both" in fails(str(tmp_path / "x.itgm"), example("ring"))
+	assert "no graph type fits both" in fails(
+		str(tmp_path / "x.itgm"), example("collection/ring")
+	)
 
 
 def test_picking_one_graph(tmp_path):

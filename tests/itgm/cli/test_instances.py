@@ -37,7 +37,7 @@ def test_a_pattern_that_does_not_occur():
 
 
 def test_a_collection():
-	r = run(["instances", example("rings"), example("ring")])
+	r = run(["instances", example("collection/rings"), example("collection/ring")])
 	assert (r.status, r.err) == (0, "")
 	assert r.out == (
 		"itgm instances 1\n"

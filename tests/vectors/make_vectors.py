@@ -806,7 +806,10 @@ def compression_arguments() -> list[tuple[list[str], str]]:
 	multi = rel(docs / "multigraph" / "multigraph.itgm")
 	dataset, subdue = rel(INPUTS / "dataset.itgm"), rel(INPUTS / "sample.g")
 	both = [data, pattern]
-	rings = [rel(cli / "rings.itgm"), rel(cli / "ring.itgm")]
+	rings = [
+		rel(cli / "collection" / "rings.itgm"),
+		rel(cli / "collection" / "ring.itgm"),
+	]
 	modes = [m.value for m in Mode]
 	cases = [
 		(["score", *both], ""),
