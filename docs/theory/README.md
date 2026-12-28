@@ -16,7 +16,8 @@ of that string is how ITGM measures a graph.
 [**Graph Compression**](compression.md) uses those lengths to measure a pattern: how
 many bits does it take to send the pattern, and then the graph with the pattern's
 instances replaced? It defines the ways to replace them, shows where the lossy ones
-mislead, and explains how to choose among instances that overlap. The experiments it
+mislead, and explains how to choose among instances that overlap. It ends with
+collections of graphs, of which only some are compressed. The experiments it
 cites are in [`compression-experiments.py`](compression-experiments.py), with their
 output in [`compression-experiments.txt`](compression-experiments.txt).
 

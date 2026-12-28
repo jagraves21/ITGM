@@ -167,13 +167,56 @@ def test_viewing_unlabeled_data_as_labeled_labels_the_pattern_too():
 	assert score(plain, plain, *flags).startswith("instances  ")
 
 
-def test_one_data_graph(tmp_path):
+RINGS = [example("rings"), example("ring")]
+
+
+def test_a_collection():
+	assert score(*RINGS) == (
+		"instances   2 of 2 (best set)\n"
+		"graphs      2 of 4\n"
+		"compressed  2\n"
+		"L(H)        47\n"
+		"L(D|H)      209\n"
+		"total       256\n"
+		"L(D)        299\n"
+		"ratio       0.856\n"
+	)
+	lines = score(*RINGS, "--mode", "all").splitlines()
+	assert lines[0].split()[:5] == ["mode", "instances", "graphs", "compressed", "L(H)"]
+	assert len(lines) == 5
+	assert score(*RINGS, "--graph", "0").startswith(
+		"instances  1 of 1 (best set)\nL(H)"
+	)
+	assert "more than 1 instances; raise --max-instances" in fails(
+		*RINGS, "--max-instances", "1"
+	)
+
+
+def test_instance_files_of_a_collection(tmp_path):
+	path = tmp_path / "x.instances"
+	out = score(*RINGS, "--save-instances", str(path))
+	assert path.read_text(encoding="utf-8") == (
+		"itgm instances 1\n"
+		"graph 0\ni 0 1 2 3 4 : 0 1 2 3 4\n"
+		"graph 2\ni 0 1 2 3 4 : 0 1 2 3 4\n"
+	)
+	again = score(*RINGS, "--instances", str(path), "--no-select")
+	assert again == out.replace("best set", "all")
+	assert "in a collection, not one graph" in fails(
+		*RINGS, "--graph", "0", "--instances", str(path)
+	)
+
+
+def test_a_collection_with_labels_in_some_graphs_only(tmp_path):
+	a, b = Graph(1, (), [0]), Graph(1, alphabets=Graph(1, (), [0]).alphabets)
+	write_dataset(Dataset([a, b]), tmp_path / "x.itgm")
+	assert "no graph type fits both" in fails(str(tmp_path / "x.itgm"), example("ring"))
+
+
+def test_picking_one_graph(tmp_path):
 	g = read_dataset(example("path"))[0]
 	path = tmp_path / "two.itgm"
 	write_dataset(Dataset([g, g]), path)
-	assert "the data has 2 graphs; pick one with --graph" in fails(
-		str(path), example("path")
-	)
 	assert score(str(path), example("path"), "--graph", "1") == score(
 		example("path"), example("path")
 	)

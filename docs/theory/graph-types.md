@@ -120,6 +120,11 @@ every more general type, so it can be **viewed** as any of them. A graph's
 if it has no undirected edges, a multigraph only if it has parallel edges, and so
 on for each property.
 
+The graphs of a **collection** do not need to be of the same type. The collection's
+minimal type is the most restrictive type that every graph in it can be viewed as,
+and all of them are encoded as that type
+([Collections of Graphs](compression.md#one-type-for-every-graph)).
+
 ## Example Graphs
 
 These graphs are the running examples for the documentation.

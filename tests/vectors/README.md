@@ -14,6 +14,7 @@ codewords) shared by the Python tests (`tests/`) and the C++ tests
 | `compression/random_graphs.json` | The same for seeded random graphs of every type. |
 | `compression/instances.json` | Every instance of a pattern in seeded random graphs. |
 | `compression/selection.json` | The instances each selection method chooses, and how many steps the exact search takes. |
+| `compression/collections.json` | Collections of graphs: the instances and graphs chosen in every mode, with their scores and codewords. |
 | `mining/searches.json` | Searches of seeded random graphs: every pattern in the order it was found, its scores and its instances. |
 | `mining/symmetries.json` | Generators of the automorphisms of symmetric and random graphs. |
 | `mining/folders.json` | Command lines of `itgm mine` and `itgm results`, their output, and every byte of the results folders they write. |

@@ -83,7 +83,9 @@ private:
 // DecodeError.
 class BitReader {
 public:
-	explicit BitReader(Bits bits) : bits_(std::move(bits)) {}
+	// Starts reading at position, which must not be past the end.
+	explicit BitReader(Bits bits, std::size_t position = 0)
+	    : bits_(std::move(bits)), pos_(position) {}
 	// Throws CodeError unless text holds only '0' and '1'.
 	explicit BitReader(const std::string& text) : bits_(Bits(text)) {}
 

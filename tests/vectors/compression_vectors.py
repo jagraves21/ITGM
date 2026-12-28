@@ -29,12 +29,16 @@ from itgm.compression import (
 	Method,
 	Mode,
 	Objective,
+	collection_score,
 	complete_instance,
 	compress,
 	compressed_label_maps,
+	encode_collection,
 	encode_compressed,
+	find_in_collection,
 	find_instances,
 	mdl_score,
+	select_in_collection,
 	select_instances,
 )
 from itgm.compression.find import count_distinct
@@ -366,5 +370,117 @@ def selection() -> dict:
 		"overlapping candidates, by mode and objective, and L(D|H) with them. steps is "
 		"the least limit with which the exact search succeeds, and error what it says "
 		"with one step less.",
+		"cases": cases,
+	}
+
+
+# -- collections -----------------------------------------------------------------------
+
+
+def parts(rng: random.Random, data: Graph, count: int) -> list[Graph]:
+	"""A graph pulled apart into at most ``count`` graphs, along its connected parts."""
+	home = list(range(data.num_vertices))
+
+	def root(v: int) -> int:
+		while home[v] != v:
+			v = home[v]
+		return v
+
+	for e in data.edges:
+		first, *rest = sorted(e.all_vertices())
+		for v in rest:
+			home[root(v)] = root(first)
+	where = {r: rng.randrange(count) for r in sorted({root(v) for v in home})}
+	graphs = []
+	for i in sorted(set(where.values())):
+		vertices = [v for v in range(data.num_vertices) if where[root(v)] == i]
+		new = {v: r for r, v in enumerate(vertices)}
+		edges = [
+			UndirectedEdge({new[v] for v in e.vertices}, e.labels)
+			if isinstance(e, UndirectedEdge)
+			else DirectedEdge(
+				{new[v] for v in e.tail}, {new[v] for v in e.head}, e.labels
+			)
+			for e in data.edges
+			if min(e.all_vertices()) in new
+		]
+		labels = [data.vertex_labels[v] for v in vertices]
+		graphs.append(Graph(len(vertices), edges, labels, data.alphabets))
+	return graphs
+
+
+def collection_json(
+	data: list[Graph], pattern: Graph, t: GraphType, config: CodeConfig
+) -> dict:
+	found = find_in_collection(data, pattern)
+	runs = []
+	for mode in Mode:
+		for objective in Objective:
+			for theoretical in (False, True):
+				s = select_in_collection(
+					data,
+					pattern,
+					found,
+					mode,
+					t,
+					config,
+					theoretical,
+					objective=objective,
+				)
+				chosen = (data, pattern, s.instances, s.compressed, mode, t, config)
+				score = collection_score(*chosen, theoretical=theoretical)
+				lengths = [score.pattern, score.data, score.uncompressed]
+				run = {
+					"mode": mode.value,
+					"objective": objective.value,
+					"theoretical": theoretical,
+					"instances": [lines(x) for x in s.instances],
+					"compressed": list(s.compressed),
+					"length": real(s.length) if theoretical else s.length,
+					"optimal": s.optimal,
+					"score": [real(x) for x in lengths] if theoretical else lengths,
+				}
+				if not theoretical:
+					run["bits"] = str(encode_collection(*chosen))
+				runs.append(run)
+	return {
+		"data": format_dataset(Dataset(data)),
+		"pattern": text(pattern),
+		"graph_type": type_json(t),
+		"config": config_name(config),
+		"found": [lines(x) for x in found],
+		"runs": runs,
+	}
+
+
+def collections() -> dict:
+	rng = random.Random(10)
+	cases = []
+	while len(cases) < 40:
+		data, pattern, _ = random_case(rng, copies=5, extra=3)
+		graphs = parts(rng, data, 5)
+		if len(graphs) < 2 and rng.random() < 0.9:
+			continue
+		t = Dataset(graphs).minimal_type()
+		if len(cases) % 4 == 3:
+			t = GraphType.general()
+			graphs = [g.as_type(t) for g in graphs]
+			alphabets = Alphabets(
+				*(max(g.alphabets.size(p) for g in graphs) for p in Part)
+			)
+			graphs = [
+				Graph(g.num_vertices, g.edges, g.vertex_labels, alphabets)
+				for g in graphs
+			]
+			pattern = pattern.as_type(t)
+		config = CodeConfig(
+			rng.choice(COUNT_CODES), "refined", rng.choice(INTEGER_CODES)
+		)
+		cases.append(collection_json(graphs, pattern, t, config))
+	return {
+		"description": "Seeded random collections of graphs and every instance of a "
+		"pattern in each. For every mode, objective and kind of length: the instances "
+		"and graphs chosen, L(D|H), the scores as [L(H), L(D|H), L(D)], and the "
+		"codeword. Every fourth has the general type.",
 		"cases": cases,
 	}

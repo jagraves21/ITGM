@@ -584,6 +584,7 @@ INSTANCE_FILES = [
 			"\n# two\ni 0 1 2 3 # first\ni 7 8 9 10",
 			"i 0 1 2 3:1 2 3 4\r\ni 4 5 2 3\r\n",
 			"x 0\n",
+			"graph 0\ni 0 1 2 3\n",
 			"i 0 1 a 3\n",
 			"i 0 1 2 3 :\n",
 			"i 0 1 2 3 : 1 : 2\n",
@@ -602,6 +603,29 @@ INSTANCE_FILES = [
 ]
 
 
+# Read as the instances in a collection of twice the same graph.
+COLLECTION_FILES = [
+	"",
+	*(
+		f"itgm instances 1\n{rest}"
+		for rest in (
+			"",
+			"graph 1\ni 0 1 2 3\n",
+			"graph 1\ni 7 8 9 10 # last\n\ngraph 0\ni 0 1 2 3\ngraph 1\ni 0 1 2 3",
+			"i 0 1 2 3\n",
+			"graph\n",
+			"graph 0 1\n",
+			"graph 2\n",
+			"graph -1\n",
+			"graph x\n",
+			"graph : 0\n",
+			"graph 0\ni 0 1 2 99\n",
+			"graph 1\ni 0 1 2 4\n",
+		)
+	),
+]
+
+
 def instance_files() -> dict:
 	data, pattern = thesis_data(), thesis_pattern()
 	cases = []
@@ -614,10 +638,23 @@ def instance_files() -> dict:
 			buf = io.StringIO()
 			itgm_io.write_instances(found, buf)
 			cases.append({"text": text, "written": buf.getvalue()})
+	collections = []
+	for text in COLLECTION_FILES:
+		try:
+			found = itgm_io.read_collection_instances(
+				io.StringIO(text), [data, data], pattern
+			)
+		except GraphError as exc:
+			collections.append({"text": text, "error": str(exc)})
+		else:
+			buf = io.StringIO()
+			itgm_io.write_collection_instances(found, buf)
+			collections.append({"text": text, "written": buf.getvalue()})
 	return {
 		"data": itgm_io.native.format_dataset(Dataset(data)),
 		"pattern": itgm_io.native.format_dataset(Dataset(pattern)),
 		"cases": cases,
+		"collections": collections,
 	}
 
 
@@ -769,6 +806,7 @@ def compression_arguments() -> list[tuple[list[str], str]]:
 	multi = rel(docs / "multigraph" / "multigraph.itgm")
 	dataset, subdue = rel(INPUTS / "dataset.itgm"), rel(INPUTS / "sample.g")
 	both = [data, pattern]
+	rings = [rel(cli / "rings.itgm"), rel(cli / "ring.itgm")]
 	modes = [m.value for m in Mode]
 	cases = [
 		(["score", *both], ""),
@@ -814,6 +852,18 @@ def compression_arguments() -> list[tuple[list[str], str]]:
 		(["instances", multi, "-"], "itgm graph 1\ngraph 1\n"),
 		(["instances", dataset, dataset, "--graph", "0"], ""),
 		(["compress", *both, "--save-graph", "-"], ""),
+		(["score", *rings], ""),
+		(["score", *rings, "--mode", "all"], ""),
+		(["score", *rings, "--mode", "all", "--theoretical"], ""),
+		(["score", *rings, "--general"], ""),
+		(["score", *rings, "--objective", "size", "--method", "swaps"], ""),
+		(["score", *rings, "--no-select", "--save-instances", "-"], ""),
+		(["score", *rings, "--max-instances", "1"], ""),
+		(["score", *rings, "--graph", "1"], ""),
+		(["score", rings[0], "-"], "itgm graph 1\nalphabets 4 1 0\ngraph 1\nv 0 0\n"),
+		(["score", dataset, dataset, "--pattern-graph", "0"], ""),
+		(["instances", *rings], ""),
+		(["compress", *rings, "--save-graph", "-"], ""),
 		(["compress", *both, "--save-instances", "-"], ""),
 		(["compress", *both, "--save-graph", "x.unknown"], ""),
 		(["compress", *both, "--canonical", "lexmin"], ""),
@@ -846,6 +896,20 @@ def compression_arguments() -> list[tuple[list[str], str]]:
 				([*untyped, word, "--alphabets", "0,0,0"], ""),
 				(["decompress", "--pattern", "-", "--alphabets", "3,1,3"], ""),
 			]
+	for mode in modes:
+		collection = ["compress", *rings, "--mode", mode]
+		word = run_cli(collection, "")["stdout"].strip()
+		rebuild_all = ["decompress", "--pattern", rings[1], "--mode", mode]
+		rebuild_all += "--vertex-labels single --undirected-labels single".split()
+		rebuild_all += ["--alphabets", "4,1,0", "--graphs"]
+		cases += [
+			(collection, ""),
+			([*collection, "--general"], ""),
+			([*rebuild_all, "4", word], ""),
+			([*rebuild_all, "4", word, word[:-1]], ""),
+			([*rebuild_all, "3", word], ""),
+			([*rebuild_all, "0", word], ""),
+		]
 	return cases
 
 
@@ -934,6 +998,7 @@ FILES: dict[str, Callable[[], dict]] = {
 	"codes/random_graphs.json": random_graphs,
 	"compression/examples.json": compression_vectors.examples,
 	"compression/random_graphs.json": compression_vectors.random_graphs,
+	"compression/collections.json": compression_vectors.collections,
 	"compression/instances.json": compression_vectors.instances,
 	"compression/selection.json": compression_vectors.selection,
 	"mining/searches.json": mining_vectors.searches,

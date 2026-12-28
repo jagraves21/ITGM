@@ -317,6 +317,50 @@ otherwise; `optimal` says which. `method` picks a search (`"greedy"`, `"swaps"`,
 of the shortest length. See
 [Choosing the Instances](../theory/compression.md#choosing-the-instances).
 
+### Compressing a Collection
+
+A collection is a list of graphs, or a `Dataset` of several, with shared alphabets. The
+functions for it have the same arguments as those for one graph, with a list of
+instances for each graph. The graphs may be of different types: all are encoded as
+the most specific type that every one of them can be expressed as, which is
+`Dataset.minimal_type()`. Here only the first and third graphs have a triangle, so only
+these are compressed:
+
+```pycon
+>>> from itgm.compression import collection_score, find_in_collection
+>>> from itgm.compression import select_in_collection
+>>> def simple(n, pairs):
+... 	return Graph(n, [UndirectedEdge(pair) for pair in pairs])
+>>> path = simple(7, [(i, i + 1) for i in range(6)])
+>>> star = simple(6, [(0, i) for i in range(1, 6)])
+>>> graphs = [chain, path, chain, star]
+>>> found = find_in_collection(graphs, triangle)
+>>> [len(instances) for instances in found]
+[3, 0, 3, 0]
+>>> s = select_in_collection(graphs, triangle, found)
+>>> s.compressed, s.length
+((0, 2), 173)
+>>> collection_score(graphs, triangle, s.instances, s.compressed)
+Score(pattern=21, data=173, uncompressed=261)
+```
+
+Which graphs are compressed is part of the codeword, as a
+[list](../theory/compression.md#listing-the-compressed-graphs), which nearly always takes
+fewer bits than compressing every graph or marking each one. `encode_collection` writes
+the codeword, and `decode_collection` rebuilds the graphs when it is told how many
+there are:
+
+```pycon
+>>> from itgm.compression import decode_collection, encode_collection
+>>> bits = encode_collection(graphs, triangle, s.instances, s.compressed)
+>>> len(bits) == s.length
+True
+>>> t = Dataset(graphs).minimal_type()
+>>> back = decode_collection(bits, 4, triangle, t, chain.alphabets)
+>>> [is_isomorphic(a, b) for a, b in zip(back, graphs)]
+[True, True, True, True]
+```
+
 `itgm.mining` finds the patterns themselves; see [Finding Patterns](mining.md#in-python).
 
 ## Backends

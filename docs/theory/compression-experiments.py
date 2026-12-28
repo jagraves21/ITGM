@@ -16,6 +16,7 @@ from pathlib import Path
 
 from itgm import (
 	Alphabets,
+	Dataset,
 	DirectedEdge,
 	Graph,
 	GraphBuilder,
@@ -24,13 +25,18 @@ from itgm import (
 	Part,
 	UndirectedEdge,
 )
+from itgm.codes import GraphCode
 from itgm.compression import (
 	Instance,
 	Mode,
 	Scheme,
+	collection_length,
 	compressed_length,
 	compressed_stats,
+	find_in_collection,
+	list_length,
 	mdl_score,
+	select_in_collection,
 	select_instances,
 )
 from itgm.compression.attachments import choices, end_sizes
@@ -619,6 +625,68 @@ def selection() -> None:
 	)
 
 
+# -- 11. Collections: every graph compressed, a flag for each, or a list ---------------
+
+
+def molecule(rng: random.Random, ring: bool, labels: int) -> Graph:
+	"""A random labeled tree on 14 to 22 vertices, which grows from a ring of six
+	vertices labeled 0 if asked. Most vertices are labeled 0."""
+	n = rng.randint(14, 22)
+	vertices, edges = [0], []
+	if ring:
+		vertices = [0] * 6
+		edges = [UndirectedEdge({i, (i + 1) % 6}, 1) for i in range(6)]
+	while len(vertices) < n:
+		v = len(vertices)
+		label = rng.randrange(1, labels) if rng.random() < 0.3 else 0
+		vertices.append(label)
+		edges.append(UndirectedEdge({rng.randrange(v), v}, 0))
+	return Graph(n, edges, vertices, Alphabets(labels, 2, 0))
+
+
+def collections() -> None:
+	header("11. Collections: every graph compressed, a flag for each, or a list")
+	count = 1000
+	print(f"Collections of {count} random trees, of which a share grows from a ring of")
+	print("six vertices, compressed by the ring in lossless mode. Bits saved,")
+	print("L(D) - L(H) - L(D|H), when every graph is compressed, when a bit for each")
+	print("graph says whether it is compressed, and when a list does. 'extra' is what")
+	print("compressing a graph without the ring costs on average.")
+	rows = []
+	for labels in (4, 5):
+		rng = random.Random(labels)
+		edges = [UndirectedEdge({i, (i + 1) % 6}, 1) for i in range(6)]
+		h = Graph(6, edges, [0] * 6, Alphabets(labels, 2, 0))
+		without = [molecule(rng, False, labels) for _ in range(count)]
+		having = [molecule(rng, True, labels) for _ in range(count)]
+		t = Dataset(without + having).minimal_type()
+		h_bits = GraphCode(t, h.alphabets).length(h)
+		for share in (0, 1, 2, 5, 10, 25, 50, 90, 100):
+			k = count * share // 100
+			data = having[:k] + without[k:]
+			found = find_in_collection(data, h)
+			s = select_in_collection(data, h, found, graph_type=t)
+			nothing = collection_length(data, h, [()] * count, (), graph_type=t)
+			plain = nothing - list_length(count, 0)
+			best = [
+				select_instances(g, h, x, graph_type=t).length
+				for g, x in zip(data, found, strict=True)
+			]
+			each = [GraphCode(t, g.alphabets).length(g) for g in data]
+			flags = count + sum(map(min, best, each))
+			extra = [b - p for b, p, x in zip(best, each, found, strict=True) if not x]
+			rows.append(
+				(
+					labels,
+					f"{share}%",
+					len(s.compressed),
+					*(plain - h_bits - x for x in (sum(best), flags, s.length)),
+					f"{sum(extra) / len(extra):.1f}" if extra else "",
+				)
+			)
+	table(rows, ("labels", "share", "listed", "every", "flags", "list", "extra"))
+
+
 def main() -> None:
 	print("MDL scores L(H) + L(D|H), in bits, unless a table says otherwise.")
 	hubs()
@@ -631,6 +699,7 @@ def main() -> None:
 	ports()
 	declared_type_lossless()
 	selection()
+	collections()
 
 
 if __name__ == "__main__":

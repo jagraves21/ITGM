@@ -87,9 +87,23 @@ The colon and the edges can be left out when only one choice of edges fits, whic
 is always so without parallel edges. `#` starts a comment, and blank lines are
 ignored. Instances may overlap.
 
+In a [collection of graphs](command-line.md#collections-of-graphs), a line `graph I`
+says that the instances after it are in graph $I$, counting from 0. Their vertices and
+edges are numbered within that graph:
+
+```text
+itgm instances 1
+graph 0
+i 0 1 2 : 0 1 2
+graph 3
+i 4 2 3 : 5 1 2
+```
+
 `itgm instances` prints such a file, and `itgm score` and `itgm compress` read one
 with `--instances`. In Python, `read_instances` also takes the data and the
-pattern, to check the instances and fill in their edges:
+pattern, to check the instances and fill in their edges
+(`read_collection_instances` and `write_collection_instances` do the same for a
+collection):
 
 ```pycon
 >>> from itgm.compression import find_instances

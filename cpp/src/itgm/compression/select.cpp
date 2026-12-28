@@ -21,14 +21,6 @@ namespace itgm::compression {
 
 namespace {
 
-// x rounded to 6 decimals, like Python's round(x, 6).
-double round6(double x) {
-	if (!std::isfinite(x) || x == std::floor(x)) {
-		return x;
-	}
-	return std::stod(itgm::detail::format_fixed(x, 6));
-}
-
 template <typename T, std::size_t N>
 T from_name(const std::string& name, const T (&values)[N], const char* (*name_of)(T),
             const std::string& what) {
@@ -69,6 +61,13 @@ const char* objective_name(Objective objective) {
 
 Objective objective_from_name(const std::string& name) {
 	return from_name(name, objectives, &objective_name, "objective");
+}
+
+double detail::round6(double x) {
+	if (!std::isfinite(x) || x == std::floor(x)) {
+		return x;
+	}
+	return std::stod(itgm::detail::format_fixed(x, 6));
 }
 
 detail::SetScore detail::score(Objective objective, std::int64_t k, double length) {

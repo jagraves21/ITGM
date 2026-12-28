@@ -34,3 +34,13 @@ def test_limit():
 def test_a_pattern_that_does_not_occur():
 	r = run(["instances", example("path"), doc_example("graph")])
 	assert (r.status, r.out) == (0, "itgm instances 1\n")
+
+
+def test_a_collection():
+	r = run(["instances", example("rings"), example("ring")])
+	assert (r.status, r.err) == (0, "")
+	assert r.out == (
+		"itgm instances 1\n"
+		"graph 0\ni 0 1 2 3 4 : 0 1 2 3 4\n"
+		"graph 2\ni 0 1 2 3 4 : 0 1 2 3 4\n"
+	)

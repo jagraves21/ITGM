@@ -30,11 +30,11 @@ from itgm.compression import (
 	Method,
 	Mode,
 	Objective,
-	Selection,
-	compressed_length,
-	find_instances,
-	select_instances,
+	collection_length,
+	find_in_collection,
+	select_in_collection,
 )
+from itgm.compression.collection import check_labels
 from itgm.compression.find import FIND_LIMIT, count_distinct
 from itgm.compression.instances import check_pattern
 from itgm.errors import CompressionError, GraphError
@@ -49,7 +49,13 @@ from itgm.graphs import (
 	UndirectedEdge,
 	match_labels,
 )
-from itgm.io import read_instances, write_instances
+from itgm.io import (
+	read_collection_instances,
+	read_instances,
+	write_collection_instances,
+	write_instances,
+)
+from itgm.io._text import Dest
 
 # -- options ------------------------------------------------------------------------
 
@@ -158,13 +164,20 @@ def count(text: str) -> int:
 
 @dataclass(frozen=True)
 class Inputs:
-	"""The data graph and the patterns, ready to compress."""
+	"""The data graphs and the patterns, ready to compress."""
 
-	data: Graph
+	graphs: tuple[Graph, ...]
+	"""One graph, or all those of a collection."""
 	type: GraphType
 	label_maps: LabelMaps
 	patterns: list[tuple[int, Graph]]
 	"""``(index in the pattern file, pattern)`` pairs."""
+
+	@property
+	def data(self) -> Graph:
+		"""The only data graph."""
+		(graph,) = self.graphs
+		return graph
 
 
 def read_patterns(
@@ -199,14 +212,15 @@ def one_graph(data: Dataset, index: int | None) -> Graph:
 	return select_graphs(data, index or 0)[0][1]
 
 
-def _view(pattern: Graph, data: Graph, viewed: Graph, t: GraphType) -> Graph:
+def _view(pattern: Graph, data: Dataset, viewed: Graph, t: GraphType) -> Graph:
 	"""``pattern`` as type ``t``, labeling only the parts that ``t`` labels anew in
 	``data``."""
 	was = data.minimal_type()
 	has = pattern.minimal_type()
 	present = {Part.VERTEX} | {
 		Part.UNDIRECTED if isinstance(e, UndirectedEdge) else Part.DIRECTED
-		for e in data.edges
+		for g in data
+		for e in g.edges
 	}
 	for part in Part:
 		if part not in present:
@@ -235,29 +249,38 @@ def _view(pattern: Graph, data: Graph, viewed: Graph, t: GraphType) -> Graph:
 	return pattern.as_type(t)
 
 
-def read_data_and_patterns(args: argparse.Namespace) -> Inputs:
-	"""Read the data graph and the patterns, viewed as the type the options give. There
-	are none if ``args.pattern`` is ``None``."""
+def read_data_and_patterns(
+	args: argparse.Namespace, collection: bool = False
+) -> Inputs:
+	"""Read the data and the patterns, viewed as the type the options give. There are
+	no patterns if ``args.pattern`` is ``None``. Data with several graphs is an error
+	unless ``--graph`` picks one or the command takes a ``collection``."""
 	if args.input == STDIO and args.pattern == STDIO:
 		raise GraphError("only one of DATA and PATTERN can be - (standard input)")
 	source = read_input(args)
-	data = one_graph(source, args.graph)
-	undirected = any(isinstance(e, UndirectedEdge) for e in data.edges)
+	if collection and args.graph is None:
+		data = Dataset(source.graphs)
+		check_labels(data)
+	else:
+		data = Dataset(one_graph(source, args.graph))
+	undirected = any(isinstance(e, UndirectedEdge) for g in data for e in g.edges)
 	t = type_from_args(args, data.minimal_type(), undirected)
 	alphabets = getattr(args, "alphabets", None) or code_alphabets(source, t)
-	viewed = data.as_type(t)
-	viewed = Graph(viewed.num_vertices, viewed.edges, viewed.vertex_labels, alphabets)
+	graphs = tuple(
+		Graph(g.num_vertices, g.edges, g.vertex_labels, alphabets)
+		for g in (g.as_type(t) for g in data)
+	)
 	patterns = []
 	found = []
 	if args.pattern is not None:
 		found = read_patterns(args, alphabets, source.label_maps)
 	for i, pattern in found:
 		try:
-			patterns.append((i, _view(pattern, data, viewed, t)))
+			patterns.append((i, _view(pattern, data, graphs[0], t)))
 		except CompressionError as exc:
 			where = f"pattern {i}: " if len(found) > 1 else ""
 			raise CompressionError(f"{where}{exc}") from None
-	return Inputs(viewed, t, source.label_maps, patterns)
+	return Inputs(graphs, t, source.label_maps, patterns)
 
 
 def one_pattern(patterns: Sequence[tuple[int, Graph]]) -> Graph:
@@ -272,22 +295,35 @@ def one_pattern(patterns: Sequence[tuple[int, Graph]]) -> Graph:
 # -- instances ----------------------------------------------------------------------
 
 
+Found = Sequence[Sequence[Instance]]
+"""The instances in each data graph."""
+
+
 @dataclass(frozen=True)
 class Chosen:
 	"""The instances to compress by, out of how many."""
 
-	instances: tuple[Instance, ...]
+	instances: Found
+	compressed: tuple[int, ...]
+	"""The data graphs that are compressed."""
 	total: int
 	how: str
 	"""How they were chosen: ``best set``, ``greedy``, ``swaps`` or ``all``."""
 
+	@property
+	def used(self) -> int:
+		"""How many instances the data is compressed by."""
+		return sum(map(len, self.instances))
 
-def candidates(args: argparse.Namespace, data: Graph, pattern: Graph) -> list[Instance]:
+
+def candidates(args: argparse.Namespace, inputs: Inputs, pattern: Graph) -> Found:
 	"""The instances in the ``--instances`` file, or every one in the data."""
 	if args.instances is not None:
-		return read_instances(args.instances, data, pattern)
+		if len(inputs.graphs) > 1:
+			return read_collection_instances(args.instances, inputs.graphs, pattern)
+		return [read_instances(args.instances, inputs.data, pattern)]
 	try:
-		return find_instances(data, pattern, limit=args.max_instances)
+		return find_in_collection(inputs.graphs, pattern, limit=args.max_instances)
 	except CompressionError as exc:
 		if "more than" in str(exc):
 			raise CompressionError(f"{exc}; raise --max-instances") from None
@@ -298,19 +334,23 @@ def choose(
 	args: argparse.Namespace,
 	inputs: Inputs,
 	pattern: Graph,
-	found: Sequence[Instance],
+	found: Found,
 	mode: Mode,
 	config,
 	theoretical: bool = False,
 ) -> Chosen:
-	"""Choose disjoint instances among ``found`` as the options say."""
-	total = count_distinct(found)
+	"""Choose disjoint instances among ``found``, and the graphs to compress, as the
+	options say."""
+	total = sum(map(count_distinct, found))
 	if args.no_select:
 		# Checks that they are disjoint.
-		compressed_length(inputs.data, pattern, found, mode, inputs.type, config)
-		return Chosen(tuple(found), total, "all")
-	s: Selection = select_instances(
-		inputs.data,
+		collection_length(
+			inputs.graphs, pattern, found, None, mode, inputs.type, config
+		)
+		used = range(len(found)) if len(found) == 1 else _having(found)
+		return Chosen(found, tuple(used), total, "all")
+	s = select_in_collection(
+		inputs.graphs,
 		pattern,
 		found,
 		mode,
@@ -322,12 +362,30 @@ def choose(
 		objective=args.objective,
 		limit=args.limit,
 	)
-	return Chosen(s.instances, total, "best set" if s.optimal else s.method.value)
+	how = "best set" if s.optimal else s.method.value
+	return Chosen(s.instances, s.compressed, total, how)
 
 
-def save_instances(args: argparse.Namespace, instances: Sequence[Instance]) -> None:
+def _having(found: Found) -> list[int]:
+	return [i for i, x in enumerate(found) if x]
+
+
+def support(found: Found) -> int:
+	"""How many graphs have an instance."""
+	return len(_having(found))
+
+
+def write_found(found: Found, dest: Dest) -> None:
+	"""Write an instance file for one graph or a collection."""
+	if len(found) == 1:
+		write_instances(found[0], dest)
+	else:
+		write_collection_instances(found, dest)
+
+
+def save_instances(args: argparse.Namespace, instances: Found) -> None:
 	if args.save_instances is not None:
 		import sys
 
 		dest = sys.stdout if args.save_instances == STDIO else args.save_instances
-		write_instances(instances, dest)
+		write_found(instances, dest)

@@ -853,3 +853,186 @@ non-overlapping set, which is practical for about 20 instances.
 Instances with the same vertices and edges, such as the six ways to lay a
 triangle over itself, count as one: the one that gives the shortest length when
 used alone is kept.
+
+## Collections of Graphs
+
+The data can also be a **collection**: a list of $N$ graphs $G_1, \ldots, G_N$,
+such as the molecules of a dataset, instead of one graph. The pattern is sent
+once, and every graph can then be compressed by its own instances of it. An
+instance lies inside one graph. A collection of one graph is compressed exactly as
+that graph alone, so nothing above changes.
+
+Both sides agree on $N$ beforehand, as they do on the type and the alphabets. The
+codeword is then, in order,
+
+1. the [collection header](#the-collection-header), in the lossless modes;
+2. the [list of compressed graphs](#listing-the-compressed-graphs);
+3. the codeword of each graph: that of the compressed graph for those on the list,
+   and the ordinary graph code for the others.
+
+### One Type for Every Graph
+
+The graphs do not have to be of the same type. All of them are encoded as the
+**most specific graph type that every graph in the collection can be expressed
+as**, the collection's minimal type. It has a feature exactly if some graph needs
+it: if one graph has a loop and another has parallel edges, all are encoded as
+multigraphs with loops, and if some have only directed and others only undirected
+edges, all are encoded as mixed graphs. The alphabets are shared in the same way.
+
+One type means one code, so the receiver needs no type for each graph, and the
+pattern is sent once, in the code of all of them. A graph pays little for features
+that only others have ([Views](encoding.md#views)): nothing for loops, parallel edges
+and hyperedges, 1 or 2 bits for the kind of edge that it lacks in a mixed collection,
+and 1 bit for each multi-labeled part in which it has at most one label per element.
+
+One case has no such type: a part (the vertices, the undirected edges or the
+directed edges) that is labeled in some graphs and unlabeled in others. An unlabeled
+vertex viewed as a labeled one gets the label $0$, which could not be told from the
+label $0$ of the other graphs. ITGM refuses such a collection. A graph without edges
+of a kind does not count as unlabeled there, and a graph without any edges fits every
+directedness.
+
+A more general type can be declared, as for one graph.
+
+### Listing the Compressed Graphs
+
+Most patterns occur in only some of the graphs. A graph without the pattern can
+still be sent with the code of compressed graphs, compressed by no instance, but
+that code has room for the new label $\Lambda$ and for what the mode adds, and the
+graph pays for that room without using it. With 4 vertex labels, a label takes 2
+bits; $\Lambda$ makes 5 labels, and every label takes 3. A graph that holds the
+pattern can also be one that it does not make shorter.
+
+So each graph is sent in whichever way is shorter, and the receiver has to be told
+which way that is. ITGM sends a **list of the compressed graphs**: how many there
+are, $m$, and then which $m$ of the $N$ they are, as a
+[subset](encoding.md#subsets):
+
+$$\lceil \lg (N + 1) \rceil + \left\lceil \lg \binom{N}{m} \right\rceil \text{ bits.}$$
+
+There are two simpler ways. One can compress **every** graph, which needs no
+signal, or send a **flag** of one bit for each graph. Signaling which graphs are
+compressed with a list gives the smallest number of bits most of the time, and is
+never far from it, whatever share of the graphs has the pattern:
+
+- *Against compressing every graph, it loses at most
+  $\lceil \lg (N + 1) \rceil$ bits*: 10 bits for 1,000 graphs, in total. The list
+  may name all $N$ graphs, and then $\binom{N}{N} = 1$, so the subset is free and
+  only the count remains.
+- *Against flags, it loses at most $\lceil \lg (N + 1) \rceil$ bits*, because
+  $\binom{N}{m} \le 2^N$, so the subset never takes more than $N$ bits. Usually it
+  takes far fewer: naming 50 of 1,000 graphs takes 283 bits instead of 1,000. In
+  the worst case, when half of the graphs are compressed, the subset saves about
+  $\tfrac{1}{2} \lg N$ bits itself and the list loses only about as much.
+
+What it can win has no such limit. Compressing every graph wastes bits in each
+graph without the pattern, and flags spend a bit on each graph, so both losses grow
+with $N$.
+
+Both bounds are cases of one. Suppose the two sides assume that a share $p$ of the
+graphs is compressed, and spend $-\lg p$ bits on each compressed graph and
+$-\lg (1 - p)$ on each other one, which is the best code for that share. Compressing
+every graph is $p = 1$, and flags are $p = \tfrac{1}{2}$. For $m$ compressed graphs
+this code takes $-\lg \left( p^m (1 - p)^{N - m} \right)$ bits. By the binomial
+theorem $\binom{N}{m} p^m (1 - p)^{N - m} \le 1$, so
+
+$$\lg \binom{N}{m} \le -\lg \left( p^m (1 - p)^{N - m} \right).$$
+
+The list is therefore at most $\lg (N + 1)$ bits longer (before rounding up) than
+the code for *any* share $p$, even the one that fits the data best. Sending the
+count is the price of not knowing the share in advance. $\blacksquare$
+
+The list does not win every time. When nearly every graph is compressed, or when
+compressing a graph without the pattern costs nothing, compressing every graph is
+shorter by the count. In small collections, flags can be shorter by a few bits.
+ITGM always uses the list, because choosing among the three would itself have to be
+signaled, and there is almost nothing left to gain.
+
+Experiment 11 of [`compression-experiments.py`](compression-experiments.py)
+measures this on collections of 1,000 random trees with 14 to 22 vertices, of which
+a share grows from a ring of six vertices, which is the pattern. The cells are the
+bits saved, $L(D) - L(H) - L(D \mid H)$:
+
+| Vertex Labels | Graphs with the Ring | Every Graph Compressed | Flags | List |
+| --- | --- | --- | --- | --- |
+| 4 | 1% | −17,475 | −561 | **351** |
+| 4 | 2% | −16,788 | −55 | **797** |
+| 4 | 5% | −14,746 | 1,456 | **2,163** |
+| 4 | 10% | −11,318 | 3,943 | **4,468** |
+| 4 | 25% | −1,182 | 11,351 | **11,534** |
+| 4 | 50% | 15,963 | **23,964** | 23,959 |
+| 4 | 100% | **49,954** | 48,954 | 49,944 |
+| 5 | 1% | **623** | −377 | 613 |
+| 5 | 10% | **6,663** | 5,663 | 6,653 |
+| 5 | 100% | **67,786** | 66,786 | 67,776 |
+
+With 4 vertex labels, a graph without the ring costs 18 more bits compressed than
+not, one for each vertex. If every graph is compressed, a ring in a quarter of the
+graphs looks like no pattern at all, and flags still hide one in 2% of them. With 5
+labels, $\Lambda$ is a sixth label and labels keep their 3 bits, so compressing every
+graph is free and beats the list by the 10 bits of the count. Nowhere is the list
+more than 10 bits from the best, and it is the only one of the three that is never
+far from it.
+
+### Choosing the Graphs
+
+The length of the list depends only on how many graphs are on it. So for each $m$
+the best choice is the $m$ graphs that compression shortens most, and trying every
+$m$ from $0$ to $N$, after sorting the graphs once, gives the best list. The
+instances are [chosen](#choosing-the-instances) in each graph by itself first. If
+those are the best in each graph, the result is the shortest $L(D \mid H)$ there is,
+and `optimal` says so.
+
+A graph can be on the list although compression makes it a little longer, if a
+larger $m$ makes the list shorter; it can even be there without an instance, when
+nearly all other graphs are. And a graph with instances is left off when compressing it
+saves less than its place on the list costs. With `objective="size"`, every graph
+with an instance is compressed.
+
+For example, take four graphs with 6 to 8 vertices and 4 vertex labels. The first and
+third hold a ring of five:
+
+| Graph | As It Is | Compressed |
+| --- | --- | --- |
+| 1 | 89 | **40** |
+| 2 | **83** | 91 |
+| 3 | 75 | **28** |
+| 4 | **52** | 58 |
+
+As they are, the four take $L(D) = 299$ bits. The list says that $m = 2$ graphs are
+compressed, in $\lceil \lg 5 \rceil = 3$ bits, and which 2 of the 4, in
+$\lceil \lg 6 \rceil = 3$ bits. So
+$L(D \mid H) = 6 + 40 + 83 + 28 + 52 = 209$, and with $L(H) = 47$ the total is 256.
+Compressing every graph gives $L(D \mid H) = 217$. Flags give 207 here, because
+4 graphs are so few.
+
+### The Collection Header
+
+The score of one graph does not favor a pattern because of the type the data is
+declared to have, since every codeword starts with the
+[header](#why-the-header-is-needed) that says what the graph really uses. In a
+collection, the compressed graphs have that header and the others do not. A declared
+type that is too general would then add different numbers of bits to the two, and
+could change which graphs are worth compressing, and so which pattern is best.
+
+So in the lossless modes a collection starts with a header of its own, which says
+which features of the declared type any of its graphs uses:
+
+| Question | Sent When the Type Is or Allows | Bits |
+| --- | --- | --- |
+| Are the edges undirected, directed or both? | mixed | 2 |
+| Does any graph have loops? | loops | 1 |
+| Does any have hyperedges? | hyperedges | 1 |
+| Does any have parallel edges? | parallel edges | 1 |
+| Does any vertex, undirected edge or directed edge have more than one label? | multi-labeled, for each part | 1 each |
+
+Everything after it is encoded as the type it describes, which is the minimal type of
+the collection. The pattern comes before the header and is sent with the declared
+type. For any two types that the collection belongs to, $L(H) + L(D \mid H)$ then
+differs by the same number of bits for every pattern, and the same graphs and
+instances are chosen. The tests check this on random collections, under the same two
+conditions as for one graph.
+
+The uncompressed collection is given the same header, so $L(D)$ includes it. What the
+header saves is not the pattern's doing, and must not count for it. The lossy modes
+have no header, as for one graph.

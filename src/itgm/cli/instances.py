@@ -3,7 +3,9 @@
 Each line starting with i lists the data vertices that play the pattern's
 vertices, in order, then a colon and the data edges that play its edges.
 Vertices and edges are numbered from 0, in file order. Instances may overlap;
-score and compress choose among them, and read such a file with --instances.
+score and compress choose among them, and read such a file with --instances. If the
+data has several graphs, a line with graph and its number comes before the instances
+in each.
 """
 
 from __future__ import annotations
@@ -19,8 +21,8 @@ from itgm.cli.patterns import (
 	candidates,
 	one_pattern,
 	read_data_and_patterns,
+	write_found,
 )
-from itgm.io import write_instances
 
 DESCRIPTION = __doc__
 
@@ -33,9 +35,9 @@ def configure(parser: argparse.ArgumentParser) -> None:
 
 
 def run(args: argparse.Namespace) -> int:
-	inputs = read_data_and_patterns(args)
+	inputs = read_data_and_patterns(args, collection=True)
 	pattern = one_pattern(inputs.patterns)
-	write_instances(candidates(args, inputs.data, pattern), sys.stdout)
+	write_found(candidates(args, inputs, pattern), sys.stdout)
 	return OK
 
 

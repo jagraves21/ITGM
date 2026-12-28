@@ -30,13 +30,12 @@ codes::Bits encode_compressed(const Compressed& compressed,
 	return writer.bits();
 }
 
-Graph decode_compressed(const codes::Bits& bits, const Graph& pattern,
+Graph decode_compressed(codes::BitReader& reader, const Graph& pattern,
                         const GraphType& data_type, const Alphabets& alphabets,
                         const codes::CodeConfig& config, Mode mode) {
 	if (!is_lossless(mode)) {
 		throw CompressionError(std::string(mode_name(mode)) + " compression is lossy");
 	}
-	codes::BitReader reader(bits);
 	const GraphType content =
 	    decode_header(reader, data_type, mode == Mode::lossless_ports);
 	const Scheme scheme(pattern, data_type, alphabets, mode, content);
@@ -47,11 +46,20 @@ Graph decode_compressed(const codes::Bits& bits, const Graph& pattern,
 	if (mode == Mode::lossless) {
 		attachments = decode_attachments(reader, graph, scheme);
 	}
+	return decompress(graph, attachments, pattern, data_type, alphabets, content);
+}
+
+Graph decode_compressed(const codes::Bits& bits, const Graph& pattern,
+                        const GraphType& data_type, const Alphabets& alphabets,
+                        const codes::CodeConfig& config, Mode mode) {
+	codes::BitReader reader(bits);
+	Graph graph =
+	    decode_compressed(reader, pattern, data_type, alphabets, config, mode);
 	if (!reader.at_end()) {
 		throw DecodeError(std::to_string(reader.remaining()) +
 		                  " bits left after the codeword");
 	}
-	return decompress(graph, attachments, pattern, data_type, alphabets, content);
+	return graph;
 }
 
 } // namespace itgm::compression

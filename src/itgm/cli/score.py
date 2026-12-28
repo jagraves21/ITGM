@@ -6,7 +6,9 @@ total over L(D), so a pattern that compresses the data has a ratio below 1. The
 instances are found in the data, or read from a file with --instances. A pattern
 file with several graphs gives one row per pattern, and --mode all one row per
 mode. Lengths are exact, in bits, unless --theoretical is given. The code is
-chosen as in encode, from the data.
+chosen as in encode, from the data. If the data has several graphs, only those that
+the pattern makes shorter are compressed; graphs tells how many have the pattern, and
+compressed how many are compressed.
 """
 
 from __future__ import annotations
@@ -32,8 +34,9 @@ from itgm.cli.patterns import (
 	one_pattern,
 	read_data_and_patterns,
 	save_instances,
+	support,
 )
-from itgm.compression import Mode, mdl_score
+from itgm.compression import Mode, collection_score
 from itgm.errors import CompressionError
 
 DESCRIPTION = __doc__
@@ -56,7 +59,7 @@ def configure(parser: argparse.ArgumentParser) -> None:
 
 
 def run(args: argparse.Namespace) -> int:
-	inputs = read_data_and_patterns(args)
+	inputs = read_data_and_patterns(args, collection=True)
 	config = config_from_args(args)
 	modes = list(Mode) if args.mode == "all" else [Mode.of(args.mode)]
 	if args.save_instances is not None:
@@ -70,30 +73,37 @@ def run(args: argparse.Namespace) -> int:
 	def bits(x: int | float) -> str:
 		return f"{x:.{args.precision}f}" if args.theoretical else str(x)
 
-	header = ("instances", "L(H)", "L(D|H)", "total", "L(D)", "ratio")
+	count = len(inputs.graphs)
+	header = ("L(H)", "L(D|H)", "total", "L(D)", "ratio")
+	if count > 1:
+		header = ("graphs", "compressed", *header)
+	header = ("instances", *header)
 	rows = []
 	for i, pattern in inputs.patterns:
 		try:
-			found = candidates(args, inputs.data, pattern)
+			found = candidates(args, inputs, pattern)
 			for mode in modes:
 				chosen = choose(
 					args, inputs, pattern, found, mode, config, args.theoretical
 				)
-				s = mdl_score(
-					inputs.data,
+				s = collection_score(
+					inputs.graphs,
 					pattern,
 					chosen.instances,
+					chosen.compressed,
 					mode,
 					inputs.type,
 					config,
 					args.theoretical,
 					check=False,
 				)
+				graphs = (f"{support(found)} of {count}", str(len(chosen.compressed)))
 				rows.append(
 					(
 						str(i),
 						mode.value,
-						f"{len(chosen.instances)} of {chosen.total}",
+						f"{chosen.used} of {chosen.total}",
+						*(graphs if count > 1 else ()),
 						bits(s.pattern),
 						bits(s.data),
 						bits(s.total),

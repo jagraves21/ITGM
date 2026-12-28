@@ -154,9 +154,9 @@ PYBIND11_MODULE(_core, m) {
 		    std::size_t end = 0;
 		    {
 			    py::gil_scoped_release release;
-			    itgm::codes::BitReader reader(bits.substr(position));
+			    itgm::codes::BitReader reader(itgm::codes::Bits(bits), position);
 			    g.emplace(code.decode_from(reader));
-			    end = position + reader.position();
+			    end = reader.position();
 		    }
 		    return std::make_pair(graph_data(*g), end);
 	    },
