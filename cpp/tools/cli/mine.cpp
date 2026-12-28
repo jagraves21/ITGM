@@ -116,6 +116,14 @@ void configure(Parser& p) {
 	    "%(default)s)");
 	add_mode_option(p);
 
+	const std::string initial = "initial patterns";
+	Option patterns = opt({"--initial-patterns"}, "pattern");
+	patterns.metavar = "FILE";
+	add(initial, patterns,
+	    "start from the patterns in this file, or -, and find only patterns that "
+	    "contain one of them (default: start from every single vertex and edge)");
+	add_pattern_file_options(p, initial);
+
 	const std::string results = "results";
 	Option output = opt({"-o", "--output"}, "output");
 	output.metavar = "FOLDER";
@@ -261,15 +269,21 @@ MiningResult search(const Args& args, Streams& s) {
 			}
 		}
 	}
-	const Dataset source = read_input(args, s);
-	const Graph graph = one_graph(source, args.get("graph"));
-	const GraphType t =
-	    type_from_args(args, graph.minimal_type(), has_edges(graph, Part::undirected));
-	const auto alphabets = args.get("alphabets");
-	const Graph typed = graph.as_type(t);
+	if (!args.get("pattern")) {
+		const auto extra = given(args, [](const std::string& dest) {
+			return dest.rfind("pattern_", 0) == 0;
+		});
+		if (!extra.empty()) {
+			throw MiningError(extra[0] + " needs --initial-patterns");
+		}
+	}
+	const Inputs inputs = read_data_and_patterns(args, s);
 
 	mining::Settings settings;
-	settings.graph_type = t;
+	settings.graph_type = inputs.type;
+	for (const auto& item : inputs.patterns) {
+		settings.initial_patterns.push_back(item.second);
+	}
 	settings.top_k = *small(args, "top");
 	settings.max_size = small(args, "max_size");
 	settings.min_instances = *small(args, "min_instances");
@@ -296,12 +310,7 @@ MiningResult search(const Args& args, Streams& s) {
 	if (output.empty() && args.get("output")) {
 		output = "."; // an empty path is the current folder, as in Python
 	}
-	return mining::mine(
-	    Dataset(
-	        Graph(typed.num_vertices(), typed.edges(), typed.vertex_labels(),
-			      alphabets ? parse_alphabets(*alphabets) : code_alphabets(source, t)),
-	        source.label_maps()),
-	    settings, {}, output);
+	return mining::mine(Dataset(inputs.data, inputs.label_maps), settings, {}, output);
 }
 
 int run(const Args& args, Streams& s) {
@@ -464,7 +473,10 @@ Command mine_command() {
 	    "search\n"
 	    "stops by itself before a size that may not fit. With --search best-first,\n"
 	    "depth-first or random one pattern is grown at a time, and the search stops\n"
-	    "after --max-patterns; large patterns are reached early. With --output the\n"
+	    "after --max-patterns; large patterns are reached early. With "
+	    "--initial-patterns\n"
+	    "only patterns that contain one of those in a file are searched. With --output "
+	    "the\n"
 	    "search uses the disk and saves its results to a new folder, which itgm "
 	    "results\n"
 	    "reads; a run that was stopped goes on with --resume.\n",

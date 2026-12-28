@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from array import array
 from collections import defaultdict
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from functools import cached_property
 from itertools import product
 from math import prod
@@ -68,9 +68,11 @@ class Extender:
 	patterns, or several instances of one, that differ in the labels they use.
 	"""
 
-	def __init__(self, data: Graph) -> None:
+	def __init__(self, data: Graph, from_vertices: bool = False) -> None:
+		"""``from_vertices`` says that patterns without edges get edges too. Without
+		it, they only get labels, because the search has the single edges anyway."""
 		t = data.minimal_type()
-		self.data = data
+		self.data, self.from_vertices = data, from_vertices
 		self.multi = any(t.labeling(part) is Labeling.MULTI for part in Part)
 		self.ends: list[Ends] = [edge_ends(e) for e in data.edges]
 		self.incident = [
@@ -178,6 +180,8 @@ class Extender:
 					)
 				continue
 			if len(edges) == 1:
+				if self.from_vertices:
+					yield from self._to_vertices(pattern, vertices, e, without)
 				continue
 			# The vertices that only this edge touches go with it.
 			gone = [e, *(self._edge_tokens[e].get(x) for x in edge.labels)]
@@ -195,6 +199,33 @@ class Extender:
 					isinstance(edge, DirectedEdge), tuple(edge.labels)
 				]
 				yield without(*gone), (kind, e, tuple(sorted(new)))
+
+	def _to_vertices(
+		self,
+		pattern: Graph,
+		vertices: Sequence[int],
+		e: int,
+		without: Callable[..., Key],
+	) -> Iterator[tuple[Key, Step]]:
+		"""The same for the only edge of a pattern, which can leave each of its
+		vertices."""
+		edge = pattern.edges[0]
+		ends = edge_ends(edge)
+		kind = self.kind_number[isinstance(edge, DirectedEdge), tuple(edge.labels)]
+		for left, _ in ends:
+			new, gone = [], [e, *(self._edge_tokens[e].get(x) for x in edge.labels)]
+			for x, role in ends:
+				if x == left:
+					continue
+				labels, v = tuple(pattern.vertex_labels[x]), vertices[x]
+				if len(labels) > 1:
+					break  # more than one step
+				new.append((role, self.label_number[labels], v))
+				gone += [self._vertex_tokens[v].get(label) for label in labels]
+			else:
+				# Without an edge, the key has the vertex.
+				rest = (self._first_vertex + vertices[left], *without(*gone))
+				yield rest, (kind, e, tuple(sorted(new)))
 
 	# -- extensions ---------------------------------------------------------------
 
@@ -243,7 +274,7 @@ class Extender:
 		"""In how many ways one step can be added to one of the instances. A pattern's
 		extensions have at most this many instances together."""
 		if not self.multi:
-			if not pattern.edges:
+			if not (pattern.edges or self.from_vertices):
 				return 0
 			return sum(
 				len(self._around(vertices)) - len(edges)
@@ -255,7 +286,7 @@ class Extender:
 		for vertices, edges in instances.rows():
 			total += sum(len(self.data.vertex_labels[v]) for v in vertices) - used
 			total += sum(len(self.data.edges[e].labels) for e in edges)
-			if edges:
+			if edges or self.from_vertices:
 				for e in self._around(vertices).difference(edges):
 					total += len(self.edge_kinds[e]) * prod(
 						len(self.vertex_labels[v])
@@ -266,14 +297,14 @@ class Extender:
 
 	def extensions(self, parent: Parent) -> Iterator[Extension]:
 		"""Every pattern made by adding one step to an instance of ``parent``, once for
-		each orbit of places, in a fixed order. A pattern without edges only gets
-		labels."""
+		each orbit of places, in a fixed order. Unless ``from_vertices``, a pattern
+		without edges only gets labels."""
 		pattern, generators = parent.graph, parent.generators
 		# At each place, the number of the instance and then the new edge and its new
 		# vertices, or the pattern edge that gets a label.
 		found: dict[Place, array] = defaultdict(lambda: array("i"))
 		for i, (vertices, edges) in enumerate(parent.instances.rows()):
-			if edges:
+			if edges or self.from_vertices:
 				at = {v: x for x, v in enumerate(vertices)}
 				# In order, so that the embeddings do not depend on that of a set.
 				for e in sorted(self._around(vertices).difference(edges)):

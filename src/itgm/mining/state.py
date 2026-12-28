@@ -10,6 +10,8 @@ Line                                         Meaning
 ``number``                                   the run number
 ``extended``, ``skipped``                    how many patterns were extended, and how
                                              many were left out
+``starting``                                 only if the search was stopped before it
+                                             had all the patterns that it starts from
 ``pattern SIZE COUNT MDL IMPORTANCE KEY``    a pattern that was found, by ID: its
                                              number of instances, its first score, its
                                              importance or ``-``, and the key of its
@@ -112,6 +114,8 @@ class SearchState:
 	"""Every pattern by its first score, and the steps between them, if the extension
 	graph is wanted. They are in the files of the result."""
 	links: list[tuple[int, int]] = field(default_factory=list)
+	starting: bool = False
+	"""Whether some of the patterns that the search starts from are still missing."""
 
 	@property
 	def graphs(self) -> dict[int, Graph]:
@@ -141,6 +145,8 @@ def state_lines(state: SearchState, lists: Iterable[str]) -> list[tuple[str, obj
 		("extended", state.extended),
 		("skipped", state.skipped),
 	]
+	if state.starting:
+		lines.append(("starting", ""))
 	for x in state.found:
 		head = f"{x.size} {x.num_instances} {x.mdl!r} {_or_none(x.importance)}"
 		lines.append(("pattern", f"{head} {_numbers(x.smallest)}"))
@@ -187,6 +193,7 @@ def parse_state(
 	values = dict(lines)
 	state = SearchState(uncompressed, sizes)
 	state.extended, state.skipped = int(values["extended"]), int(values["skipped"])
+	state.starting = "starting" in values
 	found, names, scores = [], [], {"first": {}, "second": {}}
 	generators: dict[int, list[Permutation]] = {}
 	shortlists: list[list[int]] = []

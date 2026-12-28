@@ -187,7 +187,7 @@ IndexedGraphs read_patterns(const std::string& path, const Args& args, Streams& 
 }
 
 Inputs read_data_and_patterns(const Args& args, Streams& s) {
-	const std::string path = *args.get("pattern");
+	const auto path = args.get("pattern");
 	if (*args.get("input") == stdio && path == stdio) {
 		throw GraphError("only one of DATA and PATTERN can be - (standard input)");
 	}
@@ -201,8 +201,10 @@ Inputs read_data_and_patterns(const Args& args, Streams& s) {
 	const Graph typed = data.as_type(t);
 	const Graph viewed(typed.num_vertices(), typed.edges(), typed.vertex_labels(),
 	                   alphabets);
-	IndexedGraphs patterns =
-	    read_patterns(path, args, s, alphabets, source.label_maps());
+	IndexedGraphs patterns;
+	if (path) {
+		patterns = read_patterns(*path, args, s, alphabets, source.label_maps());
+	}
 	for (auto& [i, pattern] : patterns) {
 		try {
 			pattern = view(pattern, data, viewed, t);

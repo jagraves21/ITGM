@@ -120,6 +120,46 @@ def test_a_random_search():
 	assert "--seed needs --search random" in fails(DATA, "--seed", 3)
 
 
+def test_initial_patterns(tmp_path):
+	"""The names in the pattern's file are those of the data, in another order."""
+	pattern, labels = tmp_path / "p.itgm", tmp_path / "p.labels"
+	pattern.write_text("itgm graph 1\ngraph 2\nv 0 0\nv 1 1\nd 0 -> 1 : 0\n")
+	labels.write_text(
+		"itgm labels 1\n[vertex]\n0 γ\n1 α\n[undirected]\n0 ω\n[directed]\n0 τ\n",
+		encoding="utf-8",
+	)
+	data = read_dataset(DATA)
+	out = ok(DATA, "--initial-patterns", pattern, "--max-size", 2)
+	result = mine(data, initial_patterns=read_dataset(pattern), max_size=2)
+	assert result.sizes[1].patterns == 1
+	assert f"{result.uncompressed}" in out.splitlines()[0]
+	assert len(out.splitlines()) == 3 + len(result.patterns)
+	folder = tmp_path / "run"
+	with_stdin = ok(
+		DATA,
+		*("--initial-patterns", "-", "--pattern-from", "itgm", "--max-size", 2),
+		*("--pattern-labels", labels, "-o", folder),
+		stdin=pattern.read_text(),
+	)
+	assert with_stdin == out
+	with open_run(folder) as saved:
+		assert len(saved.initial_patterns) == 1
+
+
+def test_initial_pattern_errors(tmp_path):
+	pattern = tmp_path / "p.itgm"
+	pattern.write_text("itgm graph 1\ngraph 2\nv 0 0\nv 1 1\n")
+	assert "the initial pattern must be connected" in fails(
+		DATA, "--initial-patterns", pattern
+	)
+	for option, value in [("from", "itgm"), ("labels", pattern), ("graph", 0)]:
+		option = f"--pattern-{option}"
+		assert f"{option} needs --initial-patterns" in fails(DATA, option, value)
+	assert "--initial-patterns cannot be given with --resume" in fails(
+		"--resume", tmp_path, "--initial-patterns", pattern
+	)
+
+
 def test_stopping_and_resuming(tmp_path):
 	folder = tmp_path / "run"
 	out = ok(DATA, "-o", folder, "--max-disk", 4000)

@@ -28,6 +28,9 @@ FUNCTIONS = ("importance", "filter")
 what it finds. The function itself cannot be saved. They are only written down when they
 are true, so other runs look the same as before there were such functions."""
 
+_WHEN_TRUE = (*FUNCTIONS, "initial_patterns")
+"""The settings that are only written down when they are true."""
+
 BREADTH_FIRST, BEAM = "breadth-first", "beam"
 DEPTH_FIRST, BEST_FIRST, RANDOM = "depth-first", "best-first", "random"
 SEARCHES = (BREADTH_FIRST, BEAM, DEPTH_FIRST, BEST_FIRST, RANDOM)
@@ -94,6 +97,9 @@ class Settings:
 	combine: bool = False
 	importance: bool = False
 	filter: bool = False
+	initial_patterns: bool = False
+	"""Whether the search started from patterns that it was given. The run has them in
+	a file of their own."""
 	search: str = BREADTH_FIRST
 	beam_width: int | None = None
 	"""Only for a beam search, which gets :data:`BEAM_WIDTH` without one."""
@@ -154,7 +160,7 @@ class Settings:
 		out: dict[str, str] = {}
 		for f in fields(self):
 			value = getattr(self, f.name)
-			if f.name in FUNCTIONS and not value:
+			if f.name in _WHEN_TRUE and not value:
 				continue
 			if self.search not in _SEARCH.get(f.name, SEARCHES):
 				continue
@@ -203,7 +209,7 @@ class Settings:
 				if f.name in ("graph_type", "config", "mode"):
 					continue
 				key = f.name.replace("_", "-")
-				if f.name in (*FUNCTIONS, *_SEARCH) and key not in values:
+				if f.name in (*_WHEN_TRUE, *_SEARCH) and key not in values:
 					continue
 				text = values[key]
 				if f.type == "bool":
@@ -223,15 +229,15 @@ class Settings:
 		except ValueError as exc:
 			raise FormatError(f"a setting is wrong: {exc}") from None
 
-	def run_number(self, data_text: str) -> int:
-		"""A number that tells runs apart: a checksum of the data graph, as an ``.itgm``
-		file, and of the settings other than the :data:`LIMITS`. Its upper half is a
-		CRC-32 and its lower half an Adler-32."""
+	def run_number(self, data_text: str, initial_text: str = "") -> int:
+		"""A number that tells runs apart: a checksum of the data graph and of the
+		initial patterns, as ``.itgm`` files, and of the settings other than the
+		:data:`LIMITS`. Its upper half is a CRC-32 and its lower half an Adler-32."""
 		plain = replace(
 			self, max_size=None, max_patterns=None, max_disk=None, combine=False
 		)
-		text = "".join(f"{k} {v}\n" for k, v in plain.values().items()) + data_text
-		data = text.encode()
+		text = "".join(f"{k} {v}\n" for k, v in plain.values().items())
+		data = (text + data_text + initial_text).encode()
 		return zlib.crc32(data) << 32 | zlib.adler32(data)
 
 

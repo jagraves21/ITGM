@@ -375,6 +375,40 @@ The folder is brought up to date every five minutes and when the search ends. A 
 that is interrupted or crashes in between goes on from the last time, so it can lose a
 few minutes. In between, `itgm results` shows the search as it was then.
 
+### Starting from Your Own Patterns
+
+If you know what you are looking for, give the search one or more **initial patterns**.
+It finds all their instances and grows only from those, so every pattern it finds
+contains an initial one. Here, the search starts from pattern 71 above, a person in their
+20s who is male with a medium income:
+
+```console
+$ itgm results export people 71 -o person
+person.itgm
+person.instances
+person.labels
+$ itgm mine docs/examples/toy-labeled-graph/toy-labeled-graph.itgm --top 1 --initial-patterns person.itgm
+L(D) = 583
+rank  pattern  size  instances  L(H)  L(D|H)  total  saved
+1     233      12    4          181   219     400    183
+searched up to size 13: no larger pattern has enough instances
+```
+
+This is the best pattern of the full search, which found it as the last of 1,993 patterns.
+Here it was the 234th. Nothing that contains an initial pattern is missed, and its score is the same
+as in the full search. If the best pattern contains none of them, it is not found.
+
+The file is a graph file like the data, in any format that ITGM reads, and each graph in it
+is one initial pattern, unless `--pattern-graph N` picks one. Every pattern has to be
+connected. If both files have label names, labels are matched by name, and otherwise by
+number. An initial pattern can be a single vertex or as large as you like, but no larger
+than `--max-size`. One that has too few instances is left out, like any other pattern.
+
+All kinds of search can start this way. It also makes long searches shorter, because fewer
+patterns are built. On the random graph above, the full search stops after size 5. From a
+pattern of 2 edges with 7 instances, it goes on to size 7. A folder keeps the initial
+patterns, so `--resume` does not need them again.
+
 ### Other Options
 
 `--duplicates` and `--automorphisms` choose between ways to do the same work. They change
@@ -473,6 +507,31 @@ says whether a search is sure to have missed nothing that its other settings all
 With an `output`, `resume(folder, max_patterns=N)` goes on until there are `N`. With a
 `Miner`, each `step` after the first extends one pattern, and `skip` leaves the next one
 out.
+
+`initial_patterns` takes one graph or several to [start
+from](#starting-from-your-own-patterns). Here, one is a man with a high income:
+
+```pycon
+>>> from itgm import Graph, UndirectedEdge
+>>> vertex, edge = data.label_maps.vertex.index, data.label_maps.undirected.index
+>>> man = Graph(
+... 	3,
+... 	[
+... 		UndirectedEdge([0, 1], [edge("Gender")]),
+... 		UndirectedEdge([0, 2], [edge("Income")]),
+... 	],
+... 	[vertex("Person"), vertex("Male"), vertex("High")],
+... )
+>>> result = mine(data, max_size=3, initial_patterns=man)
+>>> for p in result.patterns:
+... 	names = [data.label_maps.vertex.name(x) for v in p.graph.vertex_labels for x in v]
+... 	print(p.id, p.size, p.bits_saved, names)
+1 3 20 ['Person', 'Male', 'High', 'Person']
+0 2 4 ['Person', 'Male', 'High']
+```
+
+A graph has label numbers only. A dataset, as `read_dataset` gives, can also have label
+names, and these are matched with those of the data.
 
 ## Your Own Functions
 

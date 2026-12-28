@@ -61,12 +61,12 @@ using ScoredData = std::pair<PatternData, std::optional<PatternData>>;
 using WalksData = std::tuple<std::uint64_t, std::optional<int>, std::optional<int>,
                              std::vector<int>, std::map<int, std::vector<int>>>;
 // (uncompressed, sizes, found, waiting, best, extended, skipped, walks, patterns,
-// links)
-using StateData =
-    std::tuple<double, std::vector<std::pair<std::size_t, std::uint64_t>>,
-	           std::vector<FoundData>, std::vector<KnownData>,
-	           std::vector<std::vector<ScoredData>>, std::size_t, std::size_t,
-	           std::optional<WalksData>, std::vector<PatternData>, std::vector<Link>>;
+// links, starting)
+using StateData = std::tuple<double, std::vector<std::pair<std::size_t, std::uint64_t>>,
+                             std::vector<FoundData>, std::vector<KnownData>,
+                             std::vector<std::vector<ScoredData>>, std::size_t,
+                             std::size_t, std::optional<WalksData>,
+                             std::vector<PatternData>, std::vector<Link>, bool>;
 
 // Python has no const graphs; the bindings offer no way to change one.
 std::shared_ptr<Graph> graph_object(const std::shared_ptr<const Graph>& g) {
@@ -119,7 +119,7 @@ make_sizes(const std::vector<std::pair<std::size_t, std::uint64_t>>& data) {
 
 SearchState make_state(StateData& data) {
 	auto& [uncompressed, sizes, found, waiting, best, extended, skipped, walks,
-	       patterns, links] = data;
+	       patterns, links, starting] = data;
 	SearchState out;
 	out.uncompressed = uncompressed;
 	out.sizes = make_sizes(sizes);
@@ -141,6 +141,7 @@ SearchState make_state(StateData& data) {
 	}
 	out.extended = extended;
 	out.skipped = skipped;
+	out.starting = starting;
 	if (walks) {
 		auto& [random, at, next, start, children] = *walks;
 		out.walks = Walks{random, at, next, std::move(start), std::move(children)};
@@ -187,7 +188,7 @@ py::tuple state_data(const SearchState& state, bool theoretical) {
 		const Walks& w = *state.walks;
 		walks = py::make_tuple(w.random, w.at, w.next, w.start, w.children);
 	}
-	return py::make_tuple(found, waiting, best, state.extended, walks);
+	return py::make_tuple(found, waiting, best, state.extended, walks, state.starting);
 }
 
 py::list size_data(const std::vector<SizeCount>& sizes) {
@@ -210,7 +211,7 @@ public:
 	PyMiner(const Graph& data, const SettingsData& how,
 	        std::shared_ptr<MemoryStore> memory,
 	        std::optional<CheckpointData> checkpoint, std::optional<StateData> state,
-	        bool saves_state)
+	        bool saves_state, const std::vector<std::shared_ptr<Graph>>& initial)
 	    : theoretical_(std::get<8>(how)), saves_state_(saves_state) {
 		const auto& [top_k, min_instances, duplicates, automorphisms, selection, mode,
 		             type, config, theoretical, extension_graph, importance, filter,
@@ -234,6 +235,9 @@ public:
 		s.draws = draws;
 		s.seed = seed;
 		s.save_instances = save_instances_from_name(save_instances);
+		for (const auto& pattern : initial) {
+			s.initial_patterns.push_back(*pattern);
+		}
 		std::shared_ptr<Store> store = std::move(memory);
 		if (!store) {
 			store = std::make_shared<PyStore>(*this);
@@ -286,10 +290,10 @@ public:
 		return out;
 	}
 
-	// The rest is for a search that extends one pattern at a time.
 	bool exhausted() const {
 		return miner_->exhausted();
 	}
+	// These are for a search that extends one pattern at a time.
 	void skip(const py::object& calls) {
 		const Calls during(*this, calls);
 		py::gil_scoped_release release;
@@ -551,9 +555,11 @@ void bind_mining(py::module_& m) {
 
 	py::class_<PyMiner>(m, "Miner", "A search, one step at a time.")
 	    .def(py::init<const Graph&, const SettingsData&, std::shared_ptr<MemoryStore>,
-		              std::optional<CheckpointData>, std::optional<StateData>, bool>(),
+		              std::optional<CheckpointData>, std::optional<StateData>, bool,
+		              const std::vector<std::shared_ptr<Graph>>&>(),
 		     py::arg("data"), py::arg("settings"), py::arg("memory"),
 		     py::arg("checkpoint"), py::arg("state"), py::arg("saves_state"),
+		     py::arg("initial"),
 		     "Without a store in memory, step and next_counts call that of calls.")
 	    .def("step", &PyMiner::step, py::arg("calls"), py::arg("watched"))
 	    .def("next_counts", &PyMiner::next_counts, py::arg("calls"))

@@ -45,7 +45,8 @@ struct Inputs {
 // The patterns in the file at path, with their labels matched to the data's.
 IndexedGraphs read_patterns(const std::string& path, const Args& args, Streams& s,
                             const Alphabets& alphabets, const LabelMaps& label_maps);
-// Reads the data graph and the patterns, viewed as the type the options give.
+// Reads the data graph and the patterns, viewed as the type the options give. There are
+// none without a pattern file.
 Inputs read_data_and_patterns(const Args& args, Streams& s);
 // The data's graph with this index, or its only one. Throws GraphError without an index
 // if there are several.

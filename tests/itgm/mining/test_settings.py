@@ -107,6 +107,15 @@ def test_the_run_number():
 	assert replace(PLAIN, top_k=11).run_number("data") != number
 
 
+def test_initial_patterns():
+	some = replace(PLAIN, initial_patterns=True)
+	assert "initial-patterns" not in PLAIN.values()
+	assert some.values()["initial-patterns"] == "yes"
+	assert Settings.parse(some.values()) == some
+	numbers = {some.run_number("data", text) for text in ("one", "two")}
+	assert len(numbers | {PLAIN.run_number("data")}) == 3
+
+
 @pytest.mark.parametrize(
 	"change, message",
 	[

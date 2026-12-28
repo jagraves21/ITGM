@@ -19,6 +19,7 @@
 namespace itgm::mining::detail {
 
 inline const std::string data_file = "data.itgm";
+inline const std::string initial_file = "initial.itgm";
 inline const std::string labels_file = "data.labels";
 inline const std::string search_file = "search.txt";
 inline const std::string search_graphs_file = "search.itgm";
@@ -69,8 +70,10 @@ std::string run_text(std::uint64_t run, const Settings& settings,
 void check_new(const std::filesystem::path& folder);
 void write_text(const std::filesystem::path& path, const std::string& text,
                 const Write& write = plain_write);
-// The text of data.itgm and, if there are label names, data.labels.
-Lines data_files(const Dataset& data);
+// The text of data.itgm and, if there are any, of initial.itgm and data.labels.
+Lines data_files(const Dataset& data, const Settings& settings);
+// The run number, given those.
+std::uint64_t run_number(const Settings& settings, const Lines& files);
 // The first lines of patterns.itgm.
 std::string graphs_head(const Graph& data);
 // What comes after them for each graph: a comment, and the graph.

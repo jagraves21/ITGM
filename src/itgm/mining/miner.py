@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import os
 import time
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from contextlib import suppress
 from dataclasses import replace
 from pathlib import Path
@@ -27,6 +27,7 @@ from itgm.graphs.graph import Graph
 from itgm.graphs.graph_type import GraphType
 from itgm.mining.disk import DiskStore, open_stopped
 from itgm.mining.hooks import Filter, Hooks, Importance, Status, Watch
+from itgm.mining.initial import check_sizes, fit_initial
 from itgm.mining.result import (
 	ExtensionGraph,
 	MinedPattern,
@@ -65,9 +66,10 @@ class Miner:
 	:func:`resume`.
 
 	With ``search="depth-first"``, ``"best-first"`` or ``"random"``, the first
-	:meth:`step` finds the single vertices and edges, and each other one extends one
-	pattern, unless it has ``max_size``. :meth:`skip` leaves the next pattern out.
-	``max_patterns`` is only written down."""
+	:meth:`step` finds the single vertices and edges, or the ``initial_patterns``, and
+	each other one extends one pattern, unless it has ``max_size``.
+	:meth:`skip` leaves the next pattern out. ``max_patterns`` is only written
+	down."""
 
 	def __init__(
 		self,
@@ -95,6 +97,7 @@ class Miner:
 		max_patterns: int | None = None,
 		draws: int | None = None,
 		seed: int | None = None,
+		initial_patterns: Graph | Dataset | Iterable[Graph] | None = None,
 	) -> None:
 		if isinstance(data, Graph):
 			data = Dataset(data)
@@ -103,6 +106,11 @@ class Miner:
 				f"the data must be a Graph, or a Dataset with one graph, got {data!r}"
 			)
 		graph = data[0]
+		initial: tuple[Graph, ...] = ()
+		if initial_patterns is not None:
+			t = graph_type or graph.minimal_type()
+			graph.as_type(t)  # an error about the data comes first
+			initial = fit_initial(initial_patterns, data, t)
 		if graph_type is None:
 			graph_type = graph.minimal_type()
 		else:
@@ -125,12 +133,14 @@ class Miner:
 			combine=combine,
 			importance=importance is not None,
 			filter=filter is not None,
+			initial_patterns=bool(initial),
 			search=search,
 			beam_width=beam_width,
 			max_patterns=max_patterns,
 			draws=draws,
 			seed=seed,
 		)
+		check_sizes(initial, max_size)
 		hooks = Hooks(importance, filter, watch)
 		# A type that cannot be coded is found before there is a folder.
 		GraphCode(graph_type, graph.alphabets, settings.config)
@@ -142,8 +152,8 @@ class Miner:
 		else:
 			folder = Path(output)
 			kind = SpillingStore if search in ONE_AT_A_TIME else DiskStore
-			store = kind.create(folder, data, settings)
-		self._begin(data, settings, hooks, folder, store)
+			store = kind.create(folder, data, settings, initial)
+		self._begin(data, settings, hooks, folder, store, None, initial)
 
 	def _begin(
 		self,
@@ -153,13 +163,16 @@ class Miner:
 		folder: Path | None,
 		store: Store,
 		start: Start | SearchState | None = None,
+		initial: tuple[Graph, ...] = (),
 	) -> None:
 		self.data, self.settings = data[0], settings
 		self.stopped = ""
 		"""Why the ``watch`` function stopped the search, if it did."""
 		self._dataset, self._hooks = data, hooks
-		self._folder, self._store = folder, store
-		self._search = _backend.active().search(data, settings, hooks, store, start)
+		self._folder, self._store, self._initial = folder, store, initial
+		self._search = _backend.active().search(
+			data, settings, hooks, store, start, initial
+		)
 
 	@classmethod
 	def _resumed(cls, run: Run, settings: Settings, hooks: Hooks) -> Miner:
@@ -167,7 +180,8 @@ class Miner:
 		if settings.search in ONE_AT_A_TIME:
 			store, state = SpillingStore.resume(run.folder, run.dataset, settings, run)
 			self = cls.__new__(cls)
-			self._begin(run.dataset, settings, hooks, run.folder, store, state)
+			begin = (run.folder, store, state, run.initial_patterns)
+			self._begin(run.dataset, settings, hooks, *begin)
 			return self
 		checkpoint = run.checkpoint
 		start = Start(
@@ -193,7 +207,8 @@ class Miner:
 			start.links.extend(run.links())
 		store = DiskStore.resume(run.folder, run.dataset, settings, run)
 		self = cls.__new__(cls)
-		self._begin(run.dataset, settings, hooks, run.folder, store, start)
+		begin = (run.folder, store, start, run.initial_patterns)
+		self._begin(run.dataset, settings, hooks, *begin)
 		return self
 
 	@property
@@ -380,7 +395,9 @@ class Miner:
 			stopped=stopped or self.stopped,
 			sizes=progress.sizes,
 			extension_graph=graph,
-			_origin=Origin(self._dataset, self.settings, progress, folder, load),
+			_origin=Origin(
+				self._dataset, self.settings, progress, folder, load, self._initial
+			),
 		)
 
 	def finish(self, complete: bool | None = None, stopped: str = "") -> MiningResult:
@@ -441,6 +458,7 @@ def mine(
 	max_patterns: int | None = None,
 	draws: int | None = None,
 	seed: int | None = None,
+	initial_patterns: Graph | Dataset | Iterable[Graph] | None = None,
 ) -> MiningResult:
 	"""The ``top_k`` patterns with the smallest :math:`L(H) + L(D \\mid H)`.
 
@@ -473,6 +491,14 @@ def mine(
 	default) at random and goes to the best of them, so more draws are less random. It
 	starts again when it cannot go on. The same ``seed``, 0 by default, gives the same
 	walks.
+
+	``initial_patterns`` are one or more patterns to start from instead of every single
+	vertex and edge: a graph, several, or a dataset, whose labels are matched to the
+	data's by name if both have names. The search then finds only patterns that contain
+	one of them, with the same scores. Each must be connected and fit the data, and none
+	may be larger than ``max_size``. All their instances are found first, however many
+	there are. From a pattern of one vertex, the search goes on to the edges at such
+	vertices.
 
 	``duplicates`` is how a pattern reached before is recognized (see
 	:mod:`~itgm.mining.duplicates`), and ``automorphisms`` where the symmetries of a
@@ -546,6 +572,7 @@ def mine(
 		max_patterns=max_patterns,
 		draws=draws,
 		seed=seed,
+		initial_patterns=initial_patterns,
 	)
 	return _run(miner)
 
@@ -607,6 +634,7 @@ def resume(
 					f"the run has already searched size {len(run.sizes) - 1}; "
 					f"max_size must be at least that, got {max_size}"
 				)
+			check_sizes(run.initial_patterns, max_size)
 			settings = replace(settings, max_size=max_size)
 		if max_disk is not None:
 			settings = replace(settings, max_disk=max_disk)
@@ -697,6 +725,8 @@ def _extend_all(miner: Miner) -> str:
 			miner.step()
 		elif on_disk:
 			return "the instances of the next patterns may not fit in max_disk"
+		elif miner.size < 0 and miner._initial:
+			return f"the initial patterns have more than {MAX_INSTANCES:,} instances"
 		elif miner.size < 0:
 			return f"the data has more than {MAX_INSTANCES:,} vertices and edges"
 		else:
@@ -706,9 +736,11 @@ def _extend_all(miner: Miner) -> str:
 
 def _finish(miner: Miner) -> MiningResult:
 	"""End a search that did everything it was asked for."""
-	if not miner._search.sizes[-1].patterns and miner.size >= 1:
+	if not miner._search.sizes[-1].patterns and (miner.size >= 1 or miner._initial):
 		why = "no larger pattern has enough instances"
-		if not miner.result(True).exhaustive:
+		if miner._initial and not miner._num_found:
+			why = "no initial pattern has enough instances"
+		elif not miner.result(True).exhaustive:
 			why = "no pattern grown from the beam has enough instances"
 		if miner.settings.filter:
 			why += " and passes the filter"

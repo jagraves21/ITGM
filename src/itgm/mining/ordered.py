@@ -19,7 +19,7 @@ for the numbers of the patterns.
 from __future__ import annotations
 
 from bisect import insort
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import suppress
 
 from itgm.errors import MiningError
@@ -100,9 +100,10 @@ class Shortlist:
 class OrderedSearch(Search):
 	"""A search that extends one pattern at a time. The arguments are checked already.
 
-	The first :meth:`step` finds the single vertices and edges, and each other one
-	extends a pattern. Patterns of the settings' ``max_size`` are not extended.
-	``sizes`` counts what was found of each size so far."""
+	The first :meth:`step` finds the single vertices and edges, or the initial patterns,
+	and each other one extends a pattern. Patterns of the settings'
+	``max_size`` are not extended. ``sizes`` counts what was found of each size so
+	far."""
 
 	def __init__(
 		self,
@@ -111,8 +112,9 @@ class OrderedSearch(Search):
 		hooks: Hooks,
 		store: Store,
 		start: SearchState | None = None,
+		initial: Sequence[Graph] = (),
 	) -> None:
-		super().__init__(data, settings, hooks, store)
+		super().__init__(data, settings, hooks, store, initial=initial)
 		self._waiting = waiting_for(settings)
 		self._needs_links |= self._waiting.needs_children
 		self._numbers: set[int] = set()
@@ -124,6 +126,8 @@ class OrderedSearch(Search):
 		self._found: list[MinedPattern] = []
 		self._links: set[tuple[int, int]] = set()
 		self._extended = 0
+		self._starting = True
+		"""Whether the first step is still to be done, or to be finished."""
 		self._failed = False
 		self.skipped = 0
 		"""How many patterns :meth:`skip` left out."""
@@ -156,6 +160,7 @@ class OrderedSearch(Search):
 			walks=self._waiting.walks,
 			patterns=self._found,
 			links=self.links,
+			starting=self._starting,
 		)
 
 	def _go_on(self, start: SearchState) -> None:
@@ -163,6 +168,7 @@ class OrderedSearch(Search):
 		self._scorer.uncompressed = start.uncompressed
 		self.sizes, self._all, self._next = start.sizes, found, len(found)
 		self._extended, self.skipped = start.extended, start.skipped
+		self._starting = start.starting
 		self._found, self._links = list(start.patterns), set(start.links)
 		items = [
 			Item(
@@ -177,8 +183,7 @@ class OrderedSearch(Search):
 		self._numbers = {x.number for x in items}
 		self._held = sum(x.num_instances for x in items)
 		for number, x in enumerate(found):
-			if x.size:
-				self._built_of(x.size).before[x.smallest] = number
+			self._built_of(x.size).before[x.smallest] = number
 		for size, shortlist in enumerate(start.best):
 			new = self._shortlists[size] = self._shortlist()
 			for first, second in shortlist:
@@ -224,7 +229,7 @@ class OrderedSearch(Search):
 
 	@property
 	def exhausted(self) -> bool:
-		return bool(self.sizes) and not len(self._waiting)
+		return not self._starting and not len(self._waiting)
 
 	# -- searching ----------------------------------------------------------------
 
@@ -238,24 +243,34 @@ class OrderedSearch(Search):
 		self._busy, self._report, self._failed = True, report, True
 		try:
 			with suppress(_Stopped):
-				if self.sizes:
-					self._extend_next()
-				else:
+				if self._starting:
 					self._start()
+				else:
+					self._extend_next()
 			self._failed = False
 		finally:
 			self._busy, self._report = False, None
 
 	def _start(self) -> None:
-		"""Find the single vertices and edges."""
-		self._add_all(0, self._extender.single_vertices())
-		if self.settings.max_size != 0:
-			self._add_all(1, self._extender.single_edges())
+		"""Find the single vertices and edges, or the initial patterns. If the search
+		was stopped while it did that and then resumed, find the rest of them."""
+		if self._initial:
+			for size in range(self._initial.largest + 1):
+				self._add_all(size, ())
+				self._initial.forget(size)
+		else:
+			self._add_all(0, self._extender.single_vertices())
+			if self.settings.max_size != 0:
+				self._add_all(1, self._extender.single_edges())
+		self._starting = False
 
 	def _add_all(self, size: int, found: Iterable[tuple[Graph, InstanceList]]) -> None:
-		new = _NewLevel()
+		new, built = _NewLevel(), self._built_of(size)
 		try:
+			self._add_initial(new, size, built)
 			for graph, instances in found:
+				if self._extender.key(graph, *instances.row(0)) in built.before:
+					continue
 				self._add(new, size, graph, instances, edge_generators(graph))
 		except _Stopped:
 			self._keep(new, size)
@@ -358,15 +373,20 @@ class OrderedSearch(Search):
 	def next_counts(self) -> list[tuple[int, int, int]]:
 		"""The instances that wait to be extended, and the most that extending the next
 		pattern can add, each after its numbers of vertices and edges. Those are 0 for
-		the waiting ones and for the single vertices and edges."""
+		the waiting ones and for the single vertices and edges. Before the first step,
+		each initial pattern counts with its own numbers and all its instances."""
 		if self._busy:
 			raise MiningError(BUSY)
-		if not self.sizes:
+		out = [(0, 0, self._held)] if self.sizes else []
+		if self._starting and self._initial:
+			for size in range(self._initial.largest + 1):
+				out += self._count_initial(size)
+			return out
+		if self._starting:
 			count = sum(map(len, self._extender.vertex_labels))
 			if self.settings.max_size != 0:
 				count += self._extender.count_edges()
-			return [(0, 0, count)]
-		out = [(0, 0, self._held)]
+			return [*out, (0, 0, count)]
 		if len(self._waiting):
 			known = self._waiting.next.known
 			graph = known.graph

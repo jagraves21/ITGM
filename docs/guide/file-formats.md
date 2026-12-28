@@ -110,6 +110,7 @@ True
 | File | Holds |
 | --- | --- |
 | `data.itgm`, `data.labels` | the data graph, and its label names if it has any |
+| `initial.itgm` | if the search had [initial patterns](mining.md#starting-from-your-own-patterns), these as one dataset, with the label numbers of the data |
 | `patterns.itgm` | the graph of every saved pattern, as one dataset |
 | `patterns.bin` | a record for each pattern, with its scores |
 | `chosen.instances.bin` | the disjoint instances behind each score |
@@ -147,7 +148,7 @@ The `.bin` files hold fixed-width numbers. Each starts with the same 40-byte hea
 | bytes per instance number: 2 or 4, or 0 in a file without instances | 2 |
 | number of records | 8 |
 | position of the first record | 8 |
-| run number, a checksum of the data graph and the settings, also in `run.txt` | 8 |
+| run number, a checksum of the data graph, the initial patterns and the settings, also in `run.txt` | 8 |
 
 Numbers are written in the byte order of the machine that writes the file. A machine with
 the other order sees the mark's bytes reversed, and swaps the bytes of each number as it

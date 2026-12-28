@@ -21,6 +21,14 @@
 
 namespace itgm::mining {
 
+// The data and the settings as a miner uses them.
+struct Miner::Prepared {
+	Prepared(Dataset given, const Settings& wanted, const Hooks& hooks);
+
+	std::shared_ptr<const Dataset> data;
+	Settings settings;
+};
+
 namespace detail {
 
 // The best k patterns, best first.
@@ -85,9 +93,10 @@ struct Miner::Built {
 	std::unique_ptr<DuplicateCheck> check;
 	// The ID of each pattern that the check knows, or nothing if it was dropped.
 	std::vector<std::optional<int>> ids;
-	// The IDs of the patterns that were found before the search was stopped and
-	// resumed, by the keys of their smallest instances. The check does not know them.
-	std::map<std::vector<int>, int> before;
+	// The IDs, or nothing, of the patterns that the check does not know, by the keys of
+	// their smallest instances: the initial patterns, and those that were found before
+	// the search was stopped and resumed.
+	std::map<std::vector<int>, std::optional<int>> before;
 };
 
 // Marks the miner as busy while it lives.
@@ -123,6 +132,7 @@ struct Miner::Ordered {
 	std::set<Link> links;
 	std::size_t extended = 0;
 	std::size_t skipped = 0;
+	bool starting = true; // the first step is still to be done, or to be finished
 	bool failed = false;
 	std::vector<FoundPattern> found; // every pattern, if the search can be resumed
 };

@@ -241,12 +241,15 @@ std::vector<std::pair<std::string, std::string>> Settings::values() const {
 	};
 	out.insert(out.end(), rest.begin(), rest.end());
 	// These are only written down when they are true, so other runs look the same as
-	// before there were such functions.
+	// before there were such settings.
 	if (importance) {
 		out.emplace_back("importance", "yes");
 	}
 	if (filter) {
 		out.emplace_back("filter", "yes");
+	}
+	if (!initial_patterns.empty()) {
+		out.emplace_back("initial-patterns", "yes");
 	}
 	// Nor are these for a breadth-first search.
 	if (search != SearchBy::breadth_first) {
@@ -336,7 +339,8 @@ Settings Settings::parse(const std::map<std::string, std::string>& values) {
 	return s;
 }
 
-std::uint64_t Settings::run_number(const std::string& data_text) const {
+std::uint64_t Settings::run_number(const std::string& data_text,
+                                   const std::string& initial_text) const {
 	Settings plain = *this;
 	plain.max_size.reset();
 	plain.max_patterns.reset();
@@ -346,7 +350,7 @@ std::uint64_t Settings::run_number(const std::string& data_text) const {
 	for (const auto& [name, value] : plain.values()) {
 		text += name + " " + value + "\n";
 	}
-	text += data_text;
+	text += data_text + initial_text;
 	return std::uint64_t{detail::crc32(text)} << 32 | detail::adler32(text);
 }
 

@@ -83,24 +83,22 @@ void detail::sort_by_id(std::vector<MinedPattern>& patterns) {
 	          [](const MinedPattern& a, const MinedPattern& b) { return a.id < b.id; });
 }
 
-namespace {
-
-std::shared_ptr<const Dataset> as_wanted(Dataset data, const Settings& settings) {
+Miner::Prepared::Prepared(Dataset given, const Settings& wanted, const Hooks& hooks)
+    : settings(wanted) {
 	settings.check();
-	if (data.size() != 1) {
+	if (given.size() != 1) {
 		throw MiningError("the data must be one graph, got " +
-		                  std::to_string(data.size()));
+		                  std::to_string(given.size()));
 	}
+	const GraphType t = settings.graph_type.value_or(given[0].minimal_type());
+	const Graph viewed = given[0].as_type(t);
+	settings.initial_patterns =
+	    fit_initial(settings.initial_patterns, given[0], t, settings.max_size);
 	if (settings.graph_type) {
-		data = Dataset(data[0].as_type(*settings.graph_type), data.label_maps());
+		given = Dataset(viewed, given.label_maps());
 	}
-	return std::make_shared<const Dataset>(std::move(data));
-}
-
-Settings completed(Settings settings, const Graph& data, const Hooks& hooks) {
-	if (!settings.graph_type) {
-		settings.graph_type = data.minimal_type();
-	}
+	data = std::make_shared<const Dataset>(std::move(given));
+	settings.graph_type = t;
 	settings.importance = static_cast<bool>(hooks.importance);
 	settings.filter = static_cast<bool>(hooks.filter);
 	if (settings.search == SearchBy::beam && !settings.beam_width) {
@@ -114,30 +112,31 @@ Settings completed(Settings settings, const Graph& data, const Hooks& hooks) {
 		settings.draws = settings.draws.value_or(default_draws);
 		settings.seed = settings.seed.value_or(0);
 	}
-	return settings;
 }
-
-} // namespace
 
 Miner::Miner(Dataset data, const Settings& settings, Hooks hooks,
              std::shared_ptr<Store> store)
-    : dataset_(as_wanted(std::move(data), settings)), data_(dataset_, &(*dataset_)[0]),
-      settings_(completed(settings, *data_, hooks)), hooks_(std::move(hooks)),
-      extender_(data_),
-      scorer_(std::make_shared<Scorer>(data_, settings.mode, settings_.graph_type,
-	                                   settings.config, settings.theoretical,
-	                                   settings.selection)),
+    : Miner(Prepared(std::move(data), settings, hooks), hooks, std::move(store)) {}
+
+Miner::Miner(Prepared given, Hooks hooks, std::shared_ptr<Store> store)
+    : dataset_(std::move(given.data)), data_(dataset_, &(*dataset_)[0]),
+      settings_(std::move(given.settings)), hooks_(std::move(hooks)),
+      extender_(data_, !settings_.initial_patterns.empty()),
+      initial_(settings_.initial_patterns),
+      scorer_(std::make_shared<Scorer>(data_, settings_.mode, settings_.graph_type,
+	                                   settings_.config, settings_.theoretical,
+	                                   settings_.selection)),
       store_(std::move(store)) {
 	at_.uncompressed = scorer_->uncompressed();
 	if (!store_) {
 		auto keep = MemoryStore::Keep::none;
-		if (settings.save_instances == SaveInstances::all) {
-			keep = settings.extension_graph ? MemoryStore::Keep::all
-			                                : MemoryStore::Keep::best;
+		if (settings_.save_instances == SaveInstances::all) {
+			keep = settings_.extension_graph ? MemoryStore::Keep::all
+			                                 : MemoryStore::Keep::best;
 		}
 		store_ = std::make_shared<MemoryStore>(keep);
 	}
-	if (one_at_a_time(settings.search)) {
+	if (one_at_a_time(settings_.search)) {
 		ordered_ = std::make_shared<Ordered>(settings_);
 	}
 }
@@ -322,15 +321,16 @@ void Miner::stop(const std::string& reason) {
 void Miner::search_next() {
 	const int size = this->size() + 1;
 	NewLevel level;
+	Built built{make_check(settings_.duplicates), {}, {}};
 	store_->start(size);
-	if (size == 0) {
+	add_initial(level, size, built);
+	if (size == 0 && initial_.empty()) {
 		for (const Found& x : extender_.single_vertices()) {
 			add(level, size, x.graph, x.instances, edge_generators(*x.graph));
 		}
-	} else {
-		extend(level, size);
 	}
-	if (size == 1) {
+	extend(level, size, built);
+	if (size == 1 && initial_.empty()) {
 		for (const Found& x : extender_.single_edges()) {
 			add(level, size, x.graph, x.instances, edge_generators(*x.graph));
 		}
@@ -392,11 +392,21 @@ void Miner::search_next() {
 	at_.next_id = next_id;
 	at_.last = std::move(last);
 	at_.best = std::move(best);
+	initial_.forget(size);
+}
+
+void Miner::add_initial(NewLevel& level, int size, Built& built) {
+	for (const Found& x : initial_.of_size(extender_, size)) {
+		const Key key =
+		    extender_.key(*x.graph, x.instances->vertices(0), x.instances->edges(0));
+		if (built.before.count(key) == 0) {
+			built.before[key] = add(level, size, x.graph, x.instances, std::nullopt);
+		}
+	}
 }
 
 // Adds every extension of the patterns of the last size.
-void Miner::extend(NewLevel& level, int size) {
-	Built built{make_check(settings_.duplicates), {}, {}};
+void Miner::extend(NewLevel& level, int size, Built& built) {
 	for (Known& known : at_.last) {
 		extend_one(level, size, known, built);
 		store_->drop(known.id);
@@ -557,22 +567,30 @@ std::vector<bool> Miner::to_extend(const NewLevel& level) const {
 std::vector<NextCount> Miner::next_counts() {
 	const Busy busy(busy_);
 	std::vector<NextCount> out;
-	if (size() < 0) {
-		std::uint64_t count = extender_.count_vertices();
-		if (ordered_ && settings_.max_size != 0) {
-			count += extender_.count_edges();
-		}
-		out.push_back({0, 0, count});
-		return out;
-	}
 	if (ordered_) {
-		out.push_back({0, 0, ordered_->held});
-		if (ordered_->waiting->size() != 0) {
+		if (size() >= 0) {
+			out.push_back({0, 0, ordered_->held});
+		}
+		if (ordered_->starting && !initial_.empty()) {
+			for (int size = 0; size <= initial_.largest(); ++size) {
+				count_initial(size, out);
+			}
+		} else if (ordered_->starting) {
+			std::uint64_t count = extender_.count_vertices();
+			if (settings_.max_size != 0) {
+				count += extender_.count_edges();
+			}
+			out.push_back({0, 0, count});
+		} else if (ordered_->waiting->size() != 0) {
 			out.push_back(next_count(ordered_->waiting->next().known));
 		}
 		return out;
 	}
-	if (size() == 0) {
+	if (!initial_.empty()) {
+		count_initial(size() + 1, out);
+	} else if (size() < 0) {
+		out.push_back({0, 0, extender_.count_vertices()});
+	} else if (size() == 0) {
 		out.push_back({0, 0, extender_.count_edges()});
 	}
 	for (const Known& known : at_.last) {
@@ -580,6 +598,14 @@ std::vector<NextCount> Miner::next_counts() {
 		out.push_back(next_count(known));
 	}
 	return out;
+}
+
+// The instances of each initial pattern of a size.
+void Miner::count_initial(int size, std::vector<NextCount>& out) {
+	for (const Found& x : initial_.of_size(extender_, size)) {
+		out.push_back({x.graph->num_vertices(), static_cast<int>(x.graph->num_edges()),
+		               x.instances->size()});
+	}
 }
 
 NextCount Miner::next_count(const Known& known) const {
@@ -624,9 +650,10 @@ bool Miner::next_fits() {
 
 bool Miner::exhausted() const {
 	if (ordered_) {
-		return size() >= 0 && ordered_->waiting->size() == 0;
+		return !ordered_->starting && ordered_->waiting->size() == 0;
 	}
-	return size() >= 1 && at_.last.empty();
+	const int first = initial_.empty() ? 1 : initial_.largest();
+	return size() >= first && at_.last.empty();
 }
 
 bool Miner::complete() const {
@@ -794,10 +821,13 @@ MiningResult Miner::search() {
 
 // Ends a search that did everything it was asked for.
 MiningResult Miner::finish_complete() {
-	if (size() >= 1 && at_.sizes.back().patterns == 0) {
-		const std::string which = result(true).exhaustive()
-		                              ? "no larger pattern"
-		                              : "no pattern grown from the beam";
+	if ((size() >= 1 || !initial_.empty()) && at_.sizes.back().patterns == 0) {
+		std::string which = "no larger pattern";
+		if (!initial_.empty() && at_.next_id == 0) {
+			which = "no initial pattern";
+		} else if (!result(true).exhaustive()) {
+			which = "no pattern grown from the beam";
+		}
 		return finish(true, which + " has enough instances" +
 		                        (settings_.filter ? " and passes the filter" : ""));
 	}

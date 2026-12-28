@@ -70,6 +70,9 @@ Lines state_lines(const SearchState& state, const std::vector<std::string>& list
                   bool theoretical) {
 	Lines lines = {{"extended", std::to_string(state.extended)},
 	               {"skipped", std::to_string(state.skipped)}};
+	if (state.starting) {
+		lines.emplace_back("starting", "");
+	}
 	for (const FoundPattern& x : state.found) {
 		lines.emplace_back("pattern", std::to_string(x.size) + " " +
 		                                  std::to_string(x.num_instances) + " " +
@@ -129,6 +132,7 @@ parse_state(const Values& values, const Lines& lines,
 	state.sizes = progress.sizes;
 	state.extended = static_cast<std::size_t>(values.number(values.text("extended")));
 	state.skipped = static_cast<std::size_t>(values.number(values.text("skipped")));
+	state.starting = values.all().count("starting") != 0;
 
 	const auto parts_of = [&](const std::string& text, std::size_t least) {
 		auto parts = files::split_ws(text);

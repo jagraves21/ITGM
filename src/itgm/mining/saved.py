@@ -4,6 +4,8 @@
 File                                       Contents
 =========================================  ========================================
 ``data.itgm``, ``data.labels``             the data graph and its label names
+``initial.itgm``                           the patterns that the search started from, if
+                                           it was given any
 ``patterns.itgm``                          the graph of every saved pattern
 ``patterns.bin``                           a record for each: its ID, where its
                                            graph is in ``patterns.itgm`` and how
@@ -81,8 +83,9 @@ from itgm.mining.settings import Settings
 from itgm.mining.state import SEARCH
 from itgm.mining.store import InstanceList
 
-DATA, LABELS, RUN, CHECKPOINT = (
+DATA, INITIAL, LABELS, RUN, CHECKPOINT = (
 	"data.itgm",
+	"initial.itgm",
 	"data.labels",
 	"run.txt",
 	"checkpoint.txt",
@@ -205,9 +208,12 @@ def write_text(path: Path, text: str, write: Write = _write) -> None:
 		sync(f)
 
 
-def data_files(data: Dataset) -> dict[str, str]:
-	"""The text of ``data.itgm`` and, if there are label names, ``data.labels``."""
+def data_files(data: Dataset, initial: Sequence[Graph] = ()) -> dict[str, str]:
+	"""The text of ``data.itgm`` and, if there are any, of ``initial.itgm`` and
+	``data.labels``."""
 	files = {DATA: format_dataset(data)}
+	if initial:
+		files[INITIAL] = format_dataset(Dataset(initial))
 	if any(data.label_maps.get(part) is not None for part in Part):
 		text = io.StringIO()
 		write_label_maps(data.label_maps, text)
@@ -345,8 +351,8 @@ def save_result(result: MiningResult, folder: Folder) -> None:
 	folder = Path(folder)
 	check_new(folder)
 	origin, settings = result._origin, result._origin.settings
-	files = data_files(origin.data)
-	run = settings.run_number(files[DATA])
+	files = data_files(origin.data, origin.initial)
+	run = settings.run_number(files[DATA], files.get(INITIAL, ""))
 	state = FINISHED if result.complete else STOPPED
 	text = run_text(run, settings, state, result.stopped, origin.progress)
 	folder.mkdir(parents=True, exist_ok=True)
@@ -463,6 +469,10 @@ class Run:
 			self.folder / DATA, labels=names if names.is_file() else None
 		)
 		"""The data graph with its label names."""
+		self.initial_patterns: tuple[Graph, ...] = ()
+		"""The patterns that the search started from, if it was given any."""
+		if self.settings.initial_patterns:
+			self.initial_patterns = tuple(read_dataset(self.folder / INITIAL))
 		self._packer = None
 
 	# -- closing ------------------------------------------------------------------
@@ -685,7 +695,14 @@ class Run:
 			stopped=self.stopped,
 			sizes=self.sizes,
 			extension_graph=graph,
-			_origin=Origin(self.dataset, self.settings, self.progress, folder, load),
+			_origin=Origin(
+				self.dataset,
+				self.settings,
+				self.progress,
+				folder,
+				load,
+				self.initial_patterns,
+			),
 		)
 
 	def export(
@@ -799,11 +816,11 @@ def check_run(folder: Folder) -> list[str]:
 			problems.append(str(exc))
 
 	with Run(folder) as run:
-		text = (run.folder / DATA).read_text(encoding="utf-8")
-		if run.settings.run_number(text) != run.number:
-			problems.append(
-				f"{run.folder / DATA} or the settings in {RUN} changed after the run"
-			)
+		names = [DATA, INITIAL] if run.settings.initial_patterns else [DATA]
+		texts = [(run.folder / name).read_text(encoding="utf-8") for name in names]
+		if run.settings.run_number(*texts) != run.number:
+			files = ", ".join(str(run.folder / name) for name in names)
+			problems.append(f"{files} or the settings in {RUN} changed after the run")
 		sizes: dict[int, MinedPattern] = {}
 
 		def patterns() -> None:

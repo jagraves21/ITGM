@@ -46,8 +46,8 @@ SpillingStore::create(const fs::path& given, const std::shared_ptr<const Dataset
                       const Settings& settings) {
 	const fs::path folder = files::plain_path(given);
 	check_new(folder);
-	const auto texts = data_files(*data);
-	const std::uint64_t run = settings.run_number(texts[0].second);
+	const auto texts = data_files(*data, settings);
+	const std::uint64_t run = run_number(settings, texts);
 	std::shared_ptr<SpillingStore> store(
 	    new SpillingStore(folder, data, settings, run, machine_order()));
 	store->create_files(texts, [&] {

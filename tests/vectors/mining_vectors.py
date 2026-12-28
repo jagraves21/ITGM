@@ -25,7 +25,7 @@ from tests.itgm.mining.helpers import bipartite, complete, cycle, star, undirect
 from tests.vectors.compression_vectors import lines, text
 from tests.vectors.forms import real
 
-SEARCHES, BEAMS, ORDERED, RANDOM = 32, 12, 12, 12
+SEARCHES, BEAMS, ORDERED, RANDOM, INITIAL = 32, 12, 12, 12, 16
 LEAST, MOST = 8, 60  # the patterns that each search finds
 
 
@@ -105,12 +105,14 @@ def searches() -> dict:
 		"order, with its scores, the instances chosen for it and all its instances, "
 		"each as 'vertices : edges', and the 'parent child' steps between patterns. "
 		"The functions, if any, are those of tests/vectors/mining_vectors.py. A "
-		"beam_width stands for a beam search.",
+		"beam_width stands for a beam search, and a search with initial patterns "
+		"starts from those.",
 		"cases": [
 			*random_searches(16, SEARCHES),
 			*random_searches(17, BEAMS, beam),
 			*random_searches(18, ORDERED, one_at_a_time),
 			*random_searches(19, RANDOM, random_walks),
+			*random_searches(20, INITIAL, any_search, initial=True),
 		],
 	}
 
@@ -135,11 +137,29 @@ def random_walks(rng: random.Random) -> dict:
 	}
 
 
+def any_search(rng: random.Random) -> dict:
+	return rng.choice([lambda _: {}, beam, one_at_a_time, random_walks])(rng)
+
+
+def some_patterns(rng: random.Random, data: Graph, most: int | None) -> list[Graph]:
+	"""Up to three patterns of the data, numbered in another way."""
+	size = min(3, most or 3)
+	result = mine(data, min_instances=1, max_size=size, extension_graph=True)
+	out = []
+	for p in rng.choices(result.extension_graph.patterns, k=rng.randint(1, 3)):
+		n, m = p.graph.num_vertices, p.graph.num_edges()
+		out.append(relabel(p.graph, rng.sample(range(n), n), rng.sample(range(m), m)))
+	return out
+
+
 def random_searches(
-	seed: int, count: int, search: Callable[[random.Random], dict] | None = None
+	seed: int,
+	count: int,
+	search: Callable[[random.Random], dict] | None = None,
+	initial: bool = False,
 ) -> list[dict]:
 	"""``count`` searches, breadth-first or as the settings that ``search`` gives
-	say."""
+	say, with ``initial`` patterns or without."""
 	rng = random.Random(seed)
 	cases: list[dict] = []
 	while len(cases) < count:
@@ -161,8 +181,14 @@ def random_searches(
 			functions["filter"] = verdict
 		if search is not None:
 			how |= search(rng)
+		given = some_patterns(rng, data, how["max_size"]) if initial else None
 		result = mine(
-			data, save_instances="all", extension_graph=True, **how, **functions
+			data,
+			save_instances="all",
+			extension_graph=True,
+			initial_patterns=given,
+			**how,
+			**functions,
 		)
 		if not LEAST <= len(result.extension_graph.patterns) <= MOST:
 			continue
@@ -170,6 +196,7 @@ def random_searches(
 			continue
 		cases.append(
 			{"data": text(data), "settings": how}
+			| ({"initial": [text(g) for g in given]} if given else {})
 			| {"functions": list(functions)}
 			| found(result)
 		)
@@ -213,6 +240,13 @@ def folder_steps() -> list[tuple[dict[str, str], list[str]]]:
 	named = {
 		"data.itgm": example.with_suffix(".itgm").read_text(encoding="utf-8"),
 		"data.labels": example.with_suffix(".labels").read_text(encoding="utf-8"),
+	}
+	initial = {
+		"two.itgm": "itgm dataset 1\nalphabets 3 1 3\n"
+		"graph 3\nv 0 0\nv 1 1\nv 2 0\nd 0 -> 1 : 0\nd 1 -> 2 : 1\n"
+		"graph 1\nv 0 2\n",
+		"apart.itgm": "itgm graph 1\ngraph 2\nv 0 0\nv 1 1\n",
+		"none.itgm": "itgm graph 1\ngraph 2\nv 0 0\nv 1 1\nu 0 1 : 0\n",
 	}
 	rng = random.Random(3)
 	graphs = [{"data.itgm": text(random_data(rng))} for _ in range(4)]
@@ -292,6 +326,32 @@ def folder_steps() -> list[tuple[dict[str, str], list[str]]]:
 				"mine data.itgm -o run --max-disk 20MB --min-instances 1 "
 				"--search depth-first --max-patterns 12",
 				f"{go_on} --max-patterns 60",
+			],
+		),
+		(
+			named | initial,
+			[
+				f"{small} --initial-patterns two.itgm --extension-graph",
+				"results info run",
+				"results check run",
+				f"{go_on} --max-size 1",
+				go_on,
+				"results info run",
+				"results check run",
+			],
+		),
+		(
+			named | initial,
+			[
+				f"{mine_all} --initial-patterns two.itgm --pattern-graph 1 "
+				"--search best-first --max-patterns 4",
+				"results info run",
+				go_on + " --max-patterns 1000",
+				"mine data.itgm --initial-patterns two.itgm --max-size 1",
+				"mine data.itgm --pattern-graph 1",
+				"mine --resume run --initial-patterns two.itgm",
+				"mine data.itgm --initial-patterns apart.itgm",
+				"mine data.itgm --initial-patterns none.itgm",
 			],
 		),
 	]

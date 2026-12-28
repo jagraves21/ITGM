@@ -208,7 +208,7 @@ void FolderStore::replace_files(ResultWriter& out, const std::string& state,
 	write_text(out.path(run_file), run_text(run_, settings_, state, reason, &progress),
 	           writer());
 	files::sync_folder(folder_);
-	keep.insert(keep.begin(), {data_file, labels_file});
+	keep.insert(keep.begin(), {data_file, initial_file, labels_file});
 	keep.insert(keep.end(), out.names.begin(), out.names.end());
 	Lines lines = {{"number", files::hex(run_)}, {"state", finishing}};
 	for (const std::string& name : keep) {
@@ -247,8 +247,8 @@ std::shared_ptr<DiskStore> DiskStore::create(const fs::path& given,
                                              const Settings& settings) {
 	const fs::path folder = files::plain_path(given);
 	check_new(folder);
-	const auto texts = data_files(*data);
-	const std::uint64_t run = settings.run_number(texts[0].second);
+	const auto texts = data_files(*data, settings);
+	const std::uint64_t run = run_number(settings, texts);
 	std::shared_ptr<DiskStore> store(
 	    new DiskStore(folder, data, settings, run, machine_order()));
 	store->create_files(texts, [&] { store->create_first(); });

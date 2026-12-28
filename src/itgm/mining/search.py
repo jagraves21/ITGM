@@ -8,7 +8,7 @@ order. :mod:`~itgm.mining.ordered` has the searches that extend one pattern at a
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
 
 from itgm.codes.permutations import Permutation
@@ -19,6 +19,7 @@ from itgm.graphs.graph import Graph
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.extend import Extender, Parent
 from itgm.mining.hooks import Candidate, Hooks, Verdict
+from itgm.mining.initial import InitialPatterns
 from itgm.mining.places import canonical_generators, edge_generators
 from itgm.mining.result import MinedPattern, Progress, SizeCount
 from itgm.mining.scoring import RESCORED, Scorer
@@ -87,14 +88,15 @@ class Built:
 		self.ids: list[int | None] = []
 		"""The ID of each pattern that the check knows, or ``None`` if it was
 		dropped."""
-		self.before: dict[tuple[int, ...], int] = {}
-		"""The IDs of the patterns that were found before the search was stopped and
-		resumed, by the keys of their smallest instances. The check does not know
-		them."""
+		self.before: dict[tuple[int, ...], int | None] = {}
+		"""The IDs, or ``None``, of the patterns that the check does not know, by the
+		keys of their smallest instances: the initial patterns, and those that were
+		found before the search was stopped and resumed."""
 
 
 class Search:
-	"""A breadth-first or beam search. The arguments are checked already.
+	"""A breadth-first or beam search. The arguments are checked already. With
+	``initial`` patterns, it starts from those.
 
 	``uncompressed`` is L(D); ``sizes`` counts the patterns and instances of the
 	finished sizes; ``best`` lists the best patterns so far, best first; and
@@ -107,10 +109,12 @@ class Search:
 		hooks: Hooks,
 		store: Store,
 		start: Start | None = None,
+		initial: Sequence[Graph] = (),
 	) -> None:
 		self.settings = settings
 		self._dataset, self._hooks, self._store = data, hooks, store
-		self._extender = Extender(data[0])
+		self._extender = Extender(data[0], from_vertices=bool(initial))
+		self._initial = InitialPatterns(self._extender, initial)
 		self._scorer = Scorer(
 			data[0],
 			settings.mode,
@@ -146,7 +150,8 @@ class Search:
 	@property
 	def exhausted(self) -> bool:
 		"""Whether there is nothing left to extend."""
-		return len(self.sizes) > 1 and not self.sizes[-1].patterns
+		first = self._initial.largest if self._initial else 1
+		return len(self.sizes) > first and not self.sizes[-1].patterns
 
 	def step(self, report: Report | None = None) -> None:
 		"""Search the next size. If it is stopped inside the size or fails, nothing of
@@ -185,13 +190,14 @@ class Search:
 
 	def _step(self) -> None:
 		size, new = len(self.sizes), _NewLevel()
+		built = Built(self.settings.duplicates)
 		self._store.start(size)
-		if size == 0:
+		self._add_initial(new, size, built)
+		if size == 0 and not self._initial:
 			for graph, instances in self._extender.single_vertices():
 				self._add(new, size, graph, instances, edge_generators(graph))
-		else:
-			self._extend(new, size)
-		if size == 1:
+		self._extend(new, size, built)
+		if size == 1 and not self._initial:
 			for graph, instances in self._extender.single_edges():
 				self._add(new, size, graph, instances, edge_generators(graph))
 		best = self._rank(new)
@@ -229,6 +235,15 @@ class Search:
 			self.links += links
 		self.sizes, self._next = sizes, next_id
 		self._level, self._ranked = level, best
+		self._initial.forget(size)
+
+	def _add_initial(self, new: _NewLevel, size: int, built: Built) -> None:
+		"""Add the initial patterns of a size to ``new`` before any others, unless
+		``built`` has them already."""
+		for graph, instances in self._initial.of_size(size):
+			key = self._extender.key(graph, *instances.row(0))
+			if key not in built.before:
+				built.before[key] = self._add(new, size, graph, instances, None)
 
 	def _to_extend(self, new: _NewLevel) -> list[Known]:
 		"""The patterns of a new size that the next one is built from: all of them, or
@@ -243,13 +258,16 @@ class Search:
 	def next_counts(self) -> list[tuple[int, int, int]]:
 		"""The most instances of the next size that come from each pattern of the last
 		one, after the pattern's numbers of vertices and edges. Those are 0 for the
-		single edges and vertices, which come from no pattern."""
+		single edges and vertices, which come from no pattern. An initial pattern of
+		the next size counts with its own numbers and all its instances."""
 		if self._busy:
 			raise MiningError(BUSY)
-		if not self.sizes:
-			return [(0, 0, sum(map(len, self._extender.vertex_labels)))]
-		out = []
-		if len(self.sizes) == 1:
+		size, out = len(self.sizes), []
+		if self._initial:
+			out += self._count_initial(size)
+		elif size == 0:
+			out.append((0, 0, sum(map(len, self._extender.vertex_labels))))
+		elif size == 1:
 			out.append((0, 0, self._extender.count_edges()))
 		for known in self._level:
 			graph = known.graph
@@ -258,9 +276,15 @@ class Search:
 			out.append((graph.num_vertices, len(graph.edges), count))
 		return out
 
-	def _extend(self, new: _NewLevel, size: int) -> None:
+	def _count_initial(self, size: int) -> list[tuple[int, int, int]]:
+		"""The instances of each initial pattern of a size, in the same form."""
+		return [
+			(graph.num_vertices, len(graph.edges), len(instances))
+			for graph, instances in self._initial.of_size(size)
+		]
+
+	def _extend(self, new: _NewLevel, size: int, built: Built) -> None:
 		"""Add every extension of the patterns of the last size to ``new``."""
-		built = Built(self.settings.duplicates)
 		for known in self._level:
 			self._extend_one(new, size, known, built)
 			self._store.drop(known.number)

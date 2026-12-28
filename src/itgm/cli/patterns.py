@@ -236,7 +236,8 @@ def _view(pattern: Graph, data: Graph, viewed: Graph, t: GraphType) -> Graph:
 
 
 def read_data_and_patterns(args: argparse.Namespace) -> Inputs:
-	"""Read the data graph and the patterns, viewed as the type the options give."""
+	"""Read the data graph and the patterns, viewed as the type the options give. There
+	are none if ``args.pattern`` is ``None``."""
 	if args.input == STDIO and args.pattern == STDIO:
 		raise GraphError("only one of DATA and PATTERN can be - (standard input)")
 	source = read_input(args)
@@ -247,7 +248,9 @@ def read_data_and_patterns(args: argparse.Namespace) -> Inputs:
 	viewed = data.as_type(t)
 	viewed = Graph(viewed.num_vertices, viewed.edges, viewed.vertex_labels, alphabets)
 	patterns = []
-	found = read_patterns(args, alphabets, source.label_maps)
+	found = []
+	if args.pattern is not None:
+		found = read_patterns(args, alphabets, source.label_maps)
 	for i, pattern in found:
 		try:
 			patterns.append((i, _view(pattern, data, viewed, t)))

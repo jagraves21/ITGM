@@ -7,6 +7,7 @@ Module                 Contents
                        a time
 :mod:`.search`         finding and scoring the patterns of one size, in Python
 :mod:`.ordered`        searches that extend one pattern at a time, in Python
+:mod:`.initial`        the patterns that a search starts from, if you give any
 :mod:`.waiting`        which pattern those take next
 :mod:`.hooks`          your own functions to rank, filter and watch: ``Candidate``,
                        ``Verdict`` and ``Status``
