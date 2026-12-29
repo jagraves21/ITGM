@@ -421,71 +421,75 @@ the time and memory a search takes, not what it finds; see
 ## Collections of Graphs
 
 If the data file has several graphs, `itgm mine` looks for the patterns that compress all
-of them together best. This makes a [collection of four
-graphs](command-line.md#collections-of-graphs) and searches it:
+of them together best. The collection [`molecules`](../examples/molecules/) has six
+molecules without their hydrogen atoms. Vertices are atoms, and edges are single or double
+bonds:
+
+![The collection molecules](../examples/molecules/molecules.svg)
 
 ```console
-$ itgm decode 001000010010011100100111000010011110111111100111010011100101010001111000011110000100010100110100011000110101000110100 0111101111011110010101010100011111011011111100100 0111100100010001000100010100001011110110100100111111010101101100101110001 0111001110011100100010111111100010110110 --alphabets 0,0,0 -o four.itgm
-$ itgm mine four.itgm --top 3
-L(D) = 279
+$ itgm mine docs/examples/molecules/molecules.itgm --top 3 --output shared
+L(D) = 301
 rank  pattern  size  instances  graphs  L(H)  L(D|H)  total  saved
-1     2        2     63         4       16    170     186    93
-2     29       6     3          2       37    149     186    93
-3     30       6     79         3       49    140     189    90
-searched up to size 10: no larger pattern has enough instances
+1     21       4     4          4       46    154     200    101
+2     22       5     3          3       57    163     220    81
+3     15       3     5          4       36    205     241    60
+searched up to size 6: no larger pattern has enough instances
+$ itgm results show shared 21
+pattern  size  instances  graphs  L(H)  L(D|H)  total  saved
+21       4     4          4       46    154     200    101
+
+graph 5
+v 0 0
+v 1 0
+v 2 1
+v 3 2
+v 4 1
+u 0 1 : 0
+u 0 2 : 0
+u 1 3 : 0
+u 0 4 : 1
+
+chosen instances (4 of 4):
+graph 0
+i 2 1 4 0 3 : 1 3 0 2
+graph 1
+i 2 1 4 0 3 : 1 3 0 2
+graph 2
+i 2 1 4 0 3 : 1 3 0 2
+graph 3
+i 2 1 4 0 3 : 1 3 0 2
 ```
 
+The best pattern is the shaded part of the picture: the backbone that the four amino acids
+share. It saves a third of the bits. Ethanol and urea do not have it, and are [sent as they
+are](../theory/compression.md#collections-of-graphs).
+
 The new column `graphs` says how many of the graphs have the pattern, and `instances`
-counts those in all graphs. Pattern 2 is a path of 2 edges, which is in every graph.
-Pattern 29, the complete graph on 4 vertices, is in only two of them, but saves as many
-bits: $L(H)$ is paid once, and graphs that a pattern would make longer are [not
-compressed](../theory/compression.md#collections-of-graphs) by it.
+counts those in all graphs. Pattern 15 has more instances than graphs because serine has two
+of them. The instances are printed under the number of their graph, counting from 0, and
+their vertices and edges are numbered within that graph.
 
 `--min-graphs N` leaves out patterns that are in fewer than `N` graphs, with everything
 larger that contains them:
 
 ```console
-$ itgm mine four.itgm --top 3 --min-graphs 3 --output four
-L(D) = 279
+$ itgm mine docs/examples/molecules/molecules.itgm --top 3 --min-graphs 5
+L(D) = 301
 rank  pattern  size  instances  graphs  L(H)  L(D|H)  total  saved
-1     2        2     63         4       16    170     186    93
-2     8        6     79         3       49    140     189    90
-3     4        3     68         3       25    185     210    69
-searched up to size 7: no larger pattern has enough instances
+1     7        2     6          5       24    236     260    41
+2     4        1     6          5       17    276     293    8
+3     5        1     6          5       17    283     300    1
+searched up to size 3: no larger pattern has enough instances
 ```
 
-It only filters: the patterns that are left keep their scores and their order. The minimum
-is 1 by default, because a pattern can be worth reporting even if all its instances are in
-one graph. `--min-instances` counts the disjoint instances in all graphs together, so with
-its default of 2, one in each of two graphs is enough.
-
-`itgm results show` prints the instances of each graph under its number. As in [instance
-files](file-formats.md#instance-files), the vertices and edges are numbered within that
-graph:
-
-```console
-$ itgm results show four 2
-pattern  size  instances  graphs  L(H)  L(D|H)  total  saved
-2        2     63         4       16    170     186    93
-
-graph 3
-u 0 1
-u 0 2
-
-chosen instances (8 of 8):
-graph 0
-i 0 7 8 : 0 1
-i 1 5 6 : 2 3
-i 2 3 4 : 5 6
-graph 1
-i 6 0 4 : 0 5
-i 5 1 3 : 1 4
-graph 2
-i 2 0 1 : 0 1
-i 3 4 5 : 3 4
-graph 3
-i 5 0 1 : 0 1
-```
+Now the best pattern is two carbons and an oxygen joined by single bonds, which every
+molecule but urea has. It saves much less: what is in the most graphs is often not what
+explains them best. The option only filters, so the patterns that are left keep their
+scores and their order. The minimum is 1 by default, because a pattern can be worth
+reporting even if all its instances are in one graph. `--min-instances` counts the disjoint
+instances in all graphs together, so with its default of 2, one in each of two graphs is
+enough.
 
 `--graph I` searches only graph `I`. The graphs may be of [different
 types](../theory/compression.md#one-type-for-every-graph), but whether the vertices, or
@@ -615,26 +619,28 @@ A `Dataset` with several graphs is searched as a [collection](#collections-of-gr
 many do:
 
 ```pycon
->>> from itgm import Dataset, Graph, UndirectedEdge
->>> def ring(n):
-... 	return Graph(n, [UndirectedEdge([i, (i + 1) % n]) for i in range(n)])
->>> result = mine(Dataset([ring(5), ring(3), ring(5), ring(5)]), top_k=2, min_graphs=2)
->>> [(p.id, p.size, p.num_instances, p.num_graphs, p.bits_saved) for p in result.patterns]
-[(5, 5, 3, 3, 60), (4, 4, 15, 3, 41)]
+>>> folder = "docs/examples/molecules/molecules"
+>>> molecules = read_dataset(folder + ".itgm", labels=folder + ".labels")
+>>> result = mine(molecules, top_k=3, min_graphs=2)
+>>> for p in result.patterns:
+... 	print(p.id, p.size, p.num_instances, p.num_graphs, p.bits_saved)
+21 4 4 4 101
+22 5 3 3 81
+15 3 5 4 60
 ```
 
-The best pattern is the ring of 5 itself. `instances` numbers the vertices of all graphs in
-one sequence, those of graph 0 first, and the edges likewise. `instances_by_graph` has a
-list for each graph instead, with that graph's own numbers:
+`instances` numbers the vertices of all graphs in one sequence, those of graph 0 first,
+and the edges likewise. `instances_by_graph` has a list for each graph instead, with that
+graph's own numbers:
 
 ```pycon
 >>> best = result.patterns[0]
 >>> best.instances[1]
-Instance(vertices=[10, 9, 11, 8, 12], edges=[9, 10, 8, 11, 12])
+Instance(vertices=[7, 6, 9, 5, 8], edges=[5, 7, 4, 6])
 >>> [len(instances) for instances in best.instances_by_graph]
-[1, 0, 1, 1]
->>> best.instances_by_graph[2][0]
-Instance(vertices=[2, 1, 3, 0, 4], edges=[1, 2, 0, 3, 4])
+[1, 1, 1, 1, 0, 0]
+>>> best.instances_by_graph[1][0]
+Instance(vertices=[2, 1, 4, 0, 3], edges=[1, 3, 0, 2])
 ```
 
 `result.instances_by_graph(id)` does the same for all instances of a pattern, if they were

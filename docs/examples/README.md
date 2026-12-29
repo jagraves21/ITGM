@@ -7,7 +7,7 @@ graph (`.itgm`), its label names (`.labels`) if it has any, and its picture
 the `compression-*` graphs, which
 [Graph Compression](../theory/compression.md#the-example) defines.
 [How Graphs Are Encoded](../theory/encoding.md#codewords-of-the-example-graphs)
-gives each codeword.
+gives the codeword of each graph.
 
 ## [`graph`](graph/): A Simple Graph
 
@@ -44,6 +44,10 @@ gives each codeword.
 ## [`toy-multi-labeled-graph-pattern`](toy-multi-labeled-graph-pattern/): A Multi-Labeled Graph
 
 ![toy-multi-labeled-graph-pattern](toy-multi-labeled-graph-pattern/toy-multi-labeled-graph-pattern.svg)
+
+## [`molecules`](molecules/): A Collection of Graphs
+
+![molecules](molecules/molecules.svg)
 
 ## [`compression-data`](compression-data/): A Graph to Compress
 

@@ -1,4 +1,5 @@
-"""Compare the duplicate checks of the miner, its backends, and its ways to search.
+"""Compare the duplicate checks of the miner, its backends, and its ways to search,
+and time it on collections of graphs.
 
 Usage::
 
@@ -7,6 +8,7 @@ Usage::
     python benchmarks/bench_mining.py --backends
     python benchmarks/bench_mining.py --beams
     python benchmarks/bench_mining.py --searches
+    python benchmarks/bench_mining.py --collections
 
 ``--backends`` runs :func:`~itgm.mining.miner.mine` with its default settings on the C++
 and the pure-Python backend, checks that the results are equal, and prints a Markdown
@@ -20,6 +22,10 @@ pattern saves, and how many of the full search's best 10 patterns were found.
 the bits that the best pattern found within 1, 3 and 10 seconds saves, by its first
 score, with how many patterns were found by then and the size of the largest. A
 breadth-first or beam search ends earlier when the next size may not fit in memory.
+
+``--collections`` mines collections of small labeled graphs, which look like molecules,
+with the default settings: a Markdown table of the time on each backend for every number
+of graphs given. Pure Python only gets those with at most ``PURE_MOST`` graphs.
 
 Otherwise, every search runs in a process of its own, with one of the ``duplicates``
 checks, in memory or with a results folder. It finds the same patterns whichever check
@@ -75,7 +81,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from pathlib import Path
 
-from itgm import Alphabets, Graph, _backend, _pure
+from itgm import Alphabets, Dataset, Graph, UndirectedEdge, _backend, _pure
 from itgm.codes import canonical_graph
 from itgm.io import read_graph
 from itgm.mining import Miner, duplicates, mine
@@ -100,6 +106,7 @@ EXAMPLES = HERE.parent / "docs" / "examples"
 STORES = ("memory", "disk")
 WIDTHS = (1, 4, 10, 50, 200)
 SECONDS = (1, 3, 10)
+COLLECTIONS, COLLECTION_SIZE, PURE_MOST = (10, 100, 1_000, 10_000), 3, 1_000
 RESULTS = (
 	"seconds",
 	"check_seconds",
@@ -137,6 +144,36 @@ def random_graph(n: int, m: int, labels: int = 0, most: int = 1) -> Graph:
 		return g
 	sets = [rng.sample(range(labels), rng.randint(1, most)) for _ in range(n)]
 	return Graph(n, g.edges, sets, Alphabets(labels, 0, 0))
+
+
+def molecule(rng: random.Random) -> Graph:
+	"""A random connected graph that looks like a molecule: 10 to 30 vertices with 4
+	labels, some far more common than others, of degree at most 4, and few cycles."""
+	n = rng.randint(10, 30)
+	degree, edges = [0] * n, set()
+
+	def join(u: int, v: int) -> None:
+		if max(degree[u], degree[v]) < 4 and (u, v) not in edges:
+			edges.add((u, v))
+			degree[u] += 1
+			degree[v] += 1
+
+	for v in range(1, n):
+		join(rng.choice([u for u in range(v) if degree[u] < 4][-6:]), v)
+	for _ in range(3):
+		join(*sorted(rng.sample(range(n), 2)))
+	labels = rng.choices(range(4), (12, 4, 3, 1), k=n)
+	return Graph(
+		n,
+		[UndirectedEdge(e) for e in sorted(edges)],
+		[[x] for x in labels],
+		Alphabets(4, 0, 0),
+	)
+
+
+def molecules(count: int) -> Dataset:
+	rng = random.Random("molecules")
+	return Dataset([molecule(rng) for _ in range(count)])
 
 
 def example(name: str) -> Graph:
@@ -391,6 +428,45 @@ def compare_beams(graphs: list[str], repeat: int) -> str:
 	return "\n".join(lines)
 
 
+def compare_collections(counts: list[int], repeat: int) -> str:
+	"""A Markdown table of the time to mine collections of ``counts`` graphs."""
+	names = _backend.available()
+	lines = [
+		"| Graphs | Vertices | Edges | Patterns | Instances | Bits saved | Graphs with "
+		"the best | " + " | ".join(f"{x} (s)" for x in names) + " |",
+		"|" + " --- |" * (len(names) + 7),
+	]
+	for count in counts:
+		data, results, cells = molecules(count), [], []
+		for name in names:
+			if name == "python" and count > PURE_MOST:
+				cells.append("")
+				continue
+			_backend.activate(_backend.load(name))
+			times = []
+			for _ in range(repeat):
+				start = time.perf_counter()
+				results.append(mine(data, max_size=COLLECTION_SIZE))
+				times.append(time.perf_counter() - start)
+			cells.append(f"{median(times):.2f}")
+		if not results:
+			continue
+		if any(result != results[0] for result in results):
+			raise SystemExit(f"the backends do not agree about {count} graphs")
+		best, sizes = results[0].patterns[0], results[0].sizes
+		numbers = (
+			count,
+			sum(g.num_vertices for g in data),
+			sum(g.num_edges() for g in data),
+			sum(x.patterns for x in sizes),
+			sum(x.instances for x in sizes),
+			best.bits_saved,
+			best.num_graphs,
+		)
+		lines.append("| " + " | ".join([*(f"{x:,}" for x in numbers), *cells]) + " |")
+	return "\n".join(lines)
+
+
 def compare_searches(graphs: list[str]) -> str:
 	"""A Markdown table of what each way to search finds in the same time."""
 	titles = " | ".join(f"{n} s" for n in SECONDS)
@@ -488,6 +564,14 @@ def main(argv: list[str] | None = None) -> None:
 	parser.add_argument(
 		"--searches", action="store_true", help="compare the ways to search instead"
 	)
+	parser.add_argument(
+		"--collections",
+		type=int,
+		nargs="*",
+		metavar="N",
+		help="mine collections of N graphs instead (default: "
+		f"{' '.join(map(str, COLLECTIONS))})",
+	)
 	parser.add_argument("--one", nargs=5, help=argparse.SUPPRESS)
 	args = parser.parse_args(argv)
 	if args.one:
@@ -506,6 +590,9 @@ def main(argv: list[str] | None = None) -> None:
 		return
 	if args.beams:
 		print(compare_beams(args.graphs, args.repeat))
+		return
+	if args.collections is not None:
+		print(compare_collections(args.collections or COLLECTIONS, args.repeat))
 		return
 	if args.searches:
 		print(compare_searches(args.graphs))

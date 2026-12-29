@@ -229,6 +229,7 @@ vertices are numbered $0, 1, 2, \ldots$ in the order the theory lists them.
 | [`multigraph-labeling`](../examples/multigraph-labeling/) | [A labeled multigraph](../theory/graph-types.md#multigraph-labeling-a-labeled-multigraph) | yes |
 | [`toy-labeled-graph`](../examples/toy-labeled-graph/) | [A labeled graph of people](../theory/graph-types.md#toy-labeled-graph-a-labeled-graph-of-people) | yes |
 | [`toy-multi-labeled-graph-pattern`](../examples/toy-multi-labeled-graph-pattern/) | [A multi-labeled graph](../theory/graph-types.md#toy-multi-labeled-graph-pattern-a-multi-labeled-graph) | yes |
+| [`molecules`](../examples/molecules/) | [A collection of six molecules](../theory/graph-types.md#molecules-a-collection-of-graphs) | yes |
 | [`compression-data`](../examples/compression-data/) | [A graph to compress](../theory/compression.md#the-example) | yes |
 | [`compression-pattern`](../examples/compression-pattern/) | [A pattern with two instances in it](../theory/compression.md#the-example) | yes |
 | [`compression-collapsing`](../examples/compression-collapsing/) | [Its collapsing compression](../theory/compression.md#collapsing-compression) | yes |

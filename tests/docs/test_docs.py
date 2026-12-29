@@ -56,7 +56,7 @@ def test_example_files_read():
 		if labels.exists():
 			read_dataset(example_file(name), labels=labels)
 		else:
-			read_graph(example_file(name))
+			read_dataset(example_file(name))
 
 
 def test_every_example_is_in_the_examples_readme():
@@ -140,8 +140,10 @@ def documented_codewords() -> list[tuple[str, str, int]]:
 
 
 def test_codeword_table_covers_every_example():
+	"""Except the collections, which are not one graph."""
 	names = [name for name, _, _ in documented_codewords()]
-	assert sorted(names) == sorted(example_names())
+	single = {n for n in example_names() if len(read_dataset(example_file(n))) == 1}
+	assert sorted(names) == sorted(single)
 
 
 @pytest.mark.parametrize(

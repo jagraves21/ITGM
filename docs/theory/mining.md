@@ -499,6 +499,10 @@ nothing is missed. Only the scoring has to know where one graph ends and the nex
 - A pattern's score is proven to be the best only if the choice of instances is proven to
   be the best in every graph that has the pattern.
 
+So choosing instances takes little time in a collection of small graphs. Mining 10,000
+graphs of 10 to 30 vertices up to size 3 took 21 seconds, and the time grows about as fast
+as the number of instances ([benchmarks](../../benchmarks/README.md#collections)).
+
 Two minimums can be set:
 
 - `min_instances` counts disjoint instances in the whole collection. One in each of two
