@@ -4,7 +4,8 @@ Mining looks for the patterns $H$ that make $L(H) + L(D \mid H)$ smallest (see
 [Graph Compression](compression.md)). ITGM's miner builds every pattern that occurs in
 the data graph $D$, one step larger at a time, and scores each one. This page describes
 the search, proves that it misses nothing, and compares five ways to recognize a
-pattern that was built before. [Finding Patterns](../guide/mining.md) shows how to use
+pattern that was built before. The data can also be a [collection of
+graphs](#collections-of-graphs). [Finding Patterns](../guide/mining.md) shows how to use
 it.
 
 ## Patterns and Instances
@@ -479,6 +480,48 @@ way. When a rule has the property that every pattern containing a forbidden one 
 too, such as "no vertex has label $x$", there is no other way, and pruning loses nothing that
 the rule allows. Dropping patterns with fewer than `min_instances` disjoint instances is
 such a rule.
+
+### Collections of Graphs
+
+When the data is a collection of graphs $D_1, \ldots, D_m$, a pattern is scored on the
+whole collection, as [Graph Compression](compression.md#collections-of-graphs) describes:
+$L(H)$ is paid once, and only the graphs that the pattern makes shorter are compressed by
+it. The best pattern is still the one with the smallest $L(H) + L(D \mid H)$.
+
+The search itself does not change. It grows its patterns in the **joined graph**, which
+has all graphs of the collection side by side. A pattern is connected, so each of its
+instances lies inside one graph, and the instances in the joined graph are those in
+$D_1$, those in $D_2$, and so on. All theorems on this page hold for the joined graph, so
+nothing is missed. Only the scoring has to know where one graph ends and the next begins:
+
+- Instances in different graphs share no vertex. The disjoint instances are chosen in each
+  graph by itself, as if it were alone, and then the graphs to compress.
+- A pattern's score is proven to be the best only if the choice of instances is proven to
+  be the best in every graph that has the pattern.
+
+Two minimums can be set:
+
+- `min_instances` counts disjoint instances in the whole collection. One in each of two
+  graphs is enough for 2.
+- `min_graphs` counts the graphs that have an instance at all. This is the pattern's
+  **support** in the collection.
+
+**Theorem 8 (too few graphs).** If $P \oplus d$ has an instance in $g$ graphs of a
+collection, so has $P$, in at least the same graphs.
+
+*Proof.* Each instance of $P \oplus d$ contains one of $P$, which is in the same graph.
+$\blacksquare$
+
+So dropping a pattern that is in too few graphs drops nothing larger that is in enough of
+them, just as with `min_instances`.
+
+Most miners of graph collections, such as gSpan, look for the *frequent* patterns: all
+those with a support of at least some minimum. ITGM uses the support only as a filter, and
+does not rank by it. Support says how common a pattern is and not how much it explains: a
+single edge has the largest support in most collections, and a large pattern that fills a
+third of the graphs can save far more bits. Support also counts a graph once, however many
+instances it has, while each of these can save bits. The minimum is 1 unless the user
+sets another, so that a pattern with many instances in a single graph is found too.
 
 ### Memory and Disk
 

@@ -187,7 +187,12 @@ TEST_CASE("min_graphs must fit the data") {
 	s.min_graphs = 2;
 	s.max_size = 3;
 	Hooks by_size;
-	by_size.importance = [](const Candidate& c) { return double(c.size()); };
+	by_size.importance = [](const Candidate& c) {
+		const auto lists = c.by_graph(c.all_instances()->instances());
+		CHECK(lists.size() == 2);
+		CHECK(lists[0] == lists[1]);
+		return static_cast<double>(c.size());
+	};
 	const auto best = mine(two, s, by_size).patterns.at(0);
 	CHECK(best.size == 3);
 	CHECK(best.num_instances == 2);

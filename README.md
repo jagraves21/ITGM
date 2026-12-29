@@ -46,7 +46,7 @@ use them.
 - Finding every instance of a pattern in a graph of any type.
 - Choosing non-overlapping instances of a pattern that make $L(D \mid H)$ shortest, with fast heuristics or an exact search.
 - Scoring a pattern in a collection of graphs, of any mix of types, and compressing only the graphs that it makes shorter.
-- An MDL-based subgraph miner that finds the patterns with the smallest $L(H) + L(D \mid H)$ in a graph of any type, in memory or on disk, with step-by-step control, and your own functions to rank and filter patterns and to watch or stop the search. Beam, best-first, depth-first and random searches reach larger patterns by extending only some patterns, or the best ones first, and any search can start from patterns of your own.
+- An MDL-based subgraph miner that finds the patterns with the smallest $L(H) + L(D \mid H)$ in a graph of any type or a collection of graphs, in memory or on disk, with step-by-step control, and your own functions to rank and filter patterns and to watch or stop the search. Beam, best-first, depth-first and random searches reach larger patterns by extending only some patterns, or the best ones first, and any search can start from patterns of your own.
 - Converters to and from common graph formats and networkx.
 - A C++ backend with Python bindings, plus a pure-Python fallback.
 
