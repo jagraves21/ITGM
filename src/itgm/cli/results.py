@@ -98,6 +98,7 @@ def _info(run: Run, args: argparse.Namespace) -> None:
 		("run number", f"{run.number:016x}"),
 		("L(D)", str(total)),
 		("patterns saved", str(len(run))),
+		*([("graphs", str(len(run.dataset)))] if run.collection else []),
 		*((k.replace("-", " "), v) for k, v in run.settings.values().items()),
 	]
 	print("\n".join(table(rows)))
@@ -112,12 +113,15 @@ def _list(run: Run, args: argparse.Namespace) -> None:
 		raise MiningError("the search had no importance function to sort by")
 	key = SORTS[args.sort or ("importance" if ranked else "saved")]
 	patterns = sorted(run.patterns(), key=key)
-	print("\n".join(pattern_table(patterns[: args.limit], args.precision)))
+	rows = pattern_table(
+		patterns[: args.limit], args.precision, collection=run.collection
+	)
+	print("\n".join(rows))
 
 
 def _show(run: Run, args: argparse.Namespace) -> None:
 	p = run.pattern(args.pattern)
-	print("\n".join(pattern_table([p], args.precision)))
+	print("\n".join(pattern_table([p], args.precision, collection=run.collection)))
 	print()
 	print("\n".join(graph_lines(p.graph)))
 	if run.settings.extension_graph:
@@ -138,11 +142,14 @@ def _show(run: Run, args: argparse.Namespace) -> None:
 	shown = min(args.limit, len(found))
 	print()
 	print(f"{what} ({shown} of {len(found)}):")
-	for x in islice(found, shown):
-		line = "i " + " ".join(map(str, x.vertices))
-		if x.edges:
-			line += " : " + " ".join(map(str, x.edges))
-		print(line)
+	for i, instances in enumerate(run.joined.split(islice(found, shown))):
+		if run.collection and instances:
+			print(f"graph {i}")
+		for x in instances:
+			line = "i " + " ".join(map(str, x.vertices))
+			if x.edges:
+				line += " : " + " ".join(map(str, x.edges))
+			print(line)
 
 
 def _export(run: Run, args: argparse.Namespace) -> None:

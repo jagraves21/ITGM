@@ -21,6 +21,7 @@ from itgm import _backend
 from itgm.codes.config import CodeConfig
 from itgm.codes.graph_code import GraphCode
 from itgm.compression import Mode
+from itgm.compression.collection import check_labels
 from itgm.errors import DiskError, MiningError
 from itgm.graphs import Dataset
 from itgm.graphs.graph import Graph
@@ -28,6 +29,7 @@ from itgm.graphs.graph_type import GraphType
 from itgm.mining.disk import DiskStore, open_stopped
 from itgm.mining.hooks import Filter, Hooks, Importance, Status, Watch
 from itgm.mining.initial import check_sizes, fit_initial
+from itgm.mining.joined import Joined
 from itgm.mining.result import (
 	ExtensionGraph,
 	MinedPattern,
@@ -98,24 +100,24 @@ class Miner:
 		draws: int | None = None,
 		seed: int | None = None,
 		initial_patterns: Graph | Dataset | Iterable[Graph] | None = None,
+		min_graphs: int = 1,
 	) -> None:
 		if isinstance(data, Graph):
 			data = Dataset(data)
-		elif not isinstance(data, Dataset) or len(data) != 1:
-			raise MiningError(
-				f"the data must be a Graph, or a Dataset with one graph, got {data!r}"
-			)
-		graph = data[0]
+		elif not isinstance(data, Dataset):
+			raise MiningError(f"the data must be a Graph or a Dataset, got {data!r}")
+		check_labels(data)
 		initial: tuple[Graph, ...] = ()
 		if initial_patterns is not None:
-			t = graph_type or graph.minimal_type()
-			graph.as_type(t)  # an error about the data comes first
+			t = graph_type or data.minimal_type()
+			for g in data:
+				g.as_type(t)  # an error about the data comes first
 			initial = fit_initial(initial_patterns, data, t)
 		if graph_type is None:
-			graph_type = graph.minimal_type()
+			graph_type = data.minimal_type()
 		else:
-			graph = graph.as_type(graph_type)
-			data = Dataset(graph, data.label_maps)
+			graphs = [g.as_type(graph_type) for g in data]
+			data = Dataset(graphs[0] if data.is_single else graphs, data.label_maps)
 		settings = Settings(
 			graph_type=graph_type,
 			top_k=top_k,
@@ -139,11 +141,16 @@ class Miner:
 			max_patterns=max_patterns,
 			draws=draws,
 			seed=seed,
+			min_graphs=min_graphs,
 		)
+		if min_graphs > len(data):
+			has = "1 graph" if len(data) == 1 else f"{len(data)} graphs"
+			raise MiningError(f"min_graphs is {min_graphs}, but the data has {has}")
 		check_sizes(initial, max_size)
 		hooks = Hooks(importance, filter, watch)
 		# A type that cannot be coded is found before there is a folder.
-		GraphCode(graph_type, graph.alphabets, settings.config)
+		GraphCode(graph_type, data.alphabets, settings.config)
+		joined = Joined(data)
 		if output is None:
 			keep = "none"
 			if save_instances == "all":
@@ -152,12 +159,12 @@ class Miner:
 		else:
 			folder = Path(output)
 			kind = SpillingStore if search in ONE_AT_A_TIME else DiskStore
-			store = kind.create(folder, data, settings, initial)
-		self._begin(data, settings, hooks, folder, store, None, initial)
+			store = kind.create(folder, joined, settings, initial)
+		self._begin(joined, settings, hooks, folder, store, None, initial)
 
 	def _begin(
 		self,
-		data: Dataset,
+		data: Joined,
 		settings: Settings,
 		hooks: Hooks,
 		folder: Path | None,
@@ -165,10 +172,11 @@ class Miner:
 		start: Start | SearchState | None = None,
 		initial: tuple[Graph, ...] = (),
 	) -> None:
-		self.data, self.settings = data[0], settings
+		self.data, self.settings = data.graph, settings
+		"""The data graph. The graphs of a collection are side by side in it."""
 		self.stopped = ""
 		"""Why the ``watch`` function stopped the search, if it did."""
-		self._dataset, self._hooks = data, hooks
+		self._joined, self._hooks = data, hooks
 		self._folder, self._store, self._initial = folder, store, initial
 		self._search = _backend.active().search(
 			data, settings, hooks, store, start, initial
@@ -178,10 +186,10 @@ class Miner:
 	def _resumed(cls, run: Run, settings: Settings, hooks: Hooks) -> Miner:
 		"""Go on with a stopped run."""
 		if settings.search in ONE_AT_A_TIME:
-			store, state = SpillingStore.resume(run.folder, run.dataset, settings, run)
+			store, state = SpillingStore.resume(run.folder, run.joined, settings, run)
 			self = cls.__new__(cls)
 			begin = (run.folder, store, state, run.initial_patterns)
-			self._begin(run.dataset, settings, hooks, *begin)
+			self._begin(run.joined, settings, hooks, *begin)
 			return self
 		checkpoint = run.checkpoint
 		start = Start(
@@ -205,10 +213,10 @@ class Miner:
 		if settings.extension_graph:
 			start.patterns.extend(run.with_instances(p) for p in run.patterns())
 			start.links.extend(run.links())
-		store = DiskStore.resume(run.folder, run.dataset, settings, run)
+		store = DiskStore.resume(run.folder, run.joined, settings, run)
 		self = cls.__new__(cls)
 		begin = (run.folder, store, start, run.initial_patterns)
-		self._begin(run.dataset, settings, hooks, *begin)
+		self._begin(run.joined, settings, hooks, *begin)
 		return self
 
 	@property
@@ -396,7 +404,7 @@ class Miner:
 			sizes=progress.sizes,
 			extension_graph=graph,
 			_origin=Origin(
-				self._dataset, self.settings, progress, folder, load, self._initial
+				self._joined, self.settings, progress, folder, load, self._initial
 			),
 		)
 
@@ -459,6 +467,7 @@ def mine(
 	draws: int | None = None,
 	seed: int | None = None,
 	initial_patterns: Graph | Dataset | Iterable[Graph] | None = None,
+	min_graphs: int = 1,
 ) -> MiningResult:
 	"""The ``top_k`` patterns with the smallest :math:`L(H) + L(D \\mid H)`.
 
@@ -469,6 +478,13 @@ def mine(
 	:data:`MAX_INSTANCES` instances, and on the disk, within ``max_disk``. The result
 	says how far it got. Ties go to the smaller pattern, then to the one with the
 	smallest instance.
+
+	``data`` is a graph, or a dataset with one graph or a collection of several. Every
+	pattern is then scored on the whole collection (see
+	:mod:`~itgm.compression.collection`), and ``min_instances`` counts disjoint
+	instances in all graphs together, so one in each of two graphs is enough for 2.
+	``min_graphs`` is how many graphs must have an instance; it has no influence on the
+	scores. All graphs must be labeled alike.
 
 	``search`` is how to search. ``"breadth-first"`` extends every pattern, so it misses
 	none. ``"beam"`` scores every pattern it builds, but extends only the best
@@ -573,6 +589,7 @@ def mine(
 		draws=draws,
 		seed=seed,
 		initial_patterns=initial_patterns,
+		min_graphs=min_graphs,
 	)
 	return _run(miner)
 

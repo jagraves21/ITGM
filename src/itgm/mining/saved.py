@@ -3,7 +3,8 @@
 =========================================  ========================================
 File                                       Contents
 =========================================  ========================================
-``data.itgm``, ``data.labels``             the data graph and its label names
+``data.itgm``, ``data.labels``             the data graph, or the graphs of a
+                                           collection, and their label names
 ``initial.itgm``                           the patterns that the search started from, if
                                            it was given any
 ``patterns.itgm``                          the graph of every saved pattern
@@ -23,9 +24,14 @@ or ``all.instances.bin``                   for, by size or all together
 ``importance.bin``                         if the search had an ``importance``
                                            function: each pattern's ID and what
                                            the function returned
+``graphs.bin``                             for a collection: each pattern's ID and how
+                                           many graphs have an instance of it
 ``run.txt``                                the settings, how far the search got and
                                            why it ended
 =========================================  ========================================
+
+The instance files number the vertices of a collection in one sequence, those of graph
+0 first, and so the edges.
 
 :mod:`~itgm.mining.binary` describes the ``.bin`` files. Lengths are written as 8-byte
 floating-point numbers, which hold every whole number of bits exactly.
@@ -52,7 +58,13 @@ from typing import IO
 from itgm.compression import Instance
 from itgm.errors import FormatError, GraphError, MiningError
 from itgm.graphs import Dataset, Graph, LabelMaps, Part
-from itgm.io import read_dataset, write_dataset, write_instances, write_label_maps
+from itgm.io import (
+	read_dataset,
+	write_collection_instances,
+	write_dataset,
+	write_instances,
+	write_label_maps,
+)
 from itgm.io.native import format_dataset, graph_lines
 from itgm.mining.binary import (
 	CHILDREN,
@@ -60,6 +72,7 @@ from itgm.mining.binary import (
 	MACHINE,
 	PARENTS,
 	PATTERNS,
+	SUPPORTS,
 	InstanceFile,
 	InstanceWriter,
 	RecordFile,
@@ -71,6 +84,7 @@ from itgm.mining.binary import (
 	sync,
 	write_records,
 )
+from itgm.mining.joined import Joined
 from itgm.mining.result import (
 	ExtensionGraph,
 	MinedPattern,
@@ -92,7 +106,7 @@ DATA, INITIAL, LABELS, RUN, CHECKPOINT = (
 )
 GRAPHS, SCORES = "patterns.itgm", "patterns.bin"
 LINKS = {"children.bin": CHILDREN, "parents.bin": PARENTS}
-IMPORTANCE = "importance.bin"
+IMPORTANCE, SUPPORT = "importance.bin", "graphs.bin"
 OPTIMAL, HIDDEN = 1, 2
 """The flags in ``patterns.bin``."""
 CHOSEN, ALL = "chosen.instances.bin", "all.instances.bin"
@@ -256,15 +270,16 @@ class ResultWriter:
 	def __init__(
 		self,
 		folder: Path,
-		data: Graph,
+		data: Joined,
 		run: int,
 		order: str = MACHINE,
 		write: Write = _write,
 		suffix: str = "",
 	) -> None:
-		self.folder, self.data, self.run, self.order = folder, data, run, order
+		self.folder, self.run, self.order = folder, run, order
+		self.data, self.collection = data.graph, len(data) > 1
 		self.write, self.suffix = write, suffix
-		self.packer = RowPacker(data)
+		self.packer = RowPacker(self.data)
 		self.names: list[str] = []
 
 	def path(self, name: str) -> Path:
@@ -290,6 +305,9 @@ class ResultWriter:
 		if importance:
 			values = [(p.id, p.importance) for p in patterns]
 			self._records(IMPORTANCE, IMPORTANCES, values)
+		if self.collection:
+			counts = [(p.id, p.num_graphs) for p in patterns]
+			self._records(SUPPORT, SUPPORTS, counts)
 
 	def _records(self, file: str, name: bytes, records: Sequence[tuple]) -> None:
 		with open(self.path(file), "wb") as f:
@@ -351,14 +369,14 @@ def save_result(result: MiningResult, folder: Folder) -> None:
 	folder = Path(folder)
 	check_new(folder)
 	origin, settings = result._origin, result._origin.settings
-	files = data_files(origin.data, origin.initial)
+	files = data_files(origin.data.dataset, origin.initial)
 	run = settings.run_number(files[DATA], files.get(INITIAL, ""))
 	state = FINISHED if result.complete else STOPPED
 	text = run_text(run, settings, state, result.stopped, origin.progress)
 	folder.mkdir(parents=True, exist_ok=True)
 	for name, content in files.items():
 		write_text(folder / name, content)
-	out = ResultWriter(folder, origin.data[0], run)
+	out = ResultWriter(folder, origin.data, run)
 	patterns = saved_patterns(result)
 	out.patterns(patterns, settings.importance)
 	if result.extension_graph is not None:
@@ -468,7 +486,8 @@ class Run:
 		self.dataset: Dataset = read_dataset(
 			self.folder / DATA, labels=names if names.is_file() else None
 		)
-		"""The data graph with its label names."""
+		"""The data graphs with their label names."""
+		self.joined = Joined(self.dataset)
 		self.initial_patterns: tuple[Graph, ...] = ()
 		"""The patterns that the search started from, if it was given any."""
 		if self.settings.initial_patterns:
@@ -495,8 +514,14 @@ class Run:
 
 	@property
 	def data(self) -> Graph:
-		"""The data graph."""
-		return self.dataset[0]
+		"""The data graph. The graphs of a collection are side by side in it, with the
+		numbers that :meth:`instances` and :meth:`chosen` use."""
+		return self.joined.graph
+
+	@property
+	def collection(self) -> bool:
+		"""Whether the data has several graphs."""
+		return len(self.dataset) > 1
 
 	@property
 	def label_maps(self) -> LabelMaps:
@@ -555,6 +580,12 @@ class Run:
 			importance = next((x for _, x in records.starting_with(number)), None)
 			if importance is None:
 				raise records.error(f"lacks pattern {number}")
+		num_graphs = 1
+		if self.collection:
+			records = self._records(SUPPORT, SUPPORTS)
+			num_graphs = next((x for _, x in records.starting_with(number)), 0)
+			if not num_graphs:
+				raise records.error(f"lacks pattern {number}")
 		return MinedPattern(
 			id=number,
 			graph=graph,
@@ -567,6 +598,8 @@ class Run:
 			instances=None,
 			importance=importance,
 			hidden=bool(flags & HIDDEN),
+			num_graphs=num_graphs,
+			joined=self.joined,
 		)
 
 	def __len__(self) -> int:
@@ -615,7 +648,8 @@ class Run:
 			raise file.error(f"is damaged at pattern {p.id}: {exc}") from None
 
 	def chosen(self, number: int) -> Sequence[Instance]:
-		"""The disjoint instances behind the score of a pattern."""
+		"""The disjoint instances behind the score of a pattern, with the numbers of
+		:attr:`data`."""
 		p = self.pattern(number)
 		names = [CHOSEN] if self.checkpoint is None else [size_file(p.size, "chosen")]
 		found = self._list(self.folder / names[0], p)
@@ -624,6 +658,15 @@ class Run:
 				f"the chosen instances of pattern {number} were not saved"
 			)
 		return found
+
+	def chosen_by_graph(self, number: int) -> tuple[tuple[Instance, ...], ...]:
+		"""The same for each graph of a collection, with that graph's own numbers."""
+		return self.joined.split(self.chosen(number))
+
+	def instances_by_graph(self, number: int) -> tuple[tuple[Instance, ...], ...]:
+		"""What :meth:`instances` returns, for each graph of a collection and with that
+		graph's own numbers."""
+		return self.joined.split(self.instances(number))
 
 	def instances(self, number: int) -> Sequence[Instance]:
 		"""Every instance of a pattern, overlapping ones included. The search must have
@@ -696,7 +739,7 @@ class Run:
 			sizes=self.sizes,
 			extension_graph=graph,
 			_origin=Origin(
-				self.dataset,
+				self.joined,
 				self.settings,
 				self.progress,
 				folder,
@@ -726,7 +769,10 @@ class Run:
 			names = path.with_name(path.name + ".labels")
 			files.append(names)
 		write_dataset(Dataset(p.graph, maps), files[0], labels=names)
-		write_instances(instances, files[1])
+		if self.collection:
+			write_collection_instances(self.joined.split(instances), files[1])
+		else:
+			write_instances(instances, files[1])
 		return files
 
 
@@ -771,7 +817,7 @@ def combine_run(folder: Folder) -> bool:
 			join(
 				files,
 				run.number,
-				ResultWriter(folder, run.data, run.number, suffix=PART),
+				ResultWriter(folder, run.joined, run.number, suffix=PART),
 			)
 			os.replace(folder / (ALL + PART), folder / ALL)
 	for path in files:
@@ -827,7 +873,16 @@ def check_run(folder: Folder) -> list[str]:
 			problems.extend(run._records(SCORES, PATTERNS).check())
 			if run.settings.importance:
 				problems.extend(run._records(IMPORTANCE, IMPORTANCES).check())
+			if run.collection:
+				problems.extend(run._records(SUPPORT, SUPPORTS).check())
 			sizes.update((p.id, p) for p in run.patterns())
+			for p in sizes.values():
+				most = min(len(run.dataset), p.num_instances)
+				if run.collection and not 1 <= p.num_graphs <= most:
+					problems.append(
+						f"{run.folder / SUPPORT} says that {p.num_graphs} graphs have "
+						f"pattern {p.id}, which cannot be"
+					)
 			missing = set(run.progress.top) - sizes.keys()
 			if missing:
 				problems.append(f"{SCORES} lacks pattern {min(missing)}")

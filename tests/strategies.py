@@ -170,17 +170,27 @@ def collection_cases(draw, max_graphs: int = 4):
 	for v in range(data.num_vertices):
 		if v not in home:
 			home[v] = draw(st.integers(0, count - 1))
-	used = sorted(set(home.values()))
-	graphs, lists = [], []
-	for i in used:
+	graphs, numbers = pull_apart(data, [home[v] for v in range(data.num_vertices)])
+	lists = [
+		[
+			Instance([new[v] for v in x.vertices], [place[e] for e in x.edges])
+			for x in instances
+			if x.vertices[0] in new
+		]
+		for new, place in numbers
+	]
+	return graphs, pattern, lists
+
+
+def pull_apart(data, home):
+	"""The graphs that ``data`` falls into when vertex ``v`` goes to graph ``home[v]``
+	and the edges between two graphs are dropped. With them, for each graph, the new
+	numbers of its vertices and edges by their old ones."""
+	graphs, numbers = [], []
+	for i in sorted(set(home)):
 		vertices = [v for v in range(data.num_vertices) if home[v] == i]
 		new = {v: r for r, v in enumerate(vertices)}
-		kept = [
-			e
-			for e, edge in enumerate(data.edges)
-			if edge.all_vertices() <= set(vertices)
-		]
-		place = {e: r for r, e in enumerate(kept)}
+		kept = [e for e, edge in enumerate(data.edges) if edge.all_vertices() <= {*new}]
 		edges = []
 		for e in kept:
 			edge = data.edges[e]
@@ -193,11 +203,5 @@ def collection_cases(draw, max_graphs: int = 4):
 				edges.append(DirectedEdge(tail, head, edge.labels))
 		labels = [data.vertex_labels[v] for v in vertices]
 		graphs.append(Graph(len(vertices), edges, labels, data.alphabets))
-		lists.append(
-			[
-				Instance([new[v] for v in x.vertices], [place[e] for e in x.edges])
-				for x in instances
-				if home[x.vertices[0]] == i
-			]
-		)
-	return graphs, pattern, lists
+		numbers.append((new, {e: r for r, e in enumerate(kept)}))
+	return graphs, numbers

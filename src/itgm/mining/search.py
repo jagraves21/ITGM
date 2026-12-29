@@ -20,9 +20,10 @@ from itgm.mining.duplicates import CHECKS
 from itgm.mining.extend import Extender, Parent
 from itgm.mining.hooks import Candidate, Hooks, Verdict
 from itgm.mining.initial import InitialPatterns
+from itgm.mining.joined import Joined
 from itgm.mining.places import canonical_generators, edge_generators
 from itgm.mining.result import MinedPattern, Progress, SizeCount
-from itgm.mining.scoring import RESCORED, Scorer
+from itgm.mining.scoring import RESCORED, scorer
 from itgm.mining.settings import Settings
 from itgm.mining.state import Known, rank
 from itgm.mining.store import InstanceList, Level, Store
@@ -96,7 +97,8 @@ class Built:
 
 class Search:
 	"""A breadth-first or beam search. The arguments are checked already. With
-	``initial`` patterns, it starts from those.
+	``initial`` patterns, it starts from those. It works in the joined graph of the data
+	(see :mod:`~itgm.mining.joined`).
 
 	``uncompressed`` is L(D); ``sizes`` counts the patterns and instances of the
 	finished sizes; ``best`` lists the best patterns so far, best first; and
@@ -104,7 +106,7 @@ class Search:
 
 	def __init__(
 		self,
-		data: Dataset,
+		data: Joined | Dataset,
 		settings: Settings,
 		hooks: Hooks,
 		store: Store,
@@ -112,11 +114,11 @@ class Search:
 		initial: Sequence[Graph] = (),
 	) -> None:
 		self.settings = settings
-		self._dataset, self._hooks, self._store = data, hooks, store
-		self._extender = Extender(data[0], from_vertices=bool(initial))
+		self._data, self._hooks, self._store = Joined.of(data), hooks, store
+		self._extender = Extender(self._data.graph, from_vertices=bool(initial))
 		self._initial = InitialPatterns(self._extender, initial)
-		self._scorer = Scorer(
-			data[0],
+		self._scorer = scorer(
+			self._data,
 			settings.mode,
 			settings.graph_type,
 			settings.config,
@@ -331,10 +333,12 @@ class Search:
 		generators: list[Permutation] | None,
 	) -> int | None:
 		"""Score and keep a new pattern. Returns its ID, or ``None`` if it has too few
-		instances or the filter prunes it."""
+		instances or graphs, or the filter prunes it."""
+		if self._data.num_graphs(instances) < self.settings.min_graphs:
+			return None
 		if not self._scorer.has_disjoint(graph, instances, self.settings.min_instances):
 			return None
-		candidate = Candidate(self._scorer, self._dataset, graph, size, instances)
+		candidate = Candidate(self._scorer, self._data, graph, size, instances)
 		verdict = self._hooks.verdict(candidate)
 		if verdict is Verdict.PRUNE:
 			return None
@@ -353,6 +357,8 @@ class Search:
 			instances=candidate.instances,
 			importance=self._hooks.importance(candidate),
 			hidden=verdict is Verdict.HIDE,
+			num_graphs=candidate.num_graphs,
+			joined=self._data,
 		)
 		smallest = self._extender.key(graph, *instances.row(0))
 		new.ranked.append(Ranked(pattern, smallest))
@@ -374,9 +380,7 @@ class Search:
 		p = x.pattern
 		instances = self._store.load(p.id, p.graph)
 		s: Selection = self._scorer.select(p.graph, instances, Method.AUTO)
-		candidate = Candidate(
-			self._scorer, self._dataset, p.graph, p.size, instances, s
-		)
+		candidate = Candidate(self._scorer, self._data, p.graph, p.size, instances, s)
 		pattern = replace(
 			p,
 			data_length=s.length,

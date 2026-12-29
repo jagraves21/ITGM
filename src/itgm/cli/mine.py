@@ -1,4 +1,4 @@
-"""Find the patterns that compress a data graph best.
+"""Find the patterns that compress a data graph or a collection best.
 
 Every connected pattern is grown one edge or label at a time and scored by
 L(H) + L(D|H), as itgm score does. The best ones are printed, next to L(D), if
@@ -7,7 +7,8 @@ further, which is faster but can miss better ones. Without --max-size the search
 stops by itself before a size that may not fit. With --search best-first,
 depth-first or random one pattern is grown at a time, and the search stops
 after --max-patterns; large patterns are reached early. With --initial-patterns
-only patterns that contain one of those in a file are searched. With --output the
+only patterns that contain one of those in a file are searched. DATA with several
+graphs is searched as a whole, unless --graph picks one. With --output the
 search uses the disk and saves its results to a new folder, which itgm results
 reads; a run that was stopped goes on with --resume.
 """
@@ -104,6 +105,14 @@ def configure(parser: argparse.ArgumentParser) -> None:
 		default=2,
 		metavar="N",
 		help="disjoint instances that a pattern must have (default: %(default)s)",
+	)
+	group.add_argument(
+		"--min-graphs",
+		type=count,
+		default=1,
+		metavar="N",
+		help="graphs of a collection that must have an instance of a pattern "
+		"(default: %(default)s)",
 	)
 	group.add_argument(
 		"--search",
@@ -263,9 +272,9 @@ def _search(args: argparse.Namespace) -> MiningResult:
 		for dest in ("pattern_from", "pattern_labels", "pattern_graph"):
 			if getattr(args, dest) is not None:
 				raise MiningError(f"{args.options[dest][1]} needs --initial-patterns")
-	inputs = read_data_and_patterns(args)
+	inputs = read_data_and_patterns(args, collection=True)
 	return mine(
-		Dataset(inputs.data, inputs.label_maps),
+		Dataset(inputs.graphs, inputs.label_maps),
 		top_k=args.top,
 		max_size=args.max_size,
 		min_instances=args.min_instances,
@@ -287,22 +296,29 @@ def _search(args: argparse.Namespace) -> MiningResult:
 		draws=args.draws,
 		seed=args.seed,
 		initial_patterns=[pattern for _, pattern in inputs.patterns] or None,
+		min_graphs=args.min_graphs,
 	)
 
 
-def pattern_table(patterns, precision: int, ranks: bool = False) -> list[str]:
-	"""A table of patterns and their scores."""
+def pattern_table(
+	patterns, precision: int, ranks: bool = False, collection: bool = False
+) -> list[str]:
+	"""A table of patterns and their scores. For a ``collection``, it says how many
+	graphs have each pattern."""
 
 	def bits(x: int | float) -> str:
 		return str(x) if isinstance(x, int) else f"{x:.{precision}f}"
 
 	patterns = list(patterns)
-	header = ("pattern", "size", "instances", "L(H)", "L(D|H)", "total", "saved")
+	graphs = ("graphs",) if collection else ()
+	bit_columns = ("L(H)", "L(D|H)", "total", "saved")
+	header = ("pattern", "size", "instances", *graphs, *bit_columns)
 	rows = [
 		(
 			str(p.id),
 			str(p.size),
 			str(p.num_instances),
+			*([str(p.num_graphs)] if collection else []),
 			bits(p.pattern_length),
 			bits(p.data_length),
 			bits(p.mdl),
@@ -342,7 +358,9 @@ def run(args: argparse.Namespace) -> int:
 	bits = total if isinstance(total, int) else f"{total:.{args.precision}f}"
 	print(f"L(D) = {bits}")
 	if result.patterns:
-		print("\n".join(pattern_table(result.patterns, args.precision, ranks=True)))
+		collection = len(result._origin.data) > 1
+		rows = pattern_table(result.patterns, args.precision, True, collection)
+		print("\n".join(rows))
 	else:
 		print("no pattern saves bits")
 	print(f"searched up to size {result.largest_size}: {result.stopped}")

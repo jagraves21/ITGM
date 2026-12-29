@@ -25,6 +25,7 @@ from contextlib import suppress
 from itgm.errors import MiningError
 from itgm.graphs import Dataset, Graph
 from itgm.mining.hooks import Hooks
+from itgm.mining.joined import Joined
 from itgm.mining.places import edge_generators
 from itgm.mining.result import MinedPattern, SizeCount
 from itgm.mining.scoring import RESCORED
@@ -107,7 +108,7 @@ class OrderedSearch(Search):
 
 	def __init__(
 		self,
-		data: Dataset,
+		data: Joined | Dataset,
 		settings: Settings,
 		hooks: Hooks,
 		store: Store,
@@ -307,7 +308,14 @@ class OrderedSearch(Search):
 			self._links |= new.links
 		if self._all is not None:
 			self._all += [
-				Found(size, p.num_instances, p.mdl, p.importance, x.smallest)
+				Found(
+					size,
+					p.num_instances,
+					p.mdl,
+					p.importance,
+					x.smallest,
+					p.num_graphs,
+				)
 				for x in new.ranked
 				for p in (x.pattern,)
 			]

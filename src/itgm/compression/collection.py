@@ -175,36 +175,38 @@ def list_length(n: int, m: int, theoretical: bool = False) -> int | float:
 
 
 def _choose_graphs(
-	plain: Sequence[int | float],
-	compressed: Sequence[int | float],
-	counts: Sequence[int],
-	forced: Collection[int],
+	n: int,
+	plain: int | float,
+	candidates: Iterable[tuple[int, int | float, int]],
 	theoretical: bool,
+	forced: Collection[int] = (),
 ) -> tuple[int, ...]:
-	"""The graphs to compress so that everything together is shortest, given each
-	graph's length either way and its number of chosen instances. Those in ``forced``
-	are always compressed.
+	"""The graphs to compress so that everything together is shortest.
+
+	There are ``n`` graphs, whose lengths with the ordinary code add up to ``plain``.
+	``candidates`` are the graphs that can be compressed, each with the bits that this
+	saves and its number of chosen instances. Those in ``forced`` are always compressed.
 
 	Only the number of listed graphs changes the length of the list, so for each number
 	the best choice is the graphs that save the most.
 	"""
-	n = len(plain)
 	lists = _list_lengths(n, theoretical)
-	saved = [round(p - c, 6) for p, c in zip(plain, compressed, strict=True)]
-	order = sorted(range(n), key=lambda i: (i not in forced, -saved[i], -counts[i], i))
-	length, instances = sum(plain), 0
+	order = sorted(
+		(i not in forced, -round(saved, 6), -count, i) for i, saved, count in candidates
+	)
+	length, instances = plain, 0
 	best, size = None, 0
-	for m in range(n + 1):
+	for m in range(len(order) + 1):
 		if m:
-			i = order[m - 1]
-			length -= saved[i]
-			instances += counts[i]
+			_, less, fewer, _ = order[m - 1]
+			length += less
+			instances -= fewer
 		if m < len(forced):
 			continue
 		score = Objective.LENGTH.score(instances, length + lists[m])
 		if best is None or score < best:
 			best, size = score, m
-	return tuple(sorted(order[:size]))
+	return tuple(sorted(i for *_, i in order[:size]))
 
 
 # -- arguments ----------------------------------------------------------------------
@@ -425,9 +427,14 @@ def select_in_collection(
 		used = Method.SWAPS
 	else:
 		used = Method.EXACT
-	counts = [len(x) for x in chosen]
-	forced = {i for i, k in enumerate(counts) if k and objective is Objective.SIZE}
-	listed = _choose_graphs(plain, lengths, counts, forced, theoretical)
+	forced = {i for i, x in enumerate(chosen) if x and objective is Objective.SIZE}
+	listed = _choose_graphs(
+		len(plain),
+		sum(plain),
+		[(i, plain[i] - lengths[i], len(x)) for i, x in enumerate(chosen)],
+		theoretical,
+		forced,
+	)
 	on = set(listed)
 	return CollectionSelection(
 		tuple(x if i in on else () for i, x in enumerate(chosen)),

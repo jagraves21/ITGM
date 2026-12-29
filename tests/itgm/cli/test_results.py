@@ -1,9 +1,11 @@
 """Tests for src/itgm/cli/results.py."""
 
+from pathlib import Path
+
 import pytest
 
 from itgm.io import read_dataset, read_instances
-from itgm.mining import Miner, mine
+from itgm.mining import Miner, mine, open_run
 from tests.itgm.cli.run import doc_example, run
 
 DATA = doc_example("compression-data")
@@ -143,3 +145,31 @@ def test_importance_and_hidden_patterns(full, tmp_path):
 	assert saved == sorted(saved, reverse=True)
 	assert "importance" in ok("info", folder)
 	assert "no importance function" in fails("list", full, "--sort", "importance")
+
+
+def test_a_collection(tmp_path):
+	path = Path(__file__).parent / "examples" / "collection" / "rings.itgm"
+	folder = tmp_path / "run"
+	mine(read_dataset(path), save_instances="all", output=folder, min_graphs=2)
+	info = ok("info", folder)
+	assert "graphs             4\n" in info
+	assert "min graphs         2\n" in info
+	with open_run(folder) as saved:
+		best = saved.top[0]
+	assert ok("list", folder, "--limit", 1).splitlines()[0].split()[:4] == [
+		"pattern",
+		"size",
+		"instances",
+		"graphs",
+	]
+	assert ok("show", folder, best.id).endswith(
+		"instances (2 of 2):\n"
+		"graph 0\ni 2 1 3 0 4 : 1 2 0 3 4\n"
+		"graph 2\ni 2 1 3 0 4 : 1 2 0 3 4\n"
+	)
+	assert ok("show", folder, best.id, "--limit", 1).endswith(
+		"instances (1 of 2):\ngraph 0\ni 2 1 3 0 4 : 1 2 0 3 4\n"
+	)
+	ok("export", folder, best.id, "-o", tmp_path / "best")
+	assert "graph 2\n" in (tmp_path / "best.instances").read_text()
+	assert ok("check", folder) == "no problems found\n"

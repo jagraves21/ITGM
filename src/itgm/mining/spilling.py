@@ -35,6 +35,7 @@ from itgm.io import read_dataset
 from itgm.io.native import graph_lines
 from itgm.mining.binary import InstanceFile, ListRecord, sync
 from itgm.mining.disk import FolderStore, _failures, is_settling, settle
+from itgm.mining.joined import Joined
 from itgm.mining.result import MinedPattern, Progress
 from itgm.mining.saved import (
 	FINAL,
@@ -287,7 +288,10 @@ class SpillingStore(FolderStore):
 					self._disk.write(f, text)
 					checksum = zlib.crc32(text, checksum)
 				sync(f)
-			lines = [("number", f"{self.run:016x}"), *state_lines(state, lists)]
+			lines = [
+				("number", f"{self.run:016x}"),
+				*state_lines(state, lists, len(self._joined) > 1),
+			]
 			text = format_text("search", lines)
 			checksum = zlib.crc32(text.encode(), checksum)
 			text += f"checksum {checksum:08x}\n"
@@ -343,7 +347,7 @@ class SpillingStore(FolderStore):
 				self._disk.measure()
 				yield ResultWriter(
 					self.folder,
-					self._data,
+					self._joined,
 					self.run,
 					self._order,
 					self._disk.write,
@@ -389,7 +393,7 @@ class SpillingStore(FolderStore):
 
 	@classmethod
 	def resume(
-		cls, folder: Path, data: Dataset, settings: Settings, run: Run
+		cls, folder: Path, data: Joined | Dataset, settings: Settings, run: Run
 	) -> tuple[SpillingStore, SearchState]:
 		"""Go on with a stopped ``run`` in its folder. ``settings`` are its settings,
 		with the limits to use from now on."""
@@ -440,6 +444,7 @@ def read_state(run: Run) -> tuple[SearchState, list[str]]:
 			run.uncompressed,
 			run.sizes,
 			run.settings.theoretical,
+			run.joined,
 		)
 		if run.settings.extension_graph:
 			patterns = [run.with_instances(p) for p in run.patterns()]

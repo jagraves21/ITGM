@@ -16,6 +16,8 @@ Line                                         Meaning
                                              number of instances, its first score, its
                                              importance or ``-``, and the key of its
                                              smallest instance
+``graphs COUNTS``                            only for a collection: in how many graphs
+                                             each of those has an instance, by ID
 ``waiting IDS``                              the patterns to extend; those of a
                                              depth-first search in reverse order
 ``automorphisms ID / ... / ...``             the generators of the automorphisms of
@@ -46,6 +48,7 @@ from typing import NamedTuple
 from itgm.codes.permutations import Permutation
 from itgm.compression import Instance
 from itgm.graphs.graph import Graph
+from itgm.mining.joined import Joined
 from itgm.mining.result import MinedPattern, SizeCount
 
 SEARCH, SEARCH_GRAPHS = "search.txt", "search.itgm"
@@ -69,6 +72,7 @@ class Found(NamedTuple):
 	mdl: int | float
 	importance: float | None
 	smallest: tuple[int, ...]
+	num_graphs: int = 1
 
 	@property
 	def rank(self) -> tuple:
@@ -139,7 +143,9 @@ def _scored(p: MinedPattern) -> str:
 	return " / ".join([head + _or_none(p.importance), *rows])
 
 
-def state_lines(state: SearchState, lists: Iterable[str]) -> list[tuple[str, object]]:
+def state_lines(
+	state: SearchState, lists: Iterable[str], collection: bool = False
+) -> list[tuple[str, object]]:
 	"""The lines of ``search.txt`` after the run number."""
 	lines: list[tuple[str, object]] = [
 		("extended", state.extended),
@@ -150,6 +156,8 @@ def state_lines(state: SearchState, lists: Iterable[str]) -> list[tuple[str, obj
 	for x in state.found:
 		head = f"{x.size} {x.num_instances} {x.mdl!r} {_or_none(x.importance)}"
 		lines.append(("pattern", f"{head} {_numbers(x.smallest)}"))
+	if collection:
+		lines.append(("graphs", _numbers(x.num_graphs for x in state.found)))
 	lines.append(("waiting", _numbers(x.number for x in state.waiting)))
 	for x in state.waiting:
 		if x.generators is not None:
@@ -177,6 +185,7 @@ def parse_state(
 	uncompressed: int | float,
 	sizes: tuple[SizeCount, ...],
 	theoretical: bool,
+	joined: Joined,
 ) -> tuple[SearchState, list[str]]:
 	"""The state that :func:`state_lines` wrote, and the names of the files with
 	instances. ``read_graphs`` gives the graphs of ``search.itgm``, which has none if it
@@ -226,6 +235,9 @@ def parse_state(
 			children[number] = rest
 		elif key == "lists":
 			names.append(value)
+	if len(joined) > 1:
+		counts = integers(values["graphs"])
+		found = [x._replace(num_graphs=n) for x, n in zip(found, counts, strict=True)]
 	state.found = found
 	waiting = integers(values["waiting"])
 	ids = sorted({*waiting, *(x for numbers in shortlists for x in numbers)})
@@ -255,6 +267,8 @@ def parse_state(
 				for row in map(integers, rows)
 			),
 			importance=optional(importance, float),
+			num_graphs=x.num_graphs,
+			joined=joined,
 		)
 
 	first, second = scores["first"], scores["second"]

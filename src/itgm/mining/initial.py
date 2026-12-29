@@ -18,6 +18,7 @@ from itgm.compression.instances import check_pattern
 from itgm.errors import CompressionError, GraphError, MiningError
 from itgm.graphs import Dataset, Graph, GraphType, match_labels
 from itgm.mining.extend import Extender, KeyMaker
+from itgm.mining.joined import Joined
 from itgm.mining.store import InstanceList
 
 
@@ -41,7 +42,7 @@ def is_connected(graph: Graph) -> bool:
 
 
 def fit_initial(
-	given: Graph | Dataset | Iterable[Graph], data: Dataset, t: GraphType
+	given: Graph | Dataset | Iterable[Graph], data: Joined | Dataset, t: GraphType
 ) -> tuple[Graph, ...]:
 	"""The initial patterns that the user gave, viewed as graphs of type ``t`` like the
 	data. Those of a dataset get the data's label numbers, by name where both have
@@ -57,7 +58,8 @@ def fit_initial(
 			graphs = [given]
 	if not graphs:
 		raise MiningError("initial_patterns has no pattern")
-	graph, out = data[0], []
+	data = Joined.of(data)
+	graph, out = data.graph, []
 	alphabets = graph.as_type(t).alphabets
 	for i, pattern in enumerate(graphs):
 		which = f"initial pattern {i}" if len(graphs) > 1 else "the initial pattern"
@@ -67,7 +69,7 @@ def fit_initial(
 			raise MiningError(f"{which} must be connected")
 		try:
 			single = Dataset(pattern, maps)
-			(pattern,) = match_labels(single, graph.alphabets, data.label_maps)
+			(pattern,) = match_labels(single, graph.alphabets, data.dataset.label_maps)
 			check_pattern(pattern, graph, graph.minimal_type())
 		except (CompressionError, GraphError) as exc:
 			raise MiningError(f"{which} does not fit the data: {exc}") from None
