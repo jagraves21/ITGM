@@ -31,6 +31,11 @@ are true, so other runs look the same as before there were such functions."""
 _WHEN_TRUE = (*FUNCTIONS, "initial_patterns")
 """The settings that are only written down when they are true."""
 
+_WHEN_SET = ("min_graphs",)
+"""The settings that are only written down when they are not the default. Searches of a
+single graph never have them, so their runs look the same as before there were
+collections."""
+
 BREADTH_FIRST, BEAM = "breadth-first", "beam"
 DEPTH_FIRST, BEST_FIRST, RANDOM = "depth-first", "best-first", "random"
 SEARCHES = (BREADTH_FIRST, BEAM, DEPTH_FIRST, BEST_FIRST, RANDOM)
@@ -110,10 +115,13 @@ class Settings:
 	"""Only for a random search, which gets :data:`DRAWS` without one."""
 	seed: int | None = None
 	"""Only for a random search, which gets 0 without one."""
+	min_graphs: int = 1
+	"""How many graphs of a collection must have an instance."""
 
 	def __post_init__(self) -> None:
 		check_int("top_k", self.top_k, 1)
 		check_int("min_instances", self.min_instances, 1)
+		check_int("min_graphs", self.min_graphs, 1)
 		check_name("duplicates", self.duplicates, CHECKS)
 		check_name("automorphisms", self.automorphisms, AUTOMORPHISMS)
 		check_name("selection", self.selection, SELECTIONS)
@@ -162,6 +170,8 @@ class Settings:
 			value = getattr(self, f.name)
 			if f.name in _WHEN_TRUE and not value:
 				continue
+			if f.name in _WHEN_SET and value == f.default:
+				continue
 			if self.search not in _SEARCH.get(f.name, SEARCHES):
 				continue
 			if f.name == "graph_type":
@@ -209,7 +219,8 @@ class Settings:
 				if f.name in ("graph_type", "config", "mode"):
 					continue
 				key = f.name.replace("_", "-")
-				if f.name in (*_WHEN_TRUE, *_SEARCH) and key not in values:
+				optional = (*_WHEN_TRUE, *_WHEN_SET, *_SEARCH)
+				if f.name in optional and key not in values:
 					continue
 				text = values[key]
 				if f.type == "bool":

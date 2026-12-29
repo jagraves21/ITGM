@@ -31,6 +31,7 @@ struct FoundPattern {
 	double mdl = 0;
 	std::optional<double> importance;
 	std::vector<int> smallest; // the key of its smallest instance
+	std::size_t num_graphs = 1;
 };
 
 // Where a random search is.

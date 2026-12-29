@@ -19,6 +19,7 @@ from itgm.errors import MiningError
 from itgm.graphs import Dataset
 from itgm.graphs.graph import Graph
 from itgm.mining.hooks import Candidate, Hooks
+from itgm.mining.joined import Joined
 from itgm.mining.result import MinedPattern, Progress, SizeCount
 from itgm.mining.search import BUSY, Ranked, Report, Start
 from itgm.mining.settings import Settings
@@ -50,6 +51,7 @@ def _pattern_data(p: MinedPattern) -> tuple:
 		[(x.vertices, x.edges) for x in p.instances],
 		p.importance,
 		p.hidden,
+		p.num_graphs,
 	)
 
 
@@ -113,7 +115,7 @@ class _Calls:
 		return self._last[1]
 
 	def _pattern(self, data: tuple) -> MinedPattern:
-		return _mined(data, self._graph(data[1]))
+		return self._search.mined(data, self._graph(data[1]))
 
 	def _of(self, core: _core.Candidate) -> Candidate:
 		"""The same object for the filter and for the importance function."""
@@ -123,7 +125,7 @@ class _Calls:
 				core,
 				Candidate(
 					_Score(core, search.uncompressed),
-					search.data,
+					search.joined,
 					self._graph(core.graph()),
 					core.size(),
 					_instance_list(core.all_instances()),
@@ -188,7 +190,7 @@ class _Calls:
 		beam: list[int] | None,
 	) -> None:
 		search = self._search
-		mined = [_mined(data, self._new[data[0]]) for data in patterns]
+		mined = [search.mined(data, self._new[data[0]]) for data in patterns]
 		search.store.commit(
 			Level(
 				size=size,
@@ -229,25 +231,19 @@ def _state_data(state: SearchState) -> tuple:
 	)
 
 
-def _mined(data: tuple, graph: Graph) -> MinedPattern:
-	number, _, *lengths, chosen, importance, hidden = data
-	instances = tuple(Instance._of(*x) for x in chosen)
-	return MinedPattern(number, graph, *lengths, instances, importance, hidden)
-
-
 class Search:
 	"""See :class:`itgm.mining.search.Search`."""
 
 	def __init__(
 		self,
-		data: Dataset,
+		data: Joined | Dataset,
 		settings: Settings,
 		hooks: Hooks,
 		store: Store,
 		start: Start | SearchState | None = None,
 		initial: Sequence[Graph] = (),
 	) -> None:
-		self.data, self.settings = data, settings
+		self.joined, self.settings = Joined.of(data), settings
 		self.hooks, self.store = hooks, store
 		if start is not None and not start.sizes:
 			start = None
@@ -271,6 +267,7 @@ class Search:
 			settings.save_instances,
 			settings.draws,
 			settings.seed,
+			min(settings.min_graphs, _MAX_INT),
 		)
 		checkpoint = state = None
 		if isinstance(start, SearchState):
@@ -285,7 +282,7 @@ class Search:
 			)
 		memory = store.core if isinstance(store, MemoryStore) else None
 		self._core = _core.Miner(
-			_graph(data[0]),
+			[_graph(g) for g in self.joined.dataset],
 			how,
 			memory,
 			checkpoint,
@@ -307,6 +304,20 @@ class Search:
 		self.sizes: tuple[SizeCount, ...] = () if start is None else start.sizes
 		best: list[Ranked] = [] if start is None else start.best
 		self.best: tuple[MinedPattern, ...] = tuple(x.pattern for x in best)
+
+	def mined(self, data: tuple, graph: Graph | None = None) -> MinedPattern:
+		"""The Python copy of a pattern that C++ found."""
+		number, core, *lengths, chosen, importance, hidden, num_graphs = data
+		return MinedPattern(
+			number,
+			graph or _from_core(core),
+			*lengths,
+			tuple(Instance._of(*x) for x in chosen),
+			importance,
+			hidden,
+			num_graphs,
+			self.joined,
+		)
 
 	@property
 	def exhausted(self) -> bool:
@@ -332,12 +343,12 @@ class Search:
 		if self.settings.extension_graph:
 			first = sum(x.patterns for x in self.sizes)
 			if new is None:
-				new = [_mined(x, _from_core(x[1])) for x in core.patterns(first)]
+				new = list(map(self.mined, core.patterns(first)))
 			self.patterns += new
 			self.links += core.links(first)
 		known = {p.id: p for p in (*self.best, *(new or ()))}
 		self.best = tuple(
-			known.get(number) or _mined(data, _from_core(data[1]))
+			known.get(number) or self.mined(data)
 			for number, data in core.best(list(known))
 		)
 		self.sizes = tuple(SizeCount(*x) for x in sizes)
@@ -363,12 +374,12 @@ class OrderedSearch(Search):
 
 	@property
 	def best(self) -> tuple[MinedPattern, ...]:
-		return tuple(_mined(x, _from_core(x[1])) for x in self._core.ordered_best())
+		return tuple(map(self.mined, self._core.ordered_best()))
 
 	@property
 	def patterns(self) -> list[MinedPattern]:
 		patterns, _ = self._core.extension_graph()
-		return [_mined(x, _from_core(x[1])) for x in patterns]
+		return list(map(self.mined, patterns))
 
 	@property
 	def links(self) -> list[tuple[int, int]]:
@@ -384,7 +395,7 @@ class OrderedSearch(Search):
 		found, waiting, best, extended, walks, starting = self._core.state()
 
 		def mined(data: tuple | None) -> MinedPattern | None:
-			return data and _mined(data, _from_core(data[1]))
+			return data and self.mined(data)
 
 		return SearchState(
 			uncompressed=self.uncompressed,

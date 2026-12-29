@@ -1,6 +1,7 @@
 """Tests for src/itgm/cli/mine.py."""
 
 import argparse
+from pathlib import Path
 
 import pytest
 
@@ -35,6 +36,35 @@ def test_example():
 		"2     11       3     3          43    112     155    46\n"
 		"3     12       3     3          43    112     155    46\n"
 		"searched up to size 5: no larger pattern has enough instances\n"
+	)
+
+
+RINGS = str(Path(__file__).parent / "examples" / "collection" / "rings.itgm")
+
+
+def test_a_collection(tmp_path):
+	assert ok(RINGS, "--top", 2, "--min-graphs", 2) == (
+		"L(D) = 299\n"
+		"rank  pattern  size  instances  graphs  L(H)  L(D|H)  total  saved\n"
+		"1     17       5     2          2       47    209     256    43\n"
+		"2     14       2     3          2       22    242     264    35\n"
+		"searched up to size 6: no larger pattern has enough instances\n"
+	)
+	every = ok(RINGS, "--top", 100).splitlines()[2:-1]
+	some = ok(RINGS, "--top", 100, "--min-graphs", 3).splitlines()[2:-1]
+	assert 0 < len(some) < len(every)
+	assert all(int(row.split()[4]) >= 3 for row in some)
+	assert "graphs" not in ok(RINGS, "--graph", 0)
+	assert "min_graphs is 5, but the data has 4 graphs" in fails(
+		RINGS, "--min-graphs", 5
+	)
+	assert "min_graphs is 2, but the data has 1 graph" in fails(
+		RINGS, "--graph", 0, "--min-graphs", 2
+	)
+	folder = tmp_path / "run"
+	ok(RINGS, "-o", folder, "--max-disk", "20MB", "--min-graphs", 2)
+	assert "cannot be given with --resume" in fails(
+		"--resume", folder, "--min-graphs", 3
 	)
 
 

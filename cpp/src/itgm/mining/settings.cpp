@@ -85,6 +85,7 @@ SearchBy search_from_name(const std::string& name) {
 void Settings::check() const {
 	check_int("top_k", top_k, 1);
 	check_int("min_instances", min_instances, 1);
+	check_int("min_graphs", min_graphs, 1);
 	if (max_size) {
 		check_int("max_size", *max_size, 0);
 	}
@@ -269,6 +270,10 @@ std::vector<std::pair<std::string, std::string>> Settings::values() const {
 		out.emplace_back("draws", std::to_string(draws.value_or(default_draws)));
 		out.emplace_back("seed", std::to_string(seed.value_or(0)));
 	}
+	// Nor is this one when it is the default, as it always is for a single graph.
+	if (min_graphs != 1) {
+		out.emplace_back("min-graphs", std::to_string(min_graphs));
+	}
 	return out;
 }
 
@@ -329,6 +334,9 @@ Settings Settings::parse(const std::map<std::string, std::string>& values) {
 		}
 		if (in.has("seed")) {
 			s.seed = in.number("seed", std::numeric_limits<std::uint64_t>::max());
+		}
+		if (in.has("min-graphs")) {
+			s.min_graphs = in.small("min-graphs");
 		}
 		s.check();
 	} catch (const FormatError&) {

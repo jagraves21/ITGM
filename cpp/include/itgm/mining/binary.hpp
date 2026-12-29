@@ -163,6 +163,19 @@ struct ImportanceRecord {
 	}
 };
 
+// How many graphs of a collection have a pattern.
+struct SupportRecord {
+	std::uint64_t id = 0;
+	std::uint64_t graphs = 0;
+
+	static constexpr std::size_t length = 16;
+	void pack(Packer& out) const;
+	static SupportRecord unpack(Unpacker& in);
+	std::uint64_t key() const {
+		return id;
+	}
+};
+
 template <typename Record>
 std::string pack_records(const std::vector<Record>& records, ByteOrder order) {
 	std::string out;
@@ -174,7 +187,7 @@ std::string pack_records(const std::vector<Record>& records, ByteOrder order) {
 	return out;
 }
 
-enum class FileKind { instances, patterns, children, parents, importances };
+enum class FileKind { instances, patterns, children, parents, importances, supports };
 
 inline constexpr std::uint64_t header_size = 40;
 

@@ -922,6 +922,8 @@ def mining_arguments() -> list[tuple[list[str], str]]:
 	docs = ROOT / "docs" / "examples"
 	data = rel(docs / "compression-data" / "compression-data.itgm")
 	graph, subdue = rel(docs / "graph" / "graph.itgm"), rel(INPUTS / "sample.g")
+	examples = ROOT / "tests" / "itgm" / "cli" / "examples"
+	rings = rel(examples / "collection" / "rings.itgm")
 	return [
 		(["mine", data], ""),
 		(["mine", data, "--top", "3", "--max-size", "3"], ""),
@@ -949,6 +951,15 @@ def mining_arguments() -> list[tuple[list[str], str]]:
 		(["mine", graph], ""),
 		(["mine", subdue], ""),
 		(["mine", subdue, "--graph", "0", "--max-size", "2"], ""),
+		(["mine", rings], ""),
+		(["mine", rings, "--min-graphs", "2", "--top", "2"], ""),
+		(["mine", rings, "--min-graphs", "3"], ""),
+		(["mine", rings, "--graph", "1", "--min-graphs", "2"], ""),
+		(["mine", rings, "--graph", "1"], ""),
+		(["mine", rings, "--min-graphs", "0"], ""),
+		(["mine", rings, "--search", "best-first", "--max-size", "3"], ""),
+		(["mine", rings, "--theoretical", "--mixed"], ""),
+		(["mine", "-"], "itgm dataset 1\ngraph 2\nv 0 1\ngraph 1\n"),
 		(["mine", "-"], "itgm graph 1\ngraph 2\nu 0 1\n"),
 		(["mine", "missing.itgm"], ""),
 		(["mine"], ""),
@@ -1005,6 +1016,7 @@ FILES: dict[str, Callable[[], dict]] = {
 	"compression/instances.json": compression_vectors.instances,
 	"compression/selection.json": compression_vectors.selection,
 	"mining/searches.json": mining_vectors.searches,
+	"mining/collections.json": mining_vectors.collections,
 	"mining/symmetries.json": mining_vectors.symmetries,
 	"mining/folders.json": mining_vectors.folders,
 	"io/cases.json": io_cases,

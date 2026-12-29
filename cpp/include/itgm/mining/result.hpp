@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include "itgm/compression/collection.hpp"
 #include "itgm/compression/instances.hpp"
 #include "itgm/graphs/graph.hpp"
 
@@ -35,12 +36,16 @@ struct MinedPattern {
 	std::size_t num_instances = 0;
 	// Whether the disjoint instances behind the score are proven to be a best choice.
 	bool optimal = false;
-	// The disjoint instances that the score compresses the data by.
+	// The disjoint instances that the score compresses the data by. In a collection,
+	// the vertices of all graphs are numbered in one sequence, and so are the edges;
+	// MiningResult::by_graph gives the numbers of each graph.
 	std::vector<compression::Instance> instances;
 	// What the search's importance function returned, if it had one.
 	std::optional<double> importance;
 	// Whether the search's filter hid the pattern from the best ones.
 	bool hidden = false;
+	// How many graphs of a collection have an instance: the pattern's graph support.
+	std::size_t num_graphs = 1;
 
 	// L(H) + L(D | H), in bits.
 	double mdl() const {
@@ -102,10 +107,14 @@ struct MiningResult {
 	// What the search was given, for save_result.
 	std::shared_ptr<const Origin> origin;
 
-	// Whether every pattern that max_size, min_instances, the filter and the initial
-	// patterns allow was searched. A beam search is exhaustive only if it is complete
-	// and no size that it extended had more patterns than its beam_width.
+	// Whether every pattern that max_size, min_instances, min_graphs, the filter and
+	// the initial patterns allow was searched. A beam search is exhaustive only if it
+	// is complete and no size that it extended had more patterns than its beam_width.
 	bool exhaustive() const;
+	// The instances of one of its patterns in each graph of a collection, with that
+	// graph's own numbers.
+	compression::InstanceLists
+	by_graph(const std::vector<compression::Instance>& instances) const;
 };
 
 } // namespace itgm::mining

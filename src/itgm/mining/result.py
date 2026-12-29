@@ -14,7 +14,7 @@ from itgm.errors import MiningError
 from itgm.graphs.graph import Graph
 
 if TYPE_CHECKING:
-	from itgm.graphs import Dataset
+	from itgm.mining.joined import Joined
 	from itgm.mining.settings import Settings
 
 
@@ -35,7 +35,7 @@ class MinedPattern:
 	uncompressed: int | float
 	""":math:`L(D)`, in bits."""
 	num_instances: int
-	"""How many instances it has in the data, overlapping ones included. In
+	"""How many instances it has in all the data, overlapping ones included. In
 	multi-labeled data, two that use different labels of the same vertices and edges
 	count as two."""
 	optimal: bool
@@ -43,11 +43,28 @@ class MinedPattern:
 	choice."""
 	instances: tuple[Instance, ...] | None
 	"""The disjoint instances that the score compresses the data by. ``None`` for a
-	pattern read from a folder: see :meth:`~itgm.mining.saved.Run.chosen`."""
+	pattern read from a folder: see :meth:`~itgm.mining.saved.Run.chosen`. In a
+	collection, the vertices of all graphs are numbered in one sequence, and so are the
+	edges; :attr:`instances_by_graph` has the numbers of each graph."""
 	importance: float | None = None
 	"""What the search's ``importance`` function returned, if it had one."""
 	hidden: bool = False
 	"""Whether the search's ``filter`` hid the pattern from the best ones."""
+	num_graphs: int = 1
+	"""How many graphs of a collection have an instance: the pattern's graph
+	support."""
+	joined: Joined | None = field(default=None, repr=False, compare=False)
+	"""The data, to number the instances by graph."""
+
+	@property
+	def instances_by_graph(self) -> tuple[tuple[Instance, ...], ...] | None:
+		"""The :attr:`instances` in each graph, with that graph's own numbers. A graph
+		that the score does not compress has none."""
+		if self.instances is None:
+			return None
+		if self.joined is None:
+			return (self.instances,)
+		return self.joined.split(self.instances)
 
 	@property
 	def mdl(self) -> int | float:
@@ -123,7 +140,7 @@ def _second(pairs: Sequence[tuple[int, int]], first: int) -> list[int]:
 class Origin:
 	"""Where a result comes from, to save it or read more of it."""
 
-	data: Dataset
+	data: Joined
 	settings: Settings
 	progress: Progress
 	folder: str | os.PathLike | None
@@ -160,10 +177,10 @@ class MiningResult:
 
 	@property
 	def exhaustive(self) -> bool:
-		"""Whether every pattern that ``max_size``, ``min_instances``, the ``filter``
-		and the ``initial_patterns`` allow was searched. A beam search is exhaustive
-		only if it is :attr:`complete` and no size that it extended had more patterns
-		than its ``beam_width``."""
+		"""Whether every pattern that ``max_size``, ``min_instances``, ``min_graphs``,
+		the ``filter`` and the ``initial_patterns`` allow was searched. A beam search is
+		exhaustive only if it is :attr:`complete` and no size that it extended had more
+		patterns than its ``beam_width``."""
 		width = self._origin.settings.beam_width
 		return self.complete and (
 			width is None or all(x.patterns <= width for x in self.sizes[:-1])
@@ -171,7 +188,8 @@ class MiningResult:
 
 	def instances(self, number: int) -> Sequence[Instance]:
 		"""Every instance of the pattern with this ID, overlapping ones included. The
-		search must have kept them, with ``save_instances="all"``."""
+		search must have kept them, with ``save_instances="all"``. In a collection, they
+		are numbered like :attr:`MinedPattern.instances`."""
 		if self._origin.settings.save_instances != "all":
 			raise MiningError(
 				'the search did not keep every instance; use save_instances="all"'
@@ -181,6 +199,10 @@ class MiningResult:
 		if not any(p.id == number for p in saved):
 			raise MiningError(f"no pattern {number} was saved")
 		return self._origin.load(number)
+
+	def instances_by_graph(self, number: int) -> tuple[tuple[Instance, ...], ...]:
+		"""The same for each graph of a collection, with that graph's own numbers."""
+		return self._origin.data.split(self.instances(number))
 
 	def save(self, folder: str | os.PathLike) -> None:
 		"""Save the result of a search in memory to a new folder, as if the search had

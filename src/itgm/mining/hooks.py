@@ -30,6 +30,7 @@ from itgm.graphs import Dataset, Part
 from itgm.graphs.graph import Graph
 
 if TYPE_CHECKING:
+	from itgm.mining.joined import Joined
 	from itgm.mining.miner import Miner
 	from itgm.mining.result import MinedPattern, MiningResult, SizeCount
 	from itgm.mining.scoring import Scorer
@@ -74,21 +75,24 @@ class Candidate:
 	def __init__(
 		self,
 		scorer: Scorer,
-		data: Dataset,
+		data: Joined,
 		graph: Graph,
 		size: int,
 		instances: InstanceList,
 		selection: Selection | None = None,
 	) -> None:
-		self._scorer = scorer
-		self.data = data
-		"""The data graph with its label names, as a dataset of one graph."""
+		self._scorer, self._joined = scorer, data
+		self.data: Dataset = data.dataset
+		"""The data graphs with their label names. A single graph is a dataset of
+		one."""
 		self.graph = graph
 		self.size = size
 		"""Its number of edges, plus the labels beyond the first of each vertex and
 		edge."""
 		self.all_instances: Sequence[Instance] = instances
-		"""Every instance in the data, overlapping ones included."""
+		"""Every instance in the data, overlapping ones included. In a collection, the
+		vertices of all graphs are numbered in one sequence, and so are the edges;
+		:attr:`all_instances_by_graph` has the numbers of each graph."""
 		if selection is not None:
 			self._selection = selection
 
@@ -99,6 +103,16 @@ class Candidate:
 	def num_instances(self) -> int:
 		"""How many instances it has, overlapping ones included."""
 		return len(self.all_instances)
+
+	@cached_property
+	def num_graphs(self) -> int:
+		"""How many graphs of a collection have an instance."""
+		return self._joined.num_graphs(self.all_instances)
+
+	@property
+	def all_instances_by_graph(self) -> tuple[tuple[Instance, ...], ...]:
+		"""Every instance in each graph, with that graph's own numbers."""
+		return self._joined.split(self.all_instances)
 
 	# -- label names --------------------------------------------------------------
 
@@ -124,8 +138,15 @@ class Candidate:
 
 	@property
 	def instances(self) -> tuple[Instance, ...]:
-		"""The disjoint instances that its score compresses the data by."""
+		"""The disjoint instances that its score compresses the data by, numbered like
+		:attr:`all_instances`."""
 		return self._selection.instances
+
+	@property
+	def instances_by_graph(self) -> tuple[tuple[Instance, ...], ...]:
+		"""Those in each graph, with that graph's own numbers. A graph that the score
+		does not compress has none."""
+		return self._joined.split(self.instances)
 
 	@property
 	def optimal(self) -> bool:

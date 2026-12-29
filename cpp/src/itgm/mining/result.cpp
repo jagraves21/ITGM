@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <iterator>
 
+#include "itgm/errors.hpp"
 #include "itgm/mining/saved.hpp"
 
 namespace itgm::mining {
@@ -34,6 +35,14 @@ bool MiningResult::exhaustive() const {
 	return std::all_of(sizes.begin(), std::prev(sizes.end()), [&](const SizeCount& x) {
 		return x.patterns <= static_cast<std::size_t>(*width);
 	});
+}
+
+compression::InstanceLists
+MiningResult::by_graph(const std::vector<compression::Instance>& instances) const {
+	if (!origin) {
+		throw MiningError("the result does not come from a search");
+	}
+	return origin->data->split(instances);
 }
 
 } // namespace itgm::mining

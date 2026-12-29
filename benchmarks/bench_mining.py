@@ -83,6 +83,7 @@ from itgm.mining import search as python_search
 from itgm.mining.duplicates import CHECKS, GraphCheck, LookupCheck
 from itgm.mining.extend import Extension
 from itgm.mining.places import AUTOMORPHISMS
+from itgm.mining.scoring import Scorer
 from itgm.mining.settings import ONE_AT_A_TIME, SEARCHES
 
 try:
@@ -270,8 +271,7 @@ def search(graph: str, size: int, check: str, automorphisms: str, store: str) ->
 	)
 	Extension.lookup_generators = symmetry.wrap(Extension.lookup_generators)
 	for name in ("select", "has_disjoint", "pattern_length"):
-		scorer = python_search.Scorer
-		setattr(scorer, name, scoring.wrap(getattr(scorer, name)))
+		setattr(Scorer, name, scoring.wrap(getattr(Scorer, name)))
 	with tempfile.TemporaryDirectory() as folder:
 		m = Miner(
 			data,

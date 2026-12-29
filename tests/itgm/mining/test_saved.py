@@ -232,7 +232,7 @@ def test_a_run_without_patterns(tmp_path):
 		assert run.result() == result
 
 
-def test_the_data_must_be_one_graph():
-	with pytest.raises(MiningError, match="Dataset with one graph"):
-		mine(Dataset([DATA, DATA]))
+def test_the_data_must_be_graphs():
+	with pytest.raises(MiningError, match="must be a Graph or a Dataset, got"):
+		mine([DATA, DATA])
 	assert mine(Dataset([DATA]), max_size=1) == mine(DATA, max_size=1)

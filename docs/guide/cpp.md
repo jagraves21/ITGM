@@ -73,7 +73,7 @@ file formats in `itgm::io`. The headers mirror the Python modules:
 | `itgm/mining/miner.hpp` | `itgm.mining` | `mine`, `resume`, `Miner` |
 | `itgm/mining/settings.hpp`, `hooks.hpp`, `result.hpp` | `itgm.mining` | `Settings`; `Hooks`, `Candidate`, `Status`, `Verdict`; `MiningResult`, `MinedPattern`, `ExtensionGraph` |
 | `itgm/mining/saved.hpp` | `itgm.mining` | `Run`, `save_result`, `combine_run`, `check_run`, for results folders |
-| `itgm/mining/extend.hpp`, `initial.hpp`, `places.hpp`, `duplicates.hpp`, `scoring.hpp`, `store.hpp`, `disk.hpp`, `spilling.hpp`, `state.hpp`, `binary.hpp` | the same modules | the parts of the search and of its results folders |
+| `itgm/mining/extend.hpp`, `initial.hpp`, `joined.hpp`, `places.hpp`, `duplicates.hpp`, `scoring.hpp`, `store.hpp`, `disk.hpp`, `spilling.hpp`, `state.hpp`, `binary.hpp` | the same modules | the parts of the search and of its results folders |
 | `itgm/io/native.hpp` | `itgm.io` | `read_graph`, `read_dataset`, `write_graph`, `write_dataset` |
 | `itgm/io/label_maps.hpp` | `itgm.io` | `read_label_maps`, `write_label_maps` |
 | `itgm/io/instances.hpp` | `itgm.io` | `read_instances`, `write_instances`, and the same for collections |
@@ -99,6 +99,8 @@ The differences from Python come from the language:
   in `MiningResult::warnings`. The ways to search are
   `SearchBy::breadth_first`, `beam`, `depth_first`, `best_first` and `random`, and
   `exhaustive()` is a function of `MiningResult`.
+- For a collection, `by_graph(instances)` of `MiningResult` and `Candidate` sorts
+  instances by graph, where Python has `instances_by_graph`.
 - `Score`, `Selection` and `MinedPattern` hold lengths as `double`s, which are whole numbers unless
   the lengths are theoretical.
 - Vertex and label sets are sorted `std::vector<int>`s, and `GraphType`'s flags

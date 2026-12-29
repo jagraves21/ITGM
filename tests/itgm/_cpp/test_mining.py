@@ -21,6 +21,7 @@ from itgm.mining.scoring import SELECTIONS
 from tests.itgm.mining.helpers import (
 	complete,
 	cycle,
+	mining_collections,
 	mining_graphs,
 	multi_label_graphs,
 	star,
@@ -55,8 +56,9 @@ def rounded(x):
 	if isinstance(x, (list, tuple)):
 		return [rounded(y) for y in x]
 	if isinstance(x, (MinedPattern, MiningResult, ExtensionGraph)):
+		left_out = {"_origin", "joined"}  # the data and the settings
 		names = getattr(x, "__dataclass_fields__", ("patterns", "links"))
-		return [rounded(getattr(x, name)) for name in names if name != "_origin"]
+		return [rounded(getattr(x, name)) for name in names if name not in left_out]
 	return x
 
 
@@ -75,7 +77,9 @@ def contents(folder):
 
 
 data_graphs = st.one_of(
-	mining_graphs(max_vertices=8, max_edges=9), multi_label_graphs(5, 5)
+	mining_graphs(max_vertices=8, max_edges=9),
+	multi_label_graphs(5, 5),
+	mining_collections(max_vertices=8, max_edges=8),
 )
 plain = st.fixed_dictionaries(
 	{
@@ -163,6 +167,7 @@ def test_both_backends_ask_the_same(data, how, stop_at):
 
 		def filter(c):
 			seen = (c.graph, c.size, list(c.all_instances), c.vertex_names)
+			seen += (c.num_graphs, c.instances_by_graph)
 			log.append(("filter", *seen, c.pattern_length, c.data_length))
 			return ("keep", "hide", "keep", "prune", True)[
 				(len(c.all_instances) + c.graph.num_vertices) % 5

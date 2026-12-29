@@ -13,19 +13,21 @@ from collections.abc import Callable
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from itgm import Alphabets, DirectedEdge, Graph, UndirectedEdge
+from itgm import Alphabets, Dataset, DirectedEdge, Graph, UndirectedEdge
 from itgm.codes.canonical import relabel
 from itgm.compression import Mode
+from itgm.io.native import format_dataset
 from itgm.mining import MiningResult, mine
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.places import AUTOMORPHISMS, canonical_generators
 from itgm.mining.scoring import SELECTIONS
 from tests.itgm.cli.run import DOC_EXAMPLES, run
 from tests.itgm.mining.helpers import bipartite, complete, cycle, star, undirected
-from tests.vectors.compression_vectors import lines, text
+from tests.vectors.compression_vectors import lines, parts, text
 from tests.vectors.forms import real
 
 SEARCHES, BEAMS, ORDERED, RANDOM, INITIAL = 32, 12, 12, 12, 16
+COLLECTIONS = 40
 LEAST, MOST = 8, 60  # the patterns that each search finds
 
 
@@ -62,6 +64,11 @@ def random_data(rng: random.Random) -> Graph:
 def importance(candidate) -> float:
 	"""The function that some of the searches use; the C++ tests have the same one."""
 	return candidate.num_instances - candidate.size / 4
+
+
+def spread(candidate) -> float:
+	"""The importance function that some of the searches of collections use."""
+	return candidate.num_graphs + candidate.size / 4
 
 
 def verdict(candidate) -> str:
@@ -114,6 +121,54 @@ def searches() -> dict:
 			*random_searches(19, RANDOM, random_walks),
 			*random_searches(20, INITIAL, any_search, initial=True),
 		],
+	}
+
+
+def collections() -> dict:
+	"""Searches of collections, with settings chosen at random."""
+	rng = random.Random(21)
+	cases: list[dict] = []
+	while len(cases) < COLLECTIONS:
+		graphs = parts(rng, random_data(rng), 4)
+		graphs += rng.choices(graphs, k=rng.randint(2 - min(len(graphs), 2), 3))
+		how = {
+			"top_k": rng.choice([1, 3, 10]),
+			"max_size": rng.choice([2, 3, 4, None]),
+			"min_instances": rng.choice([1, 2, 2, 3]),
+			"min_graphs": rng.choice([1, 1, 2]),
+			"duplicates": rng.choice(list(CHECKS)),
+			"automorphisms": rng.choice(AUTOMORPHISMS),
+			"selection": SELECTIONS[len(cases) % len(SELECTIONS)],
+			"mode": rng.choice(list(Mode)).value,
+			"theoretical": rng.random() < 0.2,
+		} | any_search(rng)
+		functions: dict[str, Callable] = {}
+		if rng.random() < 0.3:
+			functions["importance"] = spread
+		if rng.random() < 0.3:
+			functions["filter"] = verdict
+		result = mine(
+			Dataset(graphs),
+			save_instances="all",
+			extension_graph=True,
+			**how,
+			**functions,
+		)
+		if not LEAST <= len(result.extension_graph.patterns) <= MOST:
+			continue
+		names = ["spread" if x == "importance" else x for x in functions]
+		case = {"data": format_dataset(Dataset(graphs)), "settings": how}
+		case |= {"functions": names} | found(result)
+		for x, p in zip(case["patterns"], result.extension_graph.patterns, strict=True):
+			x["num_graphs"] = p.num_graphs
+			x["by_graph"] = [lines(some) for some in p.instances_by_graph]
+		cases.append(case)
+	return {
+		"description": "Searches of seeded random collections of graphs, as in "
+		"searches.json. The instances have the numbers of all graphs in one "
+		"sequence, except that by_graph has those chosen in each graph, with that "
+		"graph's own numbers. num_graphs says how many graphs have the pattern.",
+		"cases": cases,
 	}
 
 
@@ -250,6 +305,15 @@ def folder_steps() -> list[tuple[dict[str, str], list[str]]]:
 	}
 	rng = random.Random(3)
 	graphs = [{"data.itgm": text(random_data(rng))} for _ in range(4)]
+	collection = {
+		"data.itgm": "itgm dataset 1\nalphabets 2 0 2\n"
+		"graph 4\nv 0 0\nv 1 1\nv 2 0\nv 3 1\nd 0 -> 1 : 1\nd 1 -> 2 : 0\n"
+		"d 2 -> 3 : 1\n"
+		"graph 1\nv 0 1\n"
+		"graph 5\nv 0 1\nv 1 0\nv 2 1\nv 3 0\nv 4 0\nd 1 -> 0 : 1\nd 0 -> 3 : 0\n"
+		"d 3 -> 2 : 1\nd 2 -> 4 : 0\n",
+		"data.labels": "itgm labels 1\n[vertex]\n0 A\n1 B\n",
+	}
 	mine_all = "mine data.itgm -o run --max-disk 20MB --save-instances all"
 	small = "mine data.itgm -o run --max-disk 2500 --min-instances 1"
 	go_on = "mine --resume run --max-disk 20MB"
@@ -352,6 +416,50 @@ def folder_steps() -> list[tuple[dict[str, str], list[str]]]:
 				"mine --resume run --initial-patterns two.itgm",
 				"mine data.itgm --initial-patterns apart.itgm",
 				"mine data.itgm --initial-patterns none.itgm",
+			],
+		),
+		(
+			collection,
+			[
+				f"{mine_all} --extension-graph --max-size 4 --min-instances 1",
+				"results info run",
+				"results list run --sort id",
+				"results show run 4",
+				"results show run 5 --limit 1",
+				"results check run",
+				"results combine run",
+			],
+		),
+		(
+			collection,
+			[
+				f"{small} --min-graphs 2",
+				"results info run",
+				"results list run",
+				go_on,
+				"results info run",
+				"results check run",
+			],
+		),
+		(
+			collection,
+			[
+				f"{mine_all} --search best-first --extension-graph --max-patterns 7 "
+				"--min-instances 1",
+				"results info run",
+				"results show run 4",
+				f"{go_on} --max-patterns 1000",
+				"results info run",
+				"results check run",
+			],
+		),
+		(
+			collection,
+			[
+				"mine data.itgm -o run --max-disk 20MB --min-instances 1 "
+				"--search depth-first --max-patterns 9 --save-instances none",
+				f"{go_on} --max-patterns 60",
+				"results show run 4",
 			],
 		),
 	]

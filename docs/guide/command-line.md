@@ -264,7 +264,8 @@ is whether the vertices, or the edges of one kind, have labels.
 The other commands on this page that take a pattern work on collections too:
 `compress` prints one codeword for all the graphs, `decompress` rebuilds them when
 `--graphs` says how many there are, and `instances` prints the instances in each
-graph. `mine` does not take a collection yet.
+graph. `mine` [finds the patterns](mining.md#collections-of-graphs) that compress a
+collection best.
 
 ### Label Names
 

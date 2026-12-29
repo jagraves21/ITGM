@@ -30,6 +30,7 @@ inline const std::string scores_file = "patterns.bin";
 inline const std::string children_file = "children.bin";
 inline const std::string parents_file = "parents.bin";
 inline const std::string importance_file = "importance.bin";
+inline const std::string support_file = "graphs.bin";
 inline const std::string chosen_file = "chosen.instances.bin";
 inline const std::string all_file = "all.instances.bin";
 
@@ -89,6 +90,9 @@ std::vector<LinkRecord> backward_links(const std::vector<Link>& links);
 std::vector<ImportanceRecord>
 importance_records(const std::vector<const MinedPattern*>& patterns);
 
+std::vector<SupportRecord>
+support_records(const std::vector<const MinedPattern*>& patterns);
+
 std::vector<const MinedPattern*> pointers(const std::vector<MinedPattern>& patterns);
 
 // Writes the files of a finished run. suffix is added to their names, which are
@@ -98,9 +102,10 @@ public:
 	using Load = std::function<InstanceListPtr(const MinedPattern&)>;
 	using Patterns = std::vector<const MinedPattern*>;
 
-	ResultWriter(std::filesystem::path folder, std::shared_ptr<const Graph> data,
-	             std::uint64_t run, ByteOrder order = machine_order(),
-	             Write write = plain_write, std::string suffix = "");
+	ResultWriter(std::filesystem::path folder,
+	             const std::shared_ptr<const Joined>& data, std::uint64_t run,
+	             ByteOrder order = machine_order(), Write write = plain_write,
+	             std::string suffix = "");
 
 	const RowPacker& packer() const {
 		return packer_;
@@ -124,6 +129,7 @@ private:
 
 	std::filesystem::path folder_;
 	std::shared_ptr<const Graph> data_;
+	bool collection_;
 	std::uint64_t run_;
 	ByteOrder order_;
 	Write write_;

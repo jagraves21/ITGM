@@ -35,6 +35,7 @@ from itgm.graphs import Dataset, Graph
 from itgm.mining.binary import (
 	IMPORTANCES,
 	PATTERNS,
+	SUPPORTS,
 	InstanceFile,
 	InstanceWriter,
 	header,
@@ -42,6 +43,7 @@ from itgm.mining.binary import (
 	pack_records,
 	sync,
 )
+from itgm.mining.joined import Joined
 from itgm.mining.result import MinedPattern, Progress
 from itgm.mining.saved import (
 	ALL,
@@ -62,6 +64,7 @@ from itgm.mining.saved import (
 	RUNNING,
 	SCORES,
 	STOPPED,
+	SUPPORT,
 	Checkpoint,
 	ResultWriter,
 	Run,
@@ -168,16 +171,17 @@ class FolderStore(Store):
 	def __init__(
 		self,
 		folder: Path,
-		data: Dataset,
+		data: Joined,
 		settings: Settings,
 		run: int,
 		disk: Disk,
 		order: str,
 	) -> None:
 		self.folder, self.settings, self.run = folder, settings, run
-		self._data, self._disk, self._order = data[0], disk, order
+		self._joined, self._data = data, data.graph
+		self._disk, self._order = disk, order
 		self._width = number_width(self._data)
-		self._result = ResultWriter(folder, self._data, run, order, disk.write)
+		self._result = ResultWriter(folder, data, run, order, disk.write)
 		self._packer = self._result.packer
 		self._begin()
 
@@ -193,16 +197,17 @@ class FolderStore(Store):
 	def create(
 		cls,
 		folder: Path,
-		data: Dataset,
+		data: Joined | Dataset,
 		settings: Settings,
 		initial: Sequence[Graph] = (),
 	) -> Self:
 		"""Start a run in a new folder."""
 		check_new(folder)
-		files = data_files(data, initial)
+		data = Joined.of(data)
+		files = data_files(data.dataset, initial)
 		run = settings.run_number(files[DATA], files.get(INITIAL, ""))
 		disk = Disk(folder, disk_limit(folder, settings.max_disk))
-		order = ResultWriter(folder, data[0], run).order
+		order = ResultWriter(folder, data, run).order
 		self = cls(folder, data, settings, run, disk, order)
 		try:
 			with _failures():
@@ -218,13 +223,15 @@ class FolderStore(Store):
 		return self
 
 	@classmethod
-	def _again(cls, folder: Path, data: Dataset, settings: Settings, run: Run) -> Self:
+	def _again(
+		cls, folder: Path, data: Joined | Dataset, settings: Settings, run: Run
+	) -> Self:
 		"""A store for a run that goes on."""
 		disk = Disk(folder, 0)
 		disk.limit = disk_limit(folder, settings.max_disk, disk.used)
 		order = run._records(SCORES, PATTERNS).order
 		run.close()
-		return cls(folder, data, settings, run.number, disk, order)
+		return cls(folder, Joined.of(data), settings, run.number, disk, order)
 
 	def _describe(
 		self, state: str, reason: str = "", progress: Progress | None = None
@@ -278,13 +285,20 @@ class DiskStore(FolderStore):
 			self._growing += LINKS
 		if self.settings.importance:
 			self._growing.append(IMPORTANCE)
+		if len(self._joined) > 1:
+			self._growing.append(SUPPORT)
 
 	# -- starting -----------------------------------------------------------------
 
 	def _create_first(self) -> None:
 		folder, disk = self.folder, self._disk
 		write_text(folder / GRAPHS, graphs_head(self._data), disk.write)
-		kinds = {SCORES: PATTERNS, **LINKS, IMPORTANCE: IMPORTANCES}
+		kinds = {
+			SCORES: PATTERNS,
+			**LINKS,
+			IMPORTANCE: IMPORTANCES,
+			SUPPORT: SUPPORTS,
+		}
 		for name, kind in kinds.items():
 			if name in self._growing:
 				with open(folder / name, "wb") as f:
@@ -298,7 +312,7 @@ class DiskStore(FolderStore):
 
 	@classmethod
 	def resume(
-		cls, folder: Path, data: Dataset, settings: Settings, run: Run
+		cls, folder: Path, data: Joined | Dataset, settings: Settings, run: Run
 	) -> DiskStore:
 		"""Go on with a stopped ``run`` in its folder. ``settings`` are its settings,
 		with the limits to use from now on."""
@@ -385,6 +399,9 @@ class DiskStore(FolderStore):
 		if self.settings.importance:
 			values = [(p.id, p.importance) for p in level.patterns]
 			added[IMPORTANCE] = pack_records(IMPORTANCES, values, self._order)
+		if len(self._joined) > 1:
+			counts = [(p.id, p.num_graphs) for p in level.patterns]
+			added[SUPPORT] = pack_records(SUPPORTS, counts, self._order)
 		for name, data in added.items():
 			with open(self.folder / name, "ab") as f:
 				self._disk.write(f, data)
@@ -480,7 +497,7 @@ class DiskStore(FolderStore):
 		``patterns``, sorted by ID."""
 		folder, save = self.folder, self.settings.save_instances
 		out = ResultWriter(
-			folder, self._data, self.run, self._order, self._disk.write, FINAL
+			folder, self._joined, self.run, self._order, self._disk.write, FINAL
 		)
 		self.close()
 		try:
@@ -557,7 +574,8 @@ def settle(folder: Path) -> None:
 
 def _own_files(folder: Path) -> Iterator[Path]:
 	"""The files that a run made, other than the checkpoint."""
-	fixed = {GRAPHS, SCORES, IMPORTANCE, CHOSEN, SEARCH, SEARCH_GRAPHS, *LINKS}
+	fixed = {GRAPHS, SCORES, IMPORTANCE, SUPPORT, CHOSEN, *LINKS}
+	fixed |= {SEARCH, SEARCH_GRAPHS}
 	for kind in ("size", "chosen", LISTS):
 		fixed.update(path.name for path in size_files(folder, kind).values())
 	for path in list(folder.iterdir()):

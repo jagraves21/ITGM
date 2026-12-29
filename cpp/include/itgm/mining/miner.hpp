@@ -29,6 +29,7 @@
 #include "itgm/mining/extend.hpp"
 #include "itgm/mining/hooks.hpp"
 #include "itgm/mining/initial.hpp"
+#include "itgm/mining/joined.hpp"
 #include "itgm/mining/result.hpp"
 #include "itgm/mining/saved.hpp"
 #include "itgm/mining/scoring.hpp"
@@ -94,9 +95,10 @@ struct NextCount {
 // when called while one of them runs, for example from one of the hooks.
 class Miner {
 public:
-	// The data is a Graph, or a Dataset with one, whose label names go to a results
-	// folder. Throws MiningError for bad settings, and GraphTypeError if the data does
-	// not fit the graph type. Without a store, instance lists are kept in memory.
+	// The data is a Graph, or a Dataset with one or with a collection, whose label
+	// names go to a results folder. Throws MiningError for bad settings, and
+	// GraphTypeError if the data does not fit the graph type. Without a store, instance
+	// lists are kept in memory.
 	explicit Miner(Dataset data, const Settings& settings = {}, Hooks hooks = {},
 	               std::shared_ptr<Store> store = nullptr);
 	// Goes on from a checkpoint of a search with the same data and settings, whose
@@ -114,6 +116,7 @@ public:
 	Miner(const Miner&) = delete;
 	Miner& operator=(const Miner&) = delete;
 
+	// The data graph. The graphs of a collection are side by side in it.
 	const Graph& data() const {
 		return *data_;
 	}
@@ -261,8 +264,8 @@ private:
 	void finish_spilling(const MiningResult& result);
 	void stop_spilling(const std::string& reason, bool save);
 
-	std::shared_ptr<const Dataset> dataset_;
-	std::shared_ptr<const Graph> data_;
+	std::shared_ptr<const Joined> joined_;
+	std::shared_ptr<const Graph> data_; // the joined graph
 	Settings settings_;
 	Hooks hooks_;
 	Extender extender_;
@@ -279,6 +282,11 @@ private:
 };
 
 // The top_k patterns with the smallest L(H) + L(D | H).
+//
+// The data can be a collection of graphs. Every pattern is then scored on the whole
+// collection (see compression/collection.hpp), and Settings::min_instances counts
+// disjoint instances in all graphs together, so one in each of two graphs is enough for
+// 2. All graphs must be labeled alike.
 //
 // Every connected pattern of size up to max_size with at least min_instances disjoint
 // instances is scored on its own. Without a max_size, the search goes on while the next

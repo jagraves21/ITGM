@@ -26,6 +26,7 @@ Settings settings_of(const json& c) {
 		s.max_size = how.at("max_size").get<int>();
 	}
 	s.min_instances = how.at("min_instances");
+	s.min_graphs = how.value("min_graphs", 1);
 	s.duplicates = duplicates_from_name(how.at("duplicates"));
 	s.automorphisms = automorphisms_from_name(how.at("automorphisms"));
 	s.selection = selection_from_name(how.at("selection"));
@@ -60,6 +61,10 @@ Hooks hooks_of(const json& names) {
 		if (name == "importance") {
 			out.importance = [](const Candidate& c) {
 				return static_cast<double>(c.num_instances()) - c.size() / 4.0;
+			};
+		} else if (name == "spread") {
+			out.importance = [](const Candidate& c) {
+				return static_cast<double>(c.num_graphs()) + c.size() / 4.0;
 			};
 		} else {
 			REQUIRE(name == "filter");
@@ -145,6 +150,59 @@ TEST_CASE("searches match the shared vectors, pattern for pattern") {
 		                  hooks_of(c.at("functions"))),
 		             c);
 	}
+}
+
+TEST_CASE("searches of collections match the shared vectors") {
+	const auto file = itgm_test::load_vectors("mining/collections.json");
+	REQUIRE_FALSE(file.at("cases").empty());
+	for (const auto& c : file.at("cases")) {
+		CAPTURE(c.at("data").get<std::string>());
+		CAPTURE(c.at("settings").dump());
+		const auto result = mine(itgm_test::dataset_from(c.at("data")), settings_of(c),
+		                         hooks_of(c.at("functions")));
+		check_result(result, c);
+		const auto& patterns = result.extension_graph->patterns;
+		for (std::size_t i = 0; i < patterns.size(); ++i) {
+			const json& q = c.at("patterns")[i];
+			CHECK(patterns[i].num_graphs == q.at("num_graphs").get<std::size_t>());
+			const auto by_graph = result.by_graph(patterns[i].instances);
+			REQUIRE(by_graph.size() == q.at("by_graph").size());
+			for (std::size_t g = 0; g < by_graph.size(); ++g) {
+				CHECK(lines(by_graph[g]) ==
+				      q.at("by_graph")[g].get<std::vector<std::string>>());
+			}
+		}
+	}
+}
+
+TEST_CASE("min_graphs must fit the data") {
+	Settings s;
+	s.min_graphs = 2;
+	CHECK(mining_error([&] { mine(cycle(3), s); }) ==
+	      "min_graphs is 2, but the data has 1 graph");
+	s.min_graphs = 3;
+	const Dataset two(std::vector<Graph>{cycle(3), cycle(3)});
+	CHECK(mining_error([&] { mine(two, s); }) ==
+	      "min_graphs is 3, but the data has 2 graphs");
+	s.min_graphs = 2;
+	s.max_size = 3;
+	Hooks by_size;
+	by_size.importance = [](const Candidate& c) {
+		const auto lists = c.by_graph(c.all_instances()->instances());
+		CHECK(lists.size() == 2);
+		CHECK(lists[0] == lists[1]);
+		return static_cast<double>(c.size());
+	};
+	const auto best = mine(two, s, by_size).patterns.at(0);
+	CHECK(best.size == 3);
+	CHECK(best.num_instances == 2);
+	CHECK(best.num_graphs == 2);
+}
+
+TEST_CASE("the graphs must be labeled alike") {
+	const Graph plain = cycle(3);
+	const Graph labeled(3, plain.edges(), std::vector<IntSet>{{0}, {0}, {0}});
+	CHECK_THROWS_AS(mine(Dataset(std::vector<Graph>{labeled, plain})), GraphError);
 }
 
 TEST_CASE("a search goes on from a checkpoint") {

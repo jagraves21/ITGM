@@ -1,10 +1,15 @@
 #include "itgm/mining/scoring.hpp"
 
 #include <algorithm>
+#include <map>
+#include <mutex>
 #include <numeric>
 #include <tuple>
 #include <unordered_map>
 
+#include "itgm/compression/detail/collection.hpp"
+#include "itgm/compression/header.hpp"
+#include "itgm/compression/length.hpp"
 #include "itgm/detail/text.hpp"
 #include "itgm/errors.hpp"
 #include "itgm/interrupt.hpp"
@@ -108,6 +113,24 @@ bool two_disjoint(const Sets& sets) {
 	return false;
 }
 
+// Whether taking every set that is disjoint from those taken gives enough. The vertices
+// are less than n.
+bool many_disjoint(const Sets& sets, std::size_t minimum, int n) {
+	std::vector<char> used(at(n), 0);
+	std::size_t taken = 0;
+	for (const auto& x : sets) {
+		if (std::none_of(x.begin(), x.end(), [&](int v) { return used[at(v)] != 0; })) {
+			for (int v : x) {
+				used[at(v)] = 1;
+			}
+			if (++taken == minimum) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 } // namespace
 
 const char* selection_name(SelectBy selection) {
@@ -142,6 +165,166 @@ Scorer::Scorer(std::shared_ptr<const Graph> data, compression::Mode mode,
 	uncompressed_ = length(*data_);
 }
 
+// What a Scorer knows about a collection.
+struct Scorer::Collection {
+	std::shared_ptr<const Joined> joined;
+	bool theoretical;
+	compression::LengthOptions options; // with the type that the graphs are coded with
+	double header = 0;
+	std::vector<double> plain; // the length of each graph with the ordinary code
+	double sum = 0;            // of those
+	std::vector<double> lists; // the bits of the list of compressed graphs, by number
+	std::vector<GraphType> contents; // the content types of the graphs, each once
+
+	// The bits saved in each graph by compressing it without an instance, which are
+	// usually negative, and the largest.
+	struct Empty {
+		std::vector<double> saved;
+		double most = 0;
+	};
+	mutable std::mutex mutex; // guards empty
+	// By the sizes of the compressed graphs' alphabets.
+	mutable std::map<std::vector<int>, std::shared_ptr<const Empty>> empty;
+
+	Collection(std::shared_ptr<const Joined> data,
+	           const compression::SelectOptions& given, const GraphType& declared)
+	    : joined(std::move(data)), theoretical(given.theoretical), options(given) {
+		const Dataset& graphs = *joined->dataset();
+		GraphType used = declared;
+		if (compression::is_lossless(options.mode)) {
+			used = compression::used_type(graphs, declared);
+			header =
+			    compression::detail::collection_header_length(declared, theoretical);
+		}
+		options.graph_type = used;
+		const codes::GraphCode code(used, graphs.alphabets(), options.config);
+		for (const Graph& g : graphs) {
+			plain.push_back(theoretical ? code.theoretical_length(g)
+			                            : static_cast<double>(code.length(g)));
+			const GraphType content = compression::content_type(g, used);
+			if (std::find(contents.begin(), contents.end(), content) ==
+			    contents.end()) {
+				contents.push_back(content);
+			}
+		}
+		sum = std::accumulate(plain.begin(), plain.end(), 0.0);
+		lists = compression::detail::list_lengths(graphs.size(), theoretical);
+	}
+
+	std::shared_ptr<const Empty> without_instances(const Graph& pattern) const {
+		const Dataset& graphs = *joined->dataset();
+		std::vector<int> key;
+		for (const GraphType& content : contents) {
+			const Alphabets a =
+			    compression::Scheme(pattern, *options.graph_type, graphs.alphabets(),
+				                    options.mode, content)
+			        .compressed_alphabets;
+			key.insert(key.end(), {a.vertex(), a.undirected(), a.directed()});
+		}
+		const std::lock_guard<std::mutex> lock(mutex);
+		auto& found = empty[key];
+		if (!found) {
+			auto made = std::make_shared<Empty>();
+			for (std::size_t i = 0; i < graphs.size(); ++i) {
+				const double length =
+				    theoretical ? compression::theoretical_compressed_length(
+				                      graphs[i], pattern, {}, options)
+					            : static_cast<double>(compression::compressed_length(
+				                      graphs[i], pattern, {}, options));
+				made->saved.push_back(plain[i] - length);
+			}
+			made->most = *std::max_element(made->saved.begin(), made->saved.end());
+			found = std::move(made);
+		}
+		return found;
+	}
+
+	// Whether listing graphs without an instance could pay off when support graphs have
+	// one, and most is the most that it saves in one graph.
+	//
+	// The list is longest when half of the graphs are on it, and as long for m graphs
+	// as for all but m. So with few graphs on it, it only gets shorter by listing most
+	// of the others, which costs bits for each.
+	bool needs_empty(std::size_t support, double most) const {
+		const std::size_t n = plain.size();
+		if (2 * support >= n || most >= 0) {
+			return true;
+		}
+		const auto others = static_cast<double>(n - 2 * support + 1);
+		return others * -most <= lists[support] - lists[0] + 1e-3;
+	}
+
+	compression::Selection select(const Graph& pattern, const InstanceList& instances,
+	                              compression::SelectOptions how) const {
+		how.graph_type = options.graph_type;
+		const Dataset& graphs = *joined->dataset();
+		std::vector<compression::detail::Listable> candidates;
+		std::vector<std::vector<compression::Instance>> chosen(graphs.size());
+		std::vector<double> saved(graphs.size(), 0);
+		std::vector<char> has(graphs.size(), 0);
+		compression::Selection out;
+		out.method = Method::exact;
+		for (const auto& [i, found] : joined->lists(instances)) {
+			itgm::detail::poll_interrupt();
+			auto s = compression::select_instances(graphs[i], pattern, found, how);
+			if (s.method == Method::greedy ||
+			    (s.method == Method::swaps && out.method == Method::exact)) {
+				out.method = s.method;
+			}
+			has[i] = 1;
+			saved[i] = plain[i] - s.length;
+			chosen[i] = std::move(s.instances);
+			candidates.push_back(
+			    {static_cast<int>(i), saved[i], chosen[i].size(), false});
+		}
+		const auto rest = without_instances(pattern);
+		if (needs_empty(candidates.size(), rest->most)) {
+			for (std::size_t i = 0; i < graphs.size(); ++i) {
+				if (!has[i]) {
+					saved[i] = rest->saved[i];
+					candidates.push_back({static_cast<int>(i), saved[i], 0, false});
+				}
+			}
+		}
+		const auto listed = compression::detail::choose_graphs(sum, lists, candidates);
+		double less = 0;
+		for (int graph : listed) {
+			const std::size_t i = at(graph);
+			less += saved[i];
+			for (compression::Instance& x : chosen[i]) {
+				out.instances.push_back(joined->join(i, std::move(x)));
+			}
+		}
+		out.length = header + lists[listed.size()] + sum - less;
+		out.optimal = out.method == Method::exact;
+		return out;
+	}
+};
+
+Scorer::Scorer(std::shared_ptr<const Joined> data, compression::Mode mode,
+               const std::optional<GraphType>& graph_type,
+               const codes::CodeConfig& config, bool theoretical, SelectBy selection)
+    : Scorer(data->graph(), mode, graph_type.value_or(data->dataset()->minimal_type()),
+	         config, theoretical, selection) {
+	if (data->size() > 1) {
+		auto made = std::make_shared<const Collection>(std::move(data), options_,
+		                                               code_.graph_type());
+		uncompressed_ = made->sum + made->header;
+		collection_ = std::move(made);
+	}
+}
+
+const Joined* Scorer::collection() const {
+	return collection_ ? collection_->joined.get() : nullptr;
+}
+
+std::size_t Scorer::num_graphs(const InstanceList& instances) const {
+	if (!collection_) {
+		return instances.size() != 0 ? 1 : 0;
+	}
+	return collection_->joined->num_graphs(instances);
+}
+
 double Scorer::length(const Graph& g) const {
 	return options_.theoretical ? code_.theoretical_length(g)
 	                            : static_cast<double>(code_.length(g));
@@ -156,6 +339,9 @@ compression::Selection Scorer::select(const Graph& pattern,
                                       std::optional<Method> method) const {
 	compression::SelectOptions options = options_;
 	options.method = method.value_or(options_.method);
+	if (collection_) {
+		return collection_->select(pattern, instances, options);
+	}
 	return compression::select_instances(*data_, pattern, instances.instances(),
 	                                     options);
 }
@@ -168,21 +354,15 @@ bool Scorer::has_disjoint(const Graph& pattern, const InstanceList& instances,
 	if (minimum <= 1 || pattern.edges().empty()) {
 		return true;
 	}
+	if (collection_ && num_graphs(instances) >= minimum) {
+		return true;
+	}
 	const Sets sets = vertex_sets(instances);
 	if (minimum == 2) {
 		return two_disjoint(sets);
 	}
-	std::vector<char> used(at(data_->num_vertices()), 0);
-	std::size_t taken = 0;
-	for (const auto& x : sets) {
-		if (std::none_of(x.begin(), x.end(), [&](int v) { return used[at(v)] != 0; })) {
-			for (int v : x) {
-				used[at(v)] = 1;
-			}
-			if (++taken == minimum) {
-				return true;
-			}
-		}
+	if (many_disjoint(sets, minimum, data_->num_vertices())) {
+		return true;
 	}
 	compression::SelectOptions options = options_;
 	options.mode = compression::Mode::non_collapsing; // the count does not depend on it
@@ -190,6 +370,19 @@ bool Scorer::has_disjoint(const Graph& pattern, const InstanceList& instances,
 	options.method = Method::auto_;
 	options.objective = compression::Objective::size;
 	options.limit = limit;
+	if (collection_) {
+		const Dataset& graphs = *collection_->joined->dataset();
+		std::size_t most = 0;
+		for (const auto& [i, some] : collection_->joined->lists(instances)) {
+			const auto s =
+			    compression::select_instances(graphs[i], pattern, some, options);
+			most += s.instances.size();
+			if (most >= minimum || !s.optimal) {
+				return true;
+			}
+		}
+		return false;
+	}
 	const auto found =
 	    compression::select_instances(*data_, pattern, instances.instances(), options);
 	return found.instances.size() >= minimum || !found.optimal;

@@ -77,6 +77,11 @@ void configure(Parser& p) {
 	least.default_value = "2";
 	add(search, least,
 	    "disjoint instances that a pattern must have (default: %(default)s)");
+	Option graphs = number("--min-graphs", "min_graphs", "N");
+	graphs.default_value = "1";
+	add(search, graphs,
+	    "graphs of a collection that must have an instance of a pattern (default: "
+	    "%(default)s)");
 	add(search,
 	    choice("--search", "search", names_of(mining::searches, mining::search_name),
 	           "breadth-first"),
@@ -277,7 +282,7 @@ MiningResult search(const Args& args, Streams& s) {
 			throw MiningError(extra[0] + " needs --initial-patterns");
 		}
 	}
-	const Inputs inputs = read_data_and_patterns(args, s);
+	const Inputs inputs = read_data_and_patterns(args, s, true);
 
 	mining::Settings settings;
 	settings.graph_type = inputs.type;
@@ -287,6 +292,7 @@ MiningResult search(const Args& args, Streams& s) {
 	settings.top_k = *small(args, "top");
 	settings.max_size = small(args, "max_size");
 	settings.min_instances = *small(args, "min_instances");
+	settings.min_graphs = *small(args, "min_graphs");
 	settings.duplicates = mining::duplicates_from_name(*args.get("duplicates"));
 	settings.automorphisms =
 	    mining::automorphisms_from_name(*args.get("automorphisms"));
@@ -310,8 +316,13 @@ MiningResult search(const Args& args, Streams& s) {
 	if (output.empty() && args.get("output")) {
 		output = "."; // an empty path is the current folder, as in Python
 	}
-	return mining::mine(Dataset(inputs.data[0], inputs.label_maps), settings, {},
-	                    output);
+	// One graph is saved as a graph, not as a dataset of one.
+	const Dataset& graphs = inputs.data;
+	const Dataset data = graphs.size() > 1
+	                         ? Dataset(std::vector<Graph>(graphs.begin(), graphs.end()),
+	                                   inputs.label_maps)
+	                         : Dataset(graphs[0], inputs.label_maps);
+	return mining::mine(data, settings, {}, output);
 }
 
 int run(const Args& args, Streams& s) {
@@ -338,7 +349,8 @@ int run(const Args& args, Streams& s) {
 		s.out << "no pattern saves bits\n";
 	} else {
 		for (const std::string& line :
-		     pattern_table(result.patterns, theoretical, precision, true)) {
+		     pattern_table(result.patterns, theoretical, precision, true,
+		                   result.origin->data->size() > 1)) {
 			s.out << line << "\n";
 		}
 	}
@@ -422,13 +434,20 @@ std::string size_in_bytes(const std::string& text) {
 }
 
 std::vector<std::string> pattern_table(const std::vector<MinedPattern>& patterns,
-                                       bool theoretical, int precision, bool ranks) {
+                                       bool theoretical, int precision, bool ranks,
+                                       bool collection) {
 	std::vector<std::string> header = {"pattern", "size",  "instances", "L(H)",
 	                                   "L(D|H)",  "total", "saved"};
+	if (collection) {
+		header.insert(header.begin() + 3, "graphs");
+	}
 	std::vector<std::vector<std::string>> rows;
 	for (const MinedPattern& p : patterns) {
 		std::vector<std::string> row = {std::to_string(p.id), std::to_string(p.size),
 		                                std::to_string(p.num_instances)};
+		if (collection) {
+			row.push_back(std::to_string(p.num_graphs));
+		}
 		for (double x : {p.pattern_length, p.data_length, p.mdl(), p.bits_saved()}) {
 			row.push_back(detail::format_fixed(x, theoretical ? precision : 0));
 		}
@@ -464,7 +483,7 @@ std::vector<std::string> pattern_table(const std::vector<MinedPattern>& patterns
 Command mine_command() {
 	return {
 	    "mine",
-	    "Find the patterns that compress a data graph best.\n\n"
+	    "Find the patterns that compress a data graph or a collection best.\n\n"
 	    "Every connected pattern is grown one edge or label at a time and scored by\n"
 	    "L(H) + L(D|H), as itgm score does. The best ones are printed, next to L(D), "
 	    "if\n"
@@ -476,8 +495,9 @@ Command mine_command() {
 	    "depth-first or random one pattern is grown at a time, and the search stops\n"
 	    "after --max-patterns; large patterns are reached early. With "
 	    "--initial-patterns\n"
-	    "only patterns that contain one of those in a file are searched. With --output "
-	    "the\n"
+	    "only patterns that contain one of those in a file are searched. DATA with "
+	    "several\n"
+	    "graphs is searched as a whole, unless --graph picks one. With --output the\n"
 	    "search uses the disk and saves its results to a new folder, which itgm "
 	    "results\n"
 	    "reads; a run that was stopped goes on with --resume.\n",

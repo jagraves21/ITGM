@@ -86,18 +86,27 @@ void detail::sort_by_id(std::vector<MinedPattern>& patterns) {
 Miner::Prepared::Prepared(Dataset given, const Settings& wanted, const Hooks& hooks)
     : settings(wanted) {
 	settings.check();
-	if (given.size() != 1) {
-		throw MiningError("the data must be one graph, got " +
-		                  std::to_string(given.size()));
+	const auto count = static_cast<int>(given.size());
+	if (settings.min_graphs > count) {
+		throw MiningError("min_graphs is " + std::to_string(settings.min_graphs) +
+		                  ", but the data has " + std::to_string(count) +
+		                  (count == 1 ? " graph" : " graphs"));
 	}
-	const GraphType t = settings.graph_type.value_or(given[0].minimal_type());
-	const Graph viewed = given[0].as_type(t);
+	compression::check_labels(given);
+	const GraphType t = settings.graph_type.value_or(given.minimal_type());
+	std::vector<Graph> viewed;
+	for (const Graph& g : given) {
+		viewed.push_back(g.as_type(t));
+	}
+	data = std::make_shared<const Joined>(
+	    std::make_shared<const Dataset>(std::move(given)));
 	settings.initial_patterns =
-	    fit_initial(settings.initial_patterns, given[0], t, settings.max_size);
+	    fit_initial(settings.initial_patterns, *data->graph(), t, settings.max_size);
 	if (settings.graph_type) {
-		given = Dataset(viewed, given.label_maps());
+		const LabelMaps maps = data->dataset()->label_maps();
+		data = std::make_shared<const Joined>(std::make_shared<const Dataset>(
+		    count == 1 ? Dataset(viewed[0], maps) : Dataset(std::move(viewed), maps)));
 	}
-	data = std::make_shared<const Dataset>(std::move(given));
 	settings.graph_type = t;
 	settings.importance = static_cast<bool>(hooks.importance);
 	settings.filter = static_cast<bool>(hooks.filter);
@@ -119,11 +128,11 @@ Miner::Miner(Dataset data, const Settings& settings, Hooks hooks,
     : Miner(Prepared(std::move(data), settings, hooks), hooks, std::move(store)) {}
 
 Miner::Miner(Prepared given, Hooks hooks, std::shared_ptr<Store> store)
-    : dataset_(std::move(given.data)), data_(dataset_, &(*dataset_)[0]),
+    : joined_(std::move(given.data)), data_(joined_->graph()),
       settings_(std::move(given.settings)), hooks_(std::move(hooks)),
       extender_(data_, !settings_.initial_patterns.empty()),
       initial_(settings_.initial_patterns),
-      scorer_(std::make_shared<Scorer>(data_, settings_.mode, settings_.graph_type,
+      scorer_(std::make_shared<Scorer>(joined_, settings_.mode, settings_.graph_type,
 	                                   settings_.config, settings_.theoretical,
 	                                   settings_.selection)),
       store_(std::move(store)) {
@@ -174,10 +183,10 @@ Miner::Miner(Dataset data, const Settings& settings, Hooks hooks,
              const std::filesystem::path& folder)
     : Miner(std::move(data), settings, std::move(hooks)) {
 	if (ordered_) {
-		spilling_ = SpillingStore::create(folder, dataset_, settings_);
+		spilling_ = SpillingStore::create(folder, joined_, settings_);
 		store_ = spilling_;
 	} else {
-		disk_ = DiskStore::create(folder, dataset_, settings_);
+		disk_ = DiskStore::create(folder, joined_, settings_);
 		store_ = disk_;
 	}
 }
@@ -459,11 +468,15 @@ void Miner::extend_one(NewLevel& level, int size, Known& known, Built& built) {
 }
 
 // Scores and keeps a new pattern. Returns its ID, or nothing if it has too few
-// instances or the filter prunes it.
+// instances or graphs, or the filter prunes it.
 std::optional<int> Miner::add(NewLevel& level, int size,
                               const std::shared_ptr<const Graph>& graph,
                               const InstanceListPtr& instances,
                               std::optional<std::vector<Permutation>> generators) {
+	const std::size_t num_graphs = scorer_->num_graphs(*instances);
+	if (num_graphs < static_cast<std::size_t>(settings_.min_graphs)) {
+		return std::nullopt;
+	}
 	if (!scorer_->has_disjoint(*graph, *instances,
 	                           static_cast<std::size_t>(settings_.min_instances))) {
 		return std::nullopt;
@@ -488,6 +501,7 @@ std::optional<int> Miner::add(NewLevel& level, int size,
 	pattern.instances = candidate.instances();
 	pattern.importance = importance(candidate);
 	pattern.hidden = verdict == Verdict::hide;
+	pattern.num_graphs = num_graphs;
 	level.ranked.push_back(
 	    {std::move(pattern),
 		 extender_.key(*graph, instances->vertices(0), instances->edges(0))});
@@ -711,7 +725,7 @@ MiningResult Miner::result(std::optional<bool> complete,
 			out.instances.emplace(p.id, memory->get(p.id));
 		}
 	}
-	auto origin = std::make_shared<Origin>(Origin{dataset_, settings_, std::nullopt});
+	auto origin = std::make_shared<Origin>(Origin{joined_, settings_, std::nullopt});
 	if (const auto* store = dynamic_cast<const FolderStore*>(store_.get())) {
 		origin->folder = store->folder();
 	}

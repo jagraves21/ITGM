@@ -4,9 +4,9 @@ from itertools import combinations
 
 from hypothesis import strategies as st
 
-from itgm import Alphabets, DirectedEdge, Graph, Labeling, UndirectedEdge
+from itgm import Alphabets, Dataset, DirectedEdge, Graph, Labeling, UndirectedEdge
 from itgm.codes import canonical_graph
-from tests.strategies import label_sets
+from tests.strategies import label_sets, pull_apart
 
 SINGLE = (Labeling.NONE, Labeling.SINGLE)
 ANY = tuple(Labeling)
@@ -99,6 +99,24 @@ def is_connected(g, chosen):
 
 def multi_label_graphs(max_vertices=4, max_edges=4, connected=False):
 	return mining_graphs(max_vertices, max_edges, connected, ANY)
+
+
+@st.composite
+def mining_collections(draw, max_vertices=9, max_edges=9, labelings=ANY, most=4):
+	"""A collection of 2 to ``most`` graphs: one of :func:`mining_graphs` pulled apart,
+	and some of the parts more than once."""
+	data = draw(mining_graphs(max_vertices, max_edges, labelings=labelings))
+	n = data.num_vertices
+	home = draw(st.lists(st.integers(0, most - 2), min_size=n, max_size=n))
+	graphs, _ = pull_apart(data, home)
+	more = draw(
+		st.lists(
+			st.sampled_from(graphs),
+			min_size=2 - min(len(graphs), 2),
+			max_size=most - len(graphs),
+		)
+	)
+	return Dataset([*graphs, *more])
 
 
 def identity(pattern, vertices, edges):

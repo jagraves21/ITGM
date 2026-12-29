@@ -32,6 +32,12 @@ inline itgm::Graph graph_from(const std::string& text) {
 	return itgm::io::read_dataset(in)[0];
 }
 
+// Every graph, without label names.
+inline itgm::Dataset dataset_from(const std::string& text) {
+	std::istringstream in(text);
+	return itgm::Dataset(itgm::io::read_dataset(in).graphs());
+}
+
 inline std::vector<int> ints_from(const std::string& text) {
 	std::istringstream in(text);
 	std::vector<int> out;

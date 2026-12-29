@@ -233,6 +233,15 @@ importance_records(const std::vector<const MinedPattern*>& patterns) {
 	return out;
 }
 
+std::vector<SupportRecord>
+support_records(const std::vector<const MinedPattern*>& patterns) {
+	std::vector<SupportRecord> out;
+	for (const MinedPattern* p : patterns) {
+		out.push_back({static_cast<std::uint64_t>(p->id), p->num_graphs});
+	}
+	return out;
+}
+
 std::vector<const MinedPattern*> pointers(const std::vector<MinedPattern>& patterns) {
 	std::vector<const MinedPattern*> out;
 	for (const MinedPattern& p : patterns) {
@@ -241,11 +250,12 @@ std::vector<const MinedPattern*> pointers(const std::vector<MinedPattern>& patte
 	return out;
 }
 
-ResultWriter::ResultWriter(fs::path folder, std::shared_ptr<const Graph> data,
+ResultWriter::ResultWriter(fs::path folder, const std::shared_ptr<const Joined>& data,
                            std::uint64_t run, ByteOrder order, Write write,
                            std::string suffix)
-    : folder_(std::move(folder)), data_(std::move(data)), run_(run), order_(order),
-      write_(std::move(write)), suffix_(std::move(suffix)), packer_(data_) {}
+    : folder_(std::move(folder)), data_(data->graph()), collection_(data->size() > 1),
+      run_(run), order_(order), write_(std::move(write)), suffix_(std::move(suffix)),
+      packer_(data_) {}
 
 fs::path ResultWriter::path(const std::string& name) {
 	names.push_back(name);
@@ -283,6 +293,9 @@ void ResultWriter::patterns(const Patterns& patterns, bool importance) {
 	records(scores_file, FileKind::patterns, scores);
 	if (importance) {
 		records(importance_file, FileKind::importances, importance_records(patterns));
+	}
+	if (collection_) {
+		records(support_file, FileKind::supports, support_records(patterns));
 	}
 }
 
@@ -353,14 +366,6 @@ void join(const std::vector<fs::path>& paths, std::uint64_t run, ResultWriter& o
 
 using namespace detail;
 
-namespace {
-
-std::shared_ptr<const Graph> graph_of(const std::shared_ptr<const Dataset>& data) {
-	return {data, &(*data)[0]};
-}
-
-} // namespace
-
 void save_result(const MiningResult& result, const fs::path& given) {
 	const fs::path folder = files::plain_path(given);
 	if (!result.origin) {
@@ -372,7 +377,7 @@ void save_result(const MiningResult& result, const fs::path& given) {
 		                  result.origin->folder->string());
 	}
 	check_new(folder);
-	const Lines texts = data_files(*result.origin->data, settings);
+	const Lines texts = data_files(*result.origin->data->dataset(), settings);
 	const std::uint64_t run = run_number(settings, texts);
 	Progress progress{result.uncompressed, result.sizes, {}};
 	for (const MinedPattern& p : result.patterns) {
@@ -384,7 +389,7 @@ void save_result(const MiningResult& result, const fs::path& given) {
 	for (const auto& [name, content] : texts) {
 		write_text(folder / name, content);
 	}
-	ResultWriter out(folder, graph_of(result.origin->data), run);
+	ResultWriter out(folder, result.origin->data, run);
 	auto patterns = pointers(result.extension_graph ? result.extension_graph->patterns
 	                                                : result.patterns);
 	std::sort(
@@ -501,9 +506,10 @@ Run::Run(const fs::path& folder) : folder_(files::plain_path(folder)) {
 		progress_ = parse_progress(values, lines);
 	}
 	const fs::path names = folder_ / labels_file;
-	dataset_ = std::make_shared<const Dataset>(io::read_dataset(
-	    (folder_ / data_file).string(),
-	    is_file(names) ? std::optional<std::string>(names.string()) : std::nullopt));
+	joined_ = std::make_shared<const Joined>(std::make_shared<const Dataset>(
+	    io::read_dataset((folder_ / data_file).string(),
+		                 is_file(names) ? std::optional<std::string>(names.string())
+		                                : std::nullopt)));
 	if (values.all().count("initial-patterns") != 0) {
 		settings_.initial_patterns =
 		    io::read_dataset((folder_ / initial_file).string()).graphs();
@@ -519,6 +525,7 @@ void Run::close() {
 	graphs_.reset();
 	scores_.reset();
 	importances_.reset();
+	supports_.reset();
 	children_.reset();
 	parents_.reset();
 	instance_files_.clear();
@@ -551,6 +558,15 @@ RecordFile<ImportanceRecord>& Run::importances() {
 		    length_of(importance_file));
 	}
 	return *importances_;
+}
+
+RecordFile<SupportRecord>& Run::supports() {
+	if (!supports_) {
+		supports_ = std::make_unique<RecordFile<SupportRecord>>(
+		    folder_ / support_file, FileKind::supports, number_,
+		    length_of(support_file));
+	}
+	return *supports_;
 }
 
 RecordFile<LinkRecord>& Run::link_file(bool children) {
@@ -607,6 +623,13 @@ MinedPattern Run::pattern_of(const PatternRecord& record) {
 		}
 		p.importance = found->importance;
 	}
+	if (collection()) {
+		const auto found = supports().find(record.id);
+		if (!found || found->graphs == 0) {
+			throw supports().error("lacks pattern " + id);
+		}
+		p.num_graphs = static_cast<std::size_t>(found->graphs);
+	}
 	p.id = static_cast<int>(record.id);
 	p.size = static_cast<int>(record.size);
 	p.pattern_length = record.pattern_length;
@@ -659,7 +682,7 @@ std::optional<InstanceList> Run::list(const fs::path& path, const MinedPattern& 
 		return std::nullopt;
 	}
 	if (!packer_) {
-		packer_ = std::make_unique<RowPacker>(graph_of(dataset_));
+		packer_ = std::make_unique<RowPacker>(joined_->graph());
 	}
 	auto numbers = file.numbers(*record);
 	try {
@@ -760,7 +783,7 @@ MiningResult Run::result() {
 		graph.links = links();
 		out.extension_graph = std::move(graph);
 	}
-	out.origin = std::make_shared<const Origin>(Origin{dataset_, settings_, folder_});
+	out.origin = std::make_shared<const Origin>(Origin{joined_, settings_, folder_});
 	return out;
 }
 
@@ -772,13 +795,18 @@ std::vector<fs::path> Run::export_pattern(int id, const fs::path& given,
 	const std::string path = files::plain_path(given).string();
 	std::vector<fs::path> out = {path + ".itgm", path + ".instances"};
 	std::optional<std::string> names;
-	if (dataset_->label_maps().any()) {
+	const LabelMaps& maps = dataset()->label_maps();
+	if (maps.any()) {
 		names = path + ".labels";
 		out.emplace_back(*names);
 	}
-	io::write_dataset(Dataset(*p.graph, dataset_->label_maps()), out[0].string(),
-	                  names);
-	io::write_instances(found.instances(), out[1].string());
+	io::write_dataset(Dataset(*p.graph, maps), out[0].string(), names);
+	if (collection()) {
+		io::write_collection_instances(joined_->split(found.instances()),
+		                               out[1].string());
+	} else {
+		io::write_instances(found.instances(), out[1].string());
+	}
 	return out;
 }
 
@@ -811,8 +839,8 @@ bool combine_run(const fs::path& given) {
 				                  files::with_commas(needed) + " bytes, but only " +
 				                  files::with_commas(free) + " are free");
 			}
-			ResultWriter out(folder, graph_of(run.dataset()), run.number(),
-			                 machine_order(), plain_write, part_suffix);
+			ResultWriter out(folder, run.joined(), run.number(), machine_order(),
+			                 plain_write, part_suffix);
 			join(paths, run.number(), out, all_file);
 			files::replace_file(folder / (all_file + part_suffix), folder / all_file);
 		}
@@ -902,8 +930,20 @@ std::vector<std::string> check_run(const fs::path& folder) {
 		if (run.settings().importance) {
 			sorted(run.importances());
 		}
+		if (run.collection()) {
+			sorted(run.supports());
+		}
 		for (MinedPattern& p : run.patterns()) {
 			saved.emplace(static_cast<std::uint64_t>(p.id), std::move(p));
+		}
+		for (const auto& [id, p] : saved) {
+			const std::size_t most = std::min(run.dataset()->size(), p.num_instances);
+			if (run.collection() && (p.num_graphs < 1 || p.num_graphs > most)) {
+				problems.push_back((run.folder() / support_file).string() +
+				                   " says that " + std::to_string(p.num_graphs) +
+				                   " graphs have pattern " + std::to_string(id) +
+				                   ", which cannot be");
+			}
 		}
 		std::optional<int> missing;
 		for (int id : run.progress().top) {

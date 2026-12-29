@@ -1,9 +1,10 @@
 # Finding Patterns
 
-`itgm mine` finds the patterns that compress a data graph best, and `itgm results`
-reads what it saved. This page shows both, and the same in Python, on two versions of
-the dissertation's toy example. Run the examples from the repository's root folder.
-[Mining](../theory/mining.md) explains how the search works, but nothing here needs it.
+`itgm mine` finds the patterns that compress a data graph or a [collection of
+graphs](#collections-of-graphs) best, and `itgm results` reads what it saved. This page
+shows both, and the same in Python, on two versions of the dissertation's toy example.
+Run the examples from the repository's root folder. [Mining](../theory/mining.md)
+explains how the search works, but nothing here needs it.
 
 A pattern $H$ is scored by $L(H) + L(D \mid H)$: the bits to send the pattern, plus the
 bits to send the data graph $D$ compressed by the pattern's instances (see
@@ -155,7 +156,7 @@ places instead, 2.) They overlap, so at most one of them is used to compress.
 
 ## Saved Results
 
-The folder that `--output` names holds the data graph, the patterns with their scores,
+The folder that `--output` names holds the data, the patterns with their scores,
 and their instances. [Results Folders](file-formats.md#results-folders) lists the
 files. By default these are the best patterns and the instances chosen for their scores.
 
@@ -248,6 +249,7 @@ with each edge. These options keep a search within bounds:
 | --- | --- |
 | `--max-size N` | searches no pattern larger than `N` |
 | `--min-instances N` | skips patterns with fewer than `N` instances that do not overlap, and everything larger that contains them (2 by default) |
+| `--min-graphs N` | in a [collection](#collections-of-graphs), skips patterns that are in fewer than `N` graphs, and everything larger that contains them (1 by default) |
 | `--output FOLDER` | keeps the instances on the disk instead of in memory |
 | `--max-disk SIZE` | the most that the folder may take up, such as `20GB` (by default 10 GB, or less if the disk has little space) |
 | `--selection greedy` | scores every pattern with the fastest method only, see [Choosing the Instances](../theory/compression.md#choosing-the-instances) |
@@ -416,6 +418,81 @@ the time and memory a search takes, not what it finds; see
 [Mining](../theory/mining.md#comparison). `--mode` and the
 [options of the code](command-line.md#choosing-the-code) work as in `itgm score`.
 
+## Collections of Graphs
+
+If the data file has several graphs, `itgm mine` looks for the patterns that compress all
+of them together best. This makes a [collection of four
+graphs](command-line.md#collections-of-graphs) and searches it:
+
+```console
+$ itgm decode 001000010010011100100111000010011110111111100111010011100101010001111000011110000100010100110100011000110101000110100 0111101111011110010101010100011111011011111100100 0111100100010001000100010100001011110110100100111111010101101100101110001 0111001110011100100010111111100010110110 --alphabets 0,0,0 -o four.itgm
+$ itgm mine four.itgm --top 3
+L(D) = 279
+rank  pattern  size  instances  graphs  L(H)  L(D|H)  total  saved
+1     2        2     63         4       16    170     186    93
+2     29       6     3          2       37    149     186    93
+3     30       6     79         3       49    140     189    90
+searched up to size 10: no larger pattern has enough instances
+```
+
+The new column `graphs` says how many of the graphs have the pattern, and `instances`
+counts those in all graphs. Pattern 2 is a path of 2 edges, which is in every graph.
+Pattern 29, the complete graph on 4 vertices, is in only two of them, but saves as many
+bits: $L(H)$ is paid once, and graphs that a pattern would make longer are [not
+compressed](../theory/compression.md#collections-of-graphs) by it.
+
+`--min-graphs N` leaves out patterns that are in fewer than `N` graphs, with everything
+larger that contains them:
+
+```console
+$ itgm mine four.itgm --top 3 --min-graphs 3 --output four
+L(D) = 279
+rank  pattern  size  instances  graphs  L(H)  L(D|H)  total  saved
+1     2        2     63         4       16    170     186    93
+2     8        6     79         3       49    140     189    90
+3     4        3     68         3       25    185     210    69
+searched up to size 7: no larger pattern has enough instances
+```
+
+It only filters: the patterns that are left keep their scores and their order. The minimum
+is 1 by default, because a pattern can be worth reporting even if all its instances are in
+one graph. `--min-instances` counts the disjoint instances in all graphs together, so with
+its default of 2, one in each of two graphs is enough.
+
+`itgm results show` prints the instances of each graph under its number. As in [instance
+files](file-formats.md#instance-files), the vertices and edges are numbered within that
+graph:
+
+```console
+$ itgm results show four 2
+pattern  size  instances  graphs  L(H)  L(D|H)  total  saved
+2        2     63         4       16    170     186    93
+
+graph 3
+u 0 1
+u 0 2
+
+chosen instances (8 of 8):
+graph 0
+i 0 7 8 : 0 1
+i 1 5 6 : 2 3
+i 2 3 4 : 5 6
+graph 1
+i 6 0 4 : 0 5
+i 5 1 3 : 1 4
+graph 2
+i 2 0 1 : 0 1
+i 3 4 5 : 3 4
+graph 3
+i 5 0 1 : 0 1
+```
+
+`--graph I` searches only graph `I`. The graphs may be of [different
+types](../theory/compression.md#one-type-for-every-graph), but whether the vertices, or
+the edges of one kind, have labels must be the same in all of them. Every kind of search,
+`--output`, `--resume` and [initial patterns](#starting-from-your-own-patterns) work as
+for a single graph.
+
 ## In Python
 
 `mine` takes the same settings and returns a `MiningResult`:
@@ -533,6 +610,36 @@ from](#starting-from-your-own-patterns). Here, one is a man with a high income:
 A graph has label numbers only. A dataset, as `read_dataset` gives, can also have label
 names, and these are matched with those of the data.
 
+A `Dataset` with several graphs is searched as a [collection](#collections-of-graphs), and
+`min_graphs` is the fewest that must have a pattern. A pattern's `num_graphs` says how
+many do:
+
+```pycon
+>>> from itgm import Dataset, Graph, UndirectedEdge
+>>> def ring(n):
+... 	return Graph(n, [UndirectedEdge([i, (i + 1) % n]) for i in range(n)])
+>>> result = mine(Dataset([ring(5), ring(3), ring(5), ring(5)]), top_k=2, min_graphs=2)
+>>> [(p.id, p.size, p.num_instances, p.num_graphs, p.bits_saved) for p in result.patterns]
+[(5, 5, 3, 3, 60), (4, 4, 15, 3, 41)]
+```
+
+The best pattern is the ring of 5 itself. `instances` numbers the vertices of all graphs in
+one sequence, those of graph 0 first, and the edges likewise. `instances_by_graph` has a
+list for each graph instead, with that graph's own numbers:
+
+```pycon
+>>> best = result.patterns[0]
+>>> best.instances[1]
+Instance(vertices=[10, 9, 11, 8, 12], edges=[9, 10, 8, 11, 12])
+>>> [len(instances) for instances in best.instances_by_graph]
+[1, 0, 1, 1]
+>>> best.instances_by_graph[2][0]
+Instance(vertices=[2, 1, 3, 0, 4], edges=[1, 2, 0, 3, 4])
+```
+
+`result.instances_by_graph(id)` does the same for all instances of a pattern, if they were
+saved.
+
 ## Your Own Functions
 
 You may know things about the data that $L(H) + L(D \mid H)$ does not. In Python, three
@@ -546,7 +653,8 @@ functions of your own can steer a search:
 
 A candidate has the `graph`, `size`, `num_instances`, `mdl`, `bits_saved`,
 `pattern_length`, `data_length` and `instances` of a pattern, like the patterns in a
-result. It also has `all_instances`, overlapping ones included, the whole `data`, and the
+result, and for a collection also `num_graphs` and `instances_by_graph`. It also has
+`all_instances`, overlapping ones included, the whole `data`, and the
 names of its labels: `vertex_names` and `edge_names` hold a set of names for each vertex
 and each edge. The command-line tools do not take functions.
 

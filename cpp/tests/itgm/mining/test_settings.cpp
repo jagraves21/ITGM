@@ -54,6 +54,8 @@ TEST_CASE("numbers that are too small") {
 	CHECK(mining_error([&] { s.check(); }) == "no error");
 	s.max_size = -1;
 	CHECK(mining_error([&] { s.check(); }) == "max_size must be an int >= 0, got -1");
+	s.min_graphs = 0;
+	CHECK(mining_error([&] { s.check(); }) == "min_graphs must be an int >= 1, got 0");
 	s.min_instances = 0;
 	CHECK(mining_error([&] { s.check(); }) ==
 	      "min_instances must be an int >= 1, got 0");
@@ -88,6 +90,7 @@ TEST_CASE("settings read back") {
 	all[5].search = SearchBy::random;
 	all[5].max_patterns = 5;
 	all[5].draws = 3;
+	all[5].min_graphs = 4;
 	all[5].seed = 18446744073709551615U;
 	all[2].graph_type->vertex_labeling = itgm::Labeling::single;
 	all[3].graph_type->directedness = itgm::Directedness::directed;
@@ -101,6 +104,7 @@ TEST_CASE("settings read back") {
 		CHECK(again.beam_width == x.beam_width);
 		CHECK(again.max_patterns == x.max_patterns);
 		CHECK(again.draws == x.draws);
+		CHECK(again.min_graphs == x.min_graphs);
 		CHECK(again.seed == x.seed);
 	}
 	CHECK(all[0].values().size() == 22);

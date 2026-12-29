@@ -15,6 +15,7 @@ using itgm_test::complete;
 using itgm_test::Contents;
 using itgm_test::contents;
 using itgm_test::error_of;
+using itgm_test::folder_collection;
 using itgm_test::folder_data;
 using itgm_test::has;
 using itgm_test::HookGuard;
@@ -158,6 +159,8 @@ TEST_CASE("a search that extends one pattern can be resumed after any moment") {
 		s.save_instances = SaveInstances::all;
 		s.extension_graph = search == SearchBy::random;
 		s.combine = search == SearchBy::best_first;
+		const Dataset data = search == SearchBy::best_first ? folder_collection()
+		                                                    : Dataset(folder_data());
 		int count = 0;
 		int last = all_patterns;
 		file_hooks().before_change = [&](const fs::path&) {
@@ -166,7 +169,7 @@ TEST_CASE("a search that extends one pattern can be resumed after any moment") {
 			}
 		};
 		const std::string name = std::to_string(static_cast<int>(search));
-		const auto result = mine(folder_data(), s, {}, folder / (name + "whole"));
+		const auto result = mine(data, s, {}, folder / (name + "whole"));
 		const Contents expected = contents(folder / (name + "whole"));
 		const int total = count;
 		const int step = 1 + total / 150;
@@ -175,7 +178,7 @@ TEST_CASE("a search that extends one pattern can be resumed after any moment") {
 			const fs::path path = folder / (name + "_" + std::to_string(at));
 			count = 0;
 			last = at;
-			CHECK_THROWS_AS(mine(folder_data(), s, {}, path), Crash);
+			CHECK_THROWS_AS(mine(data, s, {}, path), Crash);
 			last = all_patterns;
 			const Contents there = fs::exists(path) ? contents(path) : Contents{};
 			if (there.count("checkpoint.txt") == 0 && there.count("search.txt") == 0) {

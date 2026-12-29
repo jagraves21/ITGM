@@ -1,6 +1,7 @@
 // itgm/mining/saved.hpp -- results folders: writing one, and reading it again.
 //
-//     data.itgm, data.labels      the data graph and its label names
+//     data.itgm, data.labels      the data graph, or the graphs of a collection, and
+//                                 their label names
 //     patterns.itgm               the graph of every saved pattern
 //     patterns.bin                a record for each: its ID, where its graph is in
 //                                 patterns.itgm and how long that is, the number of
@@ -15,7 +16,12 @@
 //                                 child and parent, sorted by child, in the other
 //     importance.bin              if the search had an importance function: each
 //                                 pattern's ID and what the function returned
+//     graphs.bin                  for a collection: each pattern's ID and how many
+//                                 graphs have an instance of it
 //     run.txt                     the settings, how far the search got and why it ended
+//
+// The instance files number the vertices of a collection in one sequence, those of
+// graph 0 first, and so the edges.
 //
 // binary.hpp describes the .bin files. While a run is going on, or when it stopped
 // early, the folder also has a checkpoint.txt (see disk.hpp). A Run can read it then
@@ -43,6 +49,7 @@
 
 #include "itgm/graphs/dataset.hpp"
 #include "itgm/mining/binary.hpp"
+#include "itgm/mining/joined.hpp"
 #include "itgm/mining/result.hpp"
 #include "itgm/mining/settings.hpp"
 #include "itgm/mining/store.hpp"
@@ -51,7 +58,7 @@ namespace itgm::mining {
 
 // What a search was given. The data is viewed as the settings' graph type.
 struct Origin {
-	std::shared_ptr<const Dataset> data;
+	std::shared_ptr<const Joined> data;
 	Settings settings;
 	// The results folder, if it had one.
 	std::optional<std::filesystem::path> folder;
@@ -128,12 +135,21 @@ public:
 	const std::optional<SavedCheckpoint>& checkpoint() const {
 		return checkpoint_;
 	}
-	// The data graph with its label names, and the graph alone.
+	// The data graphs with their label names.
 	const std::shared_ptr<const Dataset>& dataset() const {
-		return dataset_;
+		return joined_->dataset();
 	}
+	// The data graph. The graphs of a collection are side by side in it, with the
+	// numbers that instances and chosen use.
 	const Graph& data() const {
-		return (*dataset_)[0];
+		return *joined_->graph();
+	}
+	const std::shared_ptr<const Joined>& joined() const {
+		return joined_;
+	}
+	// Whether the data has several graphs.
+	bool collection() const {
+		return joined_->size() > 1;
 	}
 	// L(D), in bits.
 	double uncompressed() const {
@@ -159,7 +175,8 @@ public:
 	// The best patterns, best first.
 	std::vector<MinedPattern> top();
 
-	// The disjoint instances behind the score of a pattern.
+	// The disjoint instances behind the score of a pattern, with the numbers of data().
+	// joined()->split gives those of each graph of a collection.
 	InstanceList chosen(int id);
 	// Every instance of a pattern, overlapping ones included. The search must have
 	// saved them, with SaveInstances::all.
@@ -189,6 +206,7 @@ private:
 
 	RecordFile<PatternRecord>& scores();
 	RecordFile<ImportanceRecord>& importances();
+	RecordFile<SupportRecord>& supports();
 	RecordFile<LinkRecord>& link_file(bool children);
 	std::optional<std::uint64_t> length_of(const std::string& file) const;
 	std::vector<int> linked(bool children, int id);
@@ -206,13 +224,14 @@ private:
 	std::string stopped_;
 	Progress progress_;
 	std::optional<SavedCheckpoint> checkpoint_;
-	std::shared_ptr<const Dataset> dataset_;
+	std::shared_ptr<const Joined> joined_;
 	std::string graphs_head_;
 	// Opened when they are needed.
 	std::unique_ptr<RowPacker> packer_;
 	std::unique_ptr<itgm::detail::File> graphs_;
 	std::unique_ptr<RecordFile<PatternRecord>> scores_;
 	std::unique_ptr<RecordFile<ImportanceRecord>> importances_;
+	std::unique_ptr<RecordFile<SupportRecord>> supports_;
 	std::unique_ptr<RecordFile<LinkRecord>> children_;
 	std::unique_ptr<RecordFile<LinkRecord>> parents_;
 	std::map<std::filesystem::path, std::unique_ptr<InstanceFile>> instance_files_;
