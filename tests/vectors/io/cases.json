@@ -1221,6 +1221,450 @@
 		},
 		{
 			"reader": "itgm",
+			"path": "docs/examples/molecules/molecules.itgm",
+			"options": {
+				"labels": "docs/examples/molecules/molecules.labels"
+			},
+			"dataset": {
+				"single": false,
+				"graphs": [
+					{
+						"num_vertices": 5,
+						"vertex_labels": [
+							[
+								2
+							],
+							[
+								0
+							],
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								1
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									2,
+									4
+								],
+								"labels": [
+									0
+								]
+							}
+						],
+						"alphabets": [
+							4,
+							2,
+							0
+						]
+					},
+					{
+						"num_vertices": 6,
+						"vertex_labels": [
+							[
+								2
+							],
+							[
+								0
+							],
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								1
+							],
+							[
+								0
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									2,
+									4
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									5
+								],
+								"labels": [
+									0
+								]
+							}
+						],
+						"alphabets": [
+							4,
+							2,
+							0
+						]
+					},
+					{
+						"num_vertices": 7,
+						"vertex_labels": [
+							[
+								2
+							],
+							[
+								0
+							],
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								1
+							],
+							[
+								0
+							],
+							[
+								1
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									2,
+									4
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									5
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									5,
+									6
+								],
+								"labels": [
+									0
+								]
+							}
+						],
+						"alphabets": [
+							4,
+							2,
+							0
+						]
+					},
+					{
+						"num_vertices": 7,
+						"vertex_labels": [
+							[
+								2
+							],
+							[
+								0
+							],
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								1
+							],
+							[
+								0
+							],
+							[
+								3
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									2,
+									3
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									2,
+									4
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									5
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									5,
+									6
+								],
+								"labels": [
+									0
+								]
+							}
+						],
+						"alphabets": [
+							4,
+							2,
+							0
+						]
+					},
+					{
+						"num_vertices": 3,
+						"vertex_labels": [
+							[
+								0
+							],
+							[
+								0
+							],
+							[
+								1
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									0
+								]
+							}
+						],
+						"alphabets": [
+							4,
+							2,
+							0
+						]
+					},
+					{
+						"num_vertices": 4,
+						"vertex_labels": [
+							[
+								2
+							],
+							[
+								0
+							],
+							[
+								1
+							],
+							[
+								2
+							]
+						],
+						"edges": [
+							{
+								"vertices": [
+									0,
+									1
+								],
+								"labels": [
+									0
+								]
+							},
+							{
+								"vertices": [
+									1,
+									2
+								],
+								"labels": [
+									1
+								]
+							},
+							{
+								"vertices": [
+									1,
+									3
+								],
+								"labels": [
+									0
+								]
+							}
+						],
+						"alphabets": [
+							4,
+							2,
+							0
+						]
+					}
+				],
+				"label_maps": {
+					"vertex": [
+						"C",
+						"O",
+						"N",
+						"S"
+					],
+					"undirected": [
+						"single",
+						"double"
+					],
+					"directed": null
+				}
+			},
+			"writes": {
+				"itgm": {
+					"text": "itgm dataset 1\nalphabets 4 2 0\ngraph 5\nv 0 2\nv 1 0\nv 2 0\nv 3 1\nv 4 1\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 1\nu 2 4 : 0\ngraph 6\nv 0 2\nv 1 0\nv 2 0\nv 3 1\nv 4 1\nv 5 0\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 1\nu 2 4 : 0\nu 1 5 : 0\ngraph 7\nv 0 2\nv 1 0\nv 2 0\nv 3 1\nv 4 1\nv 5 0\nv 6 1\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 1\nu 2 4 : 0\nu 1 5 : 0\nu 5 6 : 0\ngraph 7\nv 0 2\nv 1 0\nv 2 0\nv 3 1\nv 4 1\nv 5 0\nv 6 3\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 1\nu 2 4 : 0\nu 1 5 : 0\nu 5 6 : 0\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nu 0 1 : 0\nu 1 2 : 0\ngraph 4\nv 0 2\nv 1 0\nv 2 1\nv 3 2\nu 0 1 : 0\nu 1 2 : 1\nu 1 3 : 0\n"
+				},
+				"labels": {
+					"text": "itgm labels 1\n[vertex]\n0 C\n1 O\n2 N\n3 S\n[undirected]\n0 single\n1 double\n"
+				},
+				"subdue": {
+					"text": "XP\nv 1 N\nv 2 C\nv 3 C\nv 4 O\nv 5 O\nu 1 2 single\nu 2 3 single\nu 3 4 double\nu 3 5 single\nXP\nv 1 N\nv 2 C\nv 3 C\nv 4 O\nv 5 O\nv 6 C\nu 1 2 single\nu 2 3 single\nu 3 4 double\nu 3 5 single\nu 2 6 single\nXP\nv 1 N\nv 2 C\nv 3 C\nv 4 O\nv 5 O\nv 6 C\nv 7 O\nu 1 2 single\nu 2 3 single\nu 3 4 double\nu 3 5 single\nu 2 6 single\nu 6 7 single\nXP\nv 1 N\nv 2 C\nv 3 C\nv 4 O\nv 5 O\nv 6 C\nv 7 S\nu 1 2 single\nu 2 3 single\nu 3 4 double\nu 3 5 single\nu 2 6 single\nu 6 7 single\nXP\nv 1 C\nv 2 C\nv 3 O\nu 1 2 single\nu 2 3 single\nXP\nv 1 N\nv 2 C\nv 3 O\nv 4 N\nu 1 2 single\nu 2 3 double\nu 2 4 single\n"
+				},
+				"gspan": {
+					"text": "t # 0\nv 0 N\nv 1 C\nv 2 C\nv 3 O\nv 4 O\ne 0 1 single\ne 1 2 single\ne 2 3 double\ne 2 4 single\nt # 1\nv 0 N\nv 1 C\nv 2 C\nv 3 O\nv 4 O\nv 5 C\ne 0 1 single\ne 1 2 single\ne 2 3 double\ne 2 4 single\ne 1 5 single\nt # 2\nv 0 N\nv 1 C\nv 2 C\nv 3 O\nv 4 O\nv 5 C\nv 6 O\ne 0 1 single\ne 1 2 single\ne 2 3 double\ne 2 4 single\ne 1 5 single\ne 5 6 single\nt # 3\nv 0 N\nv 1 C\nv 2 C\nv 3 O\nv 4 O\nv 5 C\nv 6 S\ne 0 1 single\ne 1 2 single\ne 2 3 double\ne 2 4 single\ne 1 5 single\ne 5 6 single\nt # 4\nv 0 C\nv 1 C\nv 2 O\ne 0 1 single\ne 1 2 single\nt # 5\nv 0 N\nv 1 C\nv 2 O\nv 3 N\ne 0 1 single\ne 1 2 double\ne 1 3 single\n"
+				},
+				"edgelist": {
+					"error": "an edge list holds one graph, got 6"
+				}
+			}
+		},
+		{
+			"reader": "itgm",
 			"path": "docs/examples/multigraph/multigraph.itgm",
 			"options": {},
 			"dataset": {
