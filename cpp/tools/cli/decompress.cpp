@@ -1,4 +1,4 @@
-#include "itgm/compression/codeword.hpp"
+#include "itgm/compression/collection.hpp"
 #include "itgm/errors.hpp"
 #include "itgm/io/label_maps.hpp"
 
@@ -16,6 +16,13 @@ namespace {
 
 void configure(Parser& p) {
 	add_codeword_options(p);
+	Option graphs = opt({"--graphs"}, "graphs");
+	graphs.metavar = "N";
+	graphs.default_value = "1";
+	graphs.help = "how many graphs each codeword holds (default: %(default)s)";
+	graphs.group = "input and output";
+	graphs.check = check_count;
+	p.add(graphs);
 	Option pattern = opt({"--pattern"}, "pattern");
 	pattern.metavar = "FILE";
 	pattern.required = true;
@@ -53,9 +60,10 @@ int run(const Args& args, Streams& s) {
 	}
 	pattern = pattern.as_type(t);
 	const codes::CodeConfig config = config_from_args(args);
+	const std::uint64_t count = std::stoull(*args.get("graphs"));
 	decode_all(args, s, [&](const std::string& word) {
-		return decode_compressed(codes::Bits(word), pattern, t, alphabets, config,
-		                         mode);
+		return decode_collection(codes::Bits(word), count, pattern, t, alphabets,
+		                         config, mode);
 	});
 	return 0;
 }
@@ -75,7 +83,10 @@ Command decompress_command() {
 	    "rebuilt\n"
 	    "graph is the data with its vertices in another order; it is printed as .itgm, "
 	    "or\n"
-	    "saved with --output.\n",
+	    "saved with --output. A compressed collection is one codeword, and --graphs "
+	    "says "
+	    "how\n"
+	    "many graphs it holds.\n",
 	    configure, run};
 }
 

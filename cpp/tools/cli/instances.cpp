@@ -1,5 +1,3 @@
-#include "itgm/io/instances.hpp"
-
 #include "cli/command.hpp"
 #include "cli/options.hpp"
 #include "cli/patterns.hpp"
@@ -15,9 +13,9 @@ void configure(Parser& p) {
 }
 
 int run(const Args& args, Streams& s) {
-	const Inputs inputs = read_data_and_patterns(args, s);
+	const Inputs inputs = read_data_and_patterns(args, s, true);
 	const Graph& pattern = one_pattern(inputs.patterns);
-	io::write_instances(candidates(args, inputs.data, pattern), s.out);
+	write_found(candidates(args, inputs, pattern), s.out);
 	return 0;
 }
 
@@ -31,8 +29,11 @@ Command instances_command() {
 	    "vertices, in order, then a colon and the data edges that play its edges.\n"
 	    "Vertices and edges are numbered from 0, in file order. Instances may "
 	    "overlap;\n"
-	    "score and compress choose among them, and read such a file with "
-	    "--instances.\n",
+	    "score and compress choose among them, and read such a file with --instances. "
+	    "If the\n"
+	    "data has several graphs, a line with graph and its number comes before the "
+	    "instances\n"
+	    "in each.\n",
 	    configure, run};
 }
 

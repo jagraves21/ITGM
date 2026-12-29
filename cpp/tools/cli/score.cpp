@@ -29,7 +29,7 @@ void configure(Parser& p) {
 }
 
 int run(const Args& args, Streams& s) {
-	const Inputs inputs = read_data_and_patterns(args, s);
+	const Inputs inputs = read_data_and_patterns(args, s, true);
 	std::vector<Mode> modes(std::begin(compression::modes),
 	                        std::end(compression::modes));
 	if (*args.get("mode") != "all") {
@@ -52,8 +52,12 @@ int run(const Args& args, Streams& s) {
 	options.graph_type = inputs.type;
 	options.config = config_from_args(args);
 	options.check = false;
-	const std::vector<std::string> header = {"instances", "L(H)", "L(D|H)",
-	                                         "total",     "L(D)", "ratio"};
+	const std::size_t count = inputs.data.size();
+	std::vector<std::string> header = {"instances"};
+	if (count > 1) {
+		header.insert(header.end(), {"graphs", "compressed"});
+	}
+	header.insert(header.end(), {"L(H)", "L(D|H)", "total", "L(D)", "ratio"});
 	// Each row starts with the pattern and the mode, if they differ between rows.
 	std::vector<std::string> names;
 	if (several) {
@@ -66,15 +70,16 @@ int run(const Args& args, Streams& s) {
 	Chosen chosen;
 	for (const auto& [i, pattern] : inputs.patterns) {
 		try {
-			const auto found = candidates(args, inputs.data, pattern);
+			const auto found = candidates(args, inputs, pattern);
 			for (Mode mode : modes) {
 				options.mode = mode;
 				chosen = choose(args, inputs, pattern, found, mode, options.config,
 				                theoretical);
-				const auto measure = theoretical ? compression::theoretical_mdl_score
-				                                 : compression::mdl_score;
-				const compression::Score score =
-				    measure(inputs.data, pattern, chosen.instances, options);
+				const auto measure = theoretical
+				                         ? compression::theoretical_collection_score
+				                         : compression::collection_score;
+				const compression::Score score = measure(
+				    inputs.data, pattern, chosen.instances, chosen.compressed, options);
 				std::vector<std::string> row;
 				if (several) {
 					row.push_back(std::to_string(i));
@@ -82,8 +87,13 @@ int run(const Args& args, Streams& s) {
 				if (modes.size() > 1) {
 					row.emplace_back(mode_name(mode));
 				}
-				row.push_back(std::to_string(chosen.instances.size()) + " of " +
+				row.push_back(std::to_string(chosen.used()) + " of " +
 				              std::to_string(chosen.total));
+				if (count > 1) {
+					row.push_back(std::to_string(support(found)) + " of " +
+					              std::to_string(count));
+					row.push_back(std::to_string(chosen.compressed.size()));
+				}
 				for (double x :
 				     {score.pattern, score.data, score.total(), score.uncompressed}) {
 					row.push_back(detail::format_fixed(x, precision));
@@ -131,7 +141,12 @@ Command score_command() {
 	    "file with several graphs gives one row per pattern, and --mode all one row "
 	    "per\n"
 	    "mode. Lengths are exact, in bits, unless --theoretical is given. The code is\n"
-	    "chosen as in encode, from the data.\n",
+	    "chosen as in encode, from the data. If the data has several graphs, only "
+	    "those "
+	    "that\n"
+	    "the pattern makes shorter are compressed; graphs tells how many have the "
+	    "pattern, and\n"
+	    "compressed how many are compressed.\n",
 	    configure, run};
 }
 

@@ -71,6 +71,21 @@ def decode_compressed(
 	if not mode.lossless:
 		raise CompressionError(f"{mode.value} compression is lossy")
 	reader = BitReader(bits)
+	graph = _read_compressed(reader, pattern, data_type, alphabets, config, mode)
+	if not reader.at_end():
+		raise DecodeError(f"{reader.remaining()} bits left after the codeword")
+	return graph
+
+
+def _read_compressed(
+	reader: BitReader,
+	pattern: Graph,
+	data_type: GraphType,
+	alphabets: Alphabets,
+	config: CodeConfig,
+	mode: Mode,
+) -> Graph:
+	"""Read one lossless codeword and rebuild its data graph."""
 	content = decode_header(reader, data_type, mode is Mode.LOSSLESS_PORTS)
 	scheme = Scheme.of(pattern, data_type, alphabets, mode, content)
 	code = GraphCode(scheme.compressed_type, scheme.compressed_alphabets, config)
@@ -78,6 +93,4 @@ def decode_compressed(
 	attachments = None
 	if mode is Mode.LOSSLESS:
 		attachments = decode_attachments(reader, graph, scheme)
-	if not reader.at_end():
-		raise DecodeError(f"{reader.remaining()} bits left after the codeword")
 	return decompress(graph, attachments, pattern, data_type, alphabets, content)

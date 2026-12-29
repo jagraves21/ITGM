@@ -67,6 +67,7 @@ file formats in `itgm::io`. The headers mirror the Python modules:
 | `itgm/codes/integers.hpp`, `subsets.hpp`, `matrix.hpp`, `bits.hpp` | the same modules | the integer, subset and matrix codes, `Bits`, `BitWriter`, `BitReader` |
 | `itgm/compression/instances.hpp`, `find.hpp`, `select.hpp` | `itgm.compression` | `Instance`, `find_instances`, `complete_instance`, `select_instances` |
 | `itgm/compression/compress.hpp`, `decompress.hpp`, `codeword.hpp` | `itgm.compression` | `compress`, `decompress`, `encode_compressed`, `decode_compressed` |
+| `itgm/compression/collection.hpp` | `itgm.compression` | `find_in_collection`, `select_in_collection`, `collection_score`, `encode_collection`, `decode_collection`, for collections of graphs |
 | `itgm/compression/length.hpp` | `itgm.compression` | `compressed_length`, `mdl_score`, `Score` |
 | `itgm/compression/scheme.hpp`, `attachments.hpp`, `ports.hpp`, `header.hpp`, `names.hpp` | the same modules | `Mode`, what the compressed graph and its codeword are made of, `compressed_label_maps` |
 | `itgm/mining/miner.hpp` | `itgm.mining` | `mine`, `resume`, `Miner` |
@@ -75,7 +76,7 @@ file formats in `itgm::io`. The headers mirror the Python modules:
 | `itgm/mining/extend.hpp`, `initial.hpp`, `places.hpp`, `duplicates.hpp`, `scoring.hpp`, `store.hpp`, `disk.hpp`, `spilling.hpp`, `state.hpp`, `binary.hpp` | the same modules | the parts of the search and of its results folders |
 | `itgm/io/native.hpp` | `itgm.io` | `read_graph`, `read_dataset`, `write_graph`, `write_dataset` |
 | `itgm/io/label_maps.hpp` | `itgm.io` | `read_label_maps`, `write_label_maps` |
-| `itgm/io/instances.hpp` | `itgm.io` | `read_instances`, `write_instances` |
+| `itgm/io/instances.hpp` | `itgm.io` | `read_instances`, `write_instances`, and the same for collections |
 | `itgm/io/formats.hpp` | `itgm.io` | SUBDUE, gSpan, edge lists and TU Dortmund datasets |
 | `itgm/errors.hpp` | `itgm.errors` | `GraphError`, `GraphTypeError`, `FormatError`, `CodeError`, `DecodeError`, `CompressionError`, `MiningError`, `DiskError`, and `FileError` for files that cannot be opened |
 | `itgm/bigint.hpp` | Python's `int` | `BigUint`, the unsigned big integer behind subset ranks |
@@ -86,7 +87,8 @@ The differences from Python come from the language:
 - Code settings are enums: `IntegerCode::delta`, `gamma`, `omega`;
   `CountCode::k_minus_n_plus_1`, `k`, `k_plus_1`; and `CanonicalForm::refined`,
   `lexmin`. The Python `theoretical=True` is a separate function:
-  `theoretical_length`, `theoretical_compressed_length`, `theoretical_mdl_score`.
+  `theoretical_length`, `theoretical_compressed_length`, `theoretical_mdl_score`,
+  `theoretical_collection_score`.
 - The keyword arguments of the compression functions are the fields of a struct:
   `CompressOptions` (`mode`, `graph_type`, `check`), `LengthOptions` (those and
   `config`) and `SelectOptions` (those and `theoretical`, `method`, `objective`,

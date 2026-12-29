@@ -2,7 +2,6 @@
 
 #include <algorithm>
 
-#include "itgm/compression/find.hpp"
 #include "itgm/errors.hpp"
 #include "itgm/io/instances.hpp"
 
@@ -10,7 +9,7 @@
 
 namespace itgm::cli {
 
-using compression::Instance;
+using compression::InstanceLists;
 using compression::Mode;
 
 // -- options ------------------------------------------------------------------------
@@ -126,8 +125,13 @@ Graph one_graph(const Dataset& data, const std::optional<std::string>& index) {
 
 namespace {
 
+bool has_edges(const Dataset& data, Part part) {
+	return std::any_of(data.begin(), data.end(),
+	                   [&](const Graph& g) { return cli::has_edges(g, part); });
+}
+
 // pattern as type t, labeling only the parts that t labels anew in data.
-Graph view(const Graph& pattern, const Graph& data, const Graph& viewed,
+Graph view(const Graph& pattern, const Dataset& data, const Graph& viewed,
            const GraphType& t) {
 	const GraphType was = data.minimal_type();
 	const GraphType has = pattern.minimal_type();
@@ -135,7 +139,7 @@ Graph view(const Graph& pattern, const Graph& data, const Graph& viewed,
 	for (Part part : parts) {
 		const bool vertices = part == Part::vertex;
 		const bool unlabeled = has.labeling(part) == Labeling::none;
-		if ((vertices || (has_edges(data, part) && has_edges(pattern, part))) &&
+		if ((vertices || (has_edges(data, part) && cli::has_edges(pattern, part))) &&
 		    unlabeled != (was.labeling(part) == Labeling::none)) {
 			const std::string what =
 			    vertices ? "vertices" : std::string(part_name(part)) + " edges";
@@ -186,35 +190,44 @@ IndexedGraphs read_patterns(const std::string& path, const Args& args, Streams& 
 	return out;
 }
 
-Inputs read_data_and_patterns(const Args& args, Streams& s) {
+Inputs read_data_and_patterns(const Args& args, Streams& s, bool collection) {
 	const auto path = args.get("pattern");
 	if (*args.get("input") == stdio && path == stdio) {
 		throw GraphError("only one of DATA and PATTERN can be - (standard input)");
 	}
 	const Dataset source = read_input(args, s);
-	const Graph data = one_graph(source, args.get("graph"));
+	const auto index = args.get("graph");
+	const bool all = collection && !index;
+	const Dataset data =
+	    all ? Dataset(source.graphs()) : Dataset({one_graph(source, index)});
+	if (all) {
+		compression::check_labels(data);
+	}
 	const GraphType t =
 	    type_from_args(args, data.minimal_type(), has_edges(data, Part::undirected));
 	const auto given = args.get("alphabets");
 	const Alphabets alphabets =
 	    given ? parse_alphabets(*given) : code_alphabets(source, t);
-	const Graph typed = data.as_type(t);
-	const Graph viewed(typed.num_vertices(), typed.edges(), typed.vertex_labels(),
-	                   alphabets);
+	std::vector<Graph> viewed;
+	for (const Graph& g : data) {
+		const Graph typed = g.as_type(t);
+		viewed.emplace_back(typed.num_vertices(), typed.edges(), typed.vertex_labels(),
+		                    alphabets);
+	}
 	IndexedGraphs patterns;
 	if (path) {
 		patterns = read_patterns(*path, args, s, alphabets, source.label_maps());
 	}
 	for (auto& [i, pattern] : patterns) {
 		try {
-			pattern = view(pattern, data, viewed, t);
+			pattern = view(pattern, data, viewed[0], t);
 		} catch (const CompressionError& exc) {
 			const std::string where =
 			    patterns.size() > 1 ? "pattern " + std::to_string(i) + ": " : "";
 			throw CompressionError(where + exc.what());
 		}
 	}
-	return {viewed, t, source.label_maps(), std::move(patterns)};
+	return {Dataset(std::move(viewed)), t, source.label_maps(), std::move(patterns)};
 }
 
 const Graph& one_pattern(const IndexedGraphs& patterns) {
@@ -227,14 +240,24 @@ const Graph& one_pattern(const IndexedGraphs& patterns) {
 
 // -- instances ----------------------------------------------------------------------
 
-std::vector<Instance> candidates(const Args& args, const Graph& data,
-                                 const Graph& pattern) {
+std::size_t Chosen::used() const {
+	std::size_t count = 0;
+	for (const auto& x : instances) {
+		count += x.size();
+	}
+	return count;
+}
+
+InstanceLists candidates(const Args& args, const Inputs& inputs, const Graph& pattern) {
 	if (const auto file = args.get("instances")) {
-		return io::read_instances(*file, data, pattern);
+		if (inputs.data.size() > 1) {
+			return io::read_collection_instances(*file, inputs.data, pattern);
+		}
+		return {io::read_instances(*file, inputs.data[0], pattern)};
 	}
 	try {
-		return compression::find_instances(data, pattern,
-		                                   std::stoull(*args.get("max_instances")));
+		return compression::find_in_collection(inputs.data, pattern,
+		                                       std::stoull(*args.get("max_instances")));
 	} catch (const CompressionError& exc) {
 		const std::string text = exc.what();
 		if (text.find("more than") == std::string::npos) {
@@ -244,18 +267,37 @@ std::vector<Instance> candidates(const Args& args, const Graph& data,
 	}
 }
 
+namespace {
+
+// The graphs that have an instance.
+std::vector<int> having(const InstanceLists& found) {
+	std::vector<int> out;
+	for (std::size_t i = 0; i < found.size(); ++i) {
+		if (!found[i].empty()) {
+			out.push_back(static_cast<int>(i));
+		}
+	}
+	return out;
+}
+
+} // namespace
+
 Chosen choose(const Args& args, const Inputs& inputs, const Graph& pattern,
-              const std::vector<Instance>& found, Mode mode,
-              const codes::CodeConfig& config, bool theoretical) {
+              const InstanceLists& found, Mode mode, const codes::CodeConfig& config,
+              bool theoretical) {
 	compression::SelectOptions options;
 	options.mode = mode;
 	options.graph_type = inputs.type;
 	options.config = config;
-	const std::size_t total = count_distinct(found);
+	std::size_t total = 0;
+	for (const auto& x : found) {
+		total += count_distinct(x);
+	}
 	if (args.flag("no_select")) {
 		// Checks that they are disjoint.
-		compressed_length(inputs.data, pattern, found, options);
-		return {found, total, "all"};
+		collection_length(inputs.data, pattern, found, std::nullopt, options);
+		return {found, found.size() == 1 ? std::vector<int>{0} : having(found), total,
+		        "all"};
 	}
 	options.check = false;
 	options.theoretical = theoretical;
@@ -264,18 +306,32 @@ Chosen choose(const Args& args, const Inputs& inputs, const Graph& pattern,
 	if (const auto limit = args.get("limit")) {
 		options.limit = std::stoull(*limit);
 	}
-	compression::Selection s = select_instances(inputs.data, pattern, found, options);
-	return {std::move(s.instances), total,
+	compression::CollectionSelection s =
+	    select_in_collection(inputs.data, pattern, found, options);
+	return {std::move(s.instances), std::move(s.compressed), total,
 	        s.optimal ? "best set" : method_name(s.method)};
 }
 
-void save_instances(const Args& args, Streams& s,
-                    const std::vector<Instance>& instances) {
+std::size_t support(const InstanceLists& found) {
+	return having(found).size();
+}
+
+void write_found(const InstanceLists& found, std::ostream& out) {
+	if (found.size() == 1) {
+		io::write_instances(found[0], out);
+	} else {
+		io::write_collection_instances(found, out);
+	}
+}
+
+void save_instances(const Args& args, Streams& s, const InstanceLists& instances) {
 	if (const auto path = args.get("save_instances")) {
 		if (*path == stdio) {
-			io::write_instances(instances, s.out);
+			write_found(instances, s.out);
+		} else if (instances.size() == 1) {
+			io::write_instances(instances[0], *path);
 		} else {
-			io::write_instances(instances, *path);
+			io::write_collection_instances(instances, *path);
 		}
 	}
 }

@@ -310,7 +310,8 @@ MiningResult search(const Args& args, Streams& s) {
 	if (output.empty() && args.get("output")) {
 		output = "."; // an empty path is the current folder, as in Python
 	}
-	return mining::mine(Dataset(inputs.data, inputs.label_maps), settings, {}, output);
+	return mining::mine(Dataset(inputs.data[0], inputs.label_maps), settings, {},
+	                    output);
 }
 
 int run(const Args& args, Streams& s) {

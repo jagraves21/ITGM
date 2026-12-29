@@ -5,7 +5,8 @@ code: --mode, the graph type flags (starting from a simple graph), --alphabets
 and the code settings must match the ones used to compress. itgm info prints the
 data's flags and alphabets. Only the lossless modes can be undone. The rebuilt
 graph is the data with its vertices in another order; it is printed as .itgm, or
-saved with --output.
+saved with --output. A compressed collection is one codeword, and --graphs says how
+many graphs it holds.
 """
 
 from __future__ import annotations
@@ -26,10 +27,11 @@ from itgm.cli.options import (
 from itgm.cli.patterns import (
 	add_mode_option,
 	add_pattern_file_options,
+	count,
 	one_pattern,
 	read_patterns,
 )
-from itgm.compression import Mode, decode_compressed
+from itgm.compression import Mode, decode_collection
 from itgm.errors import CompressionError, GraphError
 from itgm.graphs import GraphType, LabelMaps
 from itgm.io import read_label_maps
@@ -38,7 +40,13 @@ DESCRIPTION = __doc__
 
 
 def configure(parser: argparse.ArgumentParser) -> None:
-	add_codeword_options(parser)
+	add_codeword_options(parser).add_argument(
+		"--graphs",
+		type=count,
+		default=1,
+		metavar="N",
+		help="how many graphs each codeword holds (default: %(default)s)",
+	)
 	group = parser.add_argument_group("pattern")
 	group.add_argument(
 		"--pattern",
@@ -73,7 +81,9 @@ def run(args: argparse.Namespace) -> int:
 	config = config_from_args(args)
 	decode_all(
 		args,
-		lambda word: decode_compressed(word, pattern, t, args.alphabets, config, mode),
+		lambda word: decode_collection(
+			word, args.graphs, pattern, t, args.alphabets, config, mode
+		),
 	)
 	return OK
 

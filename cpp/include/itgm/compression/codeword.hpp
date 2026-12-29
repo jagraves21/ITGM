@@ -25,4 +25,10 @@ Graph decode_compressed(const codes::Bits& bits, const Graph& pattern,
                         const codes::CodeConfig& config = {},
                         Mode mode = Mode::lossless);
 
+// Reads one codeword from the front of reader, for codewords that follow each other.
+Graph decode_compressed(codes::BitReader& reader, const Graph& pattern,
+                        const GraphType& data_type, const Alphabets& alphabets,
+                        const codes::CodeConfig& config = {},
+                        Mode mode = Mode::lossless);
+
 } // namespace itgm::compression

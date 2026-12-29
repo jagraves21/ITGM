@@ -3,6 +3,7 @@
 #include <fstream>
 #include <istream>
 #include <iterator>
+#include <utility>
 #include <vector>
 
 #include "itgm/detail/text.hpp"
@@ -116,7 +117,7 @@ void add_codeword_options(Parser& p) {
 }
 
 void decode_all(const Args& args, Streams& s,
-                const std::function<Graph(const std::string&)>& decode) {
+                const std::function<std::vector<Graph>(const std::string&)>& decode) {
 	const std::string output = *args.get("output");
 	const Format fmt = detect(output, args.get("to_format"), true);
 	const auto words = read_codewords(args, s);
@@ -125,7 +126,9 @@ void decode_all(const Args& args, Streams& s,
 		const std::string where =
 		    words.size() > 1 ? "codeword " + std::to_string(n) + ": " : "";
 		try {
-			graphs.push_back(decode(words[n]));
+			for (Graph& g : decode(words[n])) {
+				graphs.push_back(std::move(g));
+			}
 		} catch (const DecodeError& exc) {
 			throw DecodeError(where + exc.what());
 		} catch (const CompressionError& exc) {

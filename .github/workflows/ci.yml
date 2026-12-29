@@ -105,7 +105,10 @@ jobs:
           - system: Linux
             runner: ubuntu-latest
           - system: macOS
-            runner: macos-latest
+            # Intel, because GitHub is short of Apple Silicon machines and jobs for
+            # them were cancelled without starting. Change it back to macos-latest,
+            # which tests Apple Silicon, once those are available again.
+            runner: macos-26-intel
           - system: Windows
             runner: windows-latest
     runs-on: ${{ matrix.runner }}

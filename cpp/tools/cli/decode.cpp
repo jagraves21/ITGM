@@ -17,7 +17,9 @@ int run(const Args& args, Streams& s) {
 	const GraphType t = type_from_args(args, GraphType::simple(), false);
 	const codes::GraphCode code(t, parse_alphabets(*args.get("alphabets")),
 	                            config_from_args(args));
-	decode_all(args, s, [&](const std::string& word) { return code.decode(word); });
+	decode_all(args, s, [&](const std::string& word) {
+		return std::vector<Graph>{code.decode(word)};
+	});
 	return 0;
 }
 

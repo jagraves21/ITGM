@@ -99,14 +99,15 @@ def _read_codewords(args: argparse.Namespace) -> list[str]:
 	return words
 
 
-def decode_all(args: argparse.Namespace, decode: Callable[[str], Graph]) -> None:
-	"""Decode the codewords that the options name, and save the graphs."""
+def decode_all(args: argparse.Namespace, decode: Callable[[str], list[Graph]]) -> None:
+	"""Decode the codewords that the options name, and save the graphs that
+	``decode`` finds in each."""
 	fmt = detect(args.output, args.to_format, writing=True)
 	words = _read_codewords(args)
 	graphs = []
 	for n, word in enumerate(words):
 		try:
-			graphs.append(decode(word))
+			graphs += decode(word)
 		except (DecodeError, CompressionError) as exc:
 			where = f"codeword {n}: " if len(words) > 1 else ""
 			raise type(exc)(f"{where}{exc}") from None
@@ -118,7 +119,7 @@ def decode_all(args: argparse.Namespace, decode: Callable[[str], Graph]) -> None
 def run(args: argparse.Namespace) -> int:
 	t = type_from_args(args, GraphType.simple(), undirected_edges=False)
 	code = GraphCode(t, args.alphabets, config_from_args(args))
-	decode_all(args, code.decode)
+	decode_all(args, lambda word: [code.decode(word)])
 	return OK
 
 

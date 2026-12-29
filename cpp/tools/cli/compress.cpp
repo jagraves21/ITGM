@@ -1,6 +1,6 @@
 #include <ostream>
 
-#include "itgm/compression/codeword.hpp"
+#include "itgm/compression/collection.hpp"
 #include "itgm/compression/names.hpp"
 #include "itgm/errors.hpp"
 
@@ -27,6 +27,31 @@ void configure(Parser& p) {
 	add_code_options(p, true);
 }
 
+// The compressed graph or graphs, with names for the new labels. A graph of a
+// collection that is not compressed keeps all its vertices.
+Dataset compressed_graphs(const Inputs& inputs, const Graph& pattern,
+                          const Chosen& chosen, compression::Mode mode) {
+	compression::CompressOptions options;
+	options.mode = mode;
+	options.graph_type = inputs.type;
+	options.check = false;
+	std::vector<Graph> graphs;
+	std::optional<LabelMaps> maps;
+	for (std::size_t i = 0; i < inputs.data.size(); ++i) {
+		compression::Compressed c =
+		    compress(inputs.data[i], pattern, chosen.instances[i], options);
+		LabelMaps own = compressed_label_maps(c.scheme, inputs.label_maps);
+		if (maps && *maps != own) {
+			throw GraphError("the graphs need different port labels, so they cannot be "
+			                 "saved in one file; pick one with --graph");
+		}
+		maps = std::move(own);
+		graphs.push_back(std::move(c.graph));
+	}
+	return graphs.size() == 1 ? Dataset(graphs.front(), *maps)
+	                          : Dataset(std::move(graphs), *maps);
+}
+
 int run(const Args& args, Streams& s) {
 	const auto save_graph = args.get("save_graph");
 	if (save_graph == stdio || args.get("save_instances") == stdio) {
@@ -39,21 +64,25 @@ int run(const Args& args, Streams& s) {
 			no_networkx();
 		}
 	}
-	const Inputs inputs = read_data_and_patterns(args, s);
+	const Inputs inputs = read_data_and_patterns(args, s, true);
 	const Graph& pattern = one_pattern(inputs.patterns);
 	const codes::CodeConfig config = config_from_args(args);
-	compression::CompressOptions options;
+	compression::LengthOptions options;
 	options.mode = compression::mode_from_name(*args.get("mode"));
 	options.graph_type = inputs.type;
+	options.config = config;
 	options.check = false;
-	const auto found = candidates(args, inputs.data, pattern);
+	const auto found = candidates(args, inputs, pattern);
 	const Chosen chosen = choose(args, inputs, pattern, found, options.mode, config);
-	const compression::Compressed c =
-	    compress(inputs.data, pattern, chosen.instances, options);
-	s.out << encode_compressed(c, config).str() << "\n";
+	const codes::Bits word = encode_collection(inputs.data, pattern, chosen.instances,
+	                                           chosen.compressed, options);
+	std::optional<Dataset> graphs;
 	if (fmt) {
-		const LabelMaps maps = compressed_label_maps(c.scheme, inputs.label_maps);
-		write_output(Dataset(c.graph, maps), *save_graph, *fmt, std::nullopt, s);
+		graphs = compressed_graphs(inputs, pattern, chosen, options.mode);
+	}
+	s.out << word.str() << "\n";
+	if (fmt) {
+		write_output(*graphs, *save_graph, *fmt, std::nullopt, s);
 	}
 	save_instances(args, s, chosen.instances);
 	return 0;
@@ -72,7 +101,11 @@ Command compress_command() {
 	    "also writes the compressed graph, in which each instance is one vertex "
 	    "labeled\n"
 	    "\xCE\x9B. The instances are found in the data, or read from a file with "
-	    "--instances.\n",
+	    "--instances. A\n"
+	    "data file with several graphs gives one codeword for all of them, in which "
+	    "only "
+	    "the\n"
+	    "graphs that the pattern makes shorter are compressed.\n",
 	    configure, run};
 }
 

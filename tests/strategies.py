@@ -148,3 +148,56 @@ def compression_cases(
 		for i in range(k)
 	]
 	return data, pattern, instances
+
+
+@st.composite
+def collection_cases(draw, max_graphs: int = 4):
+	"""A collection of graphs, a pattern and disjoint instances of it in each graph:
+	``([D_1, ...], H, [instances in D_1, ...])``.
+
+	The graphs are parts of one data graph of :func:`compression_cases`, pulled apart:
+	each instance and each other vertex goes to some graph, and an edge between two
+	graphs is dropped.
+	"""
+	from itgm.compression import Instance
+
+	data, pattern, instances = draw(compression_cases(max_instances=4))
+	count = draw(st.integers(1, max_graphs))
+	home = {}
+	for x in instances:
+		i = draw(st.integers(0, count - 1))
+		home.update(dict.fromkeys(x.vertices, i))
+	for v in range(data.num_vertices):
+		if v not in home:
+			home[v] = draw(st.integers(0, count - 1))
+	used = sorted(set(home.values()))
+	graphs, lists = [], []
+	for i in used:
+		vertices = [v for v in range(data.num_vertices) if home[v] == i]
+		new = {v: r for r, v in enumerate(vertices)}
+		kept = [
+			e
+			for e, edge in enumerate(data.edges)
+			if edge.all_vertices() <= set(vertices)
+		]
+		place = {e: r for r, e in enumerate(kept)}
+		edges = []
+		for e in kept:
+			edge = data.edges[e]
+			if isinstance(edge, UndirectedEdge):
+				ends = {new[v] for v in edge.vertices}
+				edges.append(UndirectedEdge(ends, edge.labels))
+			else:
+				tail = {new[v] for v in edge.tail}
+				head = {new[v] for v in edge.head}
+				edges.append(DirectedEdge(tail, head, edge.labels))
+		labels = [data.vertex_labels[v] for v in vertices]
+		graphs.append(Graph(len(vertices), edges, labels, data.alphabets))
+		lists.append(
+			[
+				Instance([new[v] for v in x.vertices], [place[e] for e in x.edges])
+				for x in instances
+				if home[x.vertices[0]] == i
+			]
+		)
+	return graphs, pattern, lists

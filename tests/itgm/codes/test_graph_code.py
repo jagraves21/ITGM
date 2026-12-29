@@ -413,3 +413,13 @@ def test_default_integer_code_is_delta():
 	gamma = CodeConfig(integer_code=EliasGamma())
 	saved = 3 * ((2 * 6 + 1) - (6 + 2 * 2 + 1))  # gamma vs delta, 64 .. 127
 	assert length(g) == length(g, config=gamma) - saved
+
+
+def test_errors_count_the_bits_of_the_whole_codeword():
+	g = Graph(3, [UndirectedEdge({0, 1})])
+	code = GraphCode(GraphType.simple(), g.alphabets)
+	bits = str(code.encode(g))
+	reader = BitReader(bits + bits[:-1])
+	code.decode_from(reader)
+	with pytest.raises(DecodeError, match=f"ends after {len(reader._s)} bits"):
+		code.decode_from(reader)

@@ -29,6 +29,9 @@ namespace itgm::compression::detail {
 // Lower is better.
 using SetScore = std::pair<double, double>;
 
+// x rounded to 6 decimals, like Python's round(x, 6).
+double round6(double x);
+
 // The score of k instances with this length.
 SetScore score(Objective objective, std::int64_t k, double length);
 

@@ -227,9 +227,44 @@ A pattern file with several graphs gives one row per pattern, to compare
 patterns, and `--pattern-graph I` picks one. `--theoretical` chooses the instances
 by theoretical lengths and prints those.
 
-The data must be one graph; `--graph I` picks one from a file with several. The
-pattern is sent with the data's code, which is
+The pattern is sent with the data's code, which is
 [chosen](#choosing-the-code) as in `encode`.
+
+### Collections of Graphs
+
+If the data file has several graphs, they are scored together, as one
+[collection](../theory/compression.md#collections-of-graphs), and `--graph I` picks
+one of them instead. This makes a collection of four small graphs, of which two hold
+the complete graph on 4 vertices, and scores that pattern:
+
+```console
+$ itgm decode 001000010010011100100111000010011110111111100111010011100101010001111000011110000100010100110100011000110101000110100 0111101111011110010101010100011111011011111100100 0111100100010001000100010100001011110110100100111111010101101100101110001 0111001110011100100010111111100010110110 --alphabets 0,0,0 -o four.itgm
+$ itgm decode 0110001111011110001000000100110101010 --alphabets 0,0,0 -o k4.itgm
+$ itgm score four.itgm k4.itgm
+instances   3 of 3 (best set)
+graphs      2 of 4
+compressed  2
+L(H)        37
+L(D|H)      149
+total       186
+L(D)        279
+ratio       0.667
+```
+
+`graphs` tells how many of the graphs have the pattern, and `compressed` how many are
+compressed by it. The others are sent as they are, because compressing them would make
+them longer; $L(D \mid H)$ includes a short
+[list](../theory/compression.md#listing-the-compressed-graphs) of the compressed ones.
+
+The graphs may be of different types. All are encoded as the
+[most specific type](../theory/compression.md#one-type-for-every-graph) that every one
+of them can be expressed as, which `itgm info` prints. The one thing that cannot differ
+is whether the vertices, or the edges of one kind, have labels.
+
+The other commands on this page that take a pattern work on collections too:
+`compress` prints one codeword for all the graphs, `decompress` rebuilds them when
+`--graphs` says how many there are, and `instances` prints the instances in each
+graph. `mine` does not take a collection yet.
 
 ### Label Names
 
@@ -259,7 +294,7 @@ These options of `score` and `compress` control which instances are used:
 | `--max-instances N` | stops with an error if the pattern has more than `N` instances (1,000,000 by default) |
 | `--method` | how to choose: `auto` (default), `greedy`, `swaps` or `exact` |
 | `--objective` | `length` (default) for the shortest $L(D \mid H)$, or `size` for the most instances |
-| `--limit N` | how many steps the exact search may take |
+| `--limit N` | how many steps the exact search may take, in each graph of a collection |
 | `--no-select` | uses every instance, which must not overlap |
 | `--save-instances FILE` | writes the instances used to an instance file |
 
