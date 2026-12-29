@@ -273,8 +273,10 @@ def _search(args: argparse.Namespace) -> MiningResult:
 			if getattr(args, dest) is not None:
 				raise MiningError(f"{args.options[dest][1]} needs --initial-patterns")
 	inputs = read_data_and_patterns(args, collection=True)
+	# One graph is saved as a graph, not as a dataset of one.
+	data = inputs.graphs if len(inputs.graphs) > 1 else inputs.graphs[0]
 	return mine(
-		Dataset(inputs.graphs, inputs.label_maps),
+		Dataset(data, inputs.label_maps),
 		top_k=args.top,
 		max_size=args.max_size,
 		min_instances=args.min_instances,

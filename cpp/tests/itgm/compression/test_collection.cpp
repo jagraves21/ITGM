@@ -17,11 +17,6 @@ namespace {
 const Graph triangle = undirected(3, {{0, 1}, {1, 2}, {0, 2}});
 const Graph path = undirected(4, {{0, 1}, {1, 2}, {2, 3}});
 
-Dataset collection_from(const std::string& text) {
-	std::istringstream in(text);
-	return Dataset(io::read_dataset(in).graphs());
-}
-
 InstanceLists lists_from(const itgm_test::json& lists) {
 	InstanceLists out;
 	for (const auto& x : lists) {
@@ -36,7 +31,7 @@ TEST_CASE("collections match the shared vectors") {
 	const auto file = itgm_test::load_vectors("compression/collections.json");
 	REQUIRE_FALSE(file.at("cases").empty());
 	for (const auto& c : file.at("cases")) {
-		const Dataset data = collection_from(c.at("data"));
+		const Dataset data = itgm_test::dataset_from(c.at("data"));
 		const Graph pattern = itgm_test::graph_from(c.at("pattern"));
 		CAPTURE(c.at("data").get<std::string>());
 		CAPTURE(c.at("pattern").get<std::string>());

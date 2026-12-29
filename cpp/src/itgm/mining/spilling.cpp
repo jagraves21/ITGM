@@ -33,8 +33,7 @@ SpillingLimits& detail::spilling_limits() {
 
 // -- starting -----------------------------------------------------------------------
 
-SpillingStore::SpillingStore(fs::path folder,
-                             const std::shared_ptr<const Dataset>& data,
+SpillingStore::SpillingStore(fs::path folder, const std::shared_ptr<const Joined>& data,
                              const Settings& settings, std::uint64_t run,
                              ByteOrder order)
     : FolderStore(std::move(folder), data, settings, run, order) {}
@@ -42,11 +41,11 @@ SpillingStore::SpillingStore(fs::path folder,
 SpillingStore::~SpillingStore() = default;
 
 std::shared_ptr<SpillingStore>
-SpillingStore::create(const fs::path& given, const std::shared_ptr<const Dataset>& data,
+SpillingStore::create(const fs::path& given, const std::shared_ptr<const Joined>& data,
                       const Settings& settings) {
 	const fs::path folder = files::plain_path(given);
 	check_new(folder);
-	const auto texts = data_files(*data, settings);
+	const auto texts = data_files(*data->dataset(), settings);
 	const std::uint64_t run = run_number(settings, texts);
 	std::shared_ptr<SpillingStore> store(
 	    new SpillingStore(folder, data, settings, run, machine_order()));
@@ -67,7 +66,7 @@ SpillingStore::resume(Run& run, const Settings& settings) {
 	const fs::path& folder = run.folder();
 	const ByteOrder order = closed(run);
 	std::shared_ptr<SpillingStore> store(
-	    new SpillingStore(folder, run.dataset(), settings, run.number(), order));
+	    new SpillingStore(folder, run.joined(), settings, run.number(), order));
 	const auto there = size_files(folder, lists_kind);
 	if (!there.empty()) {
 		store->next_file_ = there.rbegin()->first + 1;
@@ -133,7 +132,7 @@ std::pair<SearchState, std::vector<std::string>> read_state(Run& run) {
 	}
 	auto out = parse_state(
 	    values, lines, [&] { return io::read_dataset(graphs.string()); },
-	    run.progress());
+	    run.progress(), run.collection());
 	if (run.settings().extension_graph) {
 		SearchState& state = out.first;
 		for (const MinedPattern& p : run.patterns()) {
@@ -394,7 +393,8 @@ void SpillingStore::save_files(const SearchState& state, const Progress& progres
 			f.close();
 		}
 		Lines lines = {{"number", files::hex(run_)}};
-		for (auto& line : state_lines(state, lists, settings_.theoretical)) {
+		for (auto& line :
+		     state_lines(state, lists, settings_.theoretical, joined_->size() > 1)) {
 			lines.push_back(std::move(line));
 		}
 		std::string text = format_text("search", lines);
@@ -449,7 +449,7 @@ void SpillingStore::write_final(const std::function<void(ResultWriter&)>& write)
 		on_disk([&] {
 			settle_again();
 			disk_.measure();
-			ResultWriter out(folder_, data_, run_, order_, writer(), final_suffix);
+			ResultWriter out(folder_, joined_, run_, order_, writer(), final_suffix);
 			write(out);
 		});
 	} catch (...) {

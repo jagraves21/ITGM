@@ -71,6 +71,9 @@ int info(const Args& args, Streams& s) {
 	                 ? detail::float_repr(run.uncompressed())
 	                 : detail::format_fixed(run.uncompressed(), 0)},
 	    {"patterns saved", std::to_string(run.size())}};
+	if (run.collection()) {
+		rows.push_back({"graphs", std::to_string(run.dataset()->size())});
+	}
 	for (const auto& [name, value] : run.settings().values()) {
 		rows.push_back({detail::replace_all(name, "-", " "), value});
 	}
@@ -145,7 +148,8 @@ int list(const Args& args, Streams& s) {
 		patterns.resize(std::min<std::uint64_t>(patterns.size(), std::stoull(*limit)));
 	}
 	print_lines(pattern_table(patterns, run.settings().theoretical,
-	                          std::stoi(*args.get("precision"))),
+	                          std::stoi(*args.get("precision")), false,
+	                          run.collection()),
 	            s);
 	return 0;
 }
@@ -162,7 +166,8 @@ int show(const Args& args, Streams& s) {
 	Run run(*args.get("folder"));
 	const MinedPattern p = run.pattern(pattern_id(args));
 	print_lines(pattern_table({p}, run.settings().theoretical,
-	                          std::stoi(*args.get("precision"))),
+	                          std::stoi(*args.get("precision")), false,
+	                          run.collection()),
 	            s);
 	const std::string graph = io::format_dataset(*p.graph);
 	s.out << "\n" << graph.substr(graph.find("\ngraph ") + 1);
@@ -185,13 +190,22 @@ int show(const Args& args, Streams& s) {
 	s.out << "\n"
 	      << (all ? "instances" : "chosen instances") << " (" << shown << " of "
 	      << found.size() << "):\n";
+	std::vector<compression::Instance> first;
 	for (std::size_t i = 0; i < shown; ++i) {
-		const compression::Instance x = found[i];
-		s.out << "i " << detail::join_ints(x.vertices, " ");
-		if (!x.edges.empty()) {
-			s.out << " : " << detail::join_ints(x.edges, " ");
+		first.push_back(found[i]);
+	}
+	const auto by_graph = run.joined()->split(first);
+	for (std::size_t i = 0; i < by_graph.size(); ++i) {
+		if (run.collection() && !by_graph[i].empty()) {
+			s.out << "graph " << i << "\n";
 		}
-		s.out << "\n";
+		for (const compression::Instance& x : by_graph[i]) {
+			s.out << "i " << detail::join_ints(x.vertices, " ");
+			if (!x.edges.empty()) {
+				s.out << " : " << detail::join_ints(x.edges, " ");
+			}
+			s.out << "\n";
+		}
 	}
 	return 0;
 }

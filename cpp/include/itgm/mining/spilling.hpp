@@ -37,7 +37,7 @@ public:
 	// Starts a run in a new folder. The settings must have the data's graph type.
 	static std::shared_ptr<SpillingStore>
 	create(const std::filesystem::path& folder,
-	       const std::shared_ptr<const Dataset>& data, const Settings& settings);
+	       const std::shared_ptr<const Joined>& data, const Settings& settings);
 	// Goes on with a stopped run in its folder. settings are its settings, with the
 	// limits to use from now on.
 	static std::pair<std::shared_ptr<SpillingStore>, SearchState>
@@ -96,7 +96,7 @@ private:
 	};
 
 	SpillingStore(std::filesystem::path folder,
-	              const std::shared_ptr<const Dataset>& data, const Settings& settings,
+	              const std::shared_ptr<const Joined>& data, const Settings& settings,
 	              std::uint64_t run, ByteOrder order);
 
 	void forget(int id);

@@ -152,11 +152,12 @@ void Disk::write(files::File& f, std::string_view data) {
 
 // -- what the stores share ------------------------------------------------------------
 
-FolderStore::FolderStore(fs::path folder, const std::shared_ptr<const Dataset>& data,
+FolderStore::FolderStore(fs::path folder, const std::shared_ptr<const Joined>& data,
                          const Settings& settings, std::uint64_t run, ByteOrder order)
-    : folder_(std::move(folder)), settings_(settings), data_(data, &(*data)[0]),
-      run_(run), order_(order), disk_(folder_),
-      result_(std::make_unique<ResultWriter>(folder_, data_, run_, order_, writer())) {
+    : folder_(std::move(folder)), settings_(settings), joined_(data),
+      data_(data->graph()), run_(run), order_(order), disk_(folder_),
+      result_(
+          std::make_unique<ResultWriter>(folder_, joined_, run_, order_, writer())) {
 	disk_.limit = disk_limit(folder_, settings_.max_disk, disk_.used);
 }
 
@@ -227,7 +228,7 @@ void FolderStore::remove_temporary() {
 
 // -- starting -----------------------------------------------------------------------
 
-DiskStore::DiskStore(fs::path folder, const std::shared_ptr<const Dataset>& data,
+DiskStore::DiskStore(fs::path folder, const std::shared_ptr<const Joined>& data,
                      const Settings& settings, std::uint64_t run, ByteOrder order)
     : FolderStore(std::move(folder), data, settings, run, order),
       growing_({graphs_file, scores_file}) {
@@ -238,16 +239,19 @@ DiskStore::DiskStore(fs::path folder, const std::shared_ptr<const Dataset>& data
 	if (settings.importance) {
 		growing_.push_back(importance_file);
 	}
+	if (joined_->size() > 1) {
+		growing_.push_back(support_file);
+	}
 }
 
 DiskStore::~DiskStore() = default;
 
 std::shared_ptr<DiskStore> DiskStore::create(const fs::path& given,
-                                             const std::shared_ptr<const Dataset>& data,
+                                             const std::shared_ptr<const Joined>& data,
                                              const Settings& settings) {
 	const fs::path folder = files::plain_path(given);
 	check_new(folder);
-	const auto texts = data_files(*data, settings);
+	const auto texts = data_files(*data->dataset(), settings);
 	const std::uint64_t run = run_number(settings, texts);
 	std::shared_ptr<DiskStore> store(
 	    new DiskStore(folder, data, settings, run, machine_order()));
@@ -262,7 +266,8 @@ void DiskStore::create_first() {
 	    {scores_file, FileKind::patterns},
 	    {children_file, FileKind::children},
 	    {parents_file, FileKind::parents},
-	    {importance_file, FileKind::importances}};
+	    {importance_file, FileKind::importances},
+	    {support_file, FileKind::supports}};
 	for (const auto& [name, kind] : kinds) {
 		if (std::find(growing_.begin(), growing_.end(), name) != growing_.end()) {
 			write_text(folder_ / name, file_header(kind, run_, order_), write);
@@ -283,7 +288,7 @@ std::shared_ptr<DiskStore> DiskStore::resume(Run& run, const Settings& settings)
 	const fs::path& folder = run.folder();
 	const ByteOrder order = closed(run);
 	std::shared_ptr<DiskStore> store(
-	    new DiskStore(folder, run.dataset(), settings, run.number(), order));
+	    new DiskStore(folder, run.joined(), settings, run.number(), order));
 	on_disk([&] {
 		store->undo();
 		for (const auto& [size, path] : size_files(folder)) {
@@ -398,6 +403,10 @@ std::map<std::string, std::uint64_t> DiskStore::append(const Level& level) {
 	if (settings_.importance) {
 		added[importance_file] =
 		    pack_records(importance_records(pointers(level.patterns)), order_);
+	}
+	if (joined_->size() > 1) {
+		added[support_file] =
+		    pack_records(support_records(pointers(level.patterns)), order_);
 	}
 	std::map<std::string, std::uint64_t> lengths;
 	for (const std::string& name : growing_) {
@@ -527,7 +536,7 @@ std::vector<std::string> DiskStore::finish(const std::string& reason,
                                            const std::vector<MinedPattern>& patterns,
                                            const std::vector<Link>* links) {
 	std::vector<std::string> warnings;
-	ResultWriter out(folder_, data_, run_, order_, writer(), final_suffix);
+	ResultWriter out(folder_, joined_, run_, order_, writer(), final_suffix);
 	close();
 	try {
 		on_disk([&] {

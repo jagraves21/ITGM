@@ -146,7 +146,8 @@ def test_both_backends_write_the_same_files(tmp_path, search):
 	}
 	backends = [load_backend(name) for name in _backend.BACKENDS]
 	before = _backend.active()
-	first, more = {"max_size": 1}, {"max_size": 3}
+	first = {"watch": lambda s: s.stop() if (s.event, s.size) == ("size", 1) else None}
+	more = {"max_size": 3}
 	if search in ONE_AT_A_TIME:
 		how["max_size"] = 3
 		first, more = {"max_patterns": 4}, {"max_patterns": 1000}

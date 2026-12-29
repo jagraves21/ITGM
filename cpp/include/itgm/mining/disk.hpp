@@ -82,9 +82,8 @@ public:
 	}
 
 protected:
-	FolderStore(std::filesystem::path folder,
-	            const std::shared_ptr<const Dataset>& data, const Settings& settings,
-	            std::uint64_t run, ByteOrder order);
+	FolderStore(std::filesystem::path folder, const std::shared_ptr<const Joined>& data,
+	            const Settings& settings, std::uint64_t run, ByteOrder order);
 
 	// Writes the files with the data graph, and then others with first, to a new
 	// folder.
@@ -109,7 +108,8 @@ protected:
 
 	std::filesystem::path folder_;
 	Settings settings_;
-	std::shared_ptr<const Graph> data_;
+	std::shared_ptr<const Joined> joined_;
+	std::shared_ptr<const Graph> data_; // the joined graph
 	std::uint64_t run_;
 	ByteOrder order_;
 	Disk disk_;
@@ -122,7 +122,7 @@ class DiskStore : public FolderStore {
 public:
 	// Starts a run in a new folder. The settings must have the data's graph type.
 	static std::shared_ptr<DiskStore> create(const std::filesystem::path& folder,
-	                                         const std::shared_ptr<const Dataset>& data,
+	                                         const std::shared_ptr<const Joined>& data,
 	                                         const Settings& settings);
 	// Goes on with a stopped run in its folder. settings are its settings, with the
 	// limits to use from now on.
@@ -149,7 +149,7 @@ public:
 	void close();
 
 private:
-	DiskStore(std::filesystem::path folder, const std::shared_ptr<const Dataset>& data,
+	DiskStore(std::filesystem::path folder, const std::shared_ptr<const Joined>& data,
 	          const Settings& settings, std::uint64_t run, ByteOrder order);
 
 	void create_first();

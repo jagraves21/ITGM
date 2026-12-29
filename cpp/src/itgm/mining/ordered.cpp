@@ -256,8 +256,8 @@ void Miner::keep(NewLevel& level, int size, std::optional<int> parent) {
 	if (store_->saves_state()) {
 		for (const Ranked& x : level.ranked) {
 			const MinedPattern& p = x.pattern;
-			o.found.push_back(
-			    {size, p.num_instances, p.mdl(), p.importance, x.smallest});
+			o.found.push_back({size, p.num_instances, p.mdl(), p.importance, x.smallest,
+			                   p.num_graphs});
 		}
 	}
 	wait(level, size, parent);

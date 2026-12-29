@@ -90,6 +90,17 @@ inline itgm::Graph folder_data() {
 	    "u 5 6\nu 6 7\n");
 }
 
+// Three graphs: a triangle with a tail, two triangles that share a vertex, and one
+// vertex. The first two are not alike.
+inline itgm::Dataset folder_collection() {
+	return dataset_from(
+	    "itgm dataset 1\n"
+	    "graph 4\nv 0 0\nv 1 1\nv 2 0\nv 3 1\nu 0 1\nu 1 2\nu 0 2\nu 2 3\n"
+	    "graph 5\nv 0 1\nv 1 0\nv 2 0\nv 3 0\nv 4 1\nu 0 1\nu 1 2\nu 0 2\n"
+	    "u 2 3\nu 3 4\nu 2 4\n"
+	    "graph 1\nv 0 1\n");
+}
+
 inline void check_same(const itgm::mining::MinedPattern& a,
                        const itgm::mining::MinedPattern& b) {
 	CHECK(a.id == b.id);
@@ -103,6 +114,7 @@ inline void check_same(const itgm::mining::MinedPattern& a,
 	CHECK(a.instances == b.instances);
 	CHECK(a.importance == b.importance);
 	CHECK(a.hidden == b.hidden);
+	CHECK(a.num_graphs == b.num_graphs);
 }
 
 inline void check_same(const std::vector<itgm::mining::MinedPattern>& a,

@@ -11,6 +11,7 @@ using itgm_test::complete;
 using itgm_test::Contents;
 using itgm_test::contents;
 using itgm_test::error_of;
+using itgm_test::folder_collection;
 using itgm_test::folder_data;
 using itgm_test::has;
 using itgm_test::HookGuard;
@@ -132,7 +133,11 @@ TEST_CASE("a run stopped at any moment can be resumed") {
 		ways.back().initial_patterns.push_back(
 		    itgm_test::graph_from(std::string("itgm graph 1\n") + rest));
 	}
-	for (Settings s : ways) {
+	ways.push_back(ways[1]); // the last searches a collection
+	for (std::size_t w = 0; w < ways.size(); ++w) {
+		Settings s = ways[w];
+		const Dataset data =
+		    w + 1 < ways.size() ? Dataset(folder_data()) : folder_collection();
 		CAPTURE(way);
 		s.max_size = 3;
 		s.min_instances = 1;
@@ -144,7 +149,7 @@ TEST_CASE("a run stopped at any moment can be resumed") {
 		std::optional<MiningResult> result;
 		{
 			const Power power;
-			result = mine(folder_data(), s, {}, at / "whole");
+			result = mine(data, s, {}, at / "whole");
 			changes = power.count;
 		}
 		const Contents expected = contents(at / "whole");
@@ -154,7 +159,7 @@ TEST_CASE("a run stopped at any moment can be resumed") {
 			const fs::path path = at / std::to_string(last);
 			{
 				const Power power(last);
-				REQUIRE(crashes([&] { mine(folder_data(), s, {}, path); }));
+				REQUIRE(crashes([&] { mine(data, s, {}, path); }));
 			}
 			if (!fs::exists(path / "checkpoint.txt")) {
 				// It had only just started, or removed the checkpoint as its last act.

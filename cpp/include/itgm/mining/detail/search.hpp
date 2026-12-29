@@ -25,7 +25,7 @@ namespace itgm::mining {
 struct Miner::Prepared {
 	Prepared(Dataset given, const Settings& wanted, const Hooks& hooks);
 
-	std::shared_ptr<const Dataset> data;
+	std::shared_ptr<const Joined> data;
 	Settings settings;
 };
 

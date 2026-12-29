@@ -34,17 +34,17 @@ using namespace itgm::mining;
 
 // (top_k, min_instances, duplicates, automorphisms, selection, mode, graph type,
 // config, theoretical, extension graph, importance, filter, search, beam width, largest
-// size, most patterns, instances to save, draws, seed); importance and filter say
-// whether there is such a function.
+// size, most patterns, instances to save, draws, seed, min_graphs); importance and
+// filter say whether there is such a function.
 using SettingsData =
     std::tuple<int, int, std::string, std::string, std::string, std::string, TypeData,
 	           ConfigData, bool, bool, bool, bool, std::string, std::optional<int>,
 	           std::optional<int>, std::optional<int>, std::string, std::optional<int>,
-	           std::optional<std::uint64_t>>;
+	           std::optional<std::uint64_t>, int>;
 // See pattern_data.
-using PatternData =
-    std::tuple<int, std::shared_ptr<Graph>, int, double, double, double, std::size_t,
-	           bool, std::vector<InstanceData>, std::optional<double>, bool>;
+using PatternData = std::tuple<int, std::shared_ptr<Graph>, int, double, double, double,
+                               std::size_t, bool, std::vector<InstanceData>,
+                               std::optional<double>, bool, std::size_t>;
 using RankedData = std::pair<PatternData, IntList>;
 using KnownData =
     std::tuple<int, std::shared_ptr<Graph>, std::optional<std::vector<Permutation>>>;
@@ -53,9 +53,10 @@ using CheckpointData =
     std::tuple<double, std::vector<std::pair<std::size_t, std::uint64_t>>, int,
 	           std::vector<RankedData>, std::vector<KnownData>>;
 
-// (size, number of instances, L(H) + L(D | H), importance, smallest instance)
-using FoundData =
-    std::tuple<int, std::size_t, double, std::optional<double>, std::vector<int>>;
+// (size, number of instances, L(H) + L(D | H), importance, smallest instance, number of
+// graphs)
+using FoundData = std::tuple<int, std::size_t, double, std::optional<double>,
+                             std::vector<int>, std::size_t>;
 using ScoredData = std::pair<PatternData, std::optional<PatternData>>;
 // (random, at, next, start, children)
 using WalksData = std::tuple<std::uint64_t, std::optional<int>, std::optional<int>,
@@ -82,19 +83,19 @@ py::tuple list_data(const InstanceList& x) {
 }
 
 // A pattern as (ID, graph, size, L(H), L(D | H), L(D), number of instances, optimal,
-// chosen instances, importance, hidden).
+// chosen instances, importance, hidden, number of graphs).
 py::tuple pattern_data(const MinedPattern& p, bool theoretical) {
 	return py::make_tuple(p.id, graph_object(p.graph), p.size,
 	                      length_object(p.pattern_length, theoretical),
 	                      length_object(p.data_length, theoretical),
 	                      length_object(p.uncompressed, theoretical), p.num_instances,
-	                      p.optimal, instance_data(p.instances), p.importance,
-	                      p.hidden);
+	                      p.optimal, instance_data(p.instances), p.importance, p.hidden,
+	                      p.num_graphs);
 }
 
 MinedPattern make_pattern(PatternData& data) {
 	auto& [id, graph, size, pattern_length, data_length, uncompressed, num_instances,
-	       optimal, instances, importance, hidden] = data;
+	       optimal, instances, importance, hidden, num_graphs] = data;
 	return {id,
 	        graph,
 	        size,
@@ -105,7 +106,8 @@ MinedPattern make_pattern(PatternData& data) {
 	        optimal,
 	        make_instances(instances),
 	        importance,
-	        hidden};
+	        hidden,
+	        num_graphs};
 }
 
 std::vector<SizeCount>
@@ -123,9 +125,9 @@ SearchState make_state(StateData& data) {
 	SearchState out;
 	out.uncompressed = uncompressed;
 	out.sizes = make_sizes(sizes);
-	for (auto& [size, num_instances, mdl, importance, smallest] : found) {
+	for (auto& [size, num_instances, mdl, importance, smallest, num_graphs] : found) {
 		out.found.push_back(
-		    {size, num_instances, mdl, importance, std::move(smallest)});
+		    {size, num_instances, mdl, importance, std::move(smallest), num_graphs});
 	}
 	for (auto& [id, graph, generators] : waiting) {
 		out.waiting.push_back({id, graph, std::move(generators)});
@@ -159,7 +161,7 @@ py::tuple state_data(const SearchState& state, bool theoretical) {
 	for (const FoundPattern& x : state.found) {
 		found.append(py::make_tuple(x.size, x.num_instances,
 		                            length_object(x.mdl, theoretical), x.importance,
-		                            int_tuple(x.smallest)));
+		                            int_tuple(x.smallest), x.num_graphs));
 	}
 	py::list waiting;
 	for (const Known& x : state.waiting) {
@@ -208,7 +210,7 @@ struct PyCandidate {
 // A search, and the Python object that it calls while a step runs.
 class PyMiner {
 public:
-	PyMiner(const Graph& data, const SettingsData& how,
+	PyMiner(const std::vector<std::shared_ptr<Graph>>& data, const SettingsData& how,
 	        std::shared_ptr<MemoryStore> memory,
 	        std::optional<CheckpointData> checkpoint, std::optional<StateData> state,
 	        bool saves_state, const std::vector<std::shared_ptr<Graph>>& initial)
@@ -216,10 +218,11 @@ public:
 		const auto& [top_k, min_instances, duplicates, automorphisms, selection, mode,
 		             type, config, theoretical, extension_graph, importance, filter,
 		             search, beam_width, max_size, max_patterns, save_instances, draws,
-		             seed] = how;
+		             seed, min_graphs] = how;
 		Settings s;
 		s.top_k = top_k;
 		s.min_instances = min_instances;
+		s.min_graphs = min_graphs;
 		s.duplicates = duplicates_from_name(duplicates);
 		s.automorphisms = automorphisms_from_name(automorphisms);
 		s.selection = selection_from_name(selection);
@@ -259,12 +262,19 @@ public:
 		if (state) {
 			from = make_state(*state);
 		}
+		std::vector<Graph> graphs;
+		for (const auto& g : data) {
+			graphs.push_back(*g);
+		}
+		itgm::Dataset dataset(std::move(graphs));
 		py::gil_scoped_release release;
 		if (from) {
-			miner_ = std::make_unique<Miner>(data, s, hooks(importance, filter),
+			miner_ = std::make_unique<Miner>(std::move(dataset), s,
+			                                 hooks(importance, filter),
 			                                 std::move(store), std::move(*from));
 		} else {
-			miner_ = std::make_unique<Miner>(data, s, hooks(importance, filter),
+			miner_ = std::make_unique<Miner>(std::move(dataset), s,
+			                                 hooks(importance, filter),
 			                                 std::move(store), std::move(at));
 		}
 	}
@@ -554,8 +564,9 @@ void bind_mining(py::module_& m) {
 	    });
 
 	py::class_<PyMiner>(m, "Miner", "A search, one step at a time.")
-	    .def(py::init<const Graph&, const SettingsData&, std::shared_ptr<MemoryStore>,
-		              std::optional<CheckpointData>, std::optional<StateData>, bool,
+	    .def(py::init<const std::vector<std::shared_ptr<Graph>>&, const SettingsData&,
+		              std::shared_ptr<MemoryStore>, std::optional<CheckpointData>,
+		              std::optional<StateData>, bool,
 		              const std::vector<std::shared_ptr<Graph>>&>(),
 		     py::arg("data"), py::arg("settings"), py::arg("memory"),
 		     py::arg("checkpoint"), py::arg("state"), py::arg("saves_state"),

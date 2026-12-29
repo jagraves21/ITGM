@@ -94,8 +94,12 @@ struct Settings {
 	// size is sure to fit: in memory, at most max_instances instances, and with a
 	// results folder, within max_disk.
 	std::optional<int> max_size;
-	// The fewest disjoint instances a pattern may have.
+	// The fewest disjoint instances a pattern may have. In a collection, those of all
+	// graphs count together.
 	int min_instances = 2;
+	// How many graphs of a collection must have an instance. It has no influence on the
+	// scores.
+	int min_graphs = 1;
 	// How to recognize a pattern reached before, and where symmetries come from.
 	// Neither changes the result, except that the vertices of an instance of a
 	// symmetric pattern can be listed in another order that fits as well.

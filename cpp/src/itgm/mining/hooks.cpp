@@ -40,6 +40,17 @@ const InstanceListPtr& Candidate::all_instances() const {
 	return state_->instances;
 }
 
+std::size_t Candidate::num_graphs() const {
+	return state_->scorer->num_graphs(*state_->instances);
+}
+
+compression::InstanceLists
+Candidate::by_graph(const std::vector<compression::Instance>& instances) const {
+	const Joined* data = state_->scorer->collection();
+	return data != nullptr ? data->split(instances)
+	                       : compression::InstanceLists{instances};
+}
+
 const compression::Selection& Candidate::selection() const {
 	const std::lock_guard<std::mutex> lock(state_->mutex);
 	if (!state_->selection) {

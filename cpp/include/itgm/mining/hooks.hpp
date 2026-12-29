@@ -47,11 +47,18 @@ public:
 	const std::shared_ptr<const Graph>& graph() const;
 	// Its number of edges, plus the labels beyond the first of each vertex and edge.
 	int size() const;
-	// Every instance in the data, overlapping ones included.
+	// Every instance in the data, overlapping ones included. In a collection, the
+	// vertices of all graphs are numbered in one sequence, and so are the edges;
+	// by_graph gives the numbers of each graph.
 	const InstanceListPtr& all_instances() const;
 	std::size_t num_instances() const {
 		return all_instances()->size();
 	}
+	// How many graphs of a collection have an instance.
+	std::size_t num_graphs() const;
+	// Some of the instances in each graph, with that graph's own numbers.
+	compression::InstanceLists
+	by_graph(const std::vector<compression::Instance>& instances) const;
 
 	// The disjoint instances that its score compresses the data by, and L(D | H).
 	const compression::Selection& selection() const;

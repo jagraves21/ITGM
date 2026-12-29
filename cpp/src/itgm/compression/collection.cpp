@@ -13,6 +13,7 @@
 #include "itgm/codes/integers.hpp"
 #include "itgm/codes/subsets.hpp"
 #include "itgm/compression/codeword.hpp"
+#include "itgm/compression/detail/collection.hpp"
 #include "itgm/compression/detail/exact.hpp"
 #include "itgm/errors.hpp"
 
@@ -50,17 +51,6 @@ void each_question(const GraphType& declared, Flag flag, Labels labels) {
 			labels(part);
 		}
 	}
-}
-
-double header_length(const GraphType& declared, bool theoretical) {
-	double length = 0;
-	if (declared.directedness == Directedness::mixed) {
-		length += theoretical
-		              ? codes::uniform_theoretical_length(directedness_values)
-					  : static_cast<double>(codes::uniform_length(directedness_values));
-	}
-	each_question(declared, [&](auto) { ++length; }, [&](Part) { ++length; });
-	return length;
 }
 
 void encode_header(codes::BitWriter& writer, const GraphType& declared,
@@ -104,54 +94,6 @@ double list_bits(std::uint64_t n, std::uint64_t m, bool theoretical) {
 	                   : static_cast<double>(list_length(n, m));
 }
 
-// The graphs to compress so that everything together is shortest, given each graph's
-// length either way and its number of chosen instances. Those that are forced are
-// always compressed.
-//
-// Only the number of listed graphs changes the length of the list, so for each number
-// the best choice is the graphs that save the most.
-std::vector<int> choose_graphs(const std::vector<double>& plain,
-                               const std::vector<double>& compressed,
-                               const InstanceLists& chosen, bool force,
-                               bool theoretical) {
-	const std::size_t n = plain.size();
-	std::size_t forced = 0;
-	using Key = std::tuple<bool, double, double, int>;
-	std::vector<Key> order; // not forced, -saved, -instances, graph
-	for (std::size_t i = 0; i < n; ++i) {
-		const bool always = force && !chosen[i].empty();
-		forced += always ? 1 : 0;
-		order.emplace_back(!always, -detail::round6(plain[i] - compressed[i]),
-		                   -static_cast<double>(chosen[i].size()), static_cast<int>(i));
-	}
-	std::sort(order.begin(), order.end());
-	double length = std::accumulate(plain.begin(), plain.end(), 0.0);
-	std::int64_t instances = 0;
-	std::optional<detail::SetScore> best;
-	std::size_t size = 0;
-	for (std::size_t m = 0; m <= n; ++m) {
-		if (m) {
-			length += std::get<1>(order[m - 1]);
-			instances -= static_cast<std::int64_t>(std::get<2>(order[m - 1]));
-		}
-		if (m < forced) {
-			continue;
-		}
-		const auto score = detail::score(Objective::length, instances,
-		                                 length + list_bits(n, m, theoretical));
-		if (!best || score < *best) {
-			best = score;
-			size = m;
-		}
-	}
-	std::vector<int> out;
-	for (std::size_t m = 0; m < size; ++m) {
-		out.push_back(std::get<3>(order[m]));
-	}
-	std::sort(out.begin(), out.end());
-	return out;
-}
-
 // -- arguments ----------------------------------------------------------------------
 
 // The checked arguments that every function here shares.
@@ -164,7 +106,7 @@ public:
 	      code_(declared_, data.alphabets(), options.config) {
 		if (is_lossless(options.mode) && !single()) {
 			type_ = used_type(data, declared_);
-			header_ = header_length(declared_, theoretical);
+			header_ = detail::collection_header_length(declared_, theoretical);
 			code_ = codes::GraphCode(type_, data.alphabets(), options.config);
 		}
 		options_.graph_type = type_;
@@ -344,6 +286,68 @@ Score score(const Dataset& data, const Graph& pattern, const InstanceLists& inst
 
 } // namespace
 
+namespace detail {
+
+double collection_header_length(const GraphType& declared, bool theoretical) {
+	double length = 0;
+	if (declared.directedness == Directedness::mixed) {
+		length += theoretical
+		              ? codes::uniform_theoretical_length(directedness_values)
+					  : static_cast<double>(codes::uniform_length(directedness_values));
+	}
+	each_question(declared, [&](auto) { ++length; }, [&](Part) { ++length; });
+	return length;
+}
+
+std::vector<double> list_lengths(std::uint64_t n, bool theoretical) {
+	std::vector<double> out;
+	out.reserve(n + 1);
+	for (std::uint64_t m = 0; m <= n; ++m) {
+		out.push_back(list_bits(n, m, theoretical));
+	}
+	return out;
+}
+
+std::vector<int> choose_graphs(double plain, const std::vector<double>& lists,
+                               const std::vector<Listable>& candidates) {
+	std::size_t forced = 0;
+	using Key = std::tuple<bool, double, double, int>;
+	std::vector<Key> order; // not forced, -saved, -instances, graph
+	order.reserve(candidates.size());
+	for (const Listable& x : candidates) {
+		forced += x.forced ? 1 : 0;
+		order.emplace_back(!x.forced, -round6(x.saved),
+		                   -static_cast<double>(x.instances), x.graph);
+	}
+	std::sort(order.begin(), order.end());
+	double length = plain;
+	std::int64_t instances = 0;
+	std::optional<SetScore> best;
+	std::size_t size = 0;
+	for (std::size_t m = 0; m <= order.size(); ++m) {
+		if (m) {
+			length += std::get<1>(order[m - 1]);
+			instances -= static_cast<std::int64_t>(std::get<2>(order[m - 1]));
+		}
+		if (m < forced) {
+			continue;
+		}
+		const auto found = score(Objective::length, instances, length + lists[m]);
+		if (!best || found < *best) {
+			best = found;
+			size = m;
+		}
+	}
+	std::vector<int> out;
+	for (std::size_t m = 0; m < size; ++m) {
+		out.push_back(std::get<3>(order[m]));
+	}
+	std::sort(out.begin(), out.end());
+	return out;
+}
+
+} // namespace detail
+
 void check_labels(const Dataset& data) {
 	for (Part part : parts) {
 		std::optional<std::size_t> labeled;
@@ -475,9 +479,15 @@ CollectionSelection select_in_collection(const Dataset& data, const Graph& patte
 		out.instances.push_back(std::move(s.instances));
 		lengths.push_back(s.length);
 	}
-	out.compressed =
-	    choose_graphs(plain, lengths, out.instances,
-		              options.objective == Objective::size, options.theoretical);
+	std::vector<detail::Listable> candidates;
+	for (std::size_t i = 0; i < data.size(); ++i) {
+		const std::size_t count = out.instances[i].size();
+		candidates.push_back({static_cast<int>(i), plain[i] - lengths[i], count,
+		                      count != 0 && options.objective == Objective::size});
+	}
+	out.compressed = detail::choose_graphs(
+	    std::accumulate(plain.begin(), plain.end(), 0.0),
+	    detail::list_lengths(data.size(), options.theoretical), candidates);
 	out.length = c.start(out.compressed.size());
 	auto next = out.compressed.begin();
 	for (std::size_t i = 0; i < data.size(); ++i) {

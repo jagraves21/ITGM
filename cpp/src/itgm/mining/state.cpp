@@ -67,7 +67,7 @@ std::string scored_text(const MinedPattern& p, bool theoretical) {
 } // namespace
 
 Lines state_lines(const SearchState& state, const std::vector<std::string>& lists,
-                  bool theoretical) {
+                  bool theoretical, bool collection) {
 	Lines lines = {{"extended", std::to_string(state.extended)},
 	               {"skipped", std::to_string(state.skipped)}};
 	if (state.starting) {
@@ -81,6 +81,13 @@ Lines state_lines(const SearchState& state, const std::vector<std::string>& list
 		                                  files::join_ints(x.smallest, " "));
 	}
 	std::vector<int> ids;
+	if (collection) {
+		for (const FoundPattern& x : state.found) {
+			ids.push_back(static_cast<int>(x.num_graphs));
+		}
+		lines.emplace_back("graphs", files::join_ints(ids, " "));
+		ids.clear();
+	}
 	for (const Known& x : state.waiting) {
 		ids.push_back(x.id);
 	}
@@ -124,7 +131,8 @@ Lines state_lines(const SearchState& state, const std::vector<std::string>& list
 
 std::pair<SearchState, std::vector<std::string>>
 parse_state(const Values& values, const Lines& lines,
-            const std::function<Dataset()>& read_graphs, const Progress& progress) {
+            const std::function<Dataset()>& read_graphs, const Progress& progress,
+            bool collection) {
 	std::pair<SearchState, std::vector<std::string>> out;
 	SearchState& state = out.first;
 	std::vector<std::string>& names = out.second;
@@ -198,6 +206,16 @@ parse_state(const Values& values, const Lines& lines,
 		}
 	}
 
+	if (collection) {
+		const std::vector<int> counts = values.ints(values.text("graphs"));
+		if (counts.size() != state.found.size()) {
+			throw values.damaged("it does not count the graphs of every pattern");
+		}
+		for (std::size_t i = 0; i < counts.size(); ++i) {
+			state.found[i].num_graphs = static_cast<std::size_t>(counts[i]);
+		}
+	}
+
 	const std::vector<int> waiting = values.ints(values.text("waiting"));
 	std::set<int> ids(waiting.begin(), waiting.end());
 	for (const auto& shortlist : shortlists) {
@@ -236,6 +254,7 @@ parse_state(const Values& values, const Lines& lines,
 		p.data_length = values.real(parts[2]);
 		p.uncompressed = state.uncompressed;
 		p.num_instances = x.num_instances;
+		p.num_graphs = x.num_graphs;
 		p.optimal = parts[3] == "1";
 		p.importance = optional_real(parts[4]);
 		const int n = p.graph->num_vertices();

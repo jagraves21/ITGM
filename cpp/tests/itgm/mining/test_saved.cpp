@@ -10,6 +10,7 @@ using namespace itgm::mining;
 using itgm_test::check_same;
 using itgm_test::contents;
 using itgm_test::error_of;
+using itgm_test::folder_collection;
 using itgm_test::folder_data;
 using itgm_test::has;
 using itgm_test::swap_text;
@@ -243,8 +244,48 @@ TEST_CASE("a run without patterns") {
 	check_same(run.result(), result);
 }
 
-TEST_CASE("the data must be one graph") {
-	const std::vector<Graph> two = {folder_data(), folder_data()};
-	CHECK(has(error_of([&] { mine(Dataset(two)); }), "must be one graph, got 2"));
+TEST_CASE("a collection of graphs") {
+	const TempFolder folder("collection");
+	Settings s;
+	s.min_instances = 1;
+	s.max_size = 3;
+	s.extension_graph = true;
+	s.save_instances = SaveInstances::all;
+	const auto result = mine(folder_collection(), s, {}, folder / "run");
+	CHECK(check_run(folder / "run").empty());
+	Run run(folder / "run");
+	CHECK(run.collection());
+	CHECK(run.dataset()->size() == 3);
+	CHECK(run.data().num_vertices() == 10);
+	check_same(run.result(), result);
+
+	const auto& patterns = result.extension_graph->patterns;
+	const auto found =
+	    std::find_if(patterns.begin(), patterns.end(),
+		             [](const MinedPattern& p) { return p.num_graphs == 2; });
+	REQUIRE(found != patterns.end());
+	const auto by_graph = run.joined()->split(run.instances(found->id).instances());
+	CHECK_FALSE(by_graph[0].empty());
+	CHECK_FALSE(by_graph[1].empty());
+	CHECK(by_graph[2].empty());
+	const auto files = run.export_pattern(found->id, folder / "pattern", true);
+	CHECK(io::read_collection_instances(files[1].string(), *run.dataset(),
+	                                    *found->graph) == by_graph);
+
+	// Four of three graphs cannot have a pattern.
+	const auto path = folder / "run" / "graphs.bin";
+	const std::string bytes = contents(folder / "run").at("graphs.bin");
+	const std::string last = bytes.substr(bytes.size() - 16);
+	swap_text(path, last, last.substr(0, 8) + '\4' + last.substr(9));
+	const auto problems = check_run(folder / "run");
+	REQUIRE(problems.size() == 1);
+	CHECK(has(problems[0], "says that 4 graphs have pattern"));
+}
+
+TEST_CASE("a dataset with one graph is that graph") {
 	check_same(mine(Dataset(std::vector<Graph>{folder_data()})), mine(folder_data()));
+	const TempFolder folder("one_graph");
+	mine(folder_data(), {}, {}, folder / "run");
+	CHECK_FALSE(fs::exists(folder / "run" / "graphs.bin"));
+	CHECK_FALSE(Run(folder / "run").collection());
 }

@@ -26,6 +26,8 @@ const char* kind_name(FileKind kind) {
 		return "ITGMPRNT";
 	case FileKind::importances:
 		return "ITGMIMPT";
+	case FileKind::supports:
+		return "ITGMGRPH";
 	}
 	return "";
 }
@@ -132,6 +134,18 @@ ImportanceRecord ImportanceRecord::unpack(Unpacker& in) {
 	ImportanceRecord x;
 	x.id = in.take<std::uint64_t>();
 	x.importance = in.take<double>();
+	return x;
+}
+
+void SupportRecord::pack(Packer& out) const {
+	out.put(id);
+	out.put(graphs);
+}
+
+SupportRecord SupportRecord::unpack(Unpacker& in) {
+	SupportRecord x;
+	x.id = in.take<std::uint64_t>();
+	x.graphs = in.take<std::uint64_t>();
 	return x;
 }
 

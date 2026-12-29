@@ -135,3 +135,43 @@ TEST_CASE("lengths are those of mdl_score") {
 		    itgm_test::close(scorer.uncompressed(), codes::theoretical_length(*data)));
 	}
 }
+
+TEST_CASE("a collection is scored as the compression functions score it") {
+	const Graph triangle = itgm_test::cycle(3);
+	const Graph edge = undirected(2, {{0, 1}});
+	std::vector<Graph> many(120, triangle); // shortest when every graph is listed
+	many.insert(many.begin() + 60, Graph(1));
+	std::vector<Graph> few(60, edge);
+	few.insert(few.begin(), 3, triangle);
+	for (const auto& graphs : {many, few}) {
+		const auto data = std::make_shared<const Dataset>(graphs);
+		const auto found = compression::find_in_collection(*data, triangle);
+		const auto all = std::make_shared<const Joined>(data);
+		std::vector<int> numbers;
+		for (std::size_t i = 0; i < found.size(); ++i) {
+			for (const auto& x : found[i]) {
+				const auto y = all->join(i, x);
+				numbers.insert(numbers.end(), y.vertices.begin(), y.vertices.end());
+				numbers.insert(numbers.end(), y.edges.begin(), y.edges.end());
+			}
+		}
+		const InstanceList list(3, 3, numbers);
+		for (const compression::Mode mode : compression::modes) {
+			for (const bool theoretical : {false, true}) {
+				CAPTURE(compression::mode_name(mode));
+				CAPTURE(theoretical);
+				compression::SelectOptions options;
+				options.mode = mode;
+				options.theoretical = theoretical;
+				options.method = compression::Method::greedy;
+				const auto theirs =
+				    compression::select_in_collection(*data, triangle, found, options);
+				const auto ours =
+				    Scorer(all, mode, data->minimal_type(), {}, theoretical)
+				        .select(triangle, list);
+				CHECK(ours.length == doctest::Approx(theirs.length));
+				CHECK(all->split(ours.instances) == theirs.instances);
+			}
+		}
+	}
+}
