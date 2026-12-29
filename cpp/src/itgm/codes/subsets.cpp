@@ -1,6 +1,7 @@
 #include "itgm/codes/subsets.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 #include "itgm/codes/integers.hpp"
@@ -22,9 +23,34 @@ void check_nk(std::uint64_t n, std::uint64_t k) {
 	}
 }
 
+// Remembers a function of n <= exact_limit and k <= n / 2. Scoring patterns asks for
+// the same few binomials over and over, above all when the graphs are small.
+template <typename Value>
+class Remembered {
+public:
+	template <typename Compute>
+	Value get(std::uint64_t n, std::uint64_t k, Compute&& compute) {
+		const auto key = static_cast<std::uint32_t>(n * (exact_limit / 2 + 1) + k + 1);
+		Entry& entry = entries_[key % entries_.size()];
+		if (entry.key != key) {
+			entry = {key, compute()};
+		}
+		return entry.value;
+	}
+
+private:
+	struct Entry {
+		std::uint32_t key = 0; // 0 is no key
+		Value value = 0;
+	};
+	std::array<Entry, 4096> entries_;
+};
+
 double lg_binomial_float(std::uint64_t n, std::uint64_t k) {
 	if (n <= exact_limit) {
-		return binomial(n, k).log2();
+		thread_local Remembered<double> known;
+		k = std::min(k, n - k);
+		return known.get(n, k, [&] { return binomial(n, k).log2(); });
 	}
 	const double value = std::lgamma(static_cast<double>(n) + 1.0) -
 	                     std::lgamma(static_cast<double>(k) + 1.0) -
@@ -174,7 +200,8 @@ std::uint64_t ceil_lg_binomial(std::uint64_t n, std::uint64_t k) {
 		return 0;
 	}
 	if (n <= exact_limit) {
-		return ceil_lg_big(binomial(n, k));
+		thread_local Remembered<std::uint64_t> known;
+		return known.get(n, k, [&] { return ceil_lg_big(binomial(n, k)); });
 	}
 	const double value = lg_binomial_float(n, k);
 	const double nearest = std::round(value);

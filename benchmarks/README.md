@@ -1,7 +1,7 @@
 # Benchmarks
 
 Timing scripts for the graph codes, in Python and in C++, on the same seeded
-graphs, and for compression, finding and selecting instances. They are **not**
+graphs, and for compression, finding and selecting instances, and mining. They are **not**
 run by pytest; CI only checks that they run on the smallest graphs.
 
 ## The Graphs
@@ -426,3 +426,27 @@ A longer search of `small-labeled` found these:
 These are single runs of the C++ backend in December 2026, on a machine with 4 cores,
 with three searches at a time for `karate`, the `large` graphs and the second table. What
 was found by a given second varies between runs.
+
+## Collections
+
+`--collections` mines [collections of graphs](../docs/theory/mining.md#collections-of-graphs)
+of different sizes, up to pattern size 3 and with the default settings. The graphs are
+random but look like molecules: 10 to 30 vertices of degree at most 4, few cycles, and 4
+labels of which some are far more common than others:
+
+```bash
+python benchmarks/bench_mining.py --collections
+```
+
+| Graphs | Vertices | Edges | Patterns | Instances | Bits saved | Graphs with the best | C++ (s) | Python (s) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 10 | 231 | 247 | 103 | 1,519 | 407 | 10 | 0.02 | 0.31 |
+| 100 | 2,098 | 2,229 | 207 | 14,077 | 3,618 | 85 | 0.14 | 2.5 |
+| 1,000 | 20,320 | 21,638 | 277 | 137,272 | 36,240 | 837 | 1.6 | 27 |
+| 10,000 | 199,306 | 212,397 | 285 | 1,350,248 | 364,163 | 9,324 | 21 |  |
+
+These are medians of 3 runs in December 2026, on a machine with 4 cores. The time grows
+about as fast as the number of instances. Most of it goes to choosing instances, which is
+quick because each graph is small. The same 1,000 graphs put side by side in one graph have
+the same patterns and instances, but took 97 seconds in C++ instead of 1.6, because the
+instances are then chosen in one graph with 20,320 vertices.

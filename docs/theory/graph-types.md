@@ -238,3 +238,15 @@ $$\Sigma_V = \lbrace \text{Name: Paul}, \ldots, \text{Name: John}, \text{Gender:
 has $15$ labels, and $\Sigma_E = \lbrace \text{Friend} \rbrace$ has one.
 
 ![The multi-labeled graph toy-multi-labeled-graph-pattern](../examples/toy-multi-labeled-graph-pattern/toy-multi-labeled-graph-pattern.svg)
+
+### `molecules`: A Collection of Graphs
+
+Six small molecules, each a graph of its own: the amino acids glycine, alanine, serine and
+cysteine, and then ethanol and urea. The vertices are the atoms other than hydrogen, labeled
+with their elements, and the edges are the bonds, so
+
+$$\Sigma_V = \lbrace \text{C}, \text{O}, \text{N}, \text{S} \rbrace, \qquad \Sigma_E = \lbrace \text{single}, \text{double} \rbrace.$$
+
+A double line is a double bond. The part that the amino acids share is shaded.
+
+![The collection molecules](../examples/molecules/molecules.svg)

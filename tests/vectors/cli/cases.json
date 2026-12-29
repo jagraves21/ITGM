@@ -1615,6 +1615,185 @@
 		{
 			"args": [
 				"info",
+				"docs/examples/molecules/molecules.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "graphs     6\nvertices   32\nedges      26 undirected, 0 directed\nalphabets  4,2,0\ntype       --vertex-labels single --undirected-labels single\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/molecules/molecules.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "0110101101011010000010011111111100000101100010\n011100111001110010000101000111111111000000000001011000010\n011110111101111000010101011000000011100010011100000000001010110000010\n011110111101111000000011110011101000101100101100100000001011011000010\n010101010101011100000100\n011000110001100000001010100011010100\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/molecules/molecules.itgm",
+				"--parts"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "graph 0\nvertex count           01101\nundirected edge count  01101\nI+                     0110100000100111111111\nvertex labels          0000010110\nundirected labels      0010\n\ngraph 1\nvertex count           01110\nundirected edge count  01110\nI+                     011100100001010001111111110000\nvertex labels          000000010110\nundirected labels      00010\n\ngraph 2\nvertex count           01111\nundirected edge count  01111\nI+                     011110000101010110000000111000100111000\nvertex labels          00000001010110\nundirected labels      000010\n\ngraph 3\nvertex count           01111\nundirected edge count  01111\nI+                     011110000000111100111010001011001011001\nvertex labels          00000001011011\nundirected labels      000010\n\ngraph 4\nvertex count           0101\nundirected edge count  0101\nI+                     01010111\nvertex labels          000001\nundirected labels      00\n\ngraph 5\nvertex count           01100\nundirected edge count  01100\nI+                     011000000010101\nvertex labels          00011010\nundirected labels      100\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/molecules/molecules.itgm"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "graph  exact  theoretical\n0      46     45.943\n1      57     56.841\n2      69     68.364\n3      69     68.364\n4      24     23.907\n5      36     35.852\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/molecules/molecules.itgm",
+				"--exact"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "46\n57\n69\n69\n24\n36\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/molecules/molecules.itgm",
+				"--theoretical",
+				"--precision",
+				"6"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "45.942721\n56.840622\n68.364387\n68.364387\n23.906891\n35.851749\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/molecules/molecules.itgm",
+				"--general"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "01101011011011010000010011111111110000010110100101\n0111001110101110010000101000111111111000010000000101101000101\n0111101111101111000010101011000000011100010011100010000000101011010000101\n0111101111101111000000011110011101000101100101100110000000101101110000101\n0101010110101011110000011001\n0110001100101100000001010110001101011001\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"length",
+				"docs/examples/molecules/molecules.itgm",
+				"--mixed",
+				"--vertex-labels",
+				"multi"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "graph  exact  theoretical\n0      48     47.943\n1      59     58.841\n2      71     70.364\n3      71     70.364\n4      26     25.907\n5      38     37.852\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/molecules/molecules.itgm",
+				"--integer-code",
+				"gamma",
+				"--count-code",
+				"k"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "001010010100010000000010011111111100000101100010\n00110001100001010010000101000111111111000000000001011000010\n00111001110001100000010101011000000011100010011100000000001010110000010\n00111001110001100000000011110011101000101100101100100000001011011000010\n01101100100011100000100\n001000010000110000001010100011010100\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/molecules/molecules.itgm",
+				"--integer-code",
+				"omega",
+				"--count-code",
+				"k+1"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "10101010101011100100000010011111111100000101100010\n1011001011001110110010000101000111111111000000000001011000010\n1011101011101111010000010101011000000011100010011100000000001010110000010\n1011101011101111010000000011110011101000101100101100100000001011011000010\n110110101010011100000100\n101000101000101110000001010100011010100\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/molecules/molecules.itgm",
+				"-",
+				"--to",
+				"subdue"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "XP\nv 1 N\nv 2 C\nv 3 C\nv 4 O\nv 5 O\nu 1 2 single\nu 2 3 single\nu 3 4 double\nu 3 5 single\nXP\nv 1 N\nv 2 C\nv 3 C\nv 4 O\nv 5 O\nv 6 C\nu 1 2 single\nu 2 3 single\nu 3 4 double\nu 3 5 single\nu 2 6 single\nXP\nv 1 N\nv 2 C\nv 3 C\nv 4 O\nv 5 O\nv 6 C\nv 7 O\nu 1 2 single\nu 2 3 single\nu 3 4 double\nu 3 5 single\nu 2 6 single\nu 6 7 single\nXP\nv 1 N\nv 2 C\nv 3 C\nv 4 O\nv 5 O\nv 6 C\nv 7 S\nu 1 2 single\nu 2 3 single\nu 3 4 double\nu 3 5 single\nu 2 6 single\nu 6 7 single\nXP\nv 1 C\nv 2 C\nv 3 O\nu 1 2 single\nu 2 3 single\nXP\nv 1 N\nv 2 C\nv 3 O\nv 4 N\nu 1 2 single\nu 2 3 double\nu 2 4 single\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/molecules/molecules.itgm",
+				"-",
+				"--to",
+				"gspan"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "t # 0\nv 0 N\nv 1 C\nv 2 C\nv 3 O\nv 4 O\ne 0 1 single\ne 1 2 single\ne 2 3 double\ne 2 4 single\nt # 1\nv 0 N\nv 1 C\nv 2 C\nv 3 O\nv 4 O\nv 5 C\ne 0 1 single\ne 1 2 single\ne 2 3 double\ne 2 4 single\ne 1 5 single\nt # 2\nv 0 N\nv 1 C\nv 2 C\nv 3 O\nv 4 O\nv 5 C\nv 6 O\ne 0 1 single\ne 1 2 single\ne 2 3 double\ne 2 4 single\ne 1 5 single\ne 5 6 single\nt # 3\nv 0 N\nv 1 C\nv 2 C\nv 3 O\nv 4 O\nv 5 C\nv 6 S\ne 0 1 single\ne 1 2 single\ne 2 3 double\ne 2 4 single\ne 1 5 single\ne 5 6 single\nt # 4\nv 0 C\nv 1 C\nv 2 O\ne 0 1 single\ne 1 2 single\nt # 5\nv 0 N\nv 1 C\nv 2 O\nv 3 N\ne 0 1 single\ne 1 2 double\ne 1 3 single\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/molecules/molecules.itgm",
+				"-",
+				"--to",
+				"edgelist"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm convert: error: an edge list holds one graph, got 6\n"
+		},
+		{
+			"args": [
+				"convert",
+				"docs/examples/molecules/molecules.itgm",
+				"-"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "itgm dataset 1\nalphabets 4 2 0\ngraph 5\nv 0 2\nv 1 0\nv 2 0\nv 3 1\nv 4 1\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 1\nu 2 4 : 0\ngraph 6\nv 0 2\nv 1 0\nv 2 0\nv 3 1\nv 4 1\nv 5 0\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 1\nu 2 4 : 0\nu 1 5 : 0\ngraph 7\nv 0 2\nv 1 0\nv 2 0\nv 3 1\nv 4 1\nv 5 0\nv 6 1\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 1\nu 2 4 : 0\nu 1 5 : 0\nu 5 6 : 0\ngraph 7\nv 0 2\nv 1 0\nv 2 0\nv 3 1\nv 4 1\nv 5 0\nv 6 3\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 1\nu 2 4 : 0\nu 1 5 : 0\nu 5 6 : 0\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nu 0 1 : 0\nu 1 2 : 0\ngraph 4\nv 0 2\nv 1 0\nv 2 1\nv 3 2\nu 0 1 : 0\nu 1 2 : 1\nu 1 3 : 0\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"encode",
+				"docs/examples/molecules/molecules.itgm",
+				"--canonical",
+				"lexmin"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "0110101101011011101100100010110010010100000010\n011100111001110110010011101100001000001000100101000000100\n011110111101111100100001100100000101000110001110101010110000000000010\n011110111101111100100001100100000101000110001110111010110000000000010\n010101010101110000010000\n011000110001100110010110101101000001\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"info",
 				"docs/examples/multigraph/multigraph.itgm"
 			],
 			"stdin": "",

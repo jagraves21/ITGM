@@ -227,7 +227,7 @@ Layout and conventions:
 | 16 | Miner C++ Port and Bindings | Done |
 | 17 | More Search Algorithms: DFS, Beam, Best-First, Random Sampling | Done |
 | 18 | Seeded Mining and Faster Instance Finding | Done |
-| 19 | Transaction Setting (Collections of Graphs) | Planned |
+| 19 | Transaction Setting (Collections of Graphs) | Done |
 | 20 | Graph-Based Anomaly Detection (GBAD) with the New Codes | To Be Planned |
 | 21 | Branch and Bound, If a [Better Bound](docs/theory/mining.md#branch-and-bound) Is Found | Future Work |
 | 22 | SUBDUE Codes and Errata C | To Be Planned |
