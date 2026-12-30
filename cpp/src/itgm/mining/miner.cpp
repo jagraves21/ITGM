@@ -131,7 +131,7 @@ Miner::Prepared::Prepared(Dataset given, const Settings& wanted, const Hooks& ho
 		settings.beam_width = default_beam_width;
 	}
 	if (settings.has_second_stage() && !settings.rescore) {
-		settings.rescore = default_rescore;
+		settings.rescore = settings.usual_rescore();
 	}
 	if (one_at_a_time(settings.search) && !settings.max_size &&
 	    !settings.max_patterns) {

@@ -103,6 +103,10 @@ def test_a_random_search_reads_back():
 def test_how_many_patterns_are_scored_again():
 	assert PLAIN.rescore == RESCORE
 	assert PLAIN.values()["rescore"] == str(RESCORE)
+	for width, usual in (None, 2 * BEAM_WIDTH), (3, RESCORE), (70, 140):
+		beam = Settings(GraphType(), search="beam", beam_width=width)
+		assert beam.rescore == usual
+		assert Settings.parse(beam.values()) == beam
 	more = replace(PLAIN, rescore=70)
 	assert Settings.parse(more.values()) == more
 	assert more.run_number("data") != PLAIN.run_number("data")

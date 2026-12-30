@@ -163,7 +163,8 @@ def configure(parser: argparse.ArgumentParser) -> None:
 		type=count,
 		metavar="N",
 		help="how many patterns of each size two-stage selection scores again with "
-		f"auto, at least as many as --top; more is slower (default: {RESCORE})",
+		"auto, at least as many as --top; more is slower (default: "
+		f"{RESCORE}, or twice the beam width if that is more)",
 	)
 	group.add_argument(
 		"--duplicates",

@@ -253,7 +253,7 @@ with each edge. These options keep a search within bounds:
 | `--min-graphs N` | in a [collection](#collections-of-graphs), skips patterns that are in fewer than `N` graphs, and everything larger that contains them (1 by default) |
 | `--output FOLDER` | keeps the instances on the disk instead of in memory |
 | `--max-disk SIZE` | the most that the folder may take up, such as `20GB` (by default 10 GB, or less if the disk has little space) |
-| `--rescore N` | how many patterns of each size are scored a second time with the better method (50 by default); fewer is faster, more can find better patterns |
+| `--rescore N` | how many patterns of each size are scored a second time with the better method (50 by default, or twice the beam width if that is more); fewer is faster, more can find better patterns |
 | `--selection greedy` | scores every pattern with the fastest method only, see [Choosing the Instances](../theory/compression.md#choosing-the-instances) |
 
 Without `--max-size`, the search stops by itself before a size that may not fit: more

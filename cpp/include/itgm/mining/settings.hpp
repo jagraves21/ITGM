@@ -90,7 +90,9 @@ inline constexpr int default_max_patterns = 10'000;
 inline constexpr int default_draws = 8;
 inline constexpr int max_draws = 1000;
 
-// The rescore of a search with two-stage selection that is not given one.
+// The rescore of a search with two-stage selection that is not given one. A beam search
+// gets twice its beam_width if that is more: scoring no more patterns again than the
+// beam extends cannot change which ones those are, because no score gets worse.
 inline constexpr int default_rescore = 50;
 // What that number was before it was a setting. It is only written down when it is
 // another one, so a folder without it is from a search with this number.
@@ -121,7 +123,7 @@ struct Settings {
 	// How many patterns of each size two-stage selection scores again, or top_k if that
 	// is larger. More take longer and can find better patterns, which the first stage
 	// underrates. Only for that selection and not for a branch and bound search; a
-	// Miner sets it to default_rescore if it is missing.
+	// Miner sets it to usual_rescore() if it is missing.
 	std::optional<int> rescore;
 	// How lengths are measured; see mdl_score. graph_type defaults to the data's
 	// minimal type.
@@ -178,6 +180,8 @@ struct Settings {
 
 	// Whether some patterns are scored a second time, so that it has a rescore.
 	bool has_second_stage() const;
+	// The rescore that it gets if it is missing; see default_rescore.
+	int usual_rescore() const;
 	// Throws MiningError for a number that is too small, or for one that the way to
 	// search does not have.
 	void check() const;

@@ -111,7 +111,8 @@ void configure(Parser& p) {
 	add(search, number("--rescore", "rescore", "N"),
 	    "how many patterns of each size two-stage selection scores again with auto, at "
 	    "least as many as --top; more is slower (default: " +
-	        std::to_string(mining::default_rescore) + ")");
+	        std::to_string(mining::default_rescore) +
+	        ", or twice the beam width if that is more)");
 	add(search,
 	    choice("--duplicates", "duplicates",
 	           names_of(mining::duplicate_checks, mining::duplicates_name), "auto"),

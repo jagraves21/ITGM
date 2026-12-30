@@ -336,36 +336,36 @@ python benchmarks/bench_mining.py --beams --repeat 1 --graphs small-labeled toy-
 
 | Graph | Largest size | Beam width | Time (s) | Patterns scored | Most bits saved | Of the best 10 |
 | --- | --- | --- | --- | --- | --- | --- |
-| `small-labeled` | 5 | all | 1.60 | 7,514 | 318 | 10 of 10 |
+| `small-labeled` | 5 | all | 1.56 | 7,514 | 318 | 10 of 10 |
 | `small-labeled` | 5 | 1 | 0.07 | 71 | 228 | 0 of 10 |
 | `small-labeled` | 5 | 4 | 0.20 | 223 | 297 | 6 of 10 |
 | `small-labeled` | 5 | 10 | 0.26 | 487 | 318 | 9 of 10 |
-| `small-labeled` | 5 | 50 | 0.55 | 1,659 | 318 | 10 of 10 |
-| `small-labeled` | 5 | 200 | 0.97 | 4,075 | 318 | 10 of 10 |
-| `toy-labeled` | 13 | all | 0.54 | 1,993 | 183 | 10 of 10 |
+| `small-labeled` | 5 | 50 | 0.69 | 1,673 | 318 | 10 of 10 |
+| `small-labeled` | 5 | 200 | 1.54 | 4,059 | 318 | 10 of 10 |
+| `toy-labeled` | 13 | all | 0.61 | 1,993 | 183 | 10 of 10 |
 | `toy-labeled` | 13 | 1 | 0.01 | 54 | 150 | 0 of 10 |
 | `toy-labeled` | 13 | 4 | 0.02 | 126 | 150 | 0 of 10 |
-| `toy-labeled` | 13 | 10 | 0.05 | 261 | 150 | 0 of 10 |
-| `toy-labeled` | 13 | 50 | 0.16 | 842 | 183 | 10 of 10 |
-| `toy-labeled` | 13 | 200 | 0.33 | 1,551 | 183 | 10 of 10 |
-| `toy-multi-labeled` | 9 | all | 0.18 | 643 | 7 | 9 of 9 |
+| `toy-labeled` | 13 | 10 | 0.04 | 261 | 150 | 0 of 10 |
+| `toy-labeled` | 13 | 50 | 0.14 | 842 | 183 | 10 of 10 |
+| `toy-labeled` | 13 | 200 | 0.41 | 1,551 | 183 | 10 of 10 |
+| `toy-multi-labeled` | 9 | all | 0.17 | 643 | 7 | 9 of 9 |
 | `toy-multi-labeled` | 9 | 1 | 0.00 | 28 | 0 | 0 of 9 |
 | `toy-multi-labeled` | 9 | 4 | 0.00 | 31 | 0 | 0 of 9 |
 | `toy-multi-labeled` | 9 | 10 | 0.02 | 158 | 7 | 9 of 9 |
 | `toy-multi-labeled` | 9 | 50 | 0.10 | 473 | 7 | 9 of 9 |
-| `toy-multi-labeled` | 9 | 200 | 0.21 | 643 | 7 | 9 of 9 |
-| `large-labeled` | 3 | all | 10.40 | 272 | 19,602 | 10 of 10 |
-| `large-labeled` | 3 | 1 | 2.53 | 34 | 19,602 | 3 of 10 |
-| `large-labeled` | 3 | 4 | 10.83 | 87 | 19,602 | 8 of 10 |
-| `large-labeled` | 3 | 10 | 10.36 | 152 | 19,602 | 10 of 10 |
-| `large-labeled` | 3 | 50 | 13.38 | 272 | 19,602 | 10 of 10 |
-| `large-labeled` | 3 | 200 | 13.76 | 272 | 19,602 | 10 of 10 |
-| `large-multi-labeled` | 3 | all | 17.12 | 2,375 | 3,596 | 10 of 10 |
-| `large-multi-labeled` | 3 | 1 | 11.88 | 87 | 3,537 | 3 of 10 |
-| `large-multi-labeled` | 3 | 4 | 13.10 | 246 | 3,596 | 7 of 10 |
-| `large-multi-labeled` | 3 | 10 | 13.54 | 492 | 3,596 | 8 of 10 |
-| `large-multi-labeled` | 3 | 50 | 16.66 | 1,452 | 3,596 | 10 of 10 |
-| `large-multi-labeled` | 3 | 200 | 18.72 | 2,371 | 3,596 | 10 of 10 |
+| `toy-multi-labeled` | 9 | 200 | 0.18 | 643 | 7 | 9 of 9 |
+| `large-labeled` | 3 | all | 8.79 | 272 | 19,602 | 10 of 10 |
+| `large-labeled` | 3 | 1 | 2.12 | 34 | 19,602 | 3 of 10 |
+| `large-labeled` | 3 | 4 | 6.37 | 87 | 19,602 | 8 of 10 |
+| `large-labeled` | 3 | 10 | 7.97 | 152 | 19,602 | 10 of 10 |
+| `large-labeled` | 3 | 50 | 13.49 | 272 | 19,602 | 10 of 10 |
+| `large-labeled` | 3 | 200 | 26.11 | 272 | 19,602 | 10 of 10 |
+| `large-multi-labeled` | 3 | all | 12.68 | 2,375 | 3,596 | 10 of 10 |
+| `large-multi-labeled` | 3 | 1 | 9.13 | 87 | 3,537 | 3 of 10 |
+| `large-multi-labeled` | 3 | 4 | 11.79 | 246 | 3,596 | 7 of 10 |
+| `large-multi-labeled` | 3 | 10 | 10.33 | 492 | 3,596 | 8 of 10 |
+| `large-multi-labeled` | 3 | 50 | 21.63 | 1,449 | 3,596 | 10 of 10 |
+| `large-multi-labeled` | 3 | 200 | 49.19 | 2,372 | 3,596 | 10 of 10 |
 
 These are the C++ backend's times in December 2026, on a machine with 4 cores. They are
 single runs, and those of the last two graphs vary by several seconds.

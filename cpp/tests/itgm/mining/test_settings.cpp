@@ -1,4 +1,6 @@
 // Tests for cpp/src/itgm/mining/settings.cpp
+#include <limits>
+
 #include "itgm/mining/settings.hpp"
 
 #include "mining_support.hpp"
@@ -117,6 +119,16 @@ TEST_CASE("how many patterns are scored again") {
 	s.graph_type = itgm::GraphType();
 	const auto last = [&] { return s.values().back(); };
 	CHECK(last() == std::pair<std::string, std::string>("rescore", "50"));
+	s.search = SearchBy::beam;
+	CHECK(s.usual_rescore() == 100);
+	s.beam_width = 3;
+	CHECK(last().second == "50");
+	s.beam_width = 70;
+	CHECK(last().second == "140");
+	s.beam_width = std::numeric_limits<int>::max();
+	CHECK(s.usual_rescore() == *s.beam_width);
+	s.search = SearchBy::breadth_first;
+	s.beam_width.reset();
 	s.rescore = 10;
 	const auto values = s.values();
 	CHECK(last().first != "rescore");

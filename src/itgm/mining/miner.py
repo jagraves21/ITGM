@@ -547,7 +547,8 @@ def mine(
 	``selection`` is how the disjoint instances behind a score are chosen: a
 	:class:`~itgm.compression.select.Method`, or ``"two-stage"``, which scores every
 	pattern with ``greedy`` and the best ``rescore`` of each size again with ``auto``:
-	:data:`~itgm.mining.settings.RESCORE` by default, and at least ``top_k``. A larger
+	:data:`~itgm.mining.settings.RESCORE` by default, in a beam search twice the
+	``beam_width`` if that is more, and at least ``top_k``. A larger
 	number takes longer and can find better patterns, which ``greedy`` underrates. Only
 	``"exact"`` guarantees the true best patterns; it raises
 	:class:`~itgm.errors.CompressionError` if a choice takes too many steps. Choosing

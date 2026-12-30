@@ -63,7 +63,9 @@ DRAWS, MAX_DRAWS = 8, 1000
 """The ``draws`` of a random search that is not given any, and the most it can have."""
 
 RESCORE = 50
-"""The ``rescore`` of a search with two-stage selection that is not given one."""
+"""The ``rescore`` of a search with two-stage selection that is not given one. A beam
+search gets twice its ``beam_width`` if that is more: scoring no more patterns again
+than the beam extends cannot change which ones those are, as no score gets worse."""
 
 FIRST_RESCORE = 10
 """What that number was before it was a setting. It is only written down when it is
@@ -182,7 +184,8 @@ class Settings:
 			raise MiningError('seed is only for search="random"')
 		if self.selection == TWO_STAGE and self.search != BRANCH_AND_BOUND:
 			if self.rescore is None:
-				object.__setattr__(self, "rescore", RESCORE)
+				usual = max(RESCORE, 2 * (self.beam_width or 0))
+				object.__setattr__(self, "rescore", usual)
 			check_int("rescore", self.rescore, 1)
 		elif self.rescore is not None:
 			if self.search == BRANCH_AND_BOUND:
