@@ -127,12 +127,15 @@ def memory_store(keep: str):
 def search(data, settings, hooks, store, start=None, initial=()):
 	"""A search of a dataset, or of its ``Joined`` form, which goes on from ``start`` if
 	given. It begins with the ``initial`` patterns if there are any."""
+	from itgm.mining.bound import BoundedSearch
 	from itgm.mining.ordered import OrderedSearch
 	from itgm.mining.search import Search
-	from itgm.mining.settings import ONE_AT_A_TIME
+	from itgm.mining.settings import BRANCH_AND_BOUND, ONE_AT_A_TIME
 
 	if settings.search in ONE_AT_A_TIME:
 		return OrderedSearch(data, settings, hooks, store, start, initial)
+	if settings.search == BRANCH_AND_BOUND:
+		return BoundedSearch(data, settings, hooks, store, start, initial)
 	return Search(data, settings, hooks, store, start, initial)
 
 

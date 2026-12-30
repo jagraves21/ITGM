@@ -45,6 +45,11 @@ at a time: ``"depth-first"`` the best of those that came from the last one,
 ``"best-first"`` the best of all, and ``"random"`` one that a random walk from a small
 pattern to larger ones comes to."""
 
+BRANCH_AND_BOUND = "branch-and-bound"
+"""A breadth-first search that leaves out the patterns that cannot lead to one of the
+best. It needs a ``max_size``, and is not one of the :data:`SEARCHES`, which the
+command-line tools offer; see :mod:`~itgm.mining.bound`."""
+
 ONE_AT_A_TIME = (DEPTH_FIRST, BEST_FIRST, RANDOM)
 
 BEAM_WIDTH = 50
@@ -58,7 +63,7 @@ DRAWS, MAX_DRAWS = 8, 1000
 """The ``draws`` of a random search that is not given any, and the most it can have."""
 
 _SEARCH = {
-	"search": SEARCHES[1:],
+	"search": (*SEARCHES[1:], BRANCH_AND_BOUND),
 	"beam_width": (BEAM,),
 	"max_patterns": ONE_AT_A_TIME,
 	"draws": (RANDOM,),
@@ -130,7 +135,9 @@ class Settings:
 			check_int("max_size", self.max_size, 0)
 		if self.max_disk is not None:
 			check_int("max_disk", self.max_disk, 1)
-		check_name("search", self.search, SEARCHES)
+		check_name("search", self.search, (*SEARCHES, BRANCH_AND_BOUND))
+		if self.search == BRANCH_AND_BOUND:
+			self._check_bounded()
 		if self.search == BEAM:
 			if self.beam_width is None:
 				object.__setattr__(self, "beam_width", BEAM_WIDTH)
@@ -163,6 +170,14 @@ class Settings:
 		elif self.seed is not None:
 			raise MiningError('seed is only for search="random"')
 
+	def _check_bounded(self) -> None:
+		"""What a branch and bound search cannot do."""
+		if self.mode is not Mode.LOSSLESS:
+			raise MiningError(f"a {self.search} search needs the lossless mode")
+		for name in (*FUNCTIONS, "extension_graph"):
+			if getattr(self, name):
+				raise MiningError(f"a {self.search} search cannot have {name}")
+
 	def values(self) -> dict[str, str]:
 		"""The settings as text, by the names that ``run.txt`` gives them."""
 		out: dict[str, str] = {}
@@ -172,7 +187,7 @@ class Settings:
 				continue
 			if f.name in _WHEN_SET and value == f.default:
 				continue
-			if self.search not in _SEARCH.get(f.name, SEARCHES):
+			if f.name in _SEARCH and self.search not in _SEARCH[f.name]:
 				continue
 			if f.name == "graph_type":
 				out["directedness"] = value.directedness.value

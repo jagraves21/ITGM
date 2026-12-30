@@ -18,7 +18,7 @@ TEST_CASE("names") {
 	}
 	CHECK(mining_error([] { search_from_name("x"); }) ==
 	      "unknown search 'x'; expected one of 'breadth-first', 'beam', 'depth-first', "
-	      "'best-first', 'random'");
+	      "'best-first', 'random', 'branch-and-bound'");
 	CHECK(mining_error([] { automorphisms_from_name("x"); }) ==
 	      "unknown automorphisms 'x'; expected one of 'canonical', 'lookup'");
 	CHECK(mining_error([] { save_instances_from_name("x"); }) ==

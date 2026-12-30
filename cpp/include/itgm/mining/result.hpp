@@ -110,6 +110,8 @@ struct MiningResult {
 	// Whether every pattern that max_size, min_instances, min_graphs, the filter and
 	// the initial patterns allow was searched. A beam search is exhaustive only if it
 	// is complete and no size that it extended had more patterns than its beam_width.
+	// A complete branch and bound search counts as exhaustive: what it left out cannot
+	// be among the best patterns.
 	bool exhaustive() const;
 	// The instances of one of its patterns in each graph of a collection, with that
 	// graph's own numbers.

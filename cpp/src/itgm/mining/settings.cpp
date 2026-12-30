@@ -74,12 +74,18 @@ const char* search_name(SearchBy search) {
 		return "best-first";
 	case SearchBy::random:
 		return "random";
+	case SearchBy::branch_and_bound:
+		return "branch-and-bound";
 	}
 	return "";
 }
 
 SearchBy search_from_name(const std::string& name) {
-	return from_name("search", name, searches, &search_name);
+	constexpr std::size_t offered = std::size(searches);
+	SearchBy all[offered + 1] = {};
+	std::copy(std::begin(searches), std::end(searches), std::begin(all));
+	all[offered] = SearchBy::branch_and_bound;
+	return from_name("search", name, all, &search_name);
 }
 
 void Settings::check() const {
@@ -91,6 +97,22 @@ void Settings::check() const {
 	}
 	if (max_disk && *max_disk < 1) {
 		check_int("max_disk", 0, 1);
+	}
+	if (search == SearchBy::branch_and_bound) {
+		const std::string start = "a " + std::string(search_name(search)) + " search ";
+		if (!max_size) {
+			throw MiningError(start + "needs a max_size");
+		}
+		if (mode != compression::Mode::lossless) {
+			throw MiningError(start + "needs the lossless mode");
+		}
+		const char* wrong = importance        ? "importance"
+		                    : filter          ? "filter"
+		                    : extension_graph ? "extension_graph"
+		                                      : nullptr;
+		if (wrong != nullptr) {
+			throw MiningError(start + "cannot have " + wrong);
+		}
 	}
 	if (beam_width) {
 		if (search != SearchBy::beam) {

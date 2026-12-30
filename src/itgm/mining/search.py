@@ -17,7 +17,7 @@ from itgm.errors import MiningError
 from itgm.graphs import Dataset
 from itgm.graphs.graph import Graph
 from itgm.mining.duplicates import CHECKS
-from itgm.mining.extend import Extender, Parent
+from itgm.mining.extend import Extender, Extension, Parent
 from itgm.mining.hooks import Candidate, Hooks, Verdict
 from itgm.mining.initial import InitialPatterns
 from itgm.mining.joined import Joined
@@ -306,7 +306,7 @@ class Search:
 			known.generators = canonical_generators(known.graph)
 		parent = Parent(self._extender, known.graph, instances, known.generators)
 		check.start(parent)
-		for extension in self._extender.extensions(parent):
+		for extension in self._extensions(parent):
 			i = check.find(extension)
 			if i is None:
 				found = extension.collect()
@@ -323,6 +323,10 @@ class Search:
 						new.known[-1].generators = generators
 			if links and ids[i] is not None:
 				new.links.add((known.number, ids[i]))
+
+	def _extensions(self, parent: Parent) -> Iterable[Extension]:
+		"""The extensions of a pattern that are worth building."""
+		return self._extender.extensions(parent)
 
 	def _add(
 		self,

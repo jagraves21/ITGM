@@ -802,6 +802,20 @@ void Extension::rows(std::vector<int>& out, bool only_one) const {
 	}
 }
 
+std::vector<int> Extension::vertices() const {
+	const std::size_t n = at(parent_.graph().num_vertices()) + place().num_new();
+	const std::size_t width = n + graph()->num_edges();
+	std::vector<int> all;
+	rows(all, false);
+	std::vector<int> out;
+	out.reserve(all.size() / width * n);
+	for (std::size_t i = 0; i < all.size(); i += width) {
+		const int* row = all.data() + i;
+		out.insert(out.end(), row, row + n);
+	}
+	return out;
+}
+
 Key Extension::one_key() const {
 	std::vector<int> row;
 	rows(row, true);

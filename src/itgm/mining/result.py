@@ -180,7 +180,8 @@ class MiningResult:
 		"""Whether every pattern that ``max_size``, ``min_instances``, ``min_graphs``,
 		the ``filter`` and the ``initial_patterns`` allow was searched. A beam search is
 		exhaustive only if it is :attr:`complete` and no size that it extended had more
-		patterns than its ``beam_width``."""
+		patterns than its ``beam_width``. A branch and bound search that is complete
+		counts as exhaustive: what it left out cannot be among the best patterns."""
 		width = self._origin.settings.beam_width
 		return self.complete and (
 			width is None or all(x.patterns <= width for x in self.sizes[:-1])
