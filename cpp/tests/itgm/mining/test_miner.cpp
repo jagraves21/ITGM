@@ -40,6 +40,9 @@ Settings settings_of(const json& c) {
 	if (how.contains("beam_width")) {
 		s.beam_width = how.at("beam_width").get<int>();
 	}
+	if (how.contains("rescore")) {
+		s.rescore = how.at("rescore").get<int>();
+	}
 	if (how.contains("max_patterns") && !how.at("max_patterns").is_null()) {
 		s.max_patterns = how.at("max_patterns").get<int>();
 	}

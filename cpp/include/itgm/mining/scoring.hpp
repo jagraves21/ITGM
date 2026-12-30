@@ -34,10 +34,6 @@ const char* selection_name(SelectBy selection);
 // Throws MiningError for an unknown name.
 SelectBy selection_from_name(const std::string& name);
 
-// How many patterns of each size two_stage scores again, unless the search returns more
-// patterns than this.
-inline constexpr std::size_t rescored = 10;
-
 // The steps the exact search for a minimum of 3 or more disjoint instances may take
 // before the pattern is kept without an answer.
 inline constexpr std::uint64_t minimum_limit = 200'000;

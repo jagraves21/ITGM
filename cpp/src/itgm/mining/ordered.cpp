@@ -105,7 +105,10 @@ Miner::Built& Miner::built_of(int size) {
 
 detail::Shortlist& Miner::shortlist_of(int size) {
 	const auto top_k = static_cast<std::size_t>(settings_.top_k);
-	const std::size_t second = scorer_->two_stage() ? std::max(rescored, top_k) : 0;
+	std::size_t second = 0;
+	if (scorer_->two_stage()) {
+		second = std::max(static_cast<std::size_t>(settings_.rescore.value()), top_k);
+	}
 	return ordered_->shortlists.try_emplace(size, second, top_k).first->second;
 }
 

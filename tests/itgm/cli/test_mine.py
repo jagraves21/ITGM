@@ -119,6 +119,15 @@ def test_a_beam_that_may_miss_better_patterns():
 	assert "needs --search beam" in fails(DATA, "--beam-width", 3)
 
 
+def test_how_many_patterns_are_scored_again(tmp_path):
+	ok(DATA, "-o", tmp_path / "run", "--rescore", 3, "--max-size", 2)
+	with open_run(tmp_path / "run") as saved:
+		assert saved.settings.rescore == 3
+	assert "must be" in fails(DATA, "--rescore", 0)
+	message = "--rescore needs --selection two-stage"
+	assert message in fails(DATA, "--rescore", 3, "--selection", "auto")
+
+
 @pytest.mark.parametrize("search", ONE_AT_A_TIME)
 def test_an_ordered_search(tmp_path, search):
 	last = ok(DATA, "--search", search, "--max-patterns", 9).splitlines()[-1]

@@ -88,6 +88,10 @@ SearchBy search_from_name(const std::string& name) {
 	return from_name("search", name, all, &search_name);
 }
 
+bool Settings::has_second_stage() const {
+	return selection == SelectBy::two_stage && search != SearchBy::branch_and_bound;
+}
+
 void Settings::check() const {
 	check_int("top_k", top_k, 1);
 	check_int("min_instances", min_instances, 1);
@@ -137,6 +141,15 @@ void Settings::check() const {
 			throw MiningError("draws must be at most " + std::to_string(max_draws) +
 			                  ", got " + std::to_string(*draws));
 		}
+	}
+	if (rescore) {
+		if (search == SearchBy::branch_and_bound) {
+			throw MiningError("a branch-and-bound search cannot have rescore");
+		}
+		if (selection != SelectBy::two_stage) {
+			throw MiningError("rescore is only for selection=\"two-stage\"");
+		}
+		check_int("rescore", *rescore, 1);
 	}
 }
 
@@ -296,6 +309,10 @@ std::vector<std::pair<std::string, std::string>> Settings::values() const {
 	if (min_graphs != 1) {
 		out.emplace_back("min-graphs", std::to_string(min_graphs));
 	}
+	const int again = rescore.value_or(default_rescore);
+	if (has_second_stage() && again != first_rescore) {
+		out.emplace_back("rescore", std::to_string(again));
+	}
 	return out;
 }
 
@@ -359,6 +376,11 @@ Settings Settings::parse(const std::map<std::string, std::string>& values) {
 		}
 		if (in.has("min-graphs")) {
 			s.min_graphs = in.small("min-graphs");
+		}
+		if (in.has("rescore")) {
+			s.rescore = in.small("rescore");
+		} else if (s.has_second_stage()) {
+			s.rescore = first_rescore;
 		}
 		s.check();
 	} catch (const FormatError&) {

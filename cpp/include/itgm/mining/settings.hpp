@@ -59,8 +59,7 @@ enum class SearchBy {
 	// single vertex or edge to larger and larger patterns.
 	random,
 	// Extend every pattern of a size, but leave out those that cannot lead to one of
-	// the
-	// best (see bound.hpp). It finds the same best patterns as breadth_first.
+	// the best (see bound.hpp). It finds the same best patterns as breadth_first.
 	branch_and_bound,
 };
 
@@ -91,6 +90,12 @@ inline constexpr int default_max_patterns = 10'000;
 inline constexpr int default_draws = 8;
 inline constexpr int max_draws = 1000;
 
+// The rescore of a search with two-stage selection that is not given one.
+inline constexpr int default_rescore = 50;
+// What that number was before it was a setting. It is only written down when it is
+// another one, so a folder without it is from a search with this number.
+inline constexpr int first_rescore = 10;
+
 // What a search is asked for.
 struct Settings {
 	// How many patterns to return.
@@ -113,6 +118,11 @@ struct Settings {
 	// How to choose the instances behind a score. Only SelectBy::exact guarantees the
 	// true best patterns; it throws CompressionError if a choice takes too many steps.
 	SelectBy selection = SelectBy::two_stage;
+	// How many patterns of each size two-stage selection scores again, or top_k if that
+	// is larger. More take longer and can find better patterns, which the first stage
+	// underrates. Only for that selection and not for a branch and bound search; a
+	// Miner sets it to default_rescore if it is missing.
+	std::optional<int> rescore;
 	// How lengths are measured; see mdl_score. graph_type defaults to the data's
 	// minimal type.
 	compression::Mode mode = compression::Mode::lossless;
@@ -166,6 +176,8 @@ struct Settings {
 	std::optional<int> draws;
 	std::optional<std::uint64_t> seed;
 
+	// Whether some patterns are scored a second time, so that it has a rescore.
+	bool has_second_stage() const;
 	// Throws MiningError for a number that is too small, or for one that the way to
 	// search does not have.
 	void check() const;

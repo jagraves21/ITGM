@@ -377,7 +377,7 @@
 					"size": 2,
 					"pattern_length": 20,
 					"data_length": 78,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -527,7 +527,7 @@
 					"size": 2,
 					"pattern_length": 21,
 					"data_length": 78,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -559,7 +559,7 @@
 					"size": 2,
 					"pattern_length": 20,
 					"data_length": 78,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -677,7 +677,7 @@
 					"size": 2,
 					"pattern_length": 23,
 					"data_length": 42,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -703,7 +703,7 @@
 					"size": 2,
 					"pattern_length": 23,
 					"data_length": 42,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -4217,7 +4217,7 @@
 					"size": 1,
 					"pattern_length": 22.584962501,
 					"data_length": 243.118030857,
-					"optimal": false,
+					"optimal": true,
 					"importance": 4.25,
 					"hidden": false,
 					"chosen": [],

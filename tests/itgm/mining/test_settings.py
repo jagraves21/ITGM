@@ -18,9 +18,11 @@ from itgm.mining.scoring import SELECTIONS
 from itgm.mining.settings import (
 	BEAM_WIDTH,
 	DRAWS,
+	FIRST_RESCORE,
 	MAX_DRAWS,
 	MAX_PATTERNS,
 	ONE_AT_A_TIME,
+	RESCORE,
 	SAVE_INSTANCES,
 )
 
@@ -98,6 +100,25 @@ def test_a_random_search_reads_back():
 	assert not {"draws", "seed"} & {*PLAIN.values(), *other.values()}
 
 
+def test_how_many_patterns_are_scored_again():
+	assert PLAIN.rescore == RESCORE
+	assert PLAIN.values()["rescore"] == str(RESCORE)
+	more = replace(PLAIN, rescore=70)
+	assert Settings.parse(more.values()) == more
+	assert more.run_number("data") != PLAIN.run_number("data")
+	# Folders look the same as before there was the setting, and go on as they began.
+	before = replace(PLAIN, rescore=FIRST_RESCORE)
+	assert "rescore" not in before.values()
+	assert Settings.parse(before.values()) == before
+	for one_stage in (
+		replace(PLAIN, selection="auto", rescore=None),
+		replace(PLAIN, search="branch-and-bound", rescore=None),
+	):
+		assert one_stage.rescore is None
+		assert "rescore" not in one_stage.values()
+		assert Settings.parse(one_stage.values()) == one_stage
+
+
 def test_the_run_number():
 	number = PLAIN.run_number("data")
 	assert 0 <= number < 1 << 64
@@ -146,6 +167,9 @@ def test_bad_values():
 		({"search": "deep"}, "unknown search 'deep'.*'breadth-first', 'beam'"),
 		({"search": "beam", "beam_width": 0}, "beam_width must be an int >= 1"),
 		({"beam_width": 5}, 'only for search="beam"'),
+		({"rescore": 0}, "rescore must be an int >= 1, got 0"),
+		({"rescore": 5, "selection": "auto"}, 'only for selection="two-stage"'),
+		({"rescore": 5, "search": "branch-and-bound"}, "search cannot have rescore"),
 		({"max_patterns": 5}, "only for a depth-first, best-first or random search"),
 		({"search": "beam", "max_patterns": 5}, "max_patterns is only for"),
 		({"search": "best-first", "beam_width": 5}, "beam_width is only for"),

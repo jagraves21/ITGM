@@ -41,7 +41,7 @@ from itgm.graphs import Dataset
 from itgm.mining import MiningResult, mine, resume
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.places import AUTOMORPHISMS
-from itgm.mining.scoring import SELECTIONS
+from itgm.mining.scoring import SELECTIONS, TWO_STAGE
 from itgm.mining.settings import (
 	BEAM,
 	BEAM_WIDTH,
@@ -49,6 +49,7 @@ from itgm.mining.settings import (
 	MAX_PATTERNS,
 	ONE_AT_A_TIME,
 	RANDOM,
+	RESCORE,
 	SAVE_INSTANCES,
 	SEARCHES,
 )
@@ -156,6 +157,13 @@ def configure(parser: argparse.ArgumentParser) -> None:
 		default=SELECTIONS[0],
 		help="how to choose the instances behind a score; two-stage uses greedy, "
 		"then auto for the best of each size (default: %(default)s)",
+	)
+	group.add_argument(
+		"--rescore",
+		type=count,
+		metavar="N",
+		help="how many patterns of each size two-stage selection scores again with "
+		f"auto, at least as many as --top; more is slower (default: {RESCORE})",
 	)
 	group.add_argument(
 		"--duplicates",
@@ -268,6 +276,8 @@ def _search(args: argparse.Namespace) -> MiningResult:
 		for dest in ("draws", "seed"):
 			if getattr(args, dest) is not None:
 				raise MiningError(f"--{dest} needs --search random")
+	if args.rescore is not None and args.selection != TWO_STAGE:
+		raise MiningError("--rescore needs --selection two-stage")
 	if args.pattern is None:
 		for dest in ("pattern_from", "pattern_labels", "pattern_graph"):
 			if getattr(args, dest) is not None:
@@ -283,6 +293,7 @@ def _search(args: argparse.Namespace) -> MiningResult:
 		duplicates=args.duplicates,
 		automorphisms=args.automorphisms,
 		selection=args.selection,
+		rescore=args.rescore,
 		mode=args.mode,
 		graph_type=inputs.type,
 		config=config_from_args(args),

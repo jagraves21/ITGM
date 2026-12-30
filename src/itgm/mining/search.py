@@ -23,7 +23,7 @@ from itgm.mining.initial import InitialPatterns
 from itgm.mining.joined import Joined
 from itgm.mining.places import canonical_generators, edge_generators
 from itgm.mining.result import MinedPattern, Progress, SizeCount
-from itgm.mining.scoring import RESCORED, scorer
+from itgm.mining.scoring import scorer
 from itgm.mining.settings import Settings
 from itgm.mining.state import Known, rank
 from itgm.mining.store import InstanceList, Level, Store
@@ -375,7 +375,7 @@ class Search:
 		if self._scorer.two_stage:
 			shown = [i for i, x in enumerate(new.ranked) if not x.pattern.hidden]
 			order = sorted(shown, key=lambda i: new.ranked[i].rank)
-			for i in order[: max(RESCORED, self.settings.top_k)]:
+			for i in order[: max(self.settings.rescore, self.settings.top_k)]:
 				new.ranked[i] = self._again(new.ranked[i])
 		return self._top([*self._ranked, *filter(self._worthy, new.ranked)])
 

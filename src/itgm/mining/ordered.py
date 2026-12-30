@@ -28,7 +28,6 @@ from itgm.mining.hooks import Hooks
 from itgm.mining.joined import Joined
 from itgm.mining.places import edge_generators
 from itgm.mining.result import MinedPattern, SizeCount
-from itgm.mining.scoring import RESCORED
 from itgm.mining.search import (
 	BUSY,
 	Built,
@@ -197,8 +196,10 @@ class OrderedSearch(Search):
 		return self._built[size]
 
 	def _shortlist(self) -> Shortlist:
-		again = max(RESCORED, self.settings.top_k) if self._scorer.two_stage else 0
-		return Shortlist(again, self.settings.top_k)
+		again, top_k = 0, self.settings.top_k
+		if self._scorer.two_stage:
+			again = max(self.settings.rescore, top_k)
+		return Shortlist(again, top_k)
 
 	# -- the result so far --------------------------------------------------------
 

@@ -268,6 +268,7 @@ class Search:
 			settings.draws,
 			settings.seed,
 			min(settings.min_graphs, _MAX_INT),
+			_small(settings.rescore),
 		)
 		checkpoint = state = None
 		if isinstance(start, SearchState):

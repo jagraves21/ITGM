@@ -108,6 +108,10 @@ void configure(Parser& p) {
 	           names_of(mining::selections, mining::selection_name), "two-stage"),
 	    "how to choose the instances behind a score; two-stage uses greedy, then auto "
 	    "for the best of each size (default: %(default)s)");
+	add(search, number("--rescore", "rescore", "N"),
+	    "how many patterns of each size two-stage selection scores again with auto, at "
+	    "least as many as --top; more is slower (default: " +
+	        std::to_string(mining::default_rescore) + ")");
 	add(search,
 	    choice("--duplicates", "duplicates",
 	           names_of(mining::duplicate_checks, mining::duplicates_name), "auto"),
@@ -274,6 +278,9 @@ MiningResult search(const Args& args, Streams& s) {
 			}
 		}
 	}
+	if (args.get("rescore") && *args.get("selection") != "two-stage") {
+		throw MiningError("--rescore needs --selection two-stage");
+	}
 	if (!args.get("pattern")) {
 		const auto extra = given(args, [](const std::string& dest) {
 			return dest.rfind("pattern_", 0) == 0;
@@ -307,6 +314,7 @@ MiningResult search(const Args& args, Streams& s) {
 	settings.max_disk = max_disk;
 	settings.search = mining::search_from_name(by);
 	settings.beam_width = small(args, "beam_width");
+	settings.rescore = small(args, "rescore");
 	settings.max_patterns = small(args, "max_patterns");
 	settings.draws = small(args, "draws");
 	if (const auto text = args.get("seed")) {
