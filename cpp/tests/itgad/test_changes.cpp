@@ -2,6 +2,7 @@
 #include <doctest/doctest.h>
 
 #include <limits>
+#include <string>
 
 #include "itgad/changes.hpp"
 #include "itgad/errors.hpp"

@@ -2,6 +2,8 @@
 // test_anomalies.cpp.
 #include <doctest/doctest.h>
 
+#include <algorithm>
+
 #include "itgm/errors.hpp"
 
 #include "compression_support.hpp"

@@ -2,6 +2,8 @@
 #include <doctest/doctest.h>
 
 #include <sstream>
+#include <string>
+#include <vector>
 
 #include "compression_support.hpp"
 #include "itgad/anomalies.hpp"
