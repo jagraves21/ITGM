@@ -1,18 +1,18 @@
-"""Build script for the optional C++ extension ``itgm._core``.
+"""Build script for the optional C++ extensions ``itgm._core`` and ``itgad._core``.
 
 All package metadata lives in ``pyproject.toml``. This file only describes the
-C++ extension and makes it optional:
+C++ extensions and makes them optional:
 
-* If the extension compiles, ``itgm`` uses the C++ backend.
-* If it fails to compile (no compiler, missing headers, ...), installation
-  still succeeds and ``itgm`` falls back to its pure-Python backend.
+* If the extensions compile, ``itgm`` and ``itgad`` use the C++ backend.
+* If they fail to compile (no compiler, missing headers, ...), installation
+  still succeeds and the packages fall back to their pure-Python backends.
 
 Environment variables (read at build time):
 
-* ``ITGM_FORCE_PURE=1``  -- do not try to build the extension at all.
+* ``ITGM_FORCE_PURE=1``  -- do not try to build the extensions at all.
 * ``ITGM_REQUIRE_CPP=1`` -- make a failed extension build an installation error.
 
-On macOS the extension targets macOS 10.15 or later (``std::filesystem`` needs
+On macOS the extensions target macOS 10.15 or later (``std::filesystem`` needs
 it), unless ``MACOSX_DEPLOYMENT_TARGET`` already names a later version.
 """
 
@@ -58,16 +58,21 @@ if sys.platform == "darwin":
 def _compile_in_parallel(compiler) -> None:
 	"""Make ``compiler.compile`` compile its source files at the same time.
 
-	setuptools compiles the files of one extension one after another.
+	setuptools compiles the files of one extension one after another. A file that two
+	extensions share is compiled once.
 	"""
 	compile_all = compiler.compile
 	# The Windows compiler sets itself up on first use; do it before the threads.
 	if not getattr(compiler, "initialized", True):
 		compiler.initialize()
 
+	compiled = {}
+
 	def compile_parallel(sources, *args, **kwargs):
 		def compile_one(source):
-			return compile_all([source], *args, **kwargs)
+			if source not in compiled:
+				compiled[source] = compile_all([source], *args, **kwargs)
+			return compiled[source]
 
 		with ThreadPoolExecutor(os.cpu_count()) as pool:
 			return [obj for objs in pool.map(compile_one, sources) for obj in objs]
@@ -76,7 +81,7 @@ def _compile_in_parallel(compiler) -> None:
 
 
 class OptionalBuildExt(build_ext):
-	"""``build_ext`` that compiles in parallel and makes the extension optional.
+	"""``build_ext`` that compiles in parallel and makes the extensions optional.
 
 	Any failure becomes a warning unless C++ is required.
 	"""
@@ -103,7 +108,7 @@ class OptionalBuildExt(build_ext):
 		bar = "*" * 72
 		print(
 			f"\n{bar}\n"
-			"WARNING: the itgm C++ extension could not be built:\n"
+			"WARNING: an itgm C++ extension could not be built:\n"
 			f"    {type(exc).__name__}: {exc}\n"
 			"itgm will be installed with its pure-Python backend, which is slower.\n"
 			"Set ITGM_REQUIRE_CPP=1 to turn this warning into an error.\n"
@@ -124,19 +129,27 @@ def _extensions():
 		return []
 
 	version = (ROOT / "VERSION").read_text().strip()
-	sources = sorted(
-		p.relative_to(ROOT).as_posix()
-		for folder in (ROOT / "bindings", ROOT / "cpp" / "src")
-		for p in folder.rglob("*.cpp")
-	)
+
+	def sources(pattern):
+		return sorted(p.relative_to(ROOT).as_posix() for p in ROOT.glob(pattern))
+
+	itgm = sources("cpp/src/itgm/**/*.cpp")
+	extensions = {
+		"itgm._core": sources("bindings/*.cpp") + itgm,
+		"itgad._core": sources("bindings/itgad/*.cpp")
+		+ sources("cpp/src/itgad/**/*.cpp")
+		+ itgm,
+	}
 	return [
 		Pybind11Extension(
-			"itgm._core",
-			sources=sources,
+			name,
+			sources=files,
 			include_dirs=["cpp/include"],
+			# The same for all, since they share the compiled files of itgm.
 			define_macros=[("ITGM_VERSION_RAW", version)],
 			cxx_std=17,
 		)
+		for name, files in extensions.items()
 	]
 
 

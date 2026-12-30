@@ -1,0 +1,3883 @@
+{
+	"cases": [
+		{
+			"data": "itgm graph 1\nalphabets 2 1 3\ngraph 8\nd 2 6 -> 2 6 : 1 2\nd 2 6 -> 2 6 : 0 1\nd 2 -> 4 5 : 0\nd 2 5 -> 4 : 0 1 2\nd 7 -> 5 7 : 0\nd 3 -> 0 3 : 0\nd 3 7 -> 4 7 : 0 1 2\nd 5 7 -> 5 7 : 0 1 2\nd 0 3 -> 0 3 : 0 1 2\nd 5 7 -> 5 7 : 0 1 2\n",
+			"norm": "itgm graph 1\nalphabets 2 1 3\ngraph 2\nd 0 1 -> 0 1 : 0 1 2\nd 1 -> 0 1 : 0\nd 0 1 -> 0 1 : 0 1 2\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "0 3 : - 5 8",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "0100001"
+				}
+			],
+			"weighed": [
+				[
+					"0 3 : - 5 8",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"0 3 : - 5 8",
+					6.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 3\ngraph 3\nv 0 1\nv 1 0\nv 2 0 1 2\nu 0 1\nu 2\nu 0 1\nu 0\nu 0 1 2\nu 1\nu 0 1 2\n",
+			"norm": "itgm graph 1\nalphabets 3 3 3\ngraph 2\nv 0 1\nv 1 0\nu 0 1\nu 1\nu 0 1\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "- 2 : - 1 -",
+					"kind": "missing",
+					"changes": [
+						"missing-vertex 0",
+						"missing-edge 0",
+						"missing-edge 2"
+					],
+					"frequency": 1,
+					"code": "0101011"
+				}
+			],
+			"weighed": [
+				[
+					"- 2 : - 1 -",
+					5.5
+				]
+			],
+			"by_bits": [
+				[
+					"- 2 : - 1 -",
+					6.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 1\ngraph 5\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nu 1\nu 2 3\nu 1\nu 4\nu 4\nu 1\nu 4\nu 0\nu 0 2\n",
+			"norm": "itgm graph 1\nalphabets 1 3 1\ngraph 1\nv 0 0\nu 0\nu 0\nu 0\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "0 : - - 7",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0",
+						"missing-edge 1"
+					],
+					"frequency": 1,
+					"code": "0101001"
+				}
+			],
+			"weighed": [
+				[
+					"0 : - - 7",
+					2.5
+				]
+			],
+			"by_bits": [
+				[
+					"0 : - - 7",
+					6.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 1\ngraph 4\nv 0 1\nv 1 1\nv 2 0\nv 3 0\nd 1 -> 1 : 0\nd 0 -> 0 : 0\nd 1 -> 1 : 0\nd 1 -> 1 : 0\nd 0 -> 0 : 0\nd 0 -> 0 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 3 1\ngraph 1\nv 0 1\nd 0 -> 0 : 0\nd 0 -> 0 : 0\nd 0 -> 0 : 0\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 2 1\ngraph 8\nv 0 1\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nu 2 7 : 0\nu 3 5 : 0\nu 0 1 7 : 1\nu 0 6 : 0\nu 1 4 : 0\nu 1 4 : 0\nu 1 4 6 : 0\nu 3 5 : 0\nu 1 6 : 0\nu 2 7 : 0\nu 0 6 : 0\n",
+			"norm": "itgm graph 1\nalphabets 3 2 1\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 0\nu 0 1 : 0\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 6,
+			"anomalies": [
+				{
+					"place": "0 6 : 3 10",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 0 0 1"
+					],
+					"frequency": 1,
+					"code": "10100000"
+				}
+			],
+			"weighed": [
+				[
+					"0 6 : 3 10",
+					0.5
+				]
+			],
+			"by_bits": [
+				[
+					"0 6 : 3 10",
+					8.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 3\ngraph 6\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nu 2 : 0\nu 2 3 : 0\nu 0 3 : 0\nu 0 1 : 0\nu 1 3 : 0\nu 1 : 0\nu 5 : 0\nu 4 5 : 0\n",
+			"norm": "itgm graph 1\nalphabets 3 1 3\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 0\nu 0 : 0\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 4,
+			"num_covered": 6,
+			"anomalies": [
+				{
+					"place": "0 3 : 2 -",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 1"
+					],
+					"frequency": 1,
+					"code": "010011"
+				}
+			],
+			"weighed": [
+				[
+					"0 3 : 2 -",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"0 3 : 2 -",
+					6.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 3\ngraph 5\nv 0 0\nv 1 1\nv 2 1\nv 3 1\nv 4 1\nd 0 -> 3\nd 2 -> 4\nd 4 -> 1\nd 0 -> 3\nd 0 -> 4\nd 2 -> 2\n",
+			"norm": "itgm graph 1\nalphabets 2 3 3\ngraph 2\nv 0 1\nv 1 1\nd 0 -> 1\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 3,
+			"anomalies": [
+				{
+					"place": "0 3 : 0",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 0 1 0"
+					],
+					"frequency": 1,
+					"code": "101000"
+				}
+			],
+			"weighed": [
+				[
+					"0 3 : 0",
+					0.5
+				]
+			],
+			"by_bits": [
+				[
+					"0 3 : 0",
+					6.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 1\ngraph 4\nv 0 1\nv 1 0\nv 2 1\nv 3 1\nd 3 -> 2\n",
+			"norm": "itgm graph 1\nalphabets 2 1 1\ngraph 2\nv 0 1\nv 1 1\nd 0 -> 1\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 1\ngraph 1\nv 0 0\nu 0 : 2\nu 0 : 1\nu 0 : 1\nu 0 : 2\n",
+			"norm": "itgm graph 1\nalphabets 1 3 1\ngraph 1\nv 0 0\nu 0 : 1\nu 0 : 0\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 0,
+			"num_covered": 0,
+			"anomalies": [
+				{
+					"place": "0 : 1 2",
+					"kind": "changed",
+					"changes": [
+						"edge-label 1 0 1"
+					],
+					"frequency": 1,
+					"code": "10100100"
+				}
+			],
+			"weighed": [
+				[
+					"0 : 1 2",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"0 : 1 2",
+					7.584962501
+				]
+			],
+			"limit_error": "the norm has more than 0 near matches"
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 1\ngraph 7\nv 0 0\nv 1 1\nv 2 1\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nu 5 6 : 2\nu 0 4 : 1\nu 2 3 : 2\nu 0 6 : 2\n",
+			"norm": "itgm graph 1\nalphabets 2 3 1\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 1\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "0 6 : 3",
+					"kind": "changed",
+					"changes": [
+						"edge-label 0 1 2"
+					],
+					"frequency": 2,
+					"code": "10100101"
+				},
+				{
+					"place": "5 6 : 0",
+					"kind": "changed",
+					"changes": [
+						"edge-label 0 1 2"
+					],
+					"frequency": 2,
+					"code": "10100101"
+				}
+			],
+			"weighed": [
+				[
+					"0 6 : 3",
+					4.0
+				],
+				[
+					"5 6 : 0",
+					4.0
+				]
+			],
+			"by_bits": [
+				[
+					"0 6 : 3",
+					15.169925001
+				],
+				[
+					"5 6 : 0",
+					15.169925001
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 1\ngraph 3\nv 0 0\nv 1 1\nv 2 0\nu 1 2 : 2\nu 0 : 1\nu 1 : 0\nu 1 : 0\nu 2 : 0\nu 0 1 : 1\nu 2 : 2\nu 2 : 2\n",
+			"norm": "itgm graph 1\nalphabets 3 3 1\ngraph 1\nv 0 0\nu 0 : 0\nu 0 : 2\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 1,
+			"anomalies": [
+				{
+					"place": "0 : - 1",
+					"kind": "mixed",
+					"changes": [
+						"missing-edge 0",
+						"edge-label 1 2 1"
+					],
+					"frequency": 1,
+					"code": "01000010011"
+				},
+				{
+					"place": "1 : 2 3",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 0 0 1",
+						"edge-label 1 2 0"
+					],
+					"frequency": 1,
+					"code": "101010100"
+				}
+			],
+			"weighed": [
+				[
+					"1 : 2 3",
+					2.5
+				],
+				[
+					"0 : - 1",
+					3.25
+				]
+			],
+			"by_bits": [
+				[
+					"1 : 2 3",
+					8.584962501
+				],
+				[
+					"0 : - 1",
+					11.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 2\ngraph 4\nv 0 0\nv 1 1\nv 2 0\nv 3 0 1\nd 0 -> 2\nd 3 -> 2\nu 2 3\nd 2 -> 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 2\ngraph 2\nv 0 1\nv 1 0\nd 0 -> 1\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "0 2 : 0",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 0 1"
+					],
+					"frequency": 1,
+					"code": "101000"
+				}
+			],
+			"weighed": [
+				[
+					"0 2 : 0",
+					0.5
+				]
+			],
+			"by_bits": [
+				[
+					"0 2 : 0",
+					6.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 2\ngraph 5\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nd 3 -> 3 : 0\nu 4 : 0\nu 3 4 : 0\nd 3 -> 3 : 0 1\nu 3 : 0\nd 0 -> 0 : 0\nd 4 -> 4 : 0 1\nd 4 -> 4 : 0 1\nd 1 -> 1 : 0 1\nd 4 -> 3 : 1\nd 4 -> 3 : 0\nu 0 3 : 0\nd 0 -> 0 : 0 1\n",
+			"norm": "itgm graph 1\nalphabets 1 1 2\ngraph 1\nv 0 0\nd 0 -> 0 : 0 1\nu 0 : 0\nd 0 -> 0 : 0\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "0 : 12 - 5",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 1"
+					],
+					"frequency": 1,
+					"code": "0100011"
+				}
+			],
+			"weighed": [
+				[
+					"0 : 12 - 5",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"0 : 12 - 5",
+					6.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 2\ngraph 6\nv 0 1\nv 1 1\nv 2 1\nv 3 0\nv 4 1\nv 5 1\nu 2 3 : 0\nu 1 5 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 1\nv 1 0\nu 0 1 : 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "1 5 : 1",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 1 0 1"
+					],
+					"frequency": 1,
+					"code": "1010001"
+				}
+			],
+			"weighed": [
+				[
+					"1 5 : 1",
+					0.5
+				]
+			],
+			"by_bits": [
+				[
+					"1 5 : 1",
+					6.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 2\ngraph 6\nv 0 0 1\nv 1 1\nv 2 1\nv 3 1\nv 4 1\nv 5 1\nd 3 -> 3 : 1\nd 2 -> 2 : 0\nu 2 : 0\nu 3 : 0\nd 1 -> 1 : 0\nd 2 -> 2 : 0\nd 5 -> 5 : 0\nd 5 -> 5 : 0\nd 1 -> 1 : 0\nu 2 : 0\nd 3 -> 3 : 0\nu 1 : 0\nu 2 3 : 0\nu 1 2 : 0\nu 2 5 : 0\nu 1 3 : 0\nu 5 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 2\ngraph 1\nv 0 1\nd 0 -> 0 : 0\nd 0 -> 0 : 0\nu 0 : 0\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 3,
+			"anomalies": [
+				{
+					"place": "3 : 0 10 3",
+					"kind": "changed",
+					"changes": [
+						"edge-label 0 0 1"
+					],
+					"frequency": 1,
+					"code": "1010001"
+				}
+			],
+			"weighed": [
+				[
+					"3 : 0 10 3",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"3 : 0 10 3",
+					7.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 3\ngraph 11\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nv 8 0\nv 9 0\nv 10 0\nd 6 -> 5 : 2\nd 0 10 -> 7 8 : 1\nu 1 5 : 0\nd 9 -> 8 : 2\nd 3 -> 1 : 2\nd 7 -> 2 : 2\n",
+			"norm": "itgm graph 1\nalphabets 1 1 3\ngraph 2\nv 0 0\nv 1 0\nd 0 -> 1 : 2\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 4,
+			"num_covered": 8,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 2\ngraph 6\nv 0 0\nv 1 0\nv 2 1\nv 3 1\nv 4 1\nv 5 0\nd 4 -> 3\nu 1 2\nd 4 -> 3\nd 2 -> 5\nu 0 1\nu 1 5\nd 0 -> 1\nu 2 5\nd 5 -> 2\nu 3 5\n",
+			"norm": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nv 0 1\nv 1 0\nu 0 1\nd 0 -> 1\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "0 1 : 4 6",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 0 1 0"
+					],
+					"frequency": 1,
+					"code": "101000"
+				},
+				{
+					"place": "4 3 : - 0",
+					"kind": "mixed",
+					"changes": [
+						"vertex-label 1 0 1",
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "0100001001"
+				}
+			],
+			"weighed": [
+				[
+					"0 1 : 4 6",
+					0.5
+				],
+				[
+					"4 3 : - 0",
+					1.75
+				]
+			],
+			"by_bits": [
+				[
+					"0 1 : 4 6",
+					6.0
+				],
+				[
+					"4 3 : - 0",
+					10.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 1\ngraph 7\nv 0 0\nv 1 0\nv 2 0\nv 3 1\nv 4 1\nv 5 1\nv 6 0\nu 1 4 : 0 1\nd 1 -> 1 4 : 0\nu 5 6 : 0 1\n",
+			"norm": "itgm graph 1\nalphabets 2 2 1\ngraph 2\nv 0 0\nv 1 1\nu 0 1 : 0 1\nd 0 -> 0 1 : 0\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "6 5 : 2 -",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 1"
+					],
+					"frequency": 1,
+					"code": "010011"
+				}
+			],
+			"weighed": [
+				[
+					"6 5 : 2 -",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"6 5 : 2 -",
+					6.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 1\ngraph 8\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nd 0 -> 7 : 0\nd 2 -> 4 : 0\nd 6 -> 1 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 2 1\ngraph 2\nv 0 0\nv 1 0\nd 1 -> 0 : 0\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 6,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 1\ngraph 3\nd 1 -> 1 : 0\nd 0 -> 0 : 0\nd 0 -> 0 : 0\nd 2 -> 1 : 0\nd 1 -> 1 : 0\nd 1 -> 0 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 2 1\ngraph 1\nd 0 -> 0 : 0\nd 0 -> 0 : 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 3\ngraph 13\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 1\nv 8 1\nv 9 0\nv 10 1\nv 11 0\nv 12 1\nu 3 8 : 0\nu 3 6 8 : 1\nu 4 5 10 : 1\nu 1 7 9 : 1\nu 0 2 12 : 0 1\nu 3 7 11 : 0 1 2\nu 1 7 : 1\nu 2 12 : 1\nu 5 10 : 1\n",
+			"norm": "itgm graph 1\nalphabets 2 3 3\ngraph 3\nv 0 0\nv 1 1\nv 2 0\nu 0 1 : 1\nu 0 1 2 : 1\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 9,
+			"anomalies": [
+				{
+					"place": "3 8 6 : 0 1",
+					"kind": "changed",
+					"changes": [
+						"edge-label 0 1"
+					],
+					"frequency": 1,
+					"code": "10100011"
+				}
+			],
+			"weighed": [
+				[
+					"3 8 6 : 0 1",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"3 8 6 : 0 1",
+					7.321928095
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 2\ngraph 11\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nv 8 0\nv 9 0\nv 10 0\nd 2 -> 8\nd 6 -> 4\nd 9 -> 3\nu 7 10 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 3 2\ngraph 2\nv 0 0\nv 1 0\nd 0 -> 1\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 3,
+			"num_covered": 6,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 3\ngraph 2\nv 0 0\nv 1 0\nd 1 -> 1\nd 1 -> 1\nd 0 -> 0\nd 0 -> 0\nd 1 -> 1\nd 0 -> 0\nd 0 -> 0\nd 1 -> 1\nd 1 -> 1\n",
+			"norm": "itgm graph 1\nalphabets 1 2 3\ngraph 1\nv 0 0\nd 0 -> 0\nd 0 -> 0\nd 0 -> 0\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 2\ngraph 2\nv 0 0\nv 1 0\nd 1 -> 1\nd 1 -> 1\nd 0 -> 1\n",
+			"norm": "itgm graph 1\nalphabets 1 2 2\ngraph 1\nv 0 0\nd 0 -> 0\nd 0 -> 0\nd 0 -> 0\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 0,
+			"num_covered": 0,
+			"anomalies": [
+				{
+					"place": "1 : - 0 1",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "0100001"
+				}
+			],
+			"weighed": [
+				[
+					"1 : - 0 1",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"1 : - 0 1",
+					6.584962501
+				]
+			],
+			"limit_error": "the norm has more than 0 near matches"
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 1\ngraph 2\nv 0 0\nv 1 0 1\nd 0 -> 1 : 0\nd 0 -> 1 : 0\nd 1 -> 0 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 1\ngraph 2\nv 0 0\nv 1 1\nd 1 -> 0 : 0\nd 1 -> 0 : 0\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 0,
+			"num_covered": 0,
+			"anomalies": [
+				{
+					"place": "1 0 : 0 1",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 1 1"
+					],
+					"frequency": 1,
+					"code": "1010001"
+				}
+			],
+			"weighed": [
+				[
+					"1 0 : 0 1",
+					0.5
+				]
+			],
+			"by_bits": [
+				[
+					"1 0 : 0 1",
+					7.0
+				]
+			],
+			"limit_error": "the norm has more than 0 near matches"
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 1\ngraph 6\nv 0 0 1\nv 1 0 1\nv 2 0 1\nv 3 1\nv 4 0 1\nv 5 0 1\nd 4 -> 1 : 0\nd 3 -> 3 : 0\nd 1 -> 3 : 0\nd 4 -> 2 : 0\nd 5 -> 4 : 0\nd 2 -> 3 : 0\nd 4 -> 0 : 0\nd 0 -> 2 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 1\ngraph 3\nv 0 0 1\nv 1 1\nv 2 0 1\nd 0 -> 2 : 0\nd 2 -> 1 : 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 7,
+			"num_covered": 6,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 2\ngraph 4\nu 0 1 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 2\ngraph 2\nu 0 1 : 0\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 2\ngraph 4\nd 0 -> 0 : 0\nd 3 -> 0 : 0 1\nd 3 -> 3 : 0\nd 0 -> 0 : 0\nd 3 -> 3 : 0\nd 2 -> 2 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 3 2\ngraph 1\nd 0 -> 0 : 0\nd 0 -> 0 : 0\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "2 : - 5",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "010001"
+				}
+			],
+			"weighed": [
+				[
+					"2 : - 5",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"2 : - 5",
+					6.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 3\ngraph 7\nd 1 -> 3 : 1\nd 4 -> 6 : 0 1 2\nd 5 -> 4 : 0\nd 3 -> 0 : 0 1\n",
+			"norm": "itgm graph 1\nalphabets 3 1 3\ngraph 3\nd 1 -> 0 : 1\nd 0 -> 2 : 1 2\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 0,
+			"num_covered": 0,
+			"anomalies": [
+				{
+					"place": "3 1 0 : 0 3",
+					"kind": "changed",
+					"changes": [
+						"edge-label 1 2"
+					],
+					"frequency": 1,
+					"code": "1010010"
+				},
+				{
+					"place": "4 5 6 : 2 1",
+					"kind": "changed",
+					"changes": [
+						"edge-label 0 1"
+					],
+					"frequency": 1,
+					"code": "1010000"
+				}
+			],
+			"weighed": [
+				[
+					"3 1 0 : 0 3",
+					2.0
+				],
+				[
+					"4 5 6 : 2 1",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"3 1 0 : 0 3",
+					6.584962501
+				],
+				[
+					"4 5 6 : 2 1",
+					6.584962501
+				]
+			],
+			"limit_error": "the norm has more than 0 near matches"
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 1\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nd 2 -> 2 : 0\nd 0 -> 0 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 3 1\ngraph 1\nv 0 0\nd 0 -> 0 : 0\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 2\ngraph 15\nv 0 0 1\nv 1 0 2\nv 2 0 1 2\nv 3 0 1 2\nv 4 0 2\nv 5 0 1 2\nv 6 1 2\nv 7 0 1 2\nv 8 0 1 2\nv 9 1 2\nv 10 0 1\nv 11 0 2\nv 12 1 2\nv 13 0 1 2\nv 14 1 2\nd 11 -> 6 8\nd 1 -> 2\nd 5 6 -> 10\nd 5 -> 2 9\nd 2 -> 5 9\nd 2 5 -> 1 6\nd 8 -> 6 11\nd 1 -> 3 12\nd 3 -> 1 12\n",
+			"norm": "itgm graph 1\nalphabets 3 3 2\ngraph 3\nv 0 0 2\nv 1 1 2\nv 2 0 1 2\nd 2 -> 0 1\nd 0 -> 1 2\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 9,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 1\ngraph 6\nv 0 0 1 2\nv 1 1\nv 2 0 1\nv 3 0 1 2\nv 4 1\nv 5 1\nd 5 -> 0 1 : 0\nd 0 -> 5 : 0\nd 0 -> 1 : 0\n",
+			"norm": "itgm graph 1\nalphabets 3 1 1\ngraph 3\nv 0 0\nv 1 1\nv 2 0 1 2\nd 2 -> 1 : 0\nd 1 -> 0 2 : 0\nd 2 -> 0 : 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 0,
+			"num_covered": 0,
+			"anomalies": [
+				{
+					"place": "1 5 0 : 1 0 2",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 0 0"
+					],
+					"frequency": 1,
+					"code": "10100000"
+				}
+			],
+			"weighed": [
+				[
+					"1 5 0 : 1 0 2",
+					0.5
+				]
+			],
+			"by_bits": [
+				[
+					"1 5 0 : 1 0 2",
+					8.0
+				]
+			],
+			"limit_error": "the norm has more than 0 near matches"
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 2\ngraph 7\nu 3 5 : 0\nu 4 6 : 0\nu 1 3 : 1\nu 1 5 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nu 0 1 : 0\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 5,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 1\ngraph 9\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nv 8 0\nd 2 -> 6 : 0\nd 4 -> 0 : 0\nd 5 -> 3 : 0\nd 8 -> 7 : 0\nd 5 -> 3 : 0\nu 4 5 : 0\nd 4 -> 0 : 0\nd 2 -> 6 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 3 1\ngraph 2\nv 0 0\nv 1 0\nd 0 -> 1 : 0\nd 0 -> 1 : 0\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 3,
+			"num_covered": 6,
+			"anomalies": [
+				{
+					"place": "8 7 : - 3",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "010001"
+				}
+			],
+			"weighed": [
+				[
+					"8 7 : - 3",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"8 7 : - 3",
+					6.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 3\ngraph 9\nu 1 2 6 : 0\nd 6 -> 1 2 : 2\nd 7 -> 3 5 : 2\nd 7 -> 1 5 : 0 1 2\n",
+			"norm": "itgm graph 1\nalphabets 1 1 3\ngraph 3\nd 1 -> 0 2 : 2\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 6,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 3\ngraph 4\nv 0 0 1 2\nv 1 1 2\nv 2 0 1 2\nv 3 0 1 2\nd 0 -> 2\nd 2 -> 3\nd 3 -> 1\nd 1 -> 3\n",
+			"norm": "itgm graph 1\nalphabets 3 1 3\ngraph 2\nv 0 0 1 2\nv 1 0 1 2\nd 0 -> 1\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 3,
+			"anomalies": [
+				{
+					"place": "1 3 : 3",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 0 0"
+					],
+					"frequency": 1,
+					"code": "10100000"
+				}
+			],
+			"weighed": [
+				[
+					"1 3 : 3",
+					0.5
+				]
+			],
+			"by_bits": [
+				[
+					"1 3 : 3",
+					7.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 2\ngraph 6\nv 0 1\nv 1 1\nv 2 0\nv 3 1\nv 4 0\nv 5 0\nd 1 2 -> 4\nd 1 3 -> 5\nd 3 5 -> 2\nd 0 -> 1\nd 1 -> 3\nd 3 5 -> 0\nd 5 -> 2 3\nd 0 1 -> 4\nd 5 -> 3\n",
+			"norm": "itgm graph 1\nalphabets 2 1 2\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nd 2 -> 1\nd 1 2 -> 0\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 5,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 2\ngraph 1\nv 0 1\nu 0 : 0\nu 0 : 0\nu 0 : 0\nu 0 : 0\nu 0 : 0\nu 0 : 0\n",
+			"norm": "itgm graph 1\nalphabets 3 1 2\ngraph 1\nv 0 0\nu 0 : 0\nu 0 : 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 0,
+			"num_covered": 0,
+			"anomalies": [
+				{
+					"place": "0 : 0 1",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 0 0 1"
+					],
+					"frequency": 1,
+					"code": "10100000"
+				}
+			],
+			"weighed": [
+				[
+					"0 : 0 1",
+					0.5
+				]
+			],
+			"by_bits": [
+				[
+					"0 : 0 1",
+					7.584962501
+				]
+			],
+			"limit_error": "the norm has more than 0 near matches"
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 3\ngraph 10\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 1\nv 6 1\nv 7 0\nv 8 1\nv 9 0\nu 7 9\nu 1 9\nu 5 8\nu 0 2\nu 4 9\nu 7 8\n",
+			"norm": "itgm graph 1\nalphabets 2 2 3\ngraph 2\nv 0 0\nv 1 0\nu 0 1\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 4,
+			"num_covered": 6,
+			"anomalies": [
+				{
+					"place": "5 8 : 2",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 0 0 1",
+						"vertex-label 1 0 1"
+					],
+					"frequency": 1,
+					"code": "10101"
+				}
+			],
+			"weighed": [
+				[
+					"5 8 : 2",
+					1.0
+				]
+			],
+			"by_bits": [
+				[
+					"5 8 : 2",
+					5.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 2 2\ngraph 9\nv 0 0\nv 1 1\nv 2 1\nv 3 1\nv 4 2\nv 5 2\nv 6 2\nv 7 2\nv 8 1\nd 4 -> 1\nd 6 -> 2\nd 5 -> 8\nd 7 -> 3\nd 5 -> 4\nd 0 -> 6\nd 7 -> 3\n",
+			"norm": "itgm graph 1\nalphabets 3 2 2\ngraph 2\nv 0 1\nv 1 2\nd 1 -> 0\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 4,
+			"num_covered": 8,
+			"anomalies": [
+				{
+					"place": "4 5 : 4",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 0 1 2"
+					],
+					"frequency": 1,
+					"code": "1010001"
+				}
+			],
+			"weighed": [
+				[
+					"4 5 : 4",
+					0.5
+				]
+			],
+			"by_bits": [
+				[
+					"4 5 : 4",
+					7.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 2\ngraph 8\nd 7 -> 1 2 : 0\nu 3 6\nu 2 4\nu 0 1\nu 0 4\nu 0 3 4\nu 4 7\nu 5 7\n",
+			"norm": "itgm graph 1\nalphabets 2 3 2\ngraph 2\nu 0 1\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 6,
+			"num_covered": 8,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 1\ngraph 4\nu 0 1\nu 0 2\n",
+			"norm": "itgm graph 1\nalphabets 3 3 1\ngraph 2\nu 0 1\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 3,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 3\ngraph 9\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nv 8 0\nd 8 -> 3 : 0 1 2\nd 6 -> 1 : 0 1\nd 2 -> 6 : 0 1 2\nd 0 -> 5 : 0 1 2\nd 6 -> 4 : 0 1 2\n",
+			"norm": "itgm graph 1\nalphabets 1 3 3\ngraph 2\nv 0 0\nv 1 0\nd 0 -> 1 : 0 1 2\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 4,
+			"num_covered": 7,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 2 2\ngraph 9\nv 0 2\nv 1 2\nv 2 2\nv 3 1\nv 4 1\nv 5 1\nv 6 0\nv 7 1\nv 8 0\nu 4 6 : 0\nu 1 3 : 1\nu 5 8 : 0\nu 3 7 : 0\nu 2 4 : 1\nu 0 5 : 1\n",
+			"norm": "itgm graph 1\nalphabets 3 2 2\ngraph 3\nv 0 2\nv 1 1\nv 2 0\nu 0 1 : 1\nu 1 2 : 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 6,
+			"anomalies": [
+				{
+					"place": "1 3 7 : 1 3",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 2 0 1"
+					],
+					"frequency": 1,
+					"code": "101000100"
+				}
+			],
+			"weighed": [
+				[
+					"1 3 7 : 1 3",
+					0.5
+				]
+			],
+			"by_bits": [
+				[
+					"1 3 7 : 1 3",
+					8.321928095
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 3\ngraph 5\nu 1 3\nu 1 2\n",
+			"norm": "itgm graph 1\nalphabets 2 3 3\ngraph 2\nu 0 1\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 3,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 2\ngraph 5\nd 2 -> 2\nu 0 : 0\nu 4 : 0\nu 3 : 0\nd 3 -> 3\nd 2 -> 2\nu 4 : 0\nu 1 2 : 0\nd 1 2 -> 1 2\nd 1 -> 1\nd 0 -> 0\nd 0 -> 0\nd 3 4 -> 0 2\nu 1 : 0\nu 2 : 0\nd 1 -> 1\nu 0 : 0\nd 3 -> 3\n",
+			"norm": "itgm graph 1\nalphabets 2 1 2\ngraph 1\nd 0 -> 0\nd 0 -> 0\nu 0 : 0\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 4,
+			"num_covered": 4,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 1\ngraph 6\nu 0 4 5 : 0\nu 0 1 5 : 0\nu 0 3 5 : 0\nu 0 5 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 1 1\ngraph 3\nu 0 1 2 : 0\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 5,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 3\ngraph 6\nd 1 -> 3 : 0\nd 5 -> 4 : 0\nd 2 4 -> 0 : 1\n",
+			"norm": "itgm graph 1\nalphabets 1 1 3\ngraph 2\nd 1 -> 0 : 0\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 4,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 2 2\ngraph 5\nv 0 2\nv 1 1\nv 2 0\nv 3 2\nv 4 0\nd 1 -> 2\nd 1 -> 4\nd 0 -> 3\nd 0 -> 1\nd 2 -> 0\nd 3 -> 2\nd 0 -> 0\n",
+			"norm": "itgm graph 1\nalphabets 3 2 2\ngraph 3\nv 0 0\nv 1 2\nv 2 1\nd 0 -> 1\nd 1 -> 1\nd 2 -> 0\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 3,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 2 1\ngraph 4\nu 1 : 0\nu 1 : 0\nu 3 : 0\nu 1 2 3 : 0\nu 2 : 0\nu 1 : 0\nu 3 : 1\n",
+			"norm": "itgm graph 1\nalphabets 3 2 1\ngraph 1\nu 0 : 0\nu 0 : 0\nu 0 : 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 1,
+			"anomalies": [
+				{
+					"place": "2 : - - 4",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0",
+						"missing-edge 1"
+					],
+					"frequency": 1,
+					"code": "0101001"
+				},
+				{
+					"place": "3 : - 2 6",
+					"kind": "mixed",
+					"changes": [
+						"missing-edge 0",
+						"edge-label 2 0 1"
+					],
+					"frequency": 1,
+					"code": "01000001001"
+				}
+			],
+			"weighed": [
+				[
+					"2 : - - 4",
+					2.5
+				],
+				[
+					"3 : - 2 6",
+					3.25
+				]
+			],
+			"by_bits": [
+				[
+					"2 : - - 4",
+					6.584962501
+				],
+				[
+					"3 : - 2 6",
+					10.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 3\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nu 0 1 : 0\nu 0 : 0\nu 0 1 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 1 3\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 0\nu 0 1 : 0\nu 0 1 : 0\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 0,
+			"num_covered": 0,
+			"anomalies": [
+				{
+					"place": "0 1 : - 0 2",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "0100001"
+				}
+			],
+			"weighed": [
+				[
+					"0 1 : - 0 2",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"0 1 : - 0 2",
+					6.584962501
+				]
+			],
+			"limit_error": "the norm has more than 0 near matches"
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 1\ngraph 6\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nu 1 3\nu 1 2\nu 1 2\nu 0 3\nu 4 5\nu 1 3\n",
+			"norm": "itgm graph 1\nalphabets 1 3 1\ngraph 2\nv 0 0\nv 1 0\nu 0 1\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 4,
+			"num_covered": 6,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 3\ngraph 6\nd 1 -> 1 : 0\nu 5\nd 2 -> 2 : 2\nd 5 -> 5 : 0\nd 2 -> 1 : 0\nu 1\nu 1\nd 2 -> 2 : 0\nd 2 -> 3 : 2\n",
+			"norm": "itgm graph 1\nalphabets 2 2 3\ngraph 1\nd 0 -> 0 : 0\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 3,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 1\ngraph 6\nu 0 : 0\nu 0 4 5 : 0\nu 5 : 0\nu 0 1 5 : 0\nu 1 : 0\nu 1 3 : 0\nu 4 : 0\nu 2 : 0\nu 3 : 0\n",
+			"norm": "itgm graph 1\nalphabets 3 1 1\ngraph 1\nu 0 : 0\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 6,
+			"num_covered": 6,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 1\ngraph 9\nv 0 1\nv 1 0 1\nv 2 0\nv 3 1\nv 4 1\nv 5 0 1\nv 6 1\nv 7 0 1\nv 8 1\nd 6 -> 0 : 0\nd 8 -> 3 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 1\ngraph 2\nv 0 1\nv 1 1\nd 0 -> 1 : 0\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 4,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 3\ngraph 10\nd 9 -> 0\nd 1 -> 8\nd 9 -> 0\nd 1 -> 8\nd 4 -> 7\nd 5 -> 3\nd 5 -> 3\n",
+			"norm": "itgm graph 1\nalphabets 2 3 3\ngraph 2\nd 1 -> 0\nd 1 -> 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 3,
+			"num_covered": 6,
+			"anomalies": [
+				{
+					"place": "7 4 : - 4",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "010001"
+				}
+			],
+			"weighed": [
+				[
+					"7 4 : - 4",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"7 4 : - 4",
+					6.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 2\ngraph 1\nv 0 1 2\nu 0\nu 0\nu 0\nu 0\nu 0\nu 0\n",
+			"norm": "itgm graph 1\nalphabets 3 3 2\ngraph 1\nv 0 0 1 2\nu 0\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 0,
+			"num_covered": 0,
+			"anomalies": [
+				{
+					"place": "0 : 0",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 0 0"
+					],
+					"frequency": 1,
+					"code": "1010000"
+				}
+			],
+			"weighed": [
+				[
+					"0 : 0",
+					0.5
+				]
+			],
+			"by_bits": [
+				[
+					"0 : 0",
+					6.584962501
+				]
+			],
+			"limit_error": "the norm has more than 0 near matches"
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 2\ngraph 6\nv 0 0\nv 1 0\nv 2 0\nv 3 1\nv 4 1\nv 5 0\nd 3 -> 5\nd 4 -> 1\nu 4 : 2\nd 2 -> 0\n",
+			"norm": "itgm graph 1\nalphabets 3 3 2\ngraph 2\nv 0 0\nv 1 1\nd 1 -> 0\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 4,
+			"anomalies": [
+				{
+					"place": "0 2 : 3",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 1 1 0"
+					],
+					"frequency": 1,
+					"code": "1010010"
+				}
+			],
+			"weighed": [
+				[
+					"0 2 : 3",
+					0.5
+				]
+			],
+			"by_bits": [
+				[
+					"0 2 : 3",
+					7.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 3\ngraph 1\nv 0 1\nd 0 -> 0 : 1\nd 0 -> 0 : 2\nu 0 : 0\nu 0 : 0\nu 0 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 3\ngraph 1\nv 0 1\nd 0 -> 0 : 0\nd 0 -> 0 : 2\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 0,
+			"num_covered": 0,
+			"anomalies": [
+				{
+					"place": "0 : 0 1",
+					"kind": "changed",
+					"changes": [
+						"edge-label 0 0 1"
+					],
+					"frequency": 1,
+					"code": "10100010"
+				}
+			],
+			"weighed": [
+				[
+					"0 : 0 1",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"0 : 0 1",
+					7.584962501
+				]
+			],
+			"limit_error": "the norm has more than 0 near matches"
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 3\ngraph 7\nd 5 -> 1 : 0 1 2\nd 0 -> 0 : 0 1 2\nd 3 -> 3 : 0 1 2\nd 3 -> 5 : 0 1 2\nd 2 -> 5 : 0 1\nd 6 -> 6 : 0 1 2\nd 1 -> 6 : 2\nd 3 -> 3 : 0 1 2\nd 4 -> 4 : 0 1 2\n",
+			"norm": "itgm graph 1\nalphabets 1 1 3\ngraph 1\nd 0 -> 0 : 0 1 2\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 4,
+			"num_covered": 4,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 2\ngraph 5\nu 3 4\nu 0 2 4\nu 0 4\nu 0 1 3\nu 2 3\nu 0 1 3\n",
+			"norm": "itgm graph 1\nalphabets 3 1 2\ngraph 3\nu 0 1 2\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 5,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 3\ngraph 6\nv 0 1\nv 1 2\nv 2 0\nv 3 0\nv 4 2\nv 5 1\nd 0 -> 3\nd 2 -> 5\nd 0 -> 2\nd 5 -> 2\nd 0 -> 2\nd 3 -> 0\nd 0 -> 1\nd 3 -> 1\nd 5 -> 4\n",
+			"norm": "itgm graph 1\nalphabets 3 3 3\ngraph 3\nv 0 0\nv 1 1\nv 2 2\nd 1 -> 0\nd 1 -> 2\nd 0 -> 1\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 6,
+			"anomalies": [
+				{
+					"place": "2 0 1 : 2 6 -",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 2"
+					],
+					"frequency": 1,
+					"code": "0100101"
+				},
+				{
+					"place": "3 0 2 : 0 2 5",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 2 2 0"
+					],
+					"frequency": 1,
+					"code": "10100100"
+				}
+			],
+			"weighed": [
+				[
+					"3 0 2 : 0 2 5",
+					0.5
+				],
+				[
+					"2 0 1 : 2 6 -",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"2 0 1 : 2 6 -",
+					6.584962501
+				],
+				[
+					"3 0 2 : 0 2 5",
+					7.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 1\ngraph 4\nd 0 3 -> 2 : 0\nu 1 2 3 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 1 1\ngraph 3\nu 0 1 2 : 0\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 3,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 2\ngraph 8\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nu 3 7\nd 3 -> 7\nd 5 -> 2\nd 6 -> 0\nu 5\nu 0 6\nd 0 -> 6\nu 4 5\nd 5 -> 4\nd 7 -> 3\n",
+			"norm": "itgm graph 1\nalphabets 1 1 2\ngraph 2\nv 0 0\nv 1 0\nu 0 1\nd 0 -> 1\nd 1 -> 0\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 4,
+			"anomalies": [
+				{
+					"place": "4 5 : 7 - 8",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 1"
+					],
+					"frequency": 1,
+					"code": "0100011"
+				}
+			],
+			"weighed": [
+				[
+					"4 5 : 7 - 8",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"4 5 : 7 - 8",
+					6.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 1\ngraph 4\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nu 1 3 : 0\nu 1 2 : 0\nu 0 3 : 0\nu 0 3 : 0\nd 2 -> 0 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 1 1\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 0\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 4,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 2\ngraph 7\nd 0 -> 6 : 0\nd 6 -> 0 : 1\nd 4 -> 2 : 1\nd 1 -> 5 : 0\nd 5 -> 4 : 1\n",
+			"norm": "itgm graph 1\nalphabets 2 2 2\ngraph 2\nd 0 -> 1 : 1\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 3,
+			"num_covered": 5,
+			"anomalies": [
+				{
+					"place": "1 5 : 3",
+					"kind": "changed",
+					"changes": [
+						"edge-label 0 1 0"
+					],
+					"frequency": 1,
+					"code": "10100"
+				}
+			],
+			"weighed": [
+				[
+					"1 5 : 3",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"1 5 : 3",
+					5.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 2 3\ngraph 7\nv 0 0\nv 1 0\nv 2 1\nv 3 0\nv 4 0\nv 5 0\nv 6 1\nd 6 -> 4\nd 2 -> 5\nd 6 -> 5\nu 1 4 : 0 1\nu 0 5 : 0 1\nd 4 -> 5\n",
+			"norm": "itgm graph 1\nalphabets 3 2 3\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nd 2 -> 0\nu 0 1 : 0 1\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 6,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 2\ngraph 3\nv 0 2\nv 1 0\nv 2 0\nd 1 -> 2 : 0\n",
+			"norm": "itgm graph 1\nalphabets 3 3 2\ngraph 2\nv 0 0\nv 1 0\nd 1 -> 0 : 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 2\ngraph 9\nd 4 -> 4 7 : 1\nu 5 6 8 : 1\nd 4 7 -> 4 : 0\nd 1 5 -> 5 : 0\nu 3 8 : 1\nd 4 7 -> 4 8 : 1\nu 3 : 0\nd 1 5 -> 0 5 : 1\nd 5 -> 1 5 : 1\nd 1 4 -> 0 3 : 0\nu 2 4 7 : 1\nu 1 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 2 2\ngraph 3\nd 1 2 -> 0 1 : 1\nd 1 2 -> 1 : 0\nd 1 -> 1 2 : 1\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 6,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 3\ngraph 8\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nd 3 -> 4 : 2\nd 5 -> 4 : 1\nd 4 -> 1 : 0\nd 6 -> 3 : 2\nd 0 -> 7 : 2\nd 1 -> 0 : 2\n",
+			"norm": "itgm graph 1\nalphabets 1 2 3\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nd 1 -> 2 : 2\nd 0 -> 1 : 2\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 6,
+			"anomalies": [
+				{
+					"place": "3 4 1 : 2 0",
+					"kind": "changed",
+					"changes": [
+						"edge-label 0 2 0"
+					],
+					"frequency": 1,
+					"code": "101000110"
+				},
+				{
+					"place": "4 1 0 : 5 2",
+					"kind": "changed",
+					"changes": [
+						"edge-label 1 2 0"
+					],
+					"frequency": 1,
+					"code": "101001000"
+				}
+			],
+			"weighed": [
+				[
+					"3 4 1 : 2 0",
+					2.0
+				],
+				[
+					"4 1 0 : 5 2",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"3 4 1 : 2 0",
+					8.321928095
+				],
+				[
+					"4 1 0 : 5 2",
+					8.321928095
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 2\ngraph 5\nd 4 -> 1 : 0 1\nd 0 -> 0 : 0 1\nd 4 -> 3 : 0\nd 2 -> 1 : 0 1\nd 3 -> 3 : 1\n",
+			"norm": "itgm graph 1\nalphabets 2 1 2\ngraph 3\nd 1 -> 2 : 0 1\nd 0 -> 2 : 0\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 3,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 3\ngraph 9\nv 0 0\nv 1 1\nv 2 1\nv 3 1\nv 4 1\nv 5 1\nv 6 1\nv 7 0\nv 8 1\nd 3 -> 6 : 2\nu 2 : 0\nd 6 -> 2 : 2\nd 2 -> 1 : 0\nd 2 -> 1 : 0\nu 3 6 : 0\nd 6 -> 2 : 0\nd 6 -> 7 : 0\nd 3 -> 6 : 0\nu 0 6 : 0\nd 5 -> 1 : 0\nd 0 -> 1 : 1\nd 5 -> 6 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 3\ngraph 3\nv 0 1\nv 1 0\nv 2 1\nd 2 -> 0 : 2\nd 2 -> 0 : 0\nd 1 -> 0 : 1\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 0,
+			"num_covered": 0,
+			"anomalies": [
+				{
+					"place": "1 0 2 : 3 4 11",
+					"kind": "changed",
+					"changes": [
+						"edge-label 0 2 0"
+					],
+					"frequency": 1,
+					"code": "101000110"
+				},
+				{
+					"place": "1 0 5 : - 10 11",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "0100001"
+				},
+				{
+					"place": "2 - 6 : 2 6 -",
+					"kind": "missing",
+					"changes": [
+						"missing-vertex 1",
+						"missing-edge 2"
+					],
+					"frequency": 1,
+					"code": "0100101"
+				},
+				{
+					"place": "6 5 3 : 0 8 12",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 1 0 1",
+						"edge-label 2 1 0"
+					],
+					"frequency": 1,
+					"code": "1010110000"
+				},
+				{
+					"place": "1 5 2 : 3 4 10",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 1 0 1",
+						"edge-label 0 2 0",
+						"edge-label 2 1 0"
+					],
+					"frequency": 1,
+					"code": "1011000111000"
+				},
+				{
+					"place": "7 - 6 : - 7 -",
+					"kind": "mixed",
+					"changes": [
+						"vertex-label 0 1 0",
+						"missing-vertex 1",
+						"missing-edge 0",
+						"missing-edge 2"
+					],
+					"frequency": 1,
+					"code": "010101010000"
+				}
+			],
+			"weighed": [
+				[
+					"1 0 5 : - 10 11",
+					1.25
+				],
+				[
+					"1 0 2 : 3 4 11",
+					2.0
+				],
+				[
+					"6 5 3 : 0 8 12",
+					2.5
+				],
+				[
+					"2 - 6 : 2 6 -",
+					4.25
+				],
+				[
+					"1 5 2 : 3 4 10",
+					4.5
+				],
+				[
+					"7 - 6 : - 7 -",
+					6.0
+				]
+			],
+			"by_bits": [
+				[
+					"1 0 5 : - 10 11",
+					6.584962501
+				],
+				[
+					"2 - 6 : 2 6 -",
+					6.584962501
+				],
+				[
+					"1 0 2 : 3 4 11",
+					8.584962501
+				],
+				[
+					"6 5 3 : 0 8 12",
+					9.906890596
+				],
+				[
+					"7 - 6 : - 7 -",
+					11.169925001
+				],
+				[
+					"1 5 2 : 3 4 10",
+					12.321928095
+				]
+			],
+			"limit_error": "the norm has more than 0 near matches"
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 3\ngraph 9\nd 0 -> 8\nd 8 -> 5\nd 3 -> 5\nd 7 -> 6\n",
+			"norm": "itgm graph 1\nalphabets 3 1 3\ngraph 3\nd 1 -> 0\nd 2 -> 1\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 3,
+			"anomalies": [
+				{
+					"place": "- 6 7 : - 3",
+					"kind": "missing",
+					"changes": [
+						"missing-vertex 0",
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "010001"
+				}
+			],
+			"weighed": [
+				[
+					"- 6 7 : - 3",
+					4.25
+				]
+			],
+			"by_bits": [
+				[
+					"- 6 7 : - 3",
+					6.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 1\ngraph 2\nd 0 1 -> 1\nd 0 1 -> 0\nd 0 -> 0 1\nd 0 1 -> 0 1\nd 0 -> 0 1\nd 0 1 -> 0 1\nd 0 1 -> 1\nd 0 -> 0\nd 0 1 -> 0\n",
+			"norm": "itgm graph 1\nalphabets 2 3 1\ngraph 2\nd 0 -> 0 1\nd 0 -> 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 2\ngraph 5\nd 0 -> 0 : 0 1\nd 2 -> 2 : 0 1\nd 4 -> 4 : 0 1\nd 2 -> 2 : 0\nu 0 4 : 1\nu 1 4 : 1\nd 3 -> 3 : 0 1\nd 2 -> 0 : 1\n",
+			"norm": "itgm graph 1\nalphabets 1 2 2\ngraph 1\nd 0 -> 0 : 0 1\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 4,
+			"num_covered": 4,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 1\ngraph 3\nd 0 -> 2 : 0\nd 2 -> 0 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 2 1\ngraph 2\nd 1 -> 0 : 0\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 1\ngraph 2\nv 0 1\nv 1 0 1\nu 0 1 : 0\nu 0 1 : 0\nu 1 : 0\nu 0 1 : 0\nu 0 1 : 0\nu 0 1 : 0\nu 0 1 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 1\ngraph 2\nv 0 0 1\nv 1 1\nu 0 1 : 0\nu 0 1 : 0\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 1\ngraph 10\nv 0 1\nv 1 0 1\nv 2 0 1\nv 3 0 1\nv 4 1\nv 5 1\nv 6 0\nv 7 1\nv 8 0 1\nv 9 0\nu 1 5 : 0\nu 4 5 : 0\nu 2 4 : 0\nu 7 8 : 0\nu 0 3 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 3 1\ngraph 2\nv 0 1\nv 1 0 1\nu 0 1 : 0\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 4,
+			"num_covered": 8,
+			"anomalies": [
+				{
+					"place": "4 5 : 1",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 1 0"
+					],
+					"frequency": 1,
+					"code": "1010001"
+				}
+			],
+			"weighed": [
+				[
+					"4 5 : 1",
+					0.5
+				]
+			],
+			"by_bits": [
+				[
+					"4 5 : 1",
+					7.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 1\ngraph 4\nv 0 1\nv 1 0\nv 2 1\nv 3 1\nu 1 3 : 0\nd 1 -> 3 : 0\nd 0 2 -> 1 : 0\nd 3 -> 1 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 1\ngraph 2\nv 0 0\nv 1 1\nu 0 1 : 0\nd 0 -> 1 : 0\nd 1 -> 0 : 0\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 2\ngraph 9\nu 0 6\nu 4 8\nu 1 2\nu 5 6\n",
+			"norm": "itgm graph 1\nalphabets 2 1 2\ngraph 2\nu 0 1\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 4,
+			"num_covered": 7,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 1\ngraph 6\nu 1 5 : 2\nd 3 -> 5 : 0\nu 0 3 : 2\nu 2 4 : 2\nu 2 5 : 0 1\nd 2 -> 1 : 0\nu 1 5 : 2\nu 2 4 : 2\nu 0 3 : 2\n",
+			"norm": "itgm graph 1\nalphabets 2 3 1\ngraph 2\nu 0 1 : 2\nu 0 1 : 2\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 6,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 2\ngraph 10\nd 3 7 -> 5 9 : 0\nd 4 6 -> 6 : 1\nd 2 7 -> 3 5 : 1\nd 0 8 -> 6 8 : 1\nd 1 3 -> 1 5 : 0\nd 0 8 -> 1 6 : 0\nd 4 9 -> 7 9 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 2 2\ngraph 3\nd 1 2 -> 0 1 : 0\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 6,
+			"anomalies": [
+				{
+					"place": "6 8 0 : 3",
+					"kind": "changed",
+					"changes": [
+						"edge-label 0 0 1"
+					],
+					"frequency": 1,
+					"code": "10100"
+				}
+			],
+			"weighed": [
+				[
+					"6 8 0 : 3",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"6 8 0 : 3",
+					5.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 2\ngraph 8\nv 0 0 1 2\nv 1 0 1 2\nv 2 0 2\nv 3 0 1 2\nv 4 0\nv 5 0 1 2\nv 6 0\nv 7 0 1 2\nd 3 4 -> 0 : 0 1\nd 4 -> 0 : 0 1\nd 1 6 -> 5 : 0 1\nd 6 -> 5 : 0\nd 2 4 -> 7 : 0\nd 1 4 -> 2 : 0 1\nd 4 6 -> 7 : 0 1\n",
+			"norm": "itgm graph 1\nalphabets 3 3 2\ngraph 3\nv 0 0 1 2\nv 1 0\nv 2 0 1 2\nd 0 1 -> 2 : 0 1\nd 1 -> 2 : 0 1\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 3,
+			"anomalies": [
+				{
+					"place": "1 6 5 : 2 3",
+					"kind": "changed",
+					"changes": [
+						"edge-label 1 1"
+					],
+					"frequency": 1,
+					"code": "101001010"
+				}
+			],
+			"weighed": [
+				[
+					"1 6 5 : 2 3",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"1 6 5 : 2 3",
+					8.459431619
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 2\ngraph 6\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nu 0 4 : 0\nd 1 -> 2 : 1\nu 4 : 0\nu 2 : 0\nu 1 : 0\nu 3 5 : 0\nu 2 : 0\nd 2 -> 2 : 0 1\nu 1 3 : 0\nd 3 -> 4 : 0 1\n",
+			"norm": "itgm graph 1\nalphabets 1 1 2\ngraph 1\nv 0 0\nu 0 : 0\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 3,
+			"num_covered": 3,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 2\ngraph 3\nv 0 1\nv 1 0\nv 2 1\nu 0 1 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 2\ngraph 2\nv 0 1\nv 1 0\nu 0 1 : 0\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 2\ngraph 5\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nd 1 -> 2\nu 0 3 : 0\nu 1 2 : 0\nu 1 2 : 0\nu 1 3 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 1 2\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 0\nu 0 1 : 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "0 3 : - 1",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 2,
+					"code": "010001"
+				},
+				{
+					"place": "1 3 : - 4",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 2,
+					"code": "010001"
+				}
+			],
+			"weighed": [
+				[
+					"0 3 : - 1",
+					2.5
+				],
+				[
+					"1 3 : - 4",
+					2.5
+				]
+			],
+			"by_bits": [
+				[
+					"0 3 : - 1",
+					12.0
+				],
+				[
+					"1 3 : - 4",
+					12.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 1\ngraph 9\nu 6 8 : 0\nu 1 : 0\nu 3 4 : 0\nd 1 -> 0 : 0\nd 8 -> 6 : 0\nd 7 -> 5 : 0\nu 4 : 0\nd 3 -> 3 : 0\nd 3 -> 4 : 0\nu 1 : 0\nu 1 5 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 1 1\ngraph 2\nu 0 1 : 0\nd 0 -> 1 : 0\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 4,
+			"anomalies": [
+				{
+					"place": "1 5 : 10 -",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 1"
+					],
+					"frequency": 1,
+					"code": "010011"
+				},
+				{
+					"place": "1 0 : - 3",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 2,
+					"code": "010001"
+				},
+				{
+					"place": "7 5 : - 5",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 2,
+					"code": "010001"
+				}
+			],
+			"weighed": [
+				[
+					"1 5 : 10 -",
+					1.25
+				],
+				[
+					"1 0 : - 3",
+					2.5
+				],
+				[
+					"7 5 : - 5",
+					2.5
+				]
+			],
+			"by_bits": [
+				[
+					"1 5 : 10 -",
+					6.0
+				],
+				[
+					"1 0 : - 3",
+					12.0
+				],
+				[
+					"7 5 : - 5",
+					12.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 3\ngraph 9\nv 0 0\nv 1 1\nv 2 1\nv 3 0\nv 4 0\nv 5 1\nv 6 1\nv 7 1\nv 8 1\nu 2 5 : 0\nu 2 3 : 0\nu 1 : 0\nu 6 7 : 0\nu 4 7 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 3\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nu 0 1 : 0\nu 1 2 : 0\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 6,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 3\ngraph 2\nu 0 1 : 0\nu 0 : 0\nu 0 1 : 0\nu 0 1 : 0\nd 1 -> 1\nd 1 -> 0\nu 0 1 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 1 3\ngraph 2\nu 0 1 : 0\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nu 2\nu 1 2\nu 0 2\nu 1\nu 0\nu 2\nu 0 1 2\nu 0 2\nu 1\n",
+			"norm": "itgm graph 1\nalphabets 1 1 2\ngraph 1\nv 0 0\nu 0\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 3,
+			"num_covered": 3,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 2 3\ngraph 7\nv 0 1\nv 1 0\nv 2 2\nv 3 0\nv 4 2\nv 5 2\nv 6 1\nu 0 6 : 1\nu 2 4 : 0\nu 2 4 : 1\nu 1 6 : 1\nu 0 5 : 0\nu 0 1 : 1\nu 2 4 : 1\nu 3 5 : 0\n",
+			"norm": "itgm graph 1\nalphabets 3 2 3\ngraph 2\nv 0 2\nv 1 0\nu 0 1 : 1\nu 0 1 : 1\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 0,
+			"num_covered": 0,
+			"anomalies": [
+				{
+					"place": "2 4 : 2 6",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 1 0 2"
+					],
+					"frequency": 1,
+					"code": "10100011"
+				}
+			],
+			"weighed": [
+				[
+					"2 4 : 2 6",
+					0.5
+				]
+			],
+			"by_bits": [
+				[
+					"2 4 : 2 6",
+					8.0
+				]
+			],
+			"limit_error": "the norm has more than 0 near matches"
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 1\ngraph 3\nv 0 0 1\nv 1 0 1\nv 2 0\nu 0 1 2 : 0\nu 0 2 : 0\nu 0 : 0\nu 0 2 : 0\nu 1 : 0\nd 0 2 -> 0 1\n",
+			"norm": "itgm graph 1\nalphabets 2 1 1\ngraph 1\nv 0 0 1\nu 0 : 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 2\ngraph 5\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nu 1 3 : 0\nu 4 : 0\nd 1 -> 0\nu 0 1 2 : 0\nu 0 1 : 0\nd 1 4 -> 1 4\nu 1 3 : 0\nd 3 -> 3\n",
+			"norm": "itgm graph 1\nalphabets 1 1 2\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 0\nd 1 -> 1\nu 0 1 : 0\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 3\ngraph 10\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nv 8 0\nv 9 0\nd 3 9 -> 1 8 : 2\nd 5 6 -> 3 : 1\nu 3 6 : 2\nd 0 -> 8 : 2\nu 5 7 : 2\nu 0 2 7 : 0\nu 0 2 : 2\n",
+			"norm": "itgm graph 1\nalphabets 1 3 3\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 2\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 3,
+			"num_covered": 6,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nu 1 2 : 0\nu 1 2 : 1\n",
+			"norm": "itgm graph 1\nalphabets 1 3 2\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 0\nu 0 1 : 0\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 0,
+			"num_covered": 0,
+			"anomalies": [
+				{
+					"place": "1 2 : 0 1",
+					"kind": "changed",
+					"changes": [
+						"edge-label 1 0 1"
+					],
+					"frequency": 1,
+					"code": "10100110"
+				}
+			],
+			"weighed": [
+				[
+					"1 2 : 0 1",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"1 2 : 0 1",
+					8.0
+				]
+			],
+			"limit_error": "the norm has more than 0 near matches"
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 2\ngraph 5\nv 0 1\nv 1 1\nv 2 1\nv 3 1\nv 4 0\nd 2 -> 1 : 1\nu 0 4 : 0\nu 1 : 0\nd 3 -> 0 : 0 1\nd 2 -> 0 : 1\nu 2 : 0\nd 3 -> 3 : 0 1\nd 1 -> 4 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 2\ngraph 3\nv 0 1\nv 1 1\nv 2 0\nd 0 -> 2 : 0\nd 1 -> 0 : 0 1\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 0,
+			"num_covered": 0,
+			"anomalies": [
+				{
+					"place": "1 2 4 : 7 0",
+					"kind": "changed",
+					"changes": [
+						"edge-label 1 0"
+					],
+					"frequency": 1,
+					"code": "10100100"
+				},
+				{
+					"place": "0 3 - : - 3",
+					"kind": "missing",
+					"changes": [
+						"missing-vertex 2",
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "010001"
+				},
+				{
+					"place": "0 2 - : - 4",
+					"kind": "mixed",
+					"changes": [
+						"missing-vertex 2",
+						"missing-edge 0",
+						"edge-label 1 0"
+					],
+					"frequency": 1,
+					"code": "01000010010"
+				}
+			],
+			"weighed": [
+				[
+					"1 2 4 : 7 0",
+					2.0
+				],
+				[
+					"0 3 - : - 3",
+					4.25
+				],
+				[
+					"0 2 - : - 4",
+					6.25
+				]
+			],
+			"by_bits": [
+				[
+					"0 3 - : - 3",
+					6.0
+				],
+				[
+					"1 2 4 : 7 0",
+					7.584962501
+				],
+				[
+					"0 2 - : - 4",
+					11.0
+				]
+			],
+			"limit_error": "the norm has more than 0 near matches"
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 2\ngraph 8\nu 4 7 : 1\nu 0 3 : 0 2\nu 2 4 : 1 2\nu 4 5 : 2\nu 5 6 : 1\nu 1 2 : 1\nu 3 5 : 1\n",
+			"norm": "itgm graph 1\nalphabets 2 3 2\ngraph 2\nu 0 1 : 1\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 5,
+			"num_covered": 7,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 3\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 0\nu 0 1 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 1 3\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 0\nu 0 1 : 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 1\ngraph 4\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nd 1 -> 2 : 0\nd 1 -> 0 : 0\nd 0 -> 2 : 0\nd 2 -> 3 : 0\nu 1 2 : 0\nu 1 2 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 1 1\ngraph 2\nv 0 0\nv 1 0\nd 0 -> 1 : 0\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 4,
+			"num_covered": 4,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 1\ngraph 4\nu 2 : 1\nu 0 3 : 0\nu 2 : 1\nu 3 : 1\nu 2 3 : 0\nu 1 2 : 0\nu 0 : 0\nu 1 2 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 2 1\ngraph 1\nu 0 : 1\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "0 : 6",
+					"kind": "changed",
+					"changes": [
+						"edge-label 0 1 0"
+					],
+					"frequency": 1,
+					"code": "10100"
+				}
+			],
+			"weighed": [
+				[
+					"0 : 6",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"0 : 6",
+					5.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 2\ngraph 6\nv 0 1\nv 1 1\nv 2 0\nv 3 0\nv 4 1\nv 5 0\nu 0 2\nu 3 4\nu 1 5\nu 1 5\nu 2 3\nu 3 4\n",
+			"norm": "itgm graph 1\nalphabets 2 1 2\ngraph 2\nv 0 0\nv 1 1\nu 0 1\nu 0 1\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 4,
+			"anomalies": [
+				{
+					"place": "2 0 : - 0",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "010001"
+				}
+			],
+			"weighed": [
+				[
+					"2 0 : - 0",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"2 0 : - 0",
+					6.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 1\ngraph 5\nv 0 0\nv 1 1\nv 2 1\nv 3 0\nv 4 1\nd 3 -> 1 : 0\nd 3 -> 4 : 0\nd 3 -> 1 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 1\ngraph 3\nv 0 0\nv 1 1\nv 2 1\nd 0 -> 1 : 0\nd 0 -> 2 : 0\nd 0 -> 1 : 0\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 3,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 3\ngraph 2\nu 0 : 0 2\nu 1 : 0 1\n",
+			"norm": "itgm graph 1\nalphabets 1 3 3\ngraph 1\nu 0 : 0 2\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 1,
+			"anomalies": [
+				{
+					"place": "1 : 1",
+					"kind": "changed",
+					"changes": [
+						"edge-label 0 2"
+					],
+					"frequency": 1,
+					"code": "101001"
+				}
+			],
+			"weighed": [
+				[
+					"1 : 1",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"1 : 1",
+					6.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 2 2\ngraph 9\nv 0 0 1 2\nv 1 0 1 2\nv 2 0 1 2\nv 3 0 1\nv 4 0 1\nv 5 0 2\nv 6 0 2\nv 7 0 1 2\nv 8 0 1 2\nu 1 6 : 0\nd 4 -> 6 : 1\nd 3 -> 5 : 1\nu 0 2 : 1\nd 0 -> 2 : 1\nu 4 6 : 0\n",
+			"norm": "itgm graph 1\nalphabets 3 2 2\ngraph 2\nv 0 0 1\nv 1 0 2\nd 0 -> 1 : 1\nu 0 1 : 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "0 2 : 4 3",
+					"kind": "changed",
+					"changes": [
+						"edge-label 1 0 1"
+					],
+					"frequency": 1,
+					"code": "10100101"
+				},
+				{
+					"place": "1 6 : - 0",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "010001"
+				},
+				{
+					"place": "3 5 : 2 -",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 1"
+					],
+					"frequency": 1,
+					"code": "010011"
+				}
+			],
+			"weighed": [
+				[
+					"1 6 : - 0",
+					1.25
+				],
+				[
+					"3 5 : 2 -",
+					1.25
+				],
+				[
+					"0 2 : 4 3",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"1 6 : - 0",
+					6.0
+				],
+				[
+					"3 5 : 2 -",
+					6.0
+				],
+				[
+					"0 2 : 4 3",
+					7.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 2\ngraph 4\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nu 1 2 3 : 0\nu 1 3 : 0\nu 1 3 : 0\nu 0 1 3 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 1 2\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 0\nu 0 1 : 0\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 2\ngraph 13\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nv 8 0\nv 9 0\nv 10 0\nv 11 0\nv 12 0\nu 2 9 : 0\nd 6 -> 3\nu 11 12 : 0\nd 12 -> 0\nd 1 -> 5\nd 2 -> 7\nu 1 10 : 0\nu 6 8 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 3 2\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nu 1 2 : 0\nd 2 -> 0\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 4,
+			"num_covered": 12,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 3\ngraph 6\nd 2 -> 2 : 0\nd 2 -> 5 : 1\nd 4 -> 3 : 0 1 2\nd 4 -> 4 : 1\nd 0 -> 1 : 1\nu 2 5\nu 3 4\nd 0 -> 0 : 1\nd 4 -> 3 : 1\n",
+			"norm": "itgm graph 1\nalphabets 3 3 3\ngraph 2\nu 0 1\nd 1 -> 1 : 1\nd 1 -> 0 : 1\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "1 0 : - 7 4",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "0100001"
+				},
+				{
+					"place": "5 2 : 5 0 1",
+					"kind": "changed",
+					"changes": [
+						"edge-label 1 1"
+					],
+					"frequency": 1,
+					"code": "101000"
+				}
+			],
+			"weighed": [
+				[
+					"1 0 : - 7 4",
+					1.25
+				],
+				[
+					"5 2 : 5 0 1",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"5 2 : 5 0 1",
+					6.0
+				],
+				[
+					"1 0 : - 7 4",
+					6.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 2\ngraph 9\nv 0 1\nv 1 1\nv 2 0\nv 3 1\nv 4 1\nv 5 1\nv 6 0\nv 7 1\nv 8 0\nu 4 8 : 0\nu 5 6 : 0\nd 8 -> 3 6 : 1\nu 5 6 : 0\nd 0 5 -> 2 : 0 1\nu 4 8 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 2\ngraph 2\nv 0 1\nv 1 1\nu 0 1 : 0\nu 0 1 : 0\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 0,
+			"num_covered": 0,
+			"anomalies": [
+				{
+					"place": "4 8 : 0 5",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 1 1 0"
+					],
+					"frequency": 2,
+					"code": "1010001"
+				},
+				{
+					"place": "5 6 : 1 3",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 1 1 0"
+					],
+					"frequency": 2,
+					"code": "1010001"
+				}
+			],
+			"weighed": [
+				[
+					"4 8 : 0 5",
+					1.0
+				],
+				[
+					"5 6 : 1 3",
+					1.0
+				]
+			],
+			"by_bits": [
+				[
+					"4 8 : 0 5",
+					14.0
+				],
+				[
+					"5 6 : 1 3",
+					14.0
+				]
+			],
+			"limit_error": "the norm has more than 0 near matches"
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 2\ngraph 9\nv 0 1\nv 1 1\nv 2 1\nv 3 1\nv 4 2\nv 5 1\nv 6 2\nv 7 2\nv 8 2\nu 3\nd 8 -> 8\nd 6 -> 6\nd 6 -> 5\nu 5 8\nd 8 -> 0\nu 1 4\nu 5 7\nd 4 -> 1\nu 3 6\nu 7\nu 7\nd 4 -> 4\nd 7 -> 7\nd 7 -> 5\n",
+			"norm": "itgm graph 1\nalphabets 3 1 2\ngraph 2\nv 0 1\nv 1 2\nd 1 -> 0\nu 0 1\nd 1 -> 1\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 4,
+			"anomalies": [
+				{
+					"place": "0 8 : 5 - 1",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 1"
+					],
+					"frequency": 1,
+					"code": "0100011"
+				},
+				{
+					"place": "3 6 : - 9 2",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "0100001"
+				}
+			],
+			"weighed": [
+				[
+					"0 8 : 5 - 1",
+					1.25
+				],
+				[
+					"3 6 : - 9 2",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"0 8 : 5 - 1",
+					6.584962501
+				],
+				[
+					"3 6 : - 9 2",
+					6.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 3\ngraph 10\nu 0 9 : 0 1 2\nu 6 8 : 0 1 2\nu 2 4 : 0 1 2\n",
+			"norm": "itgm graph 1\nalphabets 3 3 3\ngraph 2\nu 0 1 : 0 1 2\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 3,
+			"num_covered": 6,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 2\ngraph 9\nd 5 7 -> 1 : 1\nd 4 -> 2 3 : 0 1\nd 4 -> 2 : 0 1\nd 1 -> 5 7 : 0 1\nd 1 -> 7 : 0 1\n",
+			"norm": "itgm graph 1\nalphabets 1 2 2\ngraph 3\nd 0 2 -> 1 : 1\nd 1 -> 0 2 : 0 1\nd 1 -> 2 : 0 1\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 3,
+			"anomalies": [
+				{
+					"place": "3 4 2 : - 1 2",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "0100001"
+				}
+			],
+			"weighed": [
+				[
+					"3 4 2 : - 1 2",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"3 4 2 : - 1 2",
+					6.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 1\ngraph 8\nu 0 : 0\nu 3 6 : 0\nu 1 2 : 0\nu 2 : 0\nu 6 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 1\ngraph 2\nu 0 1 : 0\nu 0 : 0\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 4,
+			"anomalies": [
+				{
+					"place": "0 - : - 0",
+					"kind": "missing",
+					"changes": [
+						"missing-vertex 1",
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "010001"
+				}
+			],
+			"weighed": [
+				[
+					"0 - : - 0",
+					4.25
+				]
+			],
+			"by_bits": [
+				[
+					"0 - : - 0",
+					6.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 1 1\ngraph 6\nu 0 1 2 : 0\nd 1 4 -> 5\nd 4 -> 3\nd 2 -> 0\nd 1 2 -> 3\nu 0 2 4 : 0\nd 1 4 -> 5\nu 3 4 5 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 1 1\ngraph 3\nu 0 1 2 : 0\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 6,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 2 3\ngraph 14\nd 6 -> 0\nd 12 -> 8\nd 2 -> 1\nu 11 13 : 1\nu 0 5 : 1\nu 2 3 : 1\nd 6 -> 5\nd 0 -> 6\nd 13 -> 4\nu 9 12 : 1\nu 1 11 : 1\nd 4 -> 9\n",
+			"norm": "itgm graph 1\nalphabets 3 2 3\ngraph 3\nu 0 1 : 1\nd 0 -> 2\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 4,
+			"num_covered": 12,
+			"anomalies": [
+				{
+					"place": "1 11 - : 10 -",
+					"kind": "missing",
+					"changes": [
+						"missing-vertex 2",
+						"missing-edge 1"
+					],
+					"frequency": 1,
+					"code": "010011"
+				},
+				{
+					"place": "4 - 9 : - 11",
+					"kind": "missing",
+					"changes": [
+						"missing-vertex 1",
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "010001"
+				}
+			],
+			"weighed": [
+				[
+					"1 11 - : 10 -",
+					4.25
+				],
+				[
+					"4 - 9 : - 11",
+					4.25
+				]
+			],
+			"by_bits": [
+				[
+					"1 11 - : 10 -",
+					6.0
+				],
+				[
+					"4 - 9 : - 11",
+					6.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 2 1\ngraph 11\nv 0 2\nv 1 0\nv 2 0\nv 3 2\nv 4 0\nv 5 2\nv 6 0\nv 7 2\nv 8 2\nv 9 0\nv 10 1\nd 9 -> 0 : 0\nd 2 -> 8 : 0\nd 2 -> 8 : 0\nd 4 -> 7 : 0\nd 7 -> 3 : 0\n",
+			"norm": "itgm graph 1\nalphabets 3 2 1\ngraph 2\nv 0 0\nv 1 2\nd 0 -> 1 : 0\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 6,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 1\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 1\nu 0 1 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 2 1\ngraph 2\nv 0 0\nv 1 0\nu 0 1 : 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 2\ngraph 9\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nv 8 0\nu 0 5\nu 4 6\nu 0 8\nu 2 3\nu 1 7\nu 4 5\n",
+			"norm": "itgm graph 1\nalphabets 1 1 2\ngraph 2\nv 0 0\nv 1 0\nu 0 1\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 6,
+			"num_covered": 9,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 3\ngraph 2\nv 0 0\nv 1 0\nd 0 -> 0 1 : 0\nd 1 -> 1 : 0\nd 0 1 -> 0 1 : 1\nd 0 -> 0 : 2\nd 0 1 -> 0 1 : 0\nd 1 -> 1 : 1\nd 0 -> 0 : 0\nd 0 -> 0 : 2\n",
+			"norm": "itgm graph 1\nalphabets 1 3 3\ngraph 1\nv 0 0\nd 0 -> 0 : 2\nd 0 -> 0 : 1\nd 0 -> 0 : 2\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 0,
+			"num_covered": 0,
+			"anomalies": [
+				{
+					"place": "0 : 3 6 7",
+					"kind": "changed",
+					"changes": [
+						"edge-label 1 1 0"
+					],
+					"frequency": 1,
+					"code": "10100100"
+				}
+			],
+			"weighed": [
+				[
+					"0 : 3 6 7",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"0 : 3 6 7",
+					8.0
+				]
+			],
+			"limit_error": "the norm has more than 0 near matches"
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 2\ngraph 5\nd 2 -> 2 : 1\nd 4 -> 0 : 0 1\nu 0 4 : 1\nd 2 -> 1 : 0 1\nu 1 2 : 0\nd 3 -> 1 : 0 1\nd 3 -> 3 : 0 1\nu 1 : 2\nd 4 -> 4 : 0 1\nu 0 : 2\nu 2 3 : 2\nu 4 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 3 2\ngraph 2\nd 1 -> 1 : 0 1\nd 1 -> 0 : 0 1\nu 0 : 2\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 4,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 2\ngraph 6\nv 0 2\nv 1 1\nv 2 0\nv 3 1\nv 4 1\nv 5 1\nd 1 -> 1 : 0 1\nd 3 -> 3 : 0\nd 5 -> 5 : 1\nd 1 -> 1 : 1\nd 3 -> 3 : 0\nd 5 -> 5 : 1\nd 3 -> 3 : 1\nd 4 -> 4 : 1\nd 1 -> 1 : 0\nd 4 -> 4 : 0\nd 4 -> 4 : 1\nd 5 -> 5 : 0 1\n",
+			"norm": "itgm graph 1\nalphabets 3 1 2\ngraph 1\nv 0 1\nd 0 -> 0 : 0\nd 0 -> 0 : 1\nd 0 -> 0 : 1\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 3,
+			"num_covered": 3,
+			"anomalies": [
+				{
+					"place": "3 : 1 4 6",
+					"kind": "changed",
+					"changes": [
+						"edge-label 1 1"
+					],
+					"frequency": 1,
+					"code": "1010010"
+				}
+			],
+			"weighed": [
+				[
+					"3 : 1 4 6",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"3 : 1 4 6",
+					7.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 3\ngraph 6\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nd 2 5 -> 0 : 0\nd 2 -> 2 : 0 1 2\nd 1 2 -> 4 : 0 1\nd 2 -> 2 : 1\nd 5 -> 5 : 0\nd 3 -> 3 : 0\nd 3 -> 3 : 0 1 2\nd 2 -> 2 : 0\nd 3 -> 1 2 : 1 2\nd 3 -> 3 : 1\nd 5 -> 5 : 0 1 2\n",
+			"norm": "itgm graph 1\nalphabets 1 3 3\ngraph 1\nv 0 0\nd 0 -> 0 : 0 1 2\nd 0 -> 0 : 1\nd 0 -> 0 : 0\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "5 : - 10 4",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "0100001"
+				}
+			],
+			"weighed": [
+				[
+					"5 : - 10 4",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"5 : - 10 4",
+					6.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 1\ngraph 3\nu 0 1 2\nu 0\nu 0\nu 0 2\nu 0\nu 0\nu 0 1 2\nu 0 2\n",
+			"norm": "itgm graph 1\nalphabets 2 3 1\ngraph 1\nu 0\nu 0\nu 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 1,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 3\ngraph 5\nv 0 1\nv 1 1 2\nv 2 2\nv 3 2\nv 4 0 1 2\nu 2 4 : 0\nu 3 : 0\nu 2 : 0\nu 3 : 0\nu 2 : 0\nu 2 : 0\nu 0 3 : 0\nu 4 : 0\n",
+			"norm": "itgm graph 1\nalphabets 3 1 3\ngraph 2\nv 0 2\nv 1 0 1 2\nu 0 : 0\nu 0 1 : 0\nu 0 : 0\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "3 0 : 1 6 3",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 1 0",
+						"vertex-label 1 2"
+					],
+					"frequency": 1,
+					"code": "1010100111"
+				}
+			],
+			"weighed": [
+				[
+					"3 0 : 1 6 3",
+					1.0
+				]
+			],
+			"by_bits": [
+				[
+					"3 0 : 1 6 3",
+					9.392317423
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 3\ngraph 4\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nd 2 -> 0\nd 2 -> 2\nd 0 -> 0\nd 1 -> 1\nd 0 -> 0\nd 3 -> 3\nd 1 -> 1\n",
+			"norm": "itgm graph 1\nalphabets 2 3 3\ngraph 1\nv 0 0\nd 0 -> 0\nd 0 -> 0\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "2 : - 1",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 2,
+					"code": "010001"
+				},
+				{
+					"place": "3 : - 5",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 2,
+					"code": "010001"
+				}
+			],
+			"weighed": [
+				[
+					"2 : - 1",
+					2.5
+				],
+				[
+					"3 : - 5",
+					2.5
+				]
+			],
+			"by_bits": [
+				[
+					"2 : - 1",
+					12.0
+				],
+				[
+					"3 : - 5",
+					12.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 2\ngraph 4\nd 1 -> 3 : 0\nu 0 1 2 : 1\n",
+			"norm": "itgm graph 1\nalphabets 2 3 2\ngraph 2\nd 1 -> 0 : 0\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 1\ngraph 13\nv 0 1 2\nv 1 0 1 2\nv 2 2\nv 3 0 1 2\nv 4 2\nv 5 0 1 2\nv 6 0 1 2\nv 7 0 1 2\nv 8 0 1\nv 9 2\nv 10 0 1 2\nv 11 0 1 2\nv 12 0 1 2\nu 5 9 11\nu 3 8\nu 6 7\nu 0 10 12\nu 2 6 7\nu 5 11\nu 10 12\nu 3 4 8\n",
+			"norm": "itgm graph 1\nalphabets 3 3 1\ngraph 3\nv 0 2\nv 1 0 1 2\nv 2 0 1 2\nu 0 1 2\nu 1 2\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 3,
+			"num_covered": 9,
+			"anomalies": [
+				{
+					"place": "4 3 8 : 7 1",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 2 2"
+					],
+					"frequency": 1,
+					"code": "10100110"
+				}
+			],
+			"weighed": [
+				[
+					"4 3 8 : 7 1",
+					0.5
+				]
+			],
+			"by_bits": [
+				[
+					"4 3 8 : 7 1",
+					7.807354922
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 3\ngraph 7\nv 0 0 1\nv 1 0 1 2\nv 2 0 1 2\nv 3 1 2\nv 4 1 2\nv 5 1 2\nv 6 0 1 2\nd 2 -> 2 : 0 1\nd 3 -> 6 : 0 1 2\nd 6 -> 6 : 0 1\nd 1 -> 1 : 0 1 2\nd 2 -> 0 : 0 1 2\nd 3 -> 0 : 1 2\nd 4 -> 1 : 0 1 2\n",
+			"norm": "itgm graph 1\nalphabets 3 1 3\ngraph 2\nv 0 1 2\nv 1 0 1 2\nd 0 -> 1 : 0 1 2\nd 1 -> 1 : 0 1\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 4,
+			"anomalies": [
+				{
+					"place": "- 2 : - 0",
+					"kind": "missing",
+					"changes": [
+						"missing-vertex 0",
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "010001"
+				}
+			],
+			"weighed": [
+				[
+					"- 2 : - 0",
+					4.25
+				]
+			],
+			"by_bits": [
+				[
+					"- 2 : - 0",
+					6.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 2\ngraph 3\nv 0 2\nv 1 1\nv 2 2\nd 1 -> 0 : 1\nd 1 -> 2 : 1\nd 0 -> 1 : 0\n",
+			"norm": "itgm graph 1\nalphabets 3 1 2\ngraph 3\nv 0 1\nv 1 2\nv 2 2\nd 0 -> 2 : 1\nd 2 -> 0 : 0\nd 0 -> 1 : 1\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 3,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 1\ngraph 7\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nu 2 3 : 1\nd 2 -> 3 : 0\nd 6 -> 5 : 0\nu 1 4 : 0 1\nu 4 5 : 1\n",
+			"norm": "itgm graph 1\nalphabets 1 2 1\ngraph 2\nv 0 0\nv 1 0\nd 0 -> 1 : 0\nu 0 1 : 1\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "6 5 : 2 -",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 1"
+					],
+					"frequency": 1,
+					"code": "010011"
+				},
+				{
+					"place": "1 4 : - 3",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 2,
+					"code": "010001"
+				},
+				{
+					"place": "4 5 : - 4",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 2,
+					"code": "010001"
+				}
+			],
+			"weighed": [
+				[
+					"6 5 : 2 -",
+					1.25
+				],
+				[
+					"1 4 : - 3",
+					2.5
+				],
+				[
+					"4 5 : - 4",
+					2.5
+				]
+			],
+			"by_bits": [
+				[
+					"6 5 : 2 -",
+					6.0
+				],
+				[
+					"1 4 : - 3",
+					12.0
+				],
+				[
+					"4 5 : - 4",
+					12.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 1\ngraph 9\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nv 8 0\nu 8\nd 3 -> 3 : 0\nu 3 8\nu 3 8\nu 2 5\nd 6 -> 6 : 0\nu 4 6\nu 2 5\nu 4 6\nd 5 -> 3 : 0\nu 1 3\nd 7 -> 7 : 0\nd 5 -> 5 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 3 1\ngraph 2\nv 0 0\nv 1 0\nd 1 -> 1 : 0\nu 0 1\nu 0 1\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 3,
+			"num_covered": 6,
+			"anomalies": [
+				{
+					"place": "1 3 : 1 - 10",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 1"
+					],
+					"frequency": 1,
+					"code": "0100011"
+				}
+			],
+			"weighed": [
+				[
+					"1 3 : 1 - 10",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"1 3 : 1 - 10",
+					6.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 2\ngraph 5\nu 1 : 0 1 2\nu 2 : 0 1 2\nu 2 : 0 1\nu 0 : 0 1 2\nu 0 : 0 1 2\nd 0 -> 0\nu 1 : 0\nu 2 : 0 1 2\nu 4 : 0 1\nu 1 : 0 1\nu 4 : 0 1 2\n",
+			"norm": "itgm graph 1\nalphabets 2 3 2\ngraph 1\nu 0 : 0 1\nu 0 : 0 1 2\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 4,
+			"num_covered": 4,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 2\ngraph 6\nu 2 4\nd 5 -> 0\nd 5 -> 0\nd 2 -> 4\nd 5 -> 0\nd 2 -> 4\n",
+			"norm": "itgm graph 1\nalphabets 1 2 2\ngraph 2\nd 0 -> 1\nd 0 -> 1\nd 0 -> 1\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "2 4 : - 3 5",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "0100001"
+				}
+			],
+			"weighed": [
+				[
+					"2 4 : - 3 5",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"2 4 : - 3 5",
+					6.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 3\ngraph 9\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nv 4 0\nv 5 0\nv 6 0\nv 7 0\nv 8 0\nu 6 8\nu 0 2\nu 6\nu 1 7\nu 1 7\nu 3 4\nu 0 2\nu 6 8\n",
+			"norm": "itgm graph 1\nalphabets 1 2 3\ngraph 2\nv 0 0\nv 1 0\nu 0 1\nu 0 1\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 6,
+			"anomalies": [
+				{
+					"place": "3 4 : - 5",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "010001"
+				}
+			],
+			"weighed": [
+				[
+					"3 4 : - 5",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"3 4 : - 5",
+					6.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 2\ngraph 6\nv 0 0 2\nv 1 0 1 2\nv 2 1 2\nv 3 0 2\nv 4 1 2\nv 5 0 1\nu 0 2 : 0\nu 2 3 5 : 0\nd 5 -> 0\nu 3 4 : 0\nu 0 4 : 0\nd 1 2 -> 0\nd 1 -> 2 5\nd 3 -> 5\n",
+			"norm": "itgm graph 1\nalphabets 3 1 2\ngraph 2\nv 0 1 2\nv 1 0 2\nu 0 1 : 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 3,
+			"num_covered": 4,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 3\ngraph 7\nv 0 1\nv 1 0\nv 2 0\nv 3 1\nv 4 1\nv 5 1\nv 6 0\nd 4 -> 5\nd 2 -> 4\nd 3 -> 3\nd 3 -> 4\nd 2 -> 4\nd 1 -> 1\nd 3 -> 3\nd 1 -> 3\nd 1 -> 3\nd 6 -> 5\nd 6 -> 5\nd 4 -> 4\n",
+			"norm": "itgm graph 1\nalphabets 2 2 3\ngraph 2\nv 0 0\nv 1 1\nd 1 -> 1\nd 0 -> 1\nd 0 -> 1\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 4,
+			"anomalies": [
+				{
+					"place": "6 5 : - 9 10",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "0100001"
+				}
+			],
+			"weighed": [
+				[
+					"6 5 : - 9 10",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"6 5 : - 9 10",
+					6.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 3 2\ngraph 4\nd 3 -> 3 : 0 1\nd 0 -> 0 : 0 1\nd 1 -> 0 : 0 1\nd 0 -> 3 : 0 1\nd 0 -> 0 : 0 1\nu 1 : 0 1\nd 3 -> 3 : 0 1\n",
+			"norm": "itgm graph 1\nalphabets 1 3 2\ngraph 1\nd 0 -> 0 : 0 1\nd 0 -> 0 : 0 1\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 1\ngraph 12\nv 0 0 1\nv 1 0 1\nv 2 0 1\nv 3 0 1\nv 4 1 2\nv 5 0 1\nv 6 0 1 2\nv 7 0 1\nv 8 0 1 2\nv 9 0 1\nv 10 0 1 2\nv 11 0 1\nd 8 -> 9\nd 3 -> 5\nd 10 -> 5\nd 7 -> 1\nd 6 -> 0\nd 2 -> 9\nd 6 -> 3\nd 4 -> 1\nd 11 -> 0\n",
+			"norm": "itgm graph 1\nalphabets 3 3 1\ngraph 3\nv 0 0 1\nv 1 0 1 2\nv 2 0 1\nd 2 -> 0\nd 1 -> 0\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 9,
+			"anomalies": [
+				{
+					"place": "1 4 7 : 3 7",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 1 0"
+					],
+					"frequency": 1,
+					"code": "10100010"
+				}
+			],
+			"weighed": [
+				[
+					"1 4 7 : 3 7",
+					0.5
+				]
+			],
+			"by_bits": [
+				[
+					"1 4 7 : 3 7",
+					7.807354922
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 1 3\ngraph 4\nv 0 2\nv 1 2\nv 2 2\nv 3 0\nu 2 : 0\nd 1 -> 1\nu 0 : 0\nd 2 -> 2\nu 1 : 0\n",
+			"norm": "itgm graph 1\nalphabets 3 1 3\ngraph 1\nv 0 2\nd 0 -> 0\nu 0 : 0\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "0 : - 2",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "010001"
+				}
+			],
+			"weighed": [
+				[
+					"0 : - 2",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"0 : - 2",
+					6.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 1\ngraph 10\nd 9 -> 9 : 0\nu 5 : 0 1 2\nd 2 -> 2 : 0\nd 5 -> 4 : 0\nd 1 -> 2 : 0\nd 7 -> 7 : 0\nu 1 5 : 0\nu 3 7 : 0\nd 1 -> 1 : 0\nu 6 9 : 0\nu 6 : 0 1 2\nu 0 : 0 1 2\n",
+			"norm": "itgm graph 1\nalphabets 2 3 1\ngraph 2\nu 0 1 : 0\nu 0 : 0 1 2\nd 1 -> 1 : 0\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 4,
+			"anomalies": [
+				{
+					"place": "3 7 : 7 - 5",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 1"
+					],
+					"frequency": 1,
+					"code": "0100011"
+				}
+			],
+			"weighed": [
+				[
+					"3 7 : 7 - 5",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"3 7 : 7 - 5",
+					6.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 2\ngraph 14\nv 0 1\nv 1 1\nv 2 0 1\nv 3 1\nv 4 0\nv 5 0 1\nv 6 0\nv 7 0 1\nv 8 1\nv 9 0 1\nv 10 0 1\nv 11 0 1\nv 12 1\nv 13 0 1\nd 3 -> 11\nd 2 13 -> 6\nd 8 -> 5 8\nd 12 -> 11 12\nd 13 -> 2 13\nd 5 8 -> 1\nd 11 12 -> 0\nd 4 -> 4 10\n",
+			"norm": "itgm graph 1\nalphabets 2 3 2\ngraph 3\nv 0 0 1\nv 1 1\nv 2 1\nd 1 -> 0 1\nd 0 1 -> 2\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 6,
+			"anomalies": [
+				{
+					"place": "2 13 6 : 4 1",
+					"kind": "changed",
+					"changes": [
+						"vertex-label 2 1"
+					],
+					"frequency": 1,
+					"code": "1010011"
+				},
+				{
+					"place": "10 4 - : 7 -",
+					"kind": "mixed",
+					"changes": [
+						"vertex-label 1 1",
+						"missing-vertex 2",
+						"missing-edge 1"
+					],
+					"frequency": 1,
+					"code": "01001010010"
+				}
+			],
+			"weighed": [
+				[
+					"2 13 6 : 4 1",
+					0.5
+				],
+				[
+					"10 4 - : 7 -",
+					4.75
+				]
+			],
+			"by_bits": [
+				[
+					"2 13 6 : 4 1",
+					7.0
+				],
+				[
+					"10 4 - : 7 -",
+					10.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 2 3\ngraph 10\nd 4 6 -> 0 : 0\nd 2 9 -> 5 : 0\nd 1 7 -> 3 : 0\nd 5 8 -> 2 : 1\nd 9 -> 4 5 : 0\nd 2 4 -> 0 8 : 2\nd 1 2 -> 7 : 1\nd 3 6 -> 9 : 1\n",
+			"norm": "itgm graph 1\nalphabets 2 2 3\ngraph 3\nd 0 2 -> 1 : 0\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 9,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 1\ngraph 7\nv 0 0\nv 1 1\nv 2 0\nv 3 1\nv 4 1\nv 5 0\nv 6 1\nd 4 -> 2 : 0\nd 5 -> 6 : 0\nu 2 3 : 0\nd 0 -> 4 : 0\nd 0 -> 1 : 0\nd 4 -> 2 : 0\nd 2 -> 3 : 0\n",
+			"norm": "itgm graph 1\nalphabets 2 3 1\ngraph 2\nv 0 1\nv 1 0\nd 1 -> 0 : 0\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 4,
+			"num_covered": 7,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 2\ngraph 4\nv 0 2\nv 1 0\nv 2 1\nv 3 0\nd 0 -> 1 : 1\nd 3 -> 1 : 0 1\nd 0 -> 3 : 0 1\nd 2 -> 0 : 0 1\nd 3 -> 1 : 0 1\nd 0 -> 1 : 0 1\n",
+			"norm": "itgm graph 1\nalphabets 3 3 2\ngraph 3\nv 0 0\nv 1 0\nv 2 2\nd 2 -> 1 : 0 1\nd 2 -> 0 : 0 1\nd 1 -> 0 : 0 1\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 3,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 3\ngraph 6\nu 1 2 : 1 2\nd 4 -> 4 : 0 2\nd 1 -> 1 : 0 2\nu 3 4 : 0 1\n",
+			"norm": "itgm graph 1\nalphabets 3 3 3\ngraph 2\nu 0 1 : 0 1\nd 0 -> 0 : 0 2\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 1,
+			"num_covered": 2,
+			"anomalies": [
+				{
+					"place": "1 2 : 0 2",
+					"kind": "changed",
+					"changes": [
+						"edge-label 0 0"
+					],
+					"frequency": 1,
+					"code": "1010000"
+				}
+			],
+			"weighed": [
+				[
+					"1 2 : 0 2",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"1 2 : 0 2",
+					7.0
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 2 3 2\ngraph 5\nu 4 : 2\nu 0 3 : 0\nu 0 : 2\nu 1 : 0\nu 4 : 0\nu 0 : 0\nu 1 : 1\nu 1 : 1\nu 1 : 2\nu 3 : 2\nu 4 : 1\nu 0 : 1\n",
+			"norm": "itgm graph 1\nalphabets 2 3 2\ngraph 1\nu 0 : 1\nu 0 : 0\n",
+			"max_changes": 1,
+			"overlap": false,
+			"num_instances": 3,
+			"num_covered": 3,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 1\ngraph 4\nv 0 0\nv 1 0\nv 2 0\nv 3 0\nd 3 -> 2 : 0\nd 2 -> 1 : 0\nd 0 -> 1 : 0\nd 1 -> 0 : 0\nd 1 -> 2 : 0\nd 2 -> 2 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 1 1\ngraph 2\nv 0 0\nv 1 0\nd 0 -> 1 : 0\n",
+			"max_changes": 2,
+			"overlap": true,
+			"num_instances": 3,
+			"num_covered": 4,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 1 1\ngraph 3\nv 0 0\nv 1 0\nv 2 0\nd 0 -> 0 : 0\nd 0 2 -> 1 2 : 0\nd 2 -> 2 : 0\nd 2 -> 2 : 0\nd 1 2 -> 1 2 : 0\nd 0 -> 0 : 0\nd 0 -> 0 : 0\nd 2 -> 2 : 0\n",
+			"norm": "itgm graph 1\nalphabets 1 1 1\ngraph 1\nv 0 0\nd 0 -> 0 : 0\nd 0 -> 0 : 0\nd 0 -> 0 : 0\n",
+			"max_changes": 3,
+			"overlap": false,
+			"num_instances": 2,
+			"num_covered": 2,
+			"anomalies": [],
+			"weighed": [],
+			"by_bits": [],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 1 2 1\ngraph 3\nu 2 : 0 1\nu 2 : 0 1\n",
+			"norm": "itgm graph 1\nalphabets 1 2 1\ngraph 1\nu 0 : 0 1\nu 0 : 1\nu 0 : 0 1\n",
+			"max_changes": 1,
+			"overlap": true,
+			"num_instances": 0,
+			"num_covered": 0,
+			"anomalies": [
+				{
+					"place": "2 : - 0 1",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 1,
+					"code": "0100001"
+				}
+			],
+			"weighed": [
+				[
+					"2 : - 0 1",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"2 : - 0 1",
+					6.584962501
+				]
+			],
+			"limit_error": "the norm has more than 0 near matches"
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 3 1\ngraph 2\nv 0 0 1\nv 1 0 1\nu 0 : 1\nu 0 1 : 0 1\nu 0 : 1\nu 0 : 0 1 2\nu 0 1 : 2\nu 1 : 1\nu 1 : 1\n",
+			"norm": "itgm graph 1\nalphabets 3 3 1\ngraph 1\nv 0 0 1\nu 0 : 1\nu 0 : 0 1 2\nu 0 : 1\n",
+			"max_changes": 2,
+			"overlap": false,
+			"num_instances": 1,
+			"num_covered": 1,
+			"anomalies": [
+				{
+					"place": "1 : 5 - 6",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 1"
+					],
+					"frequency": 1,
+					"code": "0100011"
+				}
+			],
+			"weighed": [
+				[
+					"1 : 5 - 6",
+					1.25
+				]
+			],
+			"by_bits": [
+				[
+					"1 : 5 - 6",
+					6.584962501
+				]
+			],
+			"limit_error": null
+		},
+		{
+			"data": "itgm graph 1\nalphabets 3 2 3\ngraph 15\nu 5 8 : 1\nu 2 4 : 0\nu 0 1 : 0\nu 13 14 : 1\nu 3 8 : 0\nu 7 10 : 1\nu 0 13 : 1\nu 3 5 : 1\nu 1 13 : 1\nu 7 9 : 1\nu 7 : 0\n",
+			"norm": "itgm graph 1\nalphabets 3 2 3\ngraph 3\nu 1 2 : 0\nu 0 2 : 1\nu 0 1 : 1\n",
+			"max_changes": 3,
+			"overlap": true,
+			"num_instances": 2,
+			"num_covered": 6,
+			"anomalies": [
+				{
+					"place": "7 9 10 : - 5 9",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 3,
+					"code": "0100001"
+				},
+				{
+					"place": "13 0 14 : - 3 6",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 3,
+					"code": "0100001"
+				},
+				{
+					"place": "13 1 14 : - 3 8",
+					"kind": "missing",
+					"changes": [
+						"missing-edge 0"
+					],
+					"frequency": 3,
+					"code": "0100001"
+				},
+				{
+					"place": "- 2 4 : 1 - -",
+					"kind": "missing",
+					"changes": [
+						"missing-vertex 0",
+						"missing-edge 1",
+						"missing-edge 2"
+					],
+					"frequency": 1,
+					"code": "0101101"
+				}
+			],
+			"weighed": [
+				[
+					"7 9 10 : - 5 9",
+					3.75
+				],
+				[
+					"13 0 14 : - 3 6",
+					3.75
+				],
+				[
+					"13 1 14 : - 3 8",
+					3.75
+				],
+				[
+					"- 2 4 : 1 - -",
+					5.5
+				]
+			],
+			"by_bits": [
+				[
+					"- 2 4 : 1 - -",
+					6.584962501
+				],
+				[
+					"7 9 10 : - 5 9",
+					19.754887502
+				],
+				[
+					"13 0 14 : - 3 6",
+					19.754887502
+				],
+				[
+					"13 1 14 : - 3 8",
+					19.754887502
+				]
+			],
+			"limit_error": null
+		}
+	]
+}

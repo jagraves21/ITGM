@@ -1,5 +1,6 @@
 # C++ test suite. Test files mirror the library sources:
 #   cpp/src/itgm/<path>/<name>.cpp  ->  cpp/tests/itgm/<path>/test_<name>.cpp
+#   cpp/src/itgad/<name>.cpp     ->  cpp/tests/itgad/test_<name>.cpp
 #   cpp/tools/cli/args.cpp       ->  cpp/tests/itgm/cli/test_args.cpp
 #   the other cpp/tools/cli files ->  cpp/tests/itgm/cli/test_cli.cpp
 # Each test file becomes its own executable and ctest entry. Tests read the
@@ -35,6 +36,7 @@ get_filename_component(ITGM_REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLU
 
 file(GLOB_RECURSE ITGM_TEST_SOURCES CONFIGURE_DEPENDS
 	"${CMAKE_CURRENT_SOURCE_DIR}/itgm/test_*.cpp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/itgad/test_*.cpp"
 )
 
 foreach(test_source IN LISTS ITGM_TEST_SOURCES)
@@ -43,7 +45,7 @@ foreach(test_source IN LISTS ITGM_TEST_SOURCES)
 	string(REPLACE "/" "__" test_name "${test_name}")
 	add_executable(${test_name} "${test_source}")
 	target_link_libraries(${test_name} PRIVATE
-		itgm::itgm itgm::cli itgm_test_main nlohmann_json::nlohmann_json
+		itgm::itgm itgm::itgad itgm::cli itgm_test_main nlohmann_json::nlohmann_json
 	)
 	target_include_directories(${test_name} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 	itgm_warnings(${test_name})

@@ -19,13 +19,15 @@ codewords) shared by the Python tests (`tests/`) and the C++ tests
 | `mining/collections.json` | The same for collections of graphs. |
 | `mining/symmetries.json` | Generators of the automorphisms of symmetric and random graphs. |
 | `mining/folders.json` | Command lines of `itgm mine` and `itgm results`, their output, and every byte of the results folders they write. |
+| `itgad/anomalies.json` | The anomalies that `itgad` finds in seeded random graphs with altered copies of a norm: their places, changes, codewords and scores. |
 | `io/cases.json` | Files in each format, the dataset each holds, what each writer writes for it, and the errors bad input raises; and `.instances` files. |
 | `cli/cases.json` | Command lines of the `itgm` tool, with their exit status and output. |
 
 The files are written by Python: `codes/thesis_examples.json` by
 `python -m tests.vectors.codes.make_thesis_examples`, and the rest by
-`python -m tests.vectors.make_vectors` (those of `compression/` and
-`mining/` are built in `compression_vectors.py` and `mining_vectors.py`). `test_vectors.py` checks that the files
+`python -m tests.vectors.make_vectors` (those of `compression/`,
+`mining/` and `itgad/` are built in `compression_vectors.py`, `mining_vectors.py` and
+`itgad_vectors.py`). `test_vectors.py` checks that the files
 are up to date, so a change to what the Python code computes fails the tests until
 the files are regenerated. The inputs read by `io/cases.json` are in `io/inputs/`
 and in `docs/examples/`.
