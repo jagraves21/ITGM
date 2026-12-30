@@ -1,4 +1,4 @@
-# Standalone build of the itgm C++ library and its command-line tools. The Python
+# Standalone build of the itgm and itgad C++ libraries and the command-line tools. The Python
 # extension is built separately by setup.py from the library sources (not the
 # tools); this CMake project is for C++ users and for the C++ test suite.
 #
@@ -44,8 +44,8 @@ function(itgm_warnings target)
 	endif()
 endfunction()
 
-# -- the library ------------------------------------------------------------------
-file(GLOB_RECURSE ITGM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+# -- the libraries ----------------------------------------------------------------
+file(GLOB_RECURSE ITGM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/itgm/*.cpp")
 add_library(itgm ${ITGM_SOURCES})
 add_library(itgm::itgm ALIAS itgm)
 target_include_directories(itgm PUBLIC
@@ -56,8 +56,15 @@ target_compile_definitions(itgm PUBLIC ITGM_VERSION_RAW=${ITGM_VERSION})
 target_compile_features(itgm PUBLIC cxx_std_17)
 itgm_warnings(itgm)
 
+# itgad looks for anomalies with itgm, and is a library of its own.
+file(GLOB_RECURSE ITGAD_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/itgad/*.cpp")
+add_library(itgad ${ITGAD_SOURCES})
+add_library(itgm::itgad ALIAS itgad)
+target_link_libraries(itgad PUBLIC itgm::itgm)
+itgm_warnings(itgad)
+
 include(GNUInstallDirs)
-install(TARGETS itgm EXPORT itgmTargets
+install(TARGETS itgm itgad EXPORT itgmTargets
 	ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
 	LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )

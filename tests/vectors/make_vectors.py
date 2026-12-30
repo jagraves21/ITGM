@@ -56,7 +56,7 @@ from itgm.codes.subsets import (
 from itgm.compression import Mode
 from itgm.errors import CodeError, GraphError
 from tests.itgm.compression.helpers import thesis_data, thesis_pattern
-from tests.vectors import compression_vectors, mining_vectors
+from tests.vectors import compression_vectors, itgad_vectors, mining_vectors
 from tests.vectors.forms import (
 	config_name,
 	dataset_json,
@@ -1019,6 +1019,7 @@ FILES: dict[str, Callable[[], dict]] = {
 	"mining/collections.json": mining_vectors.collections,
 	"mining/symmetries.json": mining_vectors.symmetries,
 	"mining/folders.json": mining_vectors.folders,
+	"itgad/anomalies.json": itgad_vectors.anomalies,
 	"io/cases.json": io_cases,
 	"cli/cases.json": cli_cases,
 }

@@ -47,6 +47,9 @@ target_link_libraries(my_program PRIVATE itgm::itgm)
 Without installing, `add_subdirectory(path/to/ITGM/cpp)` gives the same
 `itgm::itgm` target, without the tests and benchmarks.
 
+Both also give `itgm::itgad`, the separate library for
+[anomalies](../theory/anomalies.md), in the namespace `itgad`.
+
 ## Headers and Names
 
 Everything is in the namespace `itgm`; the codes are in `itgm::codes`,

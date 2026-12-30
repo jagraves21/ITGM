@@ -36,6 +36,7 @@ use them.
 - [How graphs are encoded](docs/theory/encoding.md): the integer, subset and matrix codes, the graph code, codeword lengths, views and canonical forms, with the example graphs' codewords.
 - [Graph compression](docs/theory/compression.md): collapsing, non-collapsing and lossless compression by a pattern's instances, attachments versus port labels, $L(D \mid H)$, the weaknesses and biases of the lossy modes, finding every instance of a pattern once, choosing which non-overlapping instances to use, and compressing a collection of graphs, of which only some have the pattern.
 - [Mining](docs/theory/mining.md): how the miner builds every pattern, five ways to recognize a pattern built before, with proofs, and how they compare.
+- [Anomalies](docs/theory/anomalies.md): places that almost have the best pattern, their costs and scores, after the GBAD method of Eberle and Holder.
 
 ## Features (Planned)
 
@@ -183,10 +184,12 @@ Layout and conventions:
 | `src/itgm/mining/` | the pattern miner: extending patterns with all their instances, automorphisms, recognizing duplicates, scoring, the user's own functions, and saving and resuming a search |
 | `src/itgm/cli/` | command-line tools: `itgm` and one module per subcommand |
 | `src/itgm/_pure/`, `src/itgm/_cpp/` | the two backends behind the API: pure Python, and the C++ extension `itgm._core` |
+| `src/itgad/` | a separate Python package that looks for anomalies with `itgm`'s patterns: near matches, their changes, costs and scores |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources), with the same areas as `src/itgm/` |
+| `cpp/include/itgad/`, `cpp/src/itgad/` | C++ library of `itgad`, with its own namespace |
 | `cpp/tools/` | C++ command-line tools: `itgm` and `itgm-<command>` |
 | `cpp/benchmarks/` | C++ benchmark runners (see `benchmarks/`) |
-| `bindings/` | pybind11 module `itgm._core` exposing the C++ library to Python |
+| `bindings/` | pybind11 modules `itgm._core` and `itgad._core` exposing the C++ libraries to Python |
 | `tests/` | pytest tests, mirroring `src/` (`foo.py` is tested by `test_foo.py`); `tests/docs/` checks the documents and runs the guide's examples |
 | `cpp/tests/` | C++ tests (doctest), mirroring `cpp/src/` and `cpp/tools/`; they also build and run the C++ examples in `docs/guide/cpp/` |
 | `tests/strategies.py` | hypothesis strategies (such as random graphs) shared by the tests |
@@ -235,6 +238,8 @@ Layout and conventions:
 ## Background
 
 ITGM is based on the dissertation *Novel Encodings for use with the Minimum Description Length Principle for Subgraph Mining* by Jeffrey A. Graves (Tennessee Technological University, 2022). It builds on the MDL heuristic used in the SUBDUE graph mining system and replaces SUBDUE's adjacency-matrix encoding with incidence-matrix codes that are well-defined, prefix-free and cheap to measure.
+
+`itgad`, the anomaly detection, follows GBAD (Graph-Based Anomaly Detection), a method by William Eberle and Lawrence Holder: [Anomaly Detection in Data Represented as Graphs](https://eecs.wsu.edu/~holder/pubs/EberleIDA07.pdf), *Intelligent Data Analysis* 11(6), 2007. It is an independent implementation, not their software; [Anomalies](docs/theory/anomalies.md) says what it adds.
 
 ## License
 
