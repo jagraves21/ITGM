@@ -1,4 +1,5 @@
-"""The shared test vectors of itgad (``itgad/anomalies.json``), for ``make_vectors``.
+"""The shared test vectors of itgad (``itgad/anomalies.json`` and ``itgad/cli.json``),
+for ``make_vectors``.
 
 Graphs are written as ``.itgm`` text, an anomaly's place as ``"vertices : edges"`` with
 ``-`` for a missing one and ``" + edge"`` after it for an extra edge, and a change as
@@ -7,7 +8,10 @@ Graphs are written as ``.itgm`` text, an anomaly's place as ``"vertices : edges"
 
 from __future__ import annotations
 
+import os
 import random
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from itgad import (
 	Anomaly,
@@ -17,9 +21,11 @@ from itgad import (
 	ExtraCode,
 	find_anomalies,
 )
+from itgad.cli import main
 from itgad.extra import attachment_of
 from itgad.near import is_connected
 from itgm import DirectedEdge, Graph, UndirectedEdge
+from tests.itgm.cli.run import DOC_EXAMPLES, run
 from tests.vectors.compression_vectors import random_case, text
 from tests.vectors.forms import real
 
@@ -138,3 +144,113 @@ def anomalies() -> dict:
 			}
 		)
 	return {"cases": cases}
+
+
+MULTI = """itgm graph 1
+alphabets 3 1 0
+graph 6
+v 0 0 1
+v 1 1
+v 2 0
+v 3 1 2
+v 4 0 1
+v 5 0
+u 0 1 : 0
+u 2 3 : 0
+u 4 5 : 0
+"""
+MULTI_NORM = """itgm graph 1
+alphabets 3 1 0
+graph 2
+v 0 0
+v 1 1 2
+u 0 1 : 0
+"""
+TWO_GRAPHS = """itgm dataset 1
+alphabets 1 0 0
+graph 2
+v 0 0
+v 1 0
+u 0 1
+graph 2
+v 0 0
+v 1 0
+u 0 1
+"""
+
+COMMANDS = """
+itgm mine orders.itgm --output run
+itgad run
+itgad run --top 1
+itgad run --score bits
+itgad run --score bits --theoretical --kind missing --kind extra
+itgad run --kind changed --max-changes 2
+itgad run --kind extra --cost extra-vertex=.5 --cost extra-edge=3.25
+itgad run --overlap --top 20
+itgad run --pattern 11
+itgad run --cost missing-edge=0.25 --cost missing-vertex=0.25
+itgad orders.itgm norm.itgm --max-changes 2
+itgad orders.itgm - --kind missing
+itgad multi.itgm multi-norm.itgm
+itgad multi.itgm multi-norm.itgm --kind changed --overlap
+itgad multigraph-labeling.itgm - --max-changes 2 --overlap
+itgad - orders.itgm
+itgad - -
+itgad --version
+itgad run --pattern 99
+itgad run --max-changes 0
+itgad run --max-instances 1
+itgad run --max-instances 5 --max-changes 3 --overlap
+itgad orders.itgm
+itgad orders.itgm norm.itgm --pattern 1
+itgad two.itgm two.itgm
+itgad two.itgm two.itgm --graph 0 --pattern-graph 1
+itgad missing.itgm norm.itgm
+itgad missing
+itgm mine two.itgm --output two
+itgad two
+itgad
+itgad run --cost edge=1
+itgad run --cost missing-edge=0
+itgad run --cost missing-edge=1e3
+itgad run --kind new
+"""
+
+
+def cli() -> dict:
+	"""Command lines of ``itgad``, after those of ``itgm`` that write its input."""
+	files = {
+		name: (DOC_EXAMPLES / name.split(".")[0] / name).read_text(encoding="utf-8")
+		for name in ("orders.itgm", "orders.labels", "multigraph-labeling.itgm")
+	}
+	norm = "itgm graph 1\ngraph 3\nv 0 0\nv 1 2\nv 2 3\nd 0 -> 1\nd 0 -> 2\n"
+	files |= {"norm.itgm": norm, "two.itgm": TWO_GRAPHS}
+	files |= {"multi.itgm": MULTI, "multi-norm.itgm": MULTI_NORM}
+	old = Path.cwd()
+	steps = []
+	with TemporaryDirectory() as folder:
+		os.chdir(folder)
+		try:
+			for name, content in files.items():
+				Path(name).write_text(content, encoding="utf-8", newline="\n")
+			for line in COMMANDS.strip().split("\n"):
+				tool, *args = line.split()
+				stdin = ""
+				if "-" in args:
+					stdin = norm
+				if args[:1] == ["multigraph-labeling.itgm"]:
+					stdin = "itgm graph 1\ngraph 2\nv 0 0\nv 1 1\nu 0 1 : 0\n"
+				r = run(args, stdin, main) if tool == "itgad" else run(args, stdin)
+				step = {"tool": tool, "args": args, "stdin": stdin, "status": r.status}
+				if r.status != 2:
+					step |= {"stdout": r.out, "stderr": r.err}
+				steps.append(step)
+		finally:
+			os.chdir(old)
+	return {
+		"description": "Command lines of itgad, and of itgm for its results folders, "
+		"run one after another in a folder with these files. For status 2 (a bad "
+		"command line) only the status is given, since the usage text differs.",
+		"files": files,
+		"steps": steps,
+	}

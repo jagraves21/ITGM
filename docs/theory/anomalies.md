@@ -23,7 +23,21 @@ difference from the norm is more suspicious than a large one. It is also more su
 if it is rare.
 
 GBAD looks for three kinds of anomalies: labels that changed, parts that are missing, and
-parts that are extra. This page covers the first two.
+parts that are extra. The first two are places that almost have the norm, its
+[near matches](#near-matches). The third are edges attached to places that have all of it,
+the [extra parts](#extra-parts).
+
+## Example
+
+The graph [`orders`](../examples/orders/) holds seven orders. Its best pattern, shaded, is an
+order with a customer, an item and a payment:
+
+![The graph orders](../examples/orders/orders.svg)
+
+Five orders have it. One of the others was paid with a voucher (a changed label), and one
+was not paid (a missing part). Of the five, two have a coupon and one has a refund (extra
+parts). The refund is the most unusual of these, since the coupons are more common.
+[Finding Anomalies](../guide/anomalies.md) runs `itgad` on this graph.
 
 ## Near Matches
 
@@ -82,11 +96,34 @@ are therefore gone through from the fewest changes to the most, and from large t
 where they have as many. A place is dropped if it contains, or is contained in, one that
 was kept before.
 
+## Extra Parts
+
+An **extra edge** is an edge of $D$ that shares a vertex with an instance of $H$, but is not
+in any instance. It brings the vertices that it has outside of that instance: the coupon of
+an order, for example. As in GBAD's algorithm for extra parts, one step away from an instance
+is far enough, so an extra part is always one edge. Its **changes** are an `extra-edge` and an
+`extra-vertex` for each vertex that it brings.
+
+By default, an edge of one instance is not extra to another instance that it touches. With
+the option `overlap`, an edge is extra to every instance that it touches and is not in.
+
+The instance together with the extra edge is an **extension** of the norm. If the edge
+touches several instances, or a symmetric one, it can be read as different extensions. Two
+extensions look the same if they are isomorphic, labels included. Each extra edge is reported
+once, as the extension that the most extra edges can be read as: the most ordinary
+explanation. If there are several, it is the one with the smallest canonical form, and then
+the first instance.
+
+Every edge around the instances is extra, so extra parts only say something if the
+surroundings of the norm are regular. In a dense network, where each instance has edges to
+all kinds of neighbors, they are a list of the neighbors.
+
 ## Scores
 
 The **frequency** $f$ of an anomaly is the number of places found that look the same: what
 is there of the norm, with the labels that are there, is isomorphic. An anomaly with a
-frequency of 1 is the only one of its kind.
+frequency of 1 is the only one of its kind. The frequency of an extra edge is the number of
+extra edges that can be read as the same extension.
 
 ### Cost
 
@@ -96,9 +133,13 @@ $$\text{score} = \text{cost} \times f,$$
 
 where the cost is the number of changes. The lowest score is the most anomalous.
 
+For an extra edge, GBAD's score is the probability of its extension: here, the **share**
+$f / n$ of the $n$ extra edges. The two scores cannot be compared, since a share is at most 1
+and a cost at least 1, so extra parts are a list of their own.
+
 **Addition:** each kind of change can have a cost of its own, a number above 0, and the
-cost of an anomaly is the sum over its changes. The defaults are all 1, which is GBAD's
-count. Since the lowest score comes first, a lower cost moves a kind of change *up* the
+cost of an anomaly is the sum over its changes. The score of an extra edge is its share times
+the *average* cost of its changes. The defaults are all 1, which gives GBAD's scores. Since the lowest score comes first, a lower cost moves a kind of change *up* the
 list. The costs only change the scores. They do not change which places are found, or
 which near match is kept for a place.
 
@@ -117,18 +158,36 @@ match with $d$ missing edges and $c$ changed labels has
    and nothing is sent.
 
 Missing vertices are not sent, since the receiver sees which vertices have lost all of
-their edges. The theoretical length is
+their edges. A near match has a change, so $d$ and $c$ are not both 0. The theoretical length
+is
 
 $$|\delta(d + 1)| + \lg \binom{q}{d} + |\delta(c + 1)| + \lg \binom{s}{c}
 + \sum_{i=1}^{c} \lg (a_i - 1),$$
 
 and rounding up each logarithm gives the length of the codeword, which is the default.
 
+A codeword that starts with `11`, for $d = c = 0$, would be a near match without changes.
+The codeword of an extra edge therefore starts with `11`, and then has
+
+1. in a mixed graph, 1 bit for whether the edge is directed;
+2. how many of its vertices are vertices of the norm, in Elias $\delta$, and which subset of
+   the $p$ vertices of the norm they are;
+3. the number of vertices that it brings, plus 1, in Elias $\delta$;
+4. if it is directed, for each of its vertices, whether it is in the tail or the head, or, in
+   a type with loops, both, in a fixed-length code: first the vertices of the norm in order,
+   then the new ones;
+5. the edge's labels, and then those of each new vertex. A single label is sent in a
+   fixed-length code, and a set of labels as its size in Elias $\delta$ and which subset of
+   the alphabet it is.
+
+Every kind of anomaly then has a score in the same unit, its bits times its frequency, so
+this score puts all of them in one list.
+
 With this score, a change is worth more bits the more choices there were for it. Where
 costs treat all changes alike unless you say otherwise, bits weigh them by the norm and
 the alphabets.
 
-### Example
+### Codewords of a Triangle
 
 The norm is a triangle whose vertices are labeled 0, 1 and 2 and whose edges are all
 labeled 0. The data has four vertex labels and two edge labels.
@@ -138,9 +197,12 @@ labeled 0. The data has four vertex labels and two edge labels.
 - **A vertex labeled 3 instead of 1.** $d = 0$ and $c = 1$. The codeword has 1 bit, 4
   bits, $\lceil \lg 6 \rceil = 3$ for which of the 6 labels, and
   $\lceil \lg 3 \rceil = 2$ for the label that is there: 10 bits. The cost is 1.
+- **An extra edge to a new vertex.** `11`, $|\delta(1)| = 1$ and $\lceil \lg 3 \rceil = 2$
+  for the vertex of the triangle, $|\delta(2)| = 4$ for one new vertex, 1 bit for the edge's
+  label and 2 for the vertex's: 12 bits. The cost is 2.
 
-If the data has each of these once, both have a cost score of 1, and bits rank the missing
-edge first. With a cost of 0.5 for `vertex-label`, the wrong label comes first.
+If the data has each of the first two once, both have a cost score of 1, and bits rank the
+missing edge first. With a cost of 0.5 for `vertex-label`, the wrong label comes first.
 
 ## The Search
 
@@ -151,14 +213,18 @@ turns back as soon as more labels differ than are still allowed. For symmetric g
 uses the same [conditions](compression.md#finding-each-instance-once) as the search for instances, so that each way
 to choose the data vertices and edges is tried once.
 
+The extra edges need no search: they are the edges at the vertices of the instances. Most
+instances are extended in one of a few ways, so a canonical form is computed only once for
+each way to attach an edge.
+
 The number of near matches grows quickly with `max_changes`, because a small part of
 almost any norm occurs in many places. The search stops with an error at a million, unless
 another limit is set.
 
 ## Prior Work
 
-The two steps, the three kinds of anomalies, and the score of cost times frequency are
-from
+The two steps, the three kinds of anomalies, the score of cost times frequency and the
+probability of an extension are from
 
 - W. Eberle and L. Holder,
   [Anomaly Detection in Data Represented as Graphs](https://eecs.wsu.edu/~holder/pubs/EberleIDA07.pdf),
@@ -169,6 +235,7 @@ from
 
 They have an algorithm for each kind of anomaly: GBAD-MDL for changed labels, GBAD-MPS for
 missing parts and GBAD-P for extra parts. `itgad` finds the first two kinds with one
-search, for graphs of [every type](graph-types.md) that ITGM has, so its results can
-differ from theirs. If you use `itgad` in your work, please cite their papers for the
+search, and all three for graphs of [every type](graph-types.md) that ITGM has. It also
+settles which of several explanations to report in its own way, so its results can differ
+from theirs. If you use `itgad` in your work, please cite their papers for the
 method.

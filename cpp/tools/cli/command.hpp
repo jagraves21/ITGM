@@ -30,6 +30,11 @@ struct Command {
 	std::vector<Command> actions = {};
 };
 
+// Runs a command and returns the exit status. prog is the name in its usage, and shown
+// the one that errors in the input are told under.
+int execute(const Command& c, const std::string& prog, const std::string& shown,
+            const std::vector<std::string>& args, Streams& s);
+
 // Each is defined in the file named after it.
 Command convert_command();
 Command info_command();

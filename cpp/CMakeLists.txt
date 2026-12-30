@@ -90,7 +90,7 @@ install(EXPORT itgmTargets NAMESPACE itgm:: FILE itgmConfig.cmake
 )
 
 # -- the command-line tools ---------------------------------------------------------
-# "itgm" and one "itgm-<command>" per command, as the Python package installs.
+# "itgm", one "itgm-<command>" per command, and "itgad", as the Python package installs.
 set(ITGM_COMMANDS
 	convert info encode length decode score compress decompress instances mine results
 )
@@ -101,6 +101,11 @@ if(ITGM_BUILD_TOOLS OR ITGM_BUILD_TESTS)
 	target_include_directories(itgm_cli PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/tools")
 	target_link_libraries(itgm_cli PUBLIC itgm::itgm)
 	itgm_warnings(itgm_cli)
+
+	add_library(itgad_cli STATIC tools/itgad/cli.cpp)
+	add_library(itgad::cli ALIAS itgad_cli)
+	target_link_libraries(itgad_cli PUBLIC itgm::cli itgm::itgad)
+	itgm_warnings(itgad_cli)
 endif()
 if(ITGM_BUILD_TOOLS)
 	add_executable(itgm_tool tools/main.cpp)
@@ -115,6 +120,11 @@ if(ITGM_BUILD_TOOLS)
 		itgm_warnings(itgm-${command})
 		list(APPEND ITGM_TOOL_TARGETS itgm-${command})
 	endforeach()
+	add_executable(itgad_tool tools/itgad/main.cpp)
+	set_target_properties(itgad_tool PROPERTIES OUTPUT_NAME itgad)
+	target_link_libraries(itgad_tool PRIVATE itgad::cli)
+	itgm_warnings(itgad_tool)
+	list(APPEND ITGM_TOOL_TARGETS itgad_tool)
 	install(TARGETS ${ITGM_TOOL_TARGETS} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 

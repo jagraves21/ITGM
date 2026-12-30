@@ -3,8 +3,10 @@
 
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include "cli/args.hpp"
+#include "cli/command.hpp"
 
 using namespace itgm::cli;
 
@@ -110,4 +112,15 @@ TEST_CASE("a positional that can be left out, and one that is checked") {
 	CHECK_THROWS_WITH_AS(p.parse({"2"}, out), "argument FIRST: expected 1", UsageError);
 	CHECK_THROWS_WITH_AS(p.parse({}, out),
 	                     "the following arguments are required: FIRST", UsageError);
+}
+
+TEST_CASE("an option that repeats collects its values") {
+	Parser p("prog", "");
+	Option o = opt({"--kind"}, "kind");
+	o.repeat = true;
+	p.add(o);
+	std::ostringstream out;
+	CHECK(p.parse({"--kind", "a", "--kind=b"}, out).list("kind") ==
+	      std::vector<std::string>{"a", "b"});
+	CHECK(p.parse({}, out).list("kind").empty());
 }

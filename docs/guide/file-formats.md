@@ -234,6 +234,7 @@ vertices are numbered $0, 1, 2, \ldots$ in the order the theory lists them.
 | [`compression-pattern`](../examples/compression-pattern/) | [A pattern with two instances in it](../theory/compression.md#the-example) | yes |
 | [`compression-collapsing`](../examples/compression-collapsing/) | [Its collapsing compression](../theory/compression.md#collapsing-compression) | yes |
 | [`compression-non-collapsing`](../examples/compression-non-collapsing/) | [Its non-collapsing compression](../theory/compression.md#non-collapsing-compression) | yes |
+| [`orders`](../examples/orders/) | [Seven orders, some with anomalies](../theory/anomalies.md#example) | yes |
 
 `graph/graph.itgm`, the simple graph:
 

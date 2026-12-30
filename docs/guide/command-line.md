@@ -384,6 +384,9 @@ label names also need `--labels FILE` with the data's names.
 `itgm mine` finds the patterns that compress a data graph best, and `itgm results` reads
 the folders it saves. [Finding Patterns](mining.md) describes both.
 
+A separate command, `itgad`, reads such a folder too, and looks for the places that almost
+follow the best pattern. [Finding Anomalies](anomalies.md) describes it.
+
 ## Converting Files
 
 `itgm convert` reads and writes the [formats](file-formats.md) below, chosen
@@ -427,8 +430,8 @@ type       --multi --vertex-labels single --undirected-labels single
 ## The C++ Tools
 
 Building the C++ library (see [Using ITGM in C++](cpp.md#building-and-installing))
-also builds C++ versions of every command, as `itgm` and `itgm-<command>`, in the build
-folder. They take the same options and print the same output, byte for byte, as the
+also builds C++ versions of every command, as `itgm`, `itgm-<command>` and `itgad`, in the
+build folder. They take the same options and print the same output, byte for byte, as the
 Python tools; the examples on this page give the same results with either. The results
 folders are the same too, so either can read or resume a search that the other started.
 With `itgm mine --theoretical`, the last digits of a length can differ.

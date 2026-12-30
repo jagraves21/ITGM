@@ -339,8 +339,9 @@ theoretical length is $15 + \lg 30045015 \approx 39.841$ bits.
 
 ## Codewords of the Example Graphs
 
-Each example graph from [Graph Types](graph-types.md#example-graphs) and
-[Graph Compression](compression.md#the-example) in its minimal type, with $\iota = \delta$, $c(k, n) = k - n + 1$ and the refined
+Each example graph from [Graph Types](graph-types.md#example-graphs),
+[Graph Compression](compression.md#the-example) and [Anomalies](anomalies.md#example) in its
+minimal type, with $\iota = \delta$, $c(k, n) = k - n + 1$ and the refined
 canonical form, with spaces between the parts:
 
 <!-- codewords -->
@@ -359,6 +360,7 @@ canonical form, with spaces between the parts:
 | `compression-pattern` | `01100 01101 100001010000 111001001110 00000110 01010000` | 50 |
 | `compression-collapsing` | `01101 01101 10110110000011 10001100101000 1011000111 10000001` | 56 |
 | `compression-non-collapsing` | `01101 0100 01110 101111100110100001100 10000010000101110 0001111011 0000011010` | 72 |
+| `orders` | `001011110 001011000 10001110011100010001101001101110010101110100100111100000111110011111111011100110000010111010110011010111110111100011011000111000001000010111010 10000000000000001000001110100001110100010011011110100011100000100011110011011101000100101111011011101000100101011001011010001001000110001010101 000001010011100000001010011100000001010011101000001010011000001010011000001010110000001010` | 394 |
 
 In `graph-labeling`, each edge label takes $\lceil \lg 5 \rceil = 3$ bits,
 although no edge uses $\rho$. In `toy-multi-labeled-graph-pattern`, $\Lambda_E$

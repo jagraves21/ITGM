@@ -1,0 +1,9 @@
+itgm labels 1
+[vertex]
+0 Order
+1 Customer
+2 Item
+3 Payment
+4 Coupon
+5 Refund
+6 Voucher

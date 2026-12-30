@@ -1020,6 +1020,7 @@ FILES: dict[str, Callable[[], dict]] = {
 	"mining/symmetries.json": mining_vectors.symmetries,
 	"mining/folders.json": mining_vectors.folders,
 	"itgad/anomalies.json": itgad_vectors.anomalies,
+	"itgad/cli.json": itgad_vectors.cli,
 	"io/cases.json": io_cases,
 	"cli/cases.json": cli_cases,
 }

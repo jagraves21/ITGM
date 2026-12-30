@@ -1,7 +1,7 @@
 """Tests for docs/guide/: every Python and command-line example runs as shown.
 
 In each guide page, the ``pycon`` blocks run in order as one doctest session,
-and the ``console`` blocks run in order with the ``itgm`` tools in-process; each
+and the ``console`` blocks run in order with ``itgm`` and ``itgad`` in-process; each
 command's output must match the lines under it. Each page runs in a temporary
 folder holding a copy of ``docs/examples``, so files the examples write do not
 land in the repository.
@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 
+from itgad.cli import main as itgad_main
 from itgm.cli import COMMANDS
 from itgm.cli import main as itgm_main
 from tests.docs.test_docs import documented_codewords
@@ -69,6 +70,8 @@ def test_command_examples(page, workdir):
 		argv = shlex.split(line)
 		if argv[0] == "itgm":
 			main, argv = itgm_main, argv[1:]
+		elif argv[0] == "itgad":
+			main, argv = itgad_main, argv[1:]
 		else:
 			assert argv[0].startswith("itgm-"), line
 			main, argv = COMMANDS[argv[0].removeprefix("itgm-")].main, argv[1:]

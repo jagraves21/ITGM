@@ -66,7 +66,8 @@ def test_every_example_is_in_the_examples_readme():
 
 
 def test_every_example_is_pictured_in_the_theory():
-	text = doc("theory/graph-types.md") + doc("theory/compression.md")
+	pages = ("graph-types", "compression", "anomalies")
+	text = "".join(doc(f"theory/{page}.md") for page in pages)
 	shown = set(re.findall(r"\(\.\./examples/([\w-]+)/\1\.svg\)", text))
 	assert shown == example_names()
 

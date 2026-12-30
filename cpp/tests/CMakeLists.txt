@@ -3,6 +3,7 @@
 #   cpp/src/itgad/<name>.cpp     ->  cpp/tests/itgad/test_<name>.cpp
 #   cpp/tools/cli/args.cpp       ->  cpp/tests/itgm/cli/test_args.cpp
 #   the other cpp/tools/cli files ->  cpp/tests/itgm/cli/test_cli.cpp
+#   cpp/tools/itgad/cli.cpp      ->  cpp/tests/itgad/test_cli.cpp
 # Each test file becomes its own executable and ctest entry. Tests read the
 # shared JSON test vectors (also used by pytest) from ITGM_TEST_VECTORS_DIR, with
 # nlohmann/json; only the tests use it, never the library.
@@ -54,7 +55,7 @@ foreach(test_source IN LISTS ITGM_TEST_SOURCES)
 	string(REPLACE "/" "__" test_name "${test_name}")
 	add_executable(${test_name} "${test_source}")
 	target_link_libraries(${test_name} PRIVATE
-		itgm::itgm itgm::itgad itgm::cli itgm_test_main nlohmann_json::nlohmann_json
+		itgm::itgm itgm::itgad itgad::cli itgm_test_main nlohmann_json::nlohmann_json
 	)
 	target_include_directories(${test_name} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 	itgm_warnings(${test_name})
@@ -75,7 +76,7 @@ foreach(example IN LISTS ITGM_DOC_EXAMPLES)
 	get_filename_component(name "${example}" NAME_WE)
 	add_executable(doc_example_${name} "${example}")
 	add_dependencies(doc_examples doc_example_${name})
-	target_link_libraries(doc_example_${name} PRIVATE itgm::itgm)
+	target_link_libraries(doc_example_${name} PRIVATE itgm::itgm itgm::itgad)
 	itgm_warnings(doc_example_${name})
 	add_test(
 		NAME docs__guide__cpp__${name}

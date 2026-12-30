@@ -5,7 +5,8 @@ graph (`.itgm`), its label names (`.labels`) if it has any, and its picture
 (`.svg`, drawn from `.tex`).
 [Graph Types](../theory/graph-types.md#example-graphs) defines each graph, except
 the `compression-*` graphs, which
-[Graph Compression](../theory/compression.md#the-example) defines.
+[Graph Compression](../theory/compression.md#the-example) defines, and `orders`, which is in
+[Anomalies](../theory/anomalies.md#example).
 [How Graphs Are Encoded](../theory/encoding.md#codewords-of-the-example-graphs)
 gives the codeword of each graph.
 
@@ -64,6 +65,10 @@ gives the codeword of each graph.
 ## [`compression-non-collapsing`](compression-non-collapsing/): Non-Collapsing Compression
 
 ![compression-non-collapsing](compression-non-collapsing/compression-non-collapsing.svg)
+
+## [`orders`](orders/): Orders with Anomalies
+
+![orders](orders/orders.svg)
 
 ## Pictures
 

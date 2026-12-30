@@ -92,9 +92,9 @@ jobs:
     # One runner per system, each running the same tests in turn: the pure-Python
     # package, as a user without a compiler gets it; the package with the C++
     # extension required, against both backends, on each Python version; and the
-    # C++ library, with warnings as errors on Linux and macOS. A failure does not
-    # stop the parts after it. When only documents changed, only their tests run,
-    # on the pure-Python package, which needs no compiling.
+    # C++ library. Compiler warnings are errors. A failure does not stop the parts
+    # after it. When only documents changed, only their tests run, on the
+    # pure-Python package, which needs no compiling.
     name: Tests on ${{ matrix.system }}
     needs: checks
     if: needs.checks.outputs.tests != 'none' || needs.checks.outputs.cpp != 'none'
@@ -152,6 +152,7 @@ jobs:
         if: ${{ !cancelled() && env.TESTS == 'all' }}
         env:
           ITGM_REQUIRE_CPP: "1"
+          ITGM_WARNINGS_AS_ERRORS: "1"
         run: |
           pip install ".[test]"
           python -c "import itgm; assert itgm.backend == 'cpp', itgm.backend"
@@ -172,6 +173,7 @@ jobs:
         if: ${{ !cancelled() && env.TESTS == 'all' }}
         env:
           ITGM_REQUIRE_CPP: "1"
+          ITGM_WARNINGS_AS_ERRORS: "1"
         run: |
           pip install ".[test]"
           python -c "import itgm; assert itgm.backend == 'cpp', itgm.backend"

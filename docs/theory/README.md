@@ -26,6 +26,7 @@ build every pattern in a graph without missing any, how to recognize one that wa
 before, and how to search when there are too many to try them all. It also has the
 proofs, and measurements of the different methods.
 
-[**Anomalies**](anomalies.md) looks for the places that almost have the best pattern. It
+[**Anomalies**](anomalies.md) looks for the places that almost have the best pattern, and for
+extra parts at those that do. It
 defines what may differ and how the places are ranked. The method is GBAD, by William
 Eberle and Lawrence Holder, and the page says what `itgad` adds to it.
