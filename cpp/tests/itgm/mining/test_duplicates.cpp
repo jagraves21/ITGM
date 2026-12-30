@@ -36,7 +36,7 @@ TEST_CASE("every check answers like canonical forms") {
 				checks.push_back(make_check(d));
 			}
 			// These graphs are small, so also switch between checks at small numbers.
-			for (std::size_t many : {1, 2, 3}) {
+			for (std::size_t many : {1U, 2U, 3U}) {
 				checks.push_back(make_check(Duplicates::auto_, many));
 			}
 			std::unordered_map<Graph, int> forms;

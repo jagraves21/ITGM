@@ -164,7 +164,7 @@ pytest -m slow           # only the expensive tests
 The C++ library can also be built and tested on its own with CMake:
 
 ```bash
-cmake -S cpp -B build -DITGM_WARNINGS_AS_ERRORS=ON
+cmake -S cpp -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```

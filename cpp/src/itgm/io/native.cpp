@@ -194,7 +194,7 @@ std::vector<Graph> build(const Parsed& p, const Location& loc) {
 				sizes[0] = std::max(sizes[0], s.empty() ? 0 : s.back() + 1);
 			}
 			for (const auto& e : b.edges) {
-				auto& size = sizes[static_cast<int>(e.part())];
+				auto& size = sizes[index_of(e.part())];
 				size = std::max(size, e.labels().empty() ? 0 : e.labels().back() + 1);
 			}
 		}

@@ -7,6 +7,7 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 3,
 			"anomalies": [
 				{
 					"place": "0 3 : - 5 8",
@@ -16,18 +17,75 @@
 					],
 					"frequency": 1,
 					"code": "0100001"
+				},
+				{
+					"place": "5 7 : 7 4 9 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-vertex 4",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "11100101010001100"
+				},
+				{
+					"place": "5 7 : 7 4 9 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-vertex 4",
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "111001010000010101"
+				},
+				{
+					"place": "5 7 : 7 4 9 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-vertex 4",
+						"extra-edge 6"
+					],
+					"frequency": 1,
+					"code": "111101011000010101"
 				}
 			],
 			"weighed": [
 				[
 					"0 3 : - 5 8",
 					1.25
+				],
+				[
+					"5 7 : 7 4 9 + 2",
+					0.611111111
+				],
+				[
+					"5 7 : 7 4 9 + 3",
+					0.611111111
+				],
+				[
+					"5 7 : 7 4 9 + 6",
+					0.611111111
 				]
 			],
 			"by_bits": [
 				[
 					"0 3 : - 5 8",
 					6.584962501
+				],
+				[
+					"5 7 : 7 4 9 + 2",
+					15.339850003
+				],
+				[
+					"5 7 : 7 4 9 + 3",
+					16.754887502
+				],
+				[
+					"5 7 : 7 4 9 + 6",
+					16.754887502
 				]
 			],
 			"limit_error": null
@@ -39,6 +97,7 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 3,
 			"anomalies": [
 				{
 					"place": "- 2 : - 1 -",
@@ -50,18 +109,71 @@
 					],
 					"frequency": 1,
 					"code": "0101011"
+				},
+				{
+					"place": "0 1 : 0 5 2 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "11101"
+				},
+				{
+					"place": "0 1 : 0 5 2 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 4"
+					],
+					"frequency": 2,
+					"code": "11010001000101"
+				},
+				{
+					"place": "0 1 : 0 5 2 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 6"
+					],
+					"frequency": 2,
+					"code": "11010001000101"
 				}
 			],
 			"weighed": [
 				[
 					"- 2 : - 1 -",
 					5.5
+				],
+				[
+					"0 1 : 0 5 2 + 3",
+					1.333333333
+				],
+				[
+					"0 1 : 0 5 2 + 4",
+					1.583333333
+				],
+				[
+					"0 1 : 0 5 2 + 6",
+					1.583333333
 				]
 			],
 			"by_bits": [
 				[
+					"0 1 : 0 5 2 + 3",
+					5.0
+				],
+				[
 					"- 2 : - 1 -",
 					6.584962501
+				],
+				[
+					"0 1 : 0 5 2 + 4",
+					28.0
+				],
+				[
+					"0 1 : 0 5 2 + 6",
+					28.0
 				]
 			],
 			"limit_error": null
@@ -73,6 +185,7 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 2,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "0 : - - 7",
@@ -106,6 +219,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 2,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -118,6 +232,7 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 6,
+			"num_extras": 3,
 			"anomalies": [
 				{
 					"place": "0 6 : 3 10",
@@ -127,18 +242,73 @@
 					],
 					"frequency": 1,
 					"code": "10100000"
+				},
+				{
+					"place": "1 4 : 4 5 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 6",
+						"extra-edge 6"
+					],
+					"frequency": 1,
+					"code": "1101000100000"
+				},
+				{
+					"place": "1 4 : 4 5 + 8",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 6",
+						"extra-edge 8"
+					],
+					"frequency": 1,
+					"code": "11100100000"
+				},
+				{
+					"place": "1 4 : 4 5 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-vertex 7",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "1110010110001"
 				}
 			],
 			"weighed": [
 				[
 					"0 6 : 3 10",
 					0.5
+				],
+				[
+					"1 4 : 4 5 + 2",
+					0.611111111
+				],
+				[
+					"1 4 : 4 5 + 6",
+					0.791666667
+				],
+				[
+					"1 4 : 4 5 + 8",
+					0.791666667
 				]
 			],
 			"by_bits": [
 				[
 					"0 6 : 3 10",
 					8.0
+				],
+				[
+					"1 4 : 4 5 + 8",
+					10.584962501
+				],
+				[
+					"1 4 : 4 5 + 2",
+					12.169925001
+				],
+				[
+					"1 4 : 4 5 + 6",
+					12.584962501
 				]
 			],
 			"limit_error": null
@@ -150,6 +320,7 @@
 			"overlap": true,
 			"num_instances": 4,
 			"num_covered": 6,
+			"num_extras": 4,
 			"anomalies": [
 				{
 					"place": "0 3 : 2 -",
@@ -159,18 +330,90 @@
 					],
 					"frequency": 1,
 					"code": "010011"
+				},
+				{
+					"place": "1 3 : 4 5 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 3"
+					],
+					"frequency": 2,
+					"code": "1110010000"
+				},
+				{
+					"place": "1 0 : 3 5 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 2"
+					],
+					"frequency": 3,
+					"code": "1111010000"
+				},
+				{
+					"place": "1 3 : 4 5 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 1"
+					],
+					"frequency": 3,
+					"code": "1111010000"
+				},
+				{
+					"place": "2 3 : 1 0 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 4"
+					],
+					"frequency": 3,
+					"code": "1111010000"
 				}
 			],
 			"weighed": [
 				[
 					"0 3 : 2 -",
 					1.25
+				],
+				[
+					"1 3 : 4 5 + 3",
+					1.1875
+				],
+				[
+					"1 0 : 3 5 + 2",
+					1.78125
+				],
+				[
+					"1 3 : 4 5 + 1",
+					1.78125
+				],
+				[
+					"2 3 : 1 0 + 4",
+					1.78125
 				]
 			],
 			"by_bits": [
 				[
 					"0 3 : 2 -",
 					6.0
+				],
+				[
+					"1 3 : 4 5 + 3",
+					19.169925001
+				],
+				[
+					"1 0 : 3 5 + 2",
+					28.754887502
+				],
+				[
+					"1 3 : 4 5 + 1",
+					28.754887502
+				],
+				[
+					"2 3 : 1 0 + 4",
+					28.754887502
 				]
 			],
 			"limit_error": null
@@ -182,6 +425,7 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 3,
+			"num_extras": 2,
 			"anomalies": [
 				{
 					"place": "0 3 : 0",
@@ -191,18 +435,53 @@
 					],
 					"frequency": 1,
 					"code": "101000"
+				},
+				{
+					"place": "2 4 : 1 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "1110110"
+				},
+				{
+					"place": "4 1 : 2 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "1110010001000"
 				}
 			],
 			"weighed": [
 				[
 					"0 3 : 0",
 					0.5
+				],
+				[
+					"4 1 : 2 + 4",
+					1.1875
+				],
+				[
+					"2 4 : 1 + 5",
+					2.0
 				]
 			],
 			"by_bits": [
 				[
 					"0 3 : 0",
 					6.0
+				],
+				[
+					"2 4 : 1 + 5",
+					6.584962501
+				],
+				[
+					"4 1 : 2 + 4",
+					12.169925001
 				]
 			],
 			"limit_error": null
@@ -214,6 +493,7 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -226,6 +506,7 @@
 			"overlap": false,
 			"num_instances": 0,
 			"num_covered": 0,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "0 : 1 2",
@@ -258,6 +539,7 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "0 6 : 3",
@@ -276,6 +558,16 @@
 					],
 					"frequency": 2,
 					"code": "10100101"
+				},
+				{
+					"place": "0 4 : 1 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 6",
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "11100100100"
 				}
 			],
 			"weighed": [
@@ -286,9 +578,17 @@
 				[
 					"5 6 : 0",
 					4.0
+				],
+				[
+					"0 4 : 1 + 3",
+					2.375
 				]
 			],
 			"by_bits": [
+				[
+					"0 4 : 1 + 3",
+					10.584962501
+				],
 				[
 					"0 6 : 3",
 					15.169925001
@@ -307,6 +607,7 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 1,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "0 : - 1",
@@ -327,6 +628,16 @@
 					],
 					"frequency": 1,
 					"code": "101010100"
+				},
+				{
+					"place": "2 : 4 6 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "11101001001"
 				}
 			],
 			"weighed": [
@@ -337,12 +648,20 @@
 				[
 					"0 : - 1",
 					3.25
+				],
+				[
+					"2 : 4 6 + 0",
+					2.375
 				]
 			],
 			"by_bits": [
 				[
 					"1 : 2 3",
 					8.584962501
+				],
+				[
+					"2 : 4 6 + 0",
+					10.169925001
 				],
 				[
 					"0 : - 1",
@@ -358,6 +677,7 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 3,
 			"anomalies": [
 				{
 					"place": "0 2 : 0",
@@ -367,18 +687,71 @@
 					],
 					"frequency": 1,
 					"code": "101000"
+				},
+				{
+					"place": "3 2 : 1 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "11001001"
+				},
+				{
+					"place": "3 2 : 1 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "1111101001010"
+				},
+				{
+					"place": "3 2 : 1 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "1111101000110"
 				}
 			],
 			"weighed": [
 				[
 					"0 2 : 0",
 					0.5
+				],
+				[
+					"3 2 : 1 + 0",
+					0.791666667
+				],
+				[
+					"3 2 : 1 + 3",
+					0.791666667
+				],
+				[
+					"3 2 : 1 + 2",
+					1.333333333
 				]
 			],
 			"by_bits": [
 				[
 					"0 2 : 0",
 					6.0
+				],
+				[
+					"3 2 : 1 + 2",
+					8.0
+				],
+				[
+					"3 2 : 1 + 0",
+					13.0
+				],
+				[
+					"3 2 : 1 + 3",
+					13.0
 				]
 			],
 			"limit_error": null
@@ -390,6 +763,7 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 2,
+			"num_extras": 4,
 			"anomalies": [
 				{
 					"place": "0 : 12 - 5",
@@ -399,18 +773,90 @@
 					],
 					"frequency": 1,
 					"code": "0100011"
+				},
+				{
+					"place": "3 : 3 4 0 + 9",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-edge 9"
+					],
+					"frequency": 1,
+					"code": "11110100010011"
+				},
+				{
+					"place": "3 : 3 4 0 + 10",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-edge 10"
+					],
+					"frequency": 1,
+					"code": "11110100010010"
+				},
+				{
+					"place": "3 : 3 4 0 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-edge 2"
+					],
+					"frequency": 2,
+					"code": "11010100"
+				},
+				{
+					"place": "3 : 3 4 0 + 11",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 11"
+					],
+					"frequency": 2,
+					"code": "11010100"
 				}
 			],
 			"weighed": [
 				[
 					"0 : 12 - 5",
 					1.25
+				],
+				[
+					"3 : 3 4 0 + 9",
+					0.59375
+				],
+				[
+					"3 : 3 4 0 + 10",
+					0.59375
+				],
+				[
+					"3 : 3 4 0 + 2",
+					1.1875
+				],
+				[
+					"3 : 3 4 0 + 11",
+					1.1875
 				]
 			],
 			"by_bits": [
 				[
 					"0 : 12 - 5",
 					6.584962501
+				],
+				[
+					"3 : 3 4 0 + 9",
+					13.169925001
+				],
+				[
+					"3 : 3 4 0 + 10",
+					13.169925001
+				],
+				[
+					"3 : 3 4 0 + 2",
+					16.0
+				],
+				[
+					"3 : 3 4 0 + 11",
+					16.0
 				]
 			],
 			"limit_error": null
@@ -422,6 +868,7 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "1 5 : 1",
@@ -454,6 +901,7 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 3,
+			"num_extras": 4,
 			"anomalies": [
 				{
 					"place": "3 : 0 10 3",
@@ -463,18 +911,90 @@
 					],
 					"frequency": 1,
 					"code": "1010001"
+				},
+				{
+					"place": "1 : 4 8 11 + 13",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 13"
+					],
+					"frequency": 4,
+					"code": "1101010011"
+				},
+				{
+					"place": "1 : 4 8 11 + 15",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 15"
+					],
+					"frequency": 4,
+					"code": "1101010011"
+				},
+				{
+					"place": "2 : 1 5 2 + 12",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 12"
+					],
+					"frequency": 4,
+					"code": "1101010011"
+				},
+				{
+					"place": "2 : 1 5 2 + 14",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-edge 14"
+					],
+					"frequency": 4,
+					"code": "1101010011"
 				}
 			],
 			"weighed": [
 				[
 					"3 : 0 10 3",
 					2.0
+				],
+				[
+					"1 : 4 8 11 + 13",
+					2.375
+				],
+				[
+					"1 : 4 8 11 + 15",
+					2.375
+				],
+				[
+					"2 : 1 5 2 + 12",
+					2.375
+				],
+				[
+					"2 : 1 5 2 + 14",
+					2.375
 				]
 			],
 			"by_bits": [
 				[
 					"3 : 0 10 3",
 					7.0
+				],
+				[
+					"1 : 4 8 11 + 13",
+					40.0
+				],
+				[
+					"1 : 4 8 11 + 15",
+					40.0
+				],
+				[
+					"2 : 1 5 2 + 12",
+					40.0
+				],
+				[
+					"2 : 1 5 2 + 14",
+					40.0
 				]
 			],
 			"limit_error": null
@@ -486,9 +1006,51 @@
 			"overlap": true,
 			"num_instances": 4,
 			"num_covered": 8,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 2,
+			"anomalies": [
+				{
+					"place": "3 1 : 4 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "110110100"
+				},
+				{
+					"place": "9 8 : 3 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-vertex 7",
+						"extra-vertex 10",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "1111101100100101"
+				}
+			],
+			"weighed": [
+				[
+					"9 8 : 3 + 1",
+					0.78125
+				],
+				[
+					"3 1 : 4 + 2",
+					1.1875
+				]
+			],
+			"by_bits": [
+				[
+					"3 1 : 4 + 2",
+					9.0
+				],
+				[
+					"9 8 : 3 + 1",
+					15.584962501
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -498,6 +1060,7 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 4,
 			"anomalies": [
 				{
 					"place": "0 1 : 4 6",
@@ -517,6 +1080,45 @@
 					],
 					"frequency": 1,
 					"code": "0100001001"
+				},
+				{
+					"place": "2 5 : 7 3 + 8",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 8"
+					],
+					"frequency": 1,
+					"code": "1110100110"
+				},
+				{
+					"place": "2 5 : 7 3 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "1101001000"
+				},
+				{
+					"place": "2 5 : 7 3 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "1101101000"
+				},
+				{
+					"place": "2 5 : 7 3 + 9",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 9"
+					],
+					"frequency": 1,
+					"code": "1101101001"
 				}
 			],
 			"weighed": [
@@ -527,6 +1129,22 @@
 				[
 					"4 3 : - 0",
 					1.75
+				],
+				[
+					"2 5 : 7 3 + 1",
+					0.59375
+				],
+				[
+					"2 5 : 7 3 + 5",
+					0.59375
+				],
+				[
+					"2 5 : 7 3 + 9",
+					0.59375
+				],
+				[
+					"2 5 : 7 3 + 8",
+					1.0
 				]
 			],
 			"by_bits": [
@@ -535,7 +1153,23 @@
 					6.0
 				],
 				[
+					"2 5 : 7 3 + 8",
+					10.0
+				],
+				[
 					"4 3 : - 0",
+					10.0
+				],
+				[
+					"2 5 : 7 3 + 1",
+					10.0
+				],
+				[
+					"2 5 : 7 3 + 5",
+					10.0
+				],
+				[
+					"2 5 : 7 3 + 9",
 					10.0
 				]
 			],
@@ -548,6 +1182,7 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "6 5 : 2 -",
@@ -580,6 +1215,7 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 6,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -592,9 +1228,49 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 2,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 2,
+			"anomalies": [
+				{
+					"place": "0 : 1 2 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 5"
+					],
+					"frequency": 2,
+					"code": "11101000100"
+				},
+				{
+					"place": "1 : 0 4 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 3"
+					],
+					"frequency": 2,
+					"code": "11101000100"
+				}
+			],
+			"weighed": [
+				[
+					"0 : 1 2 + 5",
+					2.375
+				],
+				[
+					"1 : 0 4 + 3",
+					2.375
+				]
+			],
+			"by_bits": [
+				[
+					"0 : 1 2 + 5",
+					20.339850003
+				],
+				[
+					"1 : 0 4 + 3",
+					20.339850003
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -604,6 +1280,7 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 9,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "3 8 6 : 0 1",
@@ -613,18 +1290,37 @@
 					],
 					"frequency": 1,
 					"code": "10100011"
+				},
+				{
+					"place": "1 7 9 : 6 3 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-vertex 11",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "111010101010100"
 				}
 			],
 			"weighed": [
 				[
 					"3 8 6 : 0 1",
 					2.0
+				],
+				[
+					"1 7 9 : 6 3 + 5",
+					1.833333333
 				]
 			],
 			"by_bits": [
 				[
 					"3 8 6 : 0 1",
 					7.321928095
+				],
+				[
+					"1 7 9 : 6 3 + 5",
+					14.584962501
 				]
 			],
 			"limit_error": null
@@ -636,6 +1332,7 @@
 			"overlap": true,
 			"num_instances": 3,
 			"num_covered": 6,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -648,6 +1345,7 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 2,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -660,6 +1358,7 @@
 			"overlap": true,
 			"num_instances": 0,
 			"num_covered": 0,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "1 : - 0 1",
@@ -692,6 +1391,7 @@
 			"overlap": false,
 			"num_instances": 0,
 			"num_covered": 0,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "1 0 : 0 1",
@@ -724,9 +1424,156 @@
 			"overlap": true,
 			"num_instances": 7,
 			"num_covered": 6,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 8,
+			"anomalies": [
+				{
+					"place": "0 3 2 : 7 5 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "11101110"
+				},
+				{
+					"place": "4 2 0 : 6 7 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-edge 4"
+					],
+					"frequency": 2,
+					"code": "11100010001000100"
+				},
+				{
+					"place": "0 3 2 : 7 5 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 2"
+					],
+					"frequency": 3,
+					"code": "11101010001000100"
+				},
+				{
+					"place": "4 2 0 : 6 7 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 0"
+					],
+					"frequency": 3,
+					"code": "11100010000010100"
+				},
+				{
+					"place": "4 3 1 : 0 2 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 3"
+					],
+					"frequency": 3,
+					"code": "11100010000010100"
+				},
+				{
+					"place": "4 3 1 : 0 2 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 5"
+					],
+					"frequency": 3,
+					"code": "11101010001000100"
+				},
+				{
+					"place": "4 3 1 : 0 2 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 6"
+					],
+					"frequency": 3,
+					"code": "11100010000010100"
+				},
+				{
+					"place": "5 2 4 : 4 3 + 7",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 7"
+					],
+					"frequency": 3,
+					"code": "11101010001000100"
+				}
+			],
+			"weighed": [
+				[
+					"0 3 2 : 7 5 + 1",
+					0.5
+				],
+				[
+					"4 2 0 : 6 7 + 4",
+					0.59375
+				],
+				[
+					"0 3 2 : 7 5 + 2",
+					0.890625
+				],
+				[
+					"4 2 0 : 6 7 + 0",
+					0.890625
+				],
+				[
+					"4 3 1 : 0 2 + 3",
+					0.890625
+				],
+				[
+					"4 3 1 : 0 2 + 5",
+					0.890625
+				],
+				[
+					"4 3 1 : 0 2 + 6",
+					0.890625
+				],
+				[
+					"5 2 4 : 4 3 + 7",
+					0.890625
+				]
+			],
+			"by_bits": [
+				[
+					"0 3 2 : 7 5 + 1",
+					7.169925001
+				],
+				[
+					"4 2 0 : 6 7 + 4",
+					31.509775004
+				],
+				[
+					"0 3 2 : 7 5 + 2",
+					47.264662506
+				],
+				[
+					"4 2 0 : 6 7 + 0",
+					47.264662506
+				],
+				[
+					"4 3 1 : 0 2 + 3",
+					47.264662506
+				],
+				[
+					"4 3 1 : 0 2 + 5",
+					47.264662506
+				],
+				[
+					"4 3 1 : 0 2 + 6",
+					47.264662506
+				],
+				[
+					"5 2 4 : 4 3 + 7",
+					47.264662506
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -736,6 +1583,7 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -748,6 +1596,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 2,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "2 : - 5",
@@ -757,18 +1606,36 @@
 					],
 					"frequency": 1,
 					"code": "010001"
+				},
+				{
+					"place": "0 : 0 3 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "111010001000100"
 				}
 			],
 			"weighed": [
 				[
 					"2 : - 5",
 					1.25
+				],
+				[
+					"0 : 0 3 + 1",
+					2.375
 				]
 			],
 			"by_bits": [
 				[
 					"2 : - 5",
 					6.0
+				],
+				[
+					"0 : 0 3 + 1",
+					14.169925001
 				]
 			],
 			"limit_error": null
@@ -780,6 +1647,7 @@
 			"overlap": false,
 			"num_instances": 0,
 			"num_covered": 0,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "3 1 0 : 0 3",
@@ -829,6 +1697,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 2,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -841,9 +1710,70 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 9,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 3,
+			"anomalies": [
+				{
+					"place": "2 9 5 : 3 4 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "11100010010010001"
+				},
+				{
+					"place": "11 6 8 : 6 0 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-vertex 10",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "1110101010010101010000"
+				},
+				{
+					"place": "11 6 8 : 6 0 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-vertex 2",
+						"extra-vertex 5",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "1110101100100101010101010001"
+				}
+			],
+			"weighed": [
+				[
+					"11 6 8 : 6 0 + 5",
+					0.520833333
+				],
+				[
+					"11 6 8 : 6 0 + 2",
+					0.611111111
+				],
+				[
+					"2 9 5 : 3 4 + 1",
+					0.791666667
+				]
+			],
+			"by_bits": [
+				[
+					"2 9 5 : 3 4 + 1",
+					16.169925001
+				],
+				[
+					"11 6 8 : 6 0 + 2",
+					21.169925001
+				],
+				[
+					"11 6 8 : 6 0 + 5",
+					27.169925001
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -853,6 +1783,7 @@
 			"overlap": true,
 			"num_instances": 0,
 			"num_covered": 0,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "1 5 0 : 1 0 2",
@@ -885,9 +1816,31 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 5,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 1,
+			"anomalies": [
+				{
+					"place": "1 5 : 3 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "111001001"
+				}
+			],
+			"weighed": [
+				[
+					"1 5 : 3 + 2",
+					2.375
+				]
+			],
+			"by_bits": [
+				[
+					"1 5 : 3 + 2",
+					9.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -897,6 +1850,7 @@
 			"overlap": true,
 			"num_instances": 3,
 			"num_covered": 6,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "8 7 : - 3",
@@ -906,18 +1860,36 @@
 					],
 					"frequency": 1,
 					"code": "010001"
+				},
+				{
+					"place": "4 0 : 1 6 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "11010010000"
 				}
 			],
 			"weighed": [
 				[
 					"8 7 : - 3",
 					1.25
+				],
+				[
+					"4 0 : 1 6 + 5",
+					2.375
 				]
 			],
 			"by_bits": [
 				[
 					"8 7 : - 3",
 					6.0
+				],
+				[
+					"4 0 : 1 6 + 5",
+					10.584962501
 				]
 			],
 			"limit_error": null
@@ -929,9 +1901,30 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 6,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 1,
+			"anomalies": [
+				{
+					"place": "1 6 2 : 1 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "11001011"
+				}
+			],
+			"weighed": [
+				[
+					"1 6 2 : 1 + 0",
+					4.0
+				]
+			],
+			"by_bits": [
+				[
+					"1 6 2 : 1 + 0",
+					8.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -941,6 +1934,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 3,
+			"num_extras": 4,
 			"anomalies": [
 				{
 					"place": "1 3 : 3",
@@ -950,18 +1944,90 @@
 					],
 					"frequency": 1,
 					"code": "10100000"
+				},
+				{
+					"place": "2 3 : 1 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "1111010001010010"
+				},
+				{
+					"place": "2 3 : 1 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "1111010010010010"
+				},
+				{
+					"place": "0 2 : 0 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 1"
+					],
+					"frequency": 2,
+					"code": "11110100010101"
+				},
+				{
+					"place": "2 3 : 1 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 0"
+					],
+					"frequency": 2,
+					"code": "11100100100101"
 				}
 			],
 			"weighed": [
 				[
 					"1 3 : 3",
 					0.5
+				],
+				[
+					"2 3 : 1 + 2",
+					0.59375
+				],
+				[
+					"2 3 : 1 + 3",
+					0.59375
+				],
+				[
+					"0 2 : 0 + 1",
+					1.1875
+				],
+				[
+					"2 3 : 1 + 0",
+					1.1875
 				]
 			],
 			"by_bits": [
 				[
 					"1 3 : 3",
 					7.584962501
+				],
+				[
+					"2 3 : 1 + 2",
+					15.584962501
+				],
+				[
+					"2 3 : 1 + 3",
+					15.584962501
+				],
+				[
+					"0 2 : 0 + 1",
+					28.0
+				],
+				[
+					"2 3 : 1 + 0",
+					28.0
 				]
 			],
 			"limit_error": null
@@ -973,9 +2039,104 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 5,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 5,
+			"anomalies": [
+				{
+					"place": "5 3 1 : 4 1 + 8",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 8"
+					],
+					"frequency": 1,
+					"code": "11010000101"
+				},
+				{
+					"place": "5 3 1 : 4 1 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "1101000001000010"
+				},
+				{
+					"place": "5 3 1 : 4 1 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 6"
+					],
+					"frequency": 1,
+					"code": "1101000001000110"
+				},
+				{
+					"place": "4 1 0 : 3 7 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-vertex 5",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "11110010110001"
+				},
+				{
+					"place": "5 3 1 : 4 1 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-vertex 4",
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "11110010100100"
+				}
+			],
+			"weighed": [
+				[
+					"4 1 0 : 3 7 + 5",
+					0.366666667
+				],
+				[
+					"5 3 1 : 4 1 + 0",
+					0.366666667
+				],
+				[
+					"5 3 1 : 4 1 + 2",
+					0.475
+				],
+				[
+					"5 3 1 : 4 1 + 6",
+					0.475
+				],
+				[
+					"5 3 1 : 4 1 + 8",
+					0.8
+				]
+			],
+			"by_bits": [
+				[
+					"5 3 1 : 4 1 + 8",
+					10.584962501
+				],
+				[
+					"4 1 0 : 3 7 + 5",
+					13.584962501
+				],
+				[
+					"5 3 1 : 4 1 + 0",
+					13.584962501
+				],
+				[
+					"5 3 1 : 4 1 + 2",
+					15.584962501
+				],
+				[
+					"5 3 1 : 4 1 + 6",
+					15.584962501
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -985,6 +2146,7 @@
 			"overlap": true,
 			"num_instances": 0,
 			"num_covered": 0,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "0 : 0 1",
@@ -1017,6 +2179,7 @@
 			"overlap": false,
 			"num_instances": 4,
 			"num_covered": 6,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "5 8 : 2",
@@ -1027,18 +2190,36 @@
 					],
 					"frequency": 1,
 					"code": "10101"
+				},
+				{
+					"place": "7 9 : 0 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 8",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "111001001"
 				}
 			],
 			"weighed": [
 				[
 					"5 8 : 2",
 					1.0
+				],
+				[
+					"7 9 : 0 + 5",
+					2.375
 				]
 			],
 			"by_bits": [
 				[
 					"5 8 : 2",
 					5.0
+				],
+				[
+					"7 9 : 0 + 5",
+					9.0
 				]
 			],
 			"limit_error": null
@@ -1050,6 +2231,7 @@
 			"overlap": true,
 			"num_instances": 4,
 			"num_covered": 8,
+			"num_extras": 4,
 			"anomalies": [
 				{
 					"place": "4 5 : 4",
@@ -1059,18 +2241,88 @@
 					],
 					"frequency": 1,
 					"code": "1010001"
+				},
+				{
+					"place": "2 6 : 1 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "111101001000"
+				},
+				{
+					"place": "8 5 : 2 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "111101000110"
+				},
+				{
+					"place": "3 7 : 3 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 6"
+					],
+					"frequency": 2,
+					"code": "110100110"
+				},
+				{
+					"place": "3 7 : 6 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 3"
+					],
+					"frequency": 2,
+					"code": "110100110"
 				}
 			],
 			"weighed": [
 				[
 					"4 5 : 4",
 					0.5
+				],
+				[
+					"2 6 : 1 + 5",
+					0.59375
+				],
+				[
+					"8 5 : 2 + 4",
+					0.59375
+				],
+				[
+					"3 7 : 3 + 6",
+					2.0
+				],
+				[
+					"3 7 : 6 + 3",
+					2.0
 				]
 			],
 			"by_bits": [
 				[
 					"4 5 : 4",
 					7.0
+				],
+				[
+					"2 6 : 1 + 5",
+					11.584962501
+				],
+				[
+					"8 5 : 2 + 4",
+					11.584962501
+				],
+				[
+					"3 7 : 3 + 6",
+					18.0
+				],
+				[
+					"3 7 : 6 + 3",
+					18.0
 				]
 			],
 			"limit_error": null
@@ -1082,9 +2334,50 @@
 			"overlap": false,
 			"num_instances": 6,
 			"num_covered": 8,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 2,
+			"anomalies": [
+				{
+					"place": "0 4 : 4 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "11001000100"
+				},
+				{
+					"place": "0 1 : 3 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-vertex 7",
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "1111101011010"
+				}
+			],
+			"weighed": [
+				[
+					"0 1 : 3 + 0",
+					0.916666667
+				],
+				[
+					"0 4 : 4 + 5",
+					1.1875
+				]
+			],
+			"by_bits": [
+				[
+					"0 4 : 4 + 5",
+					11.0
+				],
+				[
+					"0 1 : 3 + 0",
+					13.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1094,9 +2387,49 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 3,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 2,
+			"anomalies": [
+				{
+					"place": "0 1 : 0 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 1"
+					],
+					"frequency": 2,
+					"code": "11100100"
+				},
+				{
+					"place": "0 2 : 1 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 0"
+					],
+					"frequency": 2,
+					"code": "11100100"
+				}
+			],
+			"weighed": [
+				[
+					"0 1 : 0 + 1",
+					2.375
+				],
+				[
+					"0 2 : 1 + 0",
+					2.375
+				]
+			],
+			"by_bits": [
+				[
+					"0 1 : 0 + 1",
+					16.0
+				],
+				[
+					"0 2 : 1 + 0",
+					16.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1106,9 +2439,31 @@
 			"overlap": false,
 			"num_instances": 4,
 			"num_covered": 7,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 1,
+			"anomalies": [
+				{
+					"place": "2 6 : 2 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "1111010001010000"
+				}
+			],
+			"weighed": [
+				[
+					"2 6 : 2 + 1",
+					2.375
+				]
+			],
+			"by_bits": [
+				[
+					"2 6 : 2 + 1",
+					15.584962501
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1118,6 +2473,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 6,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "1 3 7 : 1 3",
@@ -1150,6 +2506,7 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 3,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -1162,9 +2519,103 @@
 			"overlap": true,
 			"num_instances": 4,
 			"num_covered": 4,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 5,
+			"anomalies": [
+				{
+					"place": "1 : 9 15 13 + 7",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 7"
+					],
+					"frequency": 1,
+					"code": "11010100"
+				},
+				{
+					"place": "1 : 9 15 13 + 8",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 8"
+					],
+					"frequency": 1,
+					"code": "111101001010"
+				},
+				{
+					"place": "0 : 10 11 1 + 12",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-vertex 3",
+						"extra-vertex 4",
+						"extra-edge 12"
+					],
+					"frequency": 1,
+					"code": "11110110001000001"
+				},
+				{
+					"place": "0 : 10 11 1 + 16",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 16"
+					],
+					"frequency": 2,
+					"code": "11011"
+				},
+				{
+					"place": "0 : 10 11 16 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 1"
+					],
+					"frequency": 2,
+					"code": "11011"
+				}
+			],
+			"weighed": [
+				[
+					"0 : 10 11 1 + 12",
+					0.3125
+				],
+				[
+					"1 : 9 15 13 + 7",
+					0.475
+				],
+				[
+					"1 : 9 15 13 + 8",
+					0.475
+				],
+				[
+					"0 : 10 11 1 + 16",
+					1.6
+				],
+				[
+					"0 : 10 11 16 + 1",
+					1.6
+				]
+			],
+			"by_bits": [
+				[
+					"1 : 9 15 13 + 7",
+					8.0
+				],
+				[
+					"0 : 10 11 1 + 16",
+					10.0
+				],
+				[
+					"0 : 10 11 16 + 1",
+					10.0
+				],
+				[
+					"1 : 9 15 13 + 8",
+					11.169925001
+				],
+				[
+					"0 : 10 11 1 + 12",
+					15.339850003
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1174,9 +2625,30 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 5,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 1,
+			"anomalies": [
+				{
+					"place": "0 1 5 : 1 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "110100011"
+				}
+			],
+			"weighed": [
+				[
+					"0 1 5 : 1 + 3",
+					4.0
+				]
+			],
+			"by_bits": [
+				[
+					"0 1 5 : 1 + 3",
+					8.584962501
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1186,9 +2658,32 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 4,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 1,
+			"anomalies": [
+				{
+					"place": "4 5 : 1 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-vertex 2",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "1110010100101"
+				}
+			],
+			"weighed": [
+				[
+					"4 5 : 1 + 2",
+					1.833333333
+				]
+			],
+			"by_bits": [
+				[
+					"4 5 : 1 + 2",
+					12.584962501
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1198,9 +2693,84 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 3,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 4,
+			"anomalies": [
+				{
+					"place": "2 0 1 : 4 6 0 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "1101001010001"
+				},
+				{
+					"place": "2 0 1 : 4 6 0 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "111100100000100"
+				},
+				{
+					"place": "2 0 1 : 4 6 0 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "111010100000110"
+				},
+				{
+					"place": "2 0 1 : 4 6 0 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "111000100010010"
+				}
+			],
+			"weighed": [
+				[
+					"2 0 1 : 4 6 0 + 1",
+					0.59375
+				],
+				[
+					"2 0 1 : 4 6 0 + 2",
+					0.59375
+				],
+				[
+					"2 0 1 : 4 6 0 + 5",
+					0.59375
+				],
+				[
+					"2 0 1 : 4 6 0 + 3",
+					1.0
+				]
+			],
+			"by_bits": [
+				[
+					"2 0 1 : 4 6 0 + 3",
+					11.754887502
+				],
+				[
+					"2 0 1 : 4 6 0 + 1",
+					13.339850003
+				],
+				[
+					"2 0 1 : 4 6 0 + 2",
+					13.339850003
+				],
+				[
+					"2 0 1 : 4 6 0 + 5",
+					13.339850003
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1210,6 +2780,7 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 1,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "2 : - - 4",
@@ -1230,6 +2801,17 @@
 					],
 					"frequency": 1,
 					"code": "01000001001"
+				},
+				{
+					"place": "1 : 0 1 5 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-vertex 3",
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "11101010"
 				}
 			],
 			"weighed": [
@@ -1240,12 +2822,20 @@
 				[
 					"3 : - 2 6",
 					3.25
+				],
+				[
+					"1 : 0 1 5 + 3",
+					1.833333333
 				]
 			],
 			"by_bits": [
 				[
 					"2 : - - 4",
 					6.584962501
+				],
+				[
+					"1 : 0 1 5 + 3",
+					8.0
 				],
 				[
 					"3 : - 2 6",
@@ -1261,6 +2851,7 @@
 			"overlap": false,
 			"num_instances": 0,
 			"num_covered": 0,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "0 1 : - 0 2",
@@ -1293,9 +2884,103 @@
 			"overlap": true,
 			"num_instances": 4,
 			"num_covered": 6,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 5,
+			"anomalies": [
+				{
+					"place": "0 3 : 3 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 0"
+					],
+					"frequency": 5,
+					"code": "11110100"
+				},
+				{
+					"place": "0 3 : 3 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 5"
+					],
+					"frequency": 5,
+					"code": "11110100"
+				},
+				{
+					"place": "1 3 : 0 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 1"
+					],
+					"frequency": 5,
+					"code": "11100100"
+				},
+				{
+					"place": "1 3 : 0 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 2"
+					],
+					"frequency": 5,
+					"code": "11100100"
+				},
+				{
+					"place": "1 3 : 0 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 3"
+					],
+					"frequency": 5,
+					"code": "11110100"
+				}
+			],
+			"weighed": [
+				[
+					"0 3 : 3 + 0",
+					2.375
+				],
+				[
+					"0 3 : 3 + 5",
+					2.375
+				],
+				[
+					"1 3 : 0 + 1",
+					2.375
+				],
+				[
+					"1 3 : 0 + 2",
+					2.375
+				],
+				[
+					"1 3 : 0 + 3",
+					2.375
+				]
+			],
+			"by_bits": [
+				[
+					"0 3 : 3 + 0",
+					40.0
+				],
+				[
+					"0 3 : 3 + 5",
+					40.0
+				],
+				[
+					"1 3 : 0 + 1",
+					40.0
+				],
+				[
+					"1 3 : 0 + 2",
+					40.0
+				],
+				[
+					"1 3 : 0 + 3",
+					40.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1305,9 +2990,117 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 3,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 6,
+			"anomalies": [
+				{
+					"place": "2 : 7 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "111111010"
+				},
+				{
+					"place": "2 : 7 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "11110100000100"
+				},
+				{
+					"place": "2 : 7 + 8",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 8"
+					],
+					"frequency": 1,
+					"code": "11110100000110"
+				},
+				{
+					"place": "1 : 0 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 5"
+					],
+					"frequency": 3,
+					"code": "11011"
+				},
+				{
+					"place": "1 : 0 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 6"
+					],
+					"frequency": 3,
+					"code": "11011"
+				},
+				{
+					"place": "5 : 3 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 1"
+					],
+					"frequency": 3,
+					"code": "11011"
+				}
+			],
+			"weighed": [
+				[
+					"2 : 7 + 4",
+					0.395833333
+				],
+				[
+					"2 : 7 + 8",
+					0.395833333
+				],
+				[
+					"2 : 7 + 2",
+					0.666666667
+				],
+				[
+					"1 : 0 + 5",
+					2.0
+				],
+				[
+					"1 : 0 + 6",
+					2.0
+				],
+				[
+					"5 : 3 + 1",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"2 : 7 + 2",
+					8.169925001
+				],
+				[
+					"2 : 7 + 4",
+					12.754887502
+				],
+				[
+					"2 : 7 + 8",
+					12.754887502
+				],
+				[
+					"1 : 0 + 5",
+					15.0
+				],
+				[
+					"1 : 0 + 6",
+					15.0
+				],
+				[
+					"5 : 3 + 1",
+					15.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1317,9 +3110,69 @@
 			"overlap": true,
 			"num_instances": 6,
 			"num_covered": 6,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 3,
+			"anomalies": [
+				{
+					"place": "1 : 4 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "1110100"
+				},
+				{
+					"place": "0 : 0 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-vertex 5",
+						"extra-edge 1"
+					],
+					"frequency": 2,
+					"code": "1110101"
+				},
+				{
+					"place": "0 : 0 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-vertex 5",
+						"extra-edge 3"
+					],
+					"frequency": 2,
+					"code": "1110101"
+				}
+			],
+			"weighed": [
+				[
+					"1 : 4 + 5",
+					0.791666667
+				],
+				[
+					"0 : 0 + 1",
+					1.222222222
+				],
+				[
+					"0 : 0 + 3",
+					1.222222222
+				]
+			],
+			"by_bits": [
+				[
+					"1 : 4 + 5",
+					7.0
+				],
+				[
+					"0 : 0 + 1",
+					14.0
+				],
+				[
+					"0 : 0 + 3",
+					14.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1329,6 +3182,7 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 4,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -1341,6 +3195,7 @@
 			"overlap": true,
 			"num_instances": 3,
 			"num_covered": 6,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "7 4 : - 4",
@@ -1373,6 +3228,7 @@
 			"overlap": false,
 			"num_instances": 0,
 			"num_covered": 0,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "0 : 0",
@@ -1405,6 +3261,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 4,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "0 2 : 3",
@@ -1414,18 +3271,35 @@
 					],
 					"frequency": 1,
 					"code": "1010010"
+				},
+				{
+					"place": "1 4 : 1 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "11011110"
 				}
 			],
 			"weighed": [
 				[
 					"0 2 : 3",
 					0.5
+				],
+				[
+					"1 4 : 1 + 2",
+					4.0
 				]
 			],
 			"by_bits": [
 				[
 					"0 2 : 3",
 					7.0
+				],
+				[
+					"1 4 : 1 + 2",
+					7.584962501
 				]
 			],
 			"limit_error": null
@@ -1437,6 +3311,7 @@
 			"overlap": false,
 			"num_instances": 0,
 			"num_covered": 0,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "0 : 0 1",
@@ -1469,9 +3344,83 @@
 			"overlap": true,
 			"num_instances": 4,
 			"num_covered": 4,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 4,
+			"anomalies": [
+				{
+					"place": "3 : 2 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "111010000010101"
+				},
+				{
+					"place": "6 : 5 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 6"
+					],
+					"frequency": 1,
+					"code": "11101000100110"
+				},
+				{
+					"place": "3 : 2 + 7",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 7"
+					],
+					"frequency": 2,
+					"code": "1111100101"
+				},
+				{
+					"place": "3 : 7 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 2"
+					],
+					"frequency": 2,
+					"code": "1111100101"
+				}
+			],
+			"weighed": [
+				[
+					"3 : 2 + 3",
+					0.59375
+				],
+				[
+					"6 : 5 + 6",
+					0.59375
+				],
+				[
+					"3 : 2 + 7",
+					2.0
+				],
+				[
+					"3 : 7 + 2",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"6 : 5 + 6",
+					12.754887502
+				],
+				[
+					"3 : 2 + 3",
+					14.169925001
+				],
+				[
+					"3 : 2 + 7",
+					19.169925001
+				],
+				[
+					"3 : 7 + 2",
+					19.169925001
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1481,9 +3430,67 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 5,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 3,
+			"anomalies": [
+				{
+					"place": "0 1 3 : 3 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-edge 0"
+					],
+					"frequency": 3,
+					"code": "111100100"
+				},
+				{
+					"place": "0 1 3 : 3 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-edge 2"
+					],
+					"frequency": 3,
+					"code": "111000100"
+				},
+				{
+					"place": "0 1 3 : 3 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 4"
+					],
+					"frequency": 3,
+					"code": "111100100"
+				}
+			],
+			"weighed": [
+				[
+					"0 1 3 : 3 + 0",
+					2.375
+				],
+				[
+					"0 1 3 : 3 + 2",
+					2.375
+				],
+				[
+					"0 1 3 : 3 + 4",
+					2.375
+				]
+			],
+			"by_bits": [
+				[
+					"0 1 3 : 3 + 0",
+					25.754887502
+				],
+				[
+					"0 1 3 : 3 + 2",
+					25.754887502
+				],
+				[
+					"0 1 3 : 3 + 4",
+					25.754887502
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1493,6 +3500,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 6,
+			"num_extras": 3,
 			"anomalies": [
 				{
 					"place": "2 0 1 : 2 6 -",
@@ -1511,6 +3519,35 @@
 					],
 					"frequency": 1,
 					"code": "10100100"
+				},
+				{
+					"place": "3 0 1 : 0 6 5 + 7",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 7"
+					],
+					"frequency": 1,
+					"code": "11010001101"
+				},
+				{
+					"place": "3 0 1 : 0 6 5 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 2"
+					],
+					"frequency": 2,
+					"code": "1110101000100"
+				},
+				{
+					"place": "3 0 1 : 0 6 5 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 4"
+					],
+					"frequency": 2,
+					"code": "1110101000100"
 				}
 			],
 			"weighed": [
@@ -1521,6 +3558,18 @@
 				[
 					"2 0 1 : 2 6 -",
 					1.25
+				],
+				[
+					"3 0 1 : 0 6 5 + 7",
+					1.333333333
+				],
+				[
+					"3 0 1 : 0 6 5 + 2",
+					1.583333333
+				],
+				[
+					"3 0 1 : 0 6 5 + 4",
+					1.583333333
 				]
 			],
 			"by_bits": [
@@ -1531,6 +3580,18 @@
 				[
 					"3 0 2 : 0 2 5",
 					7.584962501
+				],
+				[
+					"3 0 1 : 0 6 5 + 7",
+					10.584962501
+				],
+				[
+					"3 0 1 : 0 6 5 + 2",
+					24.339850003
+				],
+				[
+					"3 0 1 : 0 6 5 + 4",
+					24.339850003
 				]
 			],
 			"limit_error": null
@@ -1542,9 +3603,31 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 3,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 1,
+			"anomalies": [
+				{
+					"place": "1 2 3 : 1 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "1110100100100100"
+				}
+			],
+			"weighed": [
+				[
+					"1 2 3 : 1 + 0",
+					2.375
+				]
+			],
+			"by_bits": [
+				[
+					"1 2 3 : 1 + 0",
+					15.584962501
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1554,6 +3637,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 4,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "4 5 : 7 - 8",
@@ -1586,9 +3670,31 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 4,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 1,
+			"anomalies": [
+				{
+					"place": "0 3 : 2 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "11110010010"
+				}
+			],
+			"weighed": [
+				[
+					"0 3 : 2 + 4",
+					2.375
+				]
+			],
+			"by_bits": [
+				[
+					"0 3 : 2 + 4",
+					11.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1598,6 +3704,7 @@
 			"overlap": true,
 			"num_instances": 3,
 			"num_covered": 5,
+			"num_extras": 4,
 			"anomalies": [
 				{
 					"place": "1 5 : 3",
@@ -1607,18 +3714,89 @@
 					],
 					"frequency": 1,
 					"code": "10100"
+				},
+				{
+					"place": "6 0 : 1 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "1101001100"
+				},
+				{
+					"place": "5 4 : 4 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "11100100100"
+				},
+				{
+					"place": "4 2 : 2 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-edge 4"
+					],
+					"frequency": 2,
+					"code": "11100100101"
+				},
+				{
+					"place": "5 4 : 4 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 2"
+					],
+					"frequency": 2,
+					"code": "11110100011"
 				}
 			],
 			"weighed": [
 				[
 					"1 5 : 3",
 					2.0
+				],
+				[
+					"5 4 : 4 + 3",
+					0.59375
+				],
+				[
+					"6 0 : 1 + 0",
+					1.0
+				],
+				[
+					"4 2 : 2 + 4",
+					1.1875
+				],
+				[
+					"5 4 : 4 + 2",
+					1.1875
 				]
 			],
 			"by_bits": [
 				[
 					"1 5 : 3",
 					5.0
+				],
+				[
+					"6 0 : 1 + 0",
+					10.0
+				],
+				[
+					"5 4 : 4 + 3",
+					11.0
+				],
+				[
+					"4 2 : 2 + 4",
+					22.0
+				],
+				[
+					"5 4 : 4 + 2",
+					22.0
 				]
 			],
 			"limit_error": null
@@ -1630,9 +3808,31 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 6,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 1,
+			"anomalies": [
+				{
+					"place": "5 0 2 : 1 4 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "11110001001000"
+				}
+			],
+			"weighed": [
+				[
+					"5 0 2 : 1 4 + 5",
+					2.375
+				]
+			],
+			"by_bits": [
+				[
+					"5 0 2 : 1 4 + 5",
+					13.169925001
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1642,6 +3842,7 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -1654,9 +3855,104 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 6,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 5,
+			"anomalies": [
+				{
+					"place": "0 5 1 : 7 3 8 + 11",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 11"
+					],
+					"frequency": 1,
+					"code": "11011010"
+				},
+				{
+					"place": "8 4 7 : 5 2 0 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "11010001001"
+				},
+				{
+					"place": "8 4 7 : 5 2 0 + 10",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 10"
+					],
+					"frequency": 1,
+					"code": "11001001001001"
+				},
+				{
+					"place": "0 5 1 : 7 3 8 + 9",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-vertex 4",
+						"extra-edge 9"
+					],
+					"frequency": 1,
+					"code": "1110100010101010000010"
+				},
+				{
+					"place": "8 4 7 : 5 2 0 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-vertex 6",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "11010001011"
+				}
+			],
+			"weighed": [
+				[
+					"0 5 1 : 7 3 8 + 9",
+					0.366666667
+				],
+				[
+					"8 4 7 : 5 2 0 + 1",
+					0.366666667
+				],
+				[
+					"8 4 7 : 5 2 0 + 4",
+					0.475
+				],
+				[
+					"8 4 7 : 5 2 0 + 10",
+					0.475
+				],
+				[
+					"0 5 1 : 7 3 8 + 11",
+					0.8
+				]
+			],
+			"by_bits": [
+				[
+					"0 5 1 : 7 3 8 + 11",
+					7.584962501
+				],
+				[
+					"8 4 7 : 5 2 0 + 4",
+					10.584962501
+				],
+				[
+					"8 4 7 : 5 2 0 + 1",
+					10.584962501
+				],
+				[
+					"8 4 7 : 5 2 0 + 10",
+					13.584962501
+				],
+				[
+					"0 5 1 : 7 3 8 + 9",
+					19.924812504
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1666,6 +3962,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 6,
+			"num_extras": 2,
 			"anomalies": [
 				{
 					"place": "3 4 1 : 2 0",
@@ -1684,6 +3981,26 @@
 					],
 					"frequency": 1,
 					"code": "101001000"
+				},
+				{
+					"place": "6 3 4 : 0 3 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "1111001001001"
+				},
+				{
+					"place": "6 3 4 : 0 3 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "1111001000100"
 				}
 			],
 			"weighed": [
@@ -1694,6 +4011,14 @@
 				[
 					"4 1 0 : 5 2",
 					2.0
+				],
+				[
+					"6 3 4 : 0 3 + 1",
+					1.1875
+				],
+				[
+					"6 3 4 : 0 3 + 2",
+					1.1875
 				]
 			],
 			"by_bits": [
@@ -1704,6 +4029,14 @@
 				[
 					"4 1 0 : 5 2",
 					8.321928095
+				],
+				[
+					"6 3 4 : 0 3 + 1",
+					12.169925001
+				],
+				[
+					"6 3 4 : 0 3 + 2",
+					12.169925001
 				]
 			],
 			"limit_error": null
@@ -1715,9 +4048,31 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 3,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 1,
+			"anomalies": [
+				{
+					"place": "2 4 1 : 0 3 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "111010100000110"
+				}
+			],
+			"weighed": [
+				[
+					"2 4 1 : 0 3 + 2",
+					2.375
+				]
+			],
+			"by_bits": [
+				[
+					"2 4 1 : 0 3 + 2",
+					13.754887502
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1727,6 +4082,7 @@
 			"overlap": true,
 			"num_instances": 0,
 			"num_covered": 0,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "1 0 2 : 3 4 11",
@@ -1851,6 +4207,7 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 3,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "- 6 7 : - 3",
@@ -1861,18 +4218,36 @@
 					],
 					"frequency": 1,
 					"code": "010001"
+				},
+				{
+					"place": "5 8 0 : 1 0 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "11100010010"
 				}
 			],
 			"weighed": [
 				[
 					"- 6 7 : - 3",
 					4.25
+				],
+				[
+					"5 8 0 : 1 0 + 2",
+					2.375
 				]
 			],
 			"by_bits": [
 				[
 					"- 6 7 : - 3",
 					6.0
+				],
+				[
+					"5 8 0 : 1 0 + 2",
+					10.584962501
 				]
 			],
 			"limit_error": null
@@ -1884,9 +4259,149 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 2,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 8,
+			"anomalies": [
+				{
+					"place": "0 1 : 2 7 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 0"
+					],
+					"frequency": 2,
+					"code": "11010010010"
+				},
+				{
+					"place": "0 1 : 2 7 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 1"
+					],
+					"frequency": 2,
+					"code": "11010011000"
+				},
+				{
+					"place": "0 1 : 2 7 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 3"
+					],
+					"frequency": 2,
+					"code": "11010011010"
+				},
+				{
+					"place": "0 1 : 2 7 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 4"
+					],
+					"frequency": 2,
+					"code": "11010011001"
+				},
+				{
+					"place": "0 1 : 2 7 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 5"
+					],
+					"frequency": 2,
+					"code": "11010011010"
+				},
+				{
+					"place": "0 1 : 2 7 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 6"
+					],
+					"frequency": 2,
+					"code": "11010010010"
+				},
+				{
+					"place": "0 1 : 2 7 + 8",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 8"
+					],
+					"frequency": 2,
+					"code": "11010011000"
+				},
+				{
+					"place": "0 1 : 4 7 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 2"
+					],
+					"frequency": 2,
+					"code": "11010011001"
+				}
+			],
+			"weighed": [
+				[
+					"0 1 : 2 7 + 0",
+					1.0
+				],
+				[
+					"0 1 : 2 7 + 1",
+					1.0
+				],
+				[
+					"0 1 : 2 7 + 3",
+					1.0
+				],
+				[
+					"0 1 : 2 7 + 4",
+					1.0
+				],
+				[
+					"0 1 : 2 7 + 5",
+					1.0
+				],
+				[
+					"0 1 : 2 7 + 6",
+					1.0
+				],
+				[
+					"0 1 : 2 7 + 8",
+					1.0
+				],
+				[
+					"0 1 : 4 7 + 2",
+					1.0
+				]
+			],
+			"by_bits": [
+				[
+					"0 1 : 2 7 + 0",
+					20.339850003
+				],
+				[
+					"0 1 : 2 7 + 1",
+					20.339850003
+				],
+				[
+					"0 1 : 2 7 + 3",
+					20.339850003
+				],
+				[
+					"0 1 : 2 7 + 4",
+					20.339850003
+				],
+				[
+					"0 1 : 2 7 + 5",
+					20.339850003
+				],
+				[
+					"0 1 : 2 7 + 6",
+					20.339850003
+				],
+				[
+					"0 1 : 2 7 + 8",
+					20.339850003
+				],
+				[
+					"0 1 : 4 7 + 2",
+					20.339850003
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1896,9 +4411,84 @@
 			"overlap": false,
 			"num_instances": 4,
 			"num_covered": 4,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 4,
+			"anomalies": [
+				{
+					"place": "2 : 1 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "111111010"
+				},
+				{
+					"place": "2 : 1 + 7",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 7"
+					],
+					"frequency": 1,
+					"code": "11110100000111"
+				},
+				{
+					"place": "0 : 0 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-edge 4"
+					],
+					"frequency": 2,
+					"code": "110101001"
+				},
+				{
+					"place": "4 : 2 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 5"
+					],
+					"frequency": 2,
+					"code": "110101001"
+				}
+			],
+			"weighed": [
+				[
+					"2 : 1 + 7",
+					0.59375
+				],
+				[
+					"2 : 1 + 3",
+					1.0
+				],
+				[
+					"0 : 0 + 4",
+					1.1875
+				],
+				[
+					"4 : 2 + 5",
+					1.1875
+				]
+			],
+			"by_bits": [
+				[
+					"2 : 1 + 3",
+					8.584962501
+				],
+				[
+					"2 : 1 + 7",
+					13.169925001
+				],
+				[
+					"0 : 0 + 4",
+					18.0
+				],
+				[
+					"4 : 2 + 5",
+					18.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1908,9 +4498,47 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 2,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 2,
+			"anomalies": [
+				{
+					"place": "0 2 : 1 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 0"
+					],
+					"frequency": 2,
+					"code": "110100101"
+				},
+				{
+					"place": "2 0 : 0 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 1"
+					],
+					"frequency": 2,
+					"code": "110100101"
+				}
+			],
+			"weighed": [
+				[
+					"0 2 : 1 + 0",
+					4.0
+				],
+				[
+					"2 0 : 0 + 1",
+					4.0
+				]
+			],
+			"by_bits": [
+				[
+					"0 2 : 1 + 0",
+					18.0
+				],
+				[
+					"2 0 : 0 + 1",
+					18.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1920,9 +4548,30 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 2,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 1,
+			"anomalies": [
+				{
+					"place": "1 0 : 0 1 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "11101"
+				}
+			],
+			"weighed": [
+				[
+					"1 0 : 0 1 + 2",
+					4.0
+				]
+			],
+			"by_bits": [
+				[
+					"1 0 : 0 1 + 2",
+					5.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1932,6 +4581,7 @@
 			"overlap": true,
 			"num_instances": 4,
 			"num_covered": 8,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "4 5 : 1",
@@ -1941,18 +4591,36 @@
 					],
 					"frequency": 1,
 					"code": "1010001"
+				},
+				{
+					"place": "4 2 : 2 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "111001000011"
 				}
 			],
 			"weighed": [
 				[
 					"4 5 : 1",
 					0.5
+				],
+				[
+					"4 2 : 2 + 1",
+					2.375
 				]
 			],
 			"by_bits": [
 				[
 					"4 5 : 1",
 					7.0
+				],
+				[
+					"4 2 : 2 + 1",
+					11.584962501
 				]
 			],
 			"limit_error": null
@@ -1964,9 +4632,32 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 2,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 1,
+			"anomalies": [
+				{
+					"place": "1 3 : 0 1 3 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-vertex 2",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "11110010110011"
+				}
+			],
+			"weighed": [
+				[
+					"1 3 : 0 1 3 + 2",
+					1.833333333
+				]
+			],
+			"by_bits": [
+				[
+					"1 3 : 0 1 3 + 2",
+					14.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1976,9 +4667,49 @@
 			"overlap": true,
 			"num_instances": 4,
 			"num_covered": 7,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 2,
+			"anomalies": [
+				{
+					"place": "0 6 : 0 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-edge 3"
+					],
+					"frequency": 2,
+					"code": "11110100"
+				},
+				{
+					"place": "5 6 : 3 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 0"
+					],
+					"frequency": 2,
+					"code": "11110100"
+				}
+			],
+			"weighed": [
+				[
+					"0 6 : 0 + 3",
+					2.375
+				],
+				[
+					"5 6 : 3 + 0",
+					2.375
+				]
+			],
+			"by_bits": [
+				[
+					"0 6 : 0 + 3",
+					16.0
+				],
+				[
+					"5 6 : 3 + 0",
+					16.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -1988,9 +4719,67 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 6,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 3,
+			"anomalies": [
+				{
+					"place": "1 5 : 0 6 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "110110100010000"
+				},
+				{
+					"place": "1 5 : 0 6 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 1"
+					],
+					"frequency": 2,
+					"code": "11111010010"
+				},
+				{
+					"place": "1 5 : 0 6 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 5"
+					],
+					"frequency": 2,
+					"code": "11110010010"
+				}
+			],
+			"weighed": [
+				[
+					"1 5 : 0 6 + 4",
+					0.791666667
+				],
+				[
+					"1 5 : 0 6 + 1",
+					1.583333333
+				],
+				[
+					"1 5 : 0 6 + 5",
+					1.583333333
+				]
+			],
+			"by_bits": [
+				[
+					"1 5 : 0 6 + 4",
+					14.584962501
+				],
+				[
+					"1 5 : 0 6 + 1",
+					22.0
+				],
+				[
+					"1 5 : 0 6 + 5",
+					22.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -2000,6 +4789,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 6,
+			"num_extras": 4,
 			"anomalies": [
 				{
 					"place": "6 8 0 : 3",
@@ -2009,18 +4799,94 @@
 					],
 					"frequency": 1,
 					"code": "10100"
+				},
+				{
+					"place": "7 9 4 : 6 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 6",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "11110010000101"
+				},
+				{
+					"place": "5 1 3 : 4 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 7",
+						"extra-vertex 9",
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "110100010101010000010"
+				},
+				{
+					"place": "5 1 3 : 4 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-vertex 7",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "110100010101010100001"
+				},
+				{
+					"place": "5 1 3 : 4 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-vertex 6",
+						"extra-vertex 8",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "1110101100010000010"
 				}
 			],
 			"weighed": [
 				[
 					"6 8 0 : 3",
 					2.0
+				],
+				[
+					"5 1 3 : 4 + 5",
+					0.390625
+				],
+				[
+					"5 1 3 : 4 + 0",
+					0.458333333
+				],
+				[
+					"5 1 3 : 4 + 2",
+					0.458333333
+				],
+				[
+					"7 9 4 : 6 + 1",
+					0.59375
 				]
 			],
 			"by_bits": [
 				[
 					"6 8 0 : 3",
 					5.0
+				],
+				[
+					"7 9 4 : 6 + 1",
+					12.754887502
+				],
+				[
+					"5 1 3 : 4 + 5",
+					16.924812504
+				],
+				[
+					"5 1 3 : 4 + 0",
+					18.924812504
+				],
+				[
+					"5 1 3 : 4 + 2",
+					18.924812504
 				]
 			],
 			"limit_error": null
@@ -2032,6 +4898,7 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 3,
+			"num_extras": 3,
 			"anomalies": [
 				{
 					"place": "1 6 5 : 2 3",
@@ -2041,18 +4908,75 @@
 					],
 					"frequency": 1,
 					"code": "101001010"
+				},
+				{
+					"place": "3 4 0 : 0 1 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-vertex 7",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "111010101001100100010101"
+				},
+				{
+					"place": "3 4 0 : 0 1 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-vertex 2",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "11101010100101000101010001"
+				},
+				{
+					"place": "3 4 0 : 0 1 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 6",
+						"extra-vertex 7",
+						"extra-edge 6"
+					],
+					"frequency": 1,
+					"code": "11101010100101001000101"
 				}
 			],
 			"weighed": [
 				[
 					"1 6 5 : 2 3",
 					2.0
+				],
+				[
+					"3 4 0 : 0 1 + 4",
+					0.611111111
+				],
+				[
+					"3 4 0 : 0 1 + 5",
+					0.611111111
+				],
+				[
+					"3 4 0 : 0 1 + 6",
+					0.611111111
 				]
 			],
 			"by_bits": [
 				[
 					"1 6 5 : 2 3",
 					8.459431619
+				],
+				[
+					"3 4 0 : 0 1 + 6",
+					22.169925001
+				],
+				[
+					"3 4 0 : 0 1 + 4",
+					23.169925001
+				],
+				[
+					"3 4 0 : 0 1 + 5",
+					25.169925001
 				]
 			],
 			"limit_error": null
@@ -2064,9 +4988,136 @@
 			"overlap": true,
 			"num_instances": 3,
 			"num_covered": 3,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 7,
+			"anomalies": [
+				{
+					"place": "2 : 3 + 7",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 7"
+					],
+					"frequency": 1,
+					"code": "11111100100"
+				},
+				{
+					"place": "2 : 3 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "11110100010011"
+				},
+				{
+					"place": "4 : 2 + 9",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 9"
+					],
+					"frequency": 1,
+					"code": "1111010001000100"
+				},
+				{
+					"place": "2 : 3 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 6"
+					],
+					"frequency": 2,
+					"code": "11011"
+				},
+				{
+					"place": "2 : 6 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 3"
+					],
+					"frequency": 2,
+					"code": "11011"
+				},
+				{
+					"place": "1 : 4 + 8",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 8"
+					],
+					"frequency": 2,
+					"code": "11010100"
+				},
+				{
+					"place": "4 : 2 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 0"
+					],
+					"frequency": 2,
+					"code": "11010100"
+				}
+			],
+			"weighed": [
+				[
+					"2 : 3 + 1",
+					0.339285714
+				],
+				[
+					"4 : 2 + 9",
+					0.339285714
+				],
+				[
+					"2 : 3 + 7",
+					0.571428571
+				],
+				[
+					"1 : 4 + 8",
+					0.678571429
+				],
+				[
+					"4 : 2 + 0",
+					0.678571429
+				],
+				[
+					"2 : 3 + 6",
+					1.142857143
+				],
+				[
+					"2 : 6 + 3",
+					1.142857143
+				]
+			],
+			"by_bits": [
+				[
+					"2 : 3 + 6",
+					10.0
+				],
+				[
+					"2 : 6 + 3",
+					10.0
+				],
+				[
+					"2 : 3 + 7",
+					10.584962501
+				],
+				[
+					"2 : 3 + 1",
+					13.169925001
+				],
+				[
+					"4 : 2 + 9",
+					15.169925001
+				],
+				[
+					"1 : 4 + 8",
+					16.0
+				],
+				[
+					"4 : 2 + 0",
+					16.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -2076,6 +5127,7 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -2088,6 +5140,7 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 2,
 			"anomalies": [
 				{
 					"place": "0 3 : - 1",
@@ -2106,6 +5159,25 @@
 					],
 					"frequency": 2,
 					"code": "010001"
+				},
+				{
+					"place": "1 2 : 2 3 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "1110100101"
+				},
+				{
+					"place": "1 2 : 2 3 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "110100100"
 				}
 			],
 			"weighed": [
@@ -2116,9 +5188,25 @@
 				[
 					"1 3 : - 4",
 					2.5
+				],
+				[
+					"1 2 : 2 3 + 4",
+					1.1875
+				],
+				[
+					"1 2 : 2 3 + 0",
+					2.0
 				]
 			],
 			"by_bits": [
+				[
+					"1 2 : 2 3 + 4",
+					9.0
+				],
+				[
+					"1 2 : 2 3 + 0",
+					10.0
+				],
 				[
 					"0 3 : - 1",
 					12.0
@@ -2137,6 +5225,7 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 4,
+			"num_extras": 2,
 			"anomalies": [
 				{
 					"place": "1 5 : 10 -",
@@ -2164,6 +5253,24 @@
 					],
 					"frequency": 2,
 					"code": "010001"
+				},
+				{
+					"place": "3 4 : 2 8 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 6"
+					],
+					"frequency": 1,
+					"code": "110111"
+				},
+				{
+					"place": "3 4 : 2 8 + 7",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 7"
+					],
+					"frequency": 1,
+					"code": "11110110"
 				}
 			],
 			"weighed": [
@@ -2178,12 +5285,28 @@
 				[
 					"7 5 : - 5",
 					2.5
+				],
+				[
+					"3 4 : 2 8 + 6",
+					2.0
+				],
+				[
+					"3 4 : 2 8 + 7",
+					2.0
 				]
 			],
 			"by_bits": [
 				[
 					"1 5 : 10 -",
 					6.0
+				],
+				[
+					"3 4 : 2 8 + 6",
+					6.0
+				],
+				[
+					"3 4 : 2 8 + 7",
+					7.584962501
 				],
 				[
 					"1 0 : - 3",
@@ -2203,6 +5326,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 6,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -2215,9 +5339,64 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 2,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 3,
+			"anomalies": [
+				{
+					"place": "0 1 : 0 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "110101"
+				},
+				{
+					"place": "0 1 : 0 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "11111110"
+				},
+				{
+					"place": "0 1 : 0 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "111010010100"
+				}
+			],
+			"weighed": [
+				[
+					"0 1 : 0 + 1",
+					1.333333333
+				],
+				[
+					"0 1 : 0 + 4",
+					1.333333333
+				],
+				[
+					"0 1 : 0 + 5",
+					1.333333333
+				]
+			],
+			"by_bits": [
+				[
+					"0 1 : 0 + 1",
+					6.0
+				],
+				[
+					"0 1 : 0 + 4",
+					7.584962501
+				],
+				[
+					"0 1 : 0 + 5",
+					11.169925001
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -2227,9 +5406,154 @@
 			"overlap": true,
 			"num_instances": 3,
 			"num_covered": 3,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 8,
+			"anomalies": [
+				{
+					"place": "0 : 4 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-vertex 2",
+						"extra-edge 6"
+					],
+					"frequency": 1,
+					"code": "1110101"
+				},
+				{
+					"place": "0 : 4 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 2"
+					],
+					"frequency": 3,
+					"code": "1110100"
+				},
+				{
+					"place": "0 : 4 + 7",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 7"
+					],
+					"frequency": 3,
+					"code": "1110100"
+				},
+				{
+					"place": "1 : 3 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 1"
+					],
+					"frequency": 3,
+					"code": "1110100"
+				},
+				{
+					"place": "1 : 3 + 8",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 8"
+					],
+					"frequency": 4,
+					"code": "1111"
+				},
+				{
+					"place": "1 : 8 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 3"
+					],
+					"frequency": 4,
+					"code": "1111"
+				},
+				{
+					"place": "2 : 0 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 5"
+					],
+					"frequency": 4,
+					"code": "1111"
+				},
+				{
+					"place": "2 : 5 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 0"
+					],
+					"frequency": 4,
+					"code": "1111"
+				}
+			],
+			"weighed": [
+				[
+					"0 : 4 + 6",
+					0.229166667
+				],
+				[
+					"0 : 4 + 2",
+					0.890625
+				],
+				[
+					"0 : 4 + 7",
+					0.890625
+				],
+				[
+					"1 : 3 + 1",
+					0.890625
+				],
+				[
+					"1 : 3 + 8",
+					2.0
+				],
+				[
+					"1 : 8 + 3",
+					2.0
+				],
+				[
+					"2 : 0 + 5",
+					2.0
+				],
+				[
+					"2 : 5 + 0",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"0 : 4 + 6",
+					7.0
+				],
+				[
+					"1 : 3 + 8",
+					16.0
+				],
+				[
+					"1 : 8 + 3",
+					16.0
+				],
+				[
+					"2 : 0 + 5",
+					16.0
+				],
+				[
+					"2 : 5 + 0",
+					16.0
+				],
+				[
+					"0 : 4 + 2",
+					21.0
+				],
+				[
+					"0 : 4 + 7",
+					21.0
+				],
+				[
+					"1 : 3 + 1",
+					21.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -2239,6 +5563,7 @@
 			"overlap": false,
 			"num_instances": 0,
 			"num_covered": 0,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "2 4 : 2 6",
@@ -2271,9 +5596,87 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 2,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 4,
+			"anomalies": [
+				{
+					"place": "0 : 2 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-vertex 2",
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "11010101100100"
+				},
+				{
+					"place": "1 : 4 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-vertex 2",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "11110101010010100100"
+				},
+				{
+					"place": "0 : 2 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 1"
+					],
+					"frequency": 2,
+					"code": "1101010010"
+				},
+				{
+					"place": "0 : 2 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 3"
+					],
+					"frequency": 2,
+					"code": "1101010010"
+				}
+			],
+			"weighed": [
+				[
+					"0 : 2 + 0",
+					0.458333333
+				],
+				[
+					"1 : 4 + 5",
+					0.458333333
+				],
+				[
+					"0 : 2 + 1",
+					1.1875
+				],
+				[
+					"0 : 2 + 3",
+					1.1875
+				]
+			],
+			"by_bits": [
+				[
+					"0 : 2 + 0",
+					14.0
+				],
+				[
+					"1 : 4 + 5",
+					18.754887502
+				],
+				[
+					"0 : 2 + 1",
+					20.0
+				],
+				[
+					"0 : 2 + 3",
+					20.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -2283,9 +5686,86 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 2,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 4,
+			"anomalies": [
+				{
+					"place": "1 3 : 0 7 6 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "1111001000001"
+				},
+				{
+					"place": "1 3 : 0 7 6 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "110100100"
+				},
+				{
+					"place": "1 3 : 0 7 6 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "1111001001010"
+				},
+				{
+					"place": "1 3 : 0 7 6 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-vertex 2",
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "110100101"
+				}
+			],
+			"weighed": [
+				[
+					"1 3 : 0 7 6 + 3",
+					0.458333333
+				],
+				[
+					"1 3 : 0 7 6 + 2",
+					0.59375
+				],
+				[
+					"1 3 : 0 7 6 + 4",
+					0.59375
+				],
+				[
+					"1 3 : 0 7 6 + 5",
+					0.59375
+				]
+			],
+			"by_bits": [
+				[
+					"1 3 : 0 7 6 + 4",
+					9.0
+				],
+				[
+					"1 3 : 0 7 6 + 3",
+					9.0
+				],
+				[
+					"1 3 : 0 7 6 + 2",
+					12.169925001
+				],
+				[
+					"1 3 : 0 7 6 + 5",
+					12.169925001
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -2295,9 +5775,87 @@
 			"overlap": true,
 			"num_instances": 3,
 			"num_covered": 6,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 4,
+			"anomalies": [
+				{
+					"place": "0 2 : 6 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 8",
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "1111001000110"
+				},
+				{
+					"place": "0 2 : 6 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 7",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "1100100010000"
+				},
+				{
+					"place": "3 6 : 2 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "1110100010010001"
+				},
+				{
+					"place": "3 6 : 2 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-vertex 8",
+						"extra-vertex 9",
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "1111001100001110"
+				}
+			],
+			"weighed": [
+				[
+					"3 6 : 2 + 0",
+					0.390625
+				],
+				[
+					"0 2 : 6 + 3",
+					0.59375
+				],
+				[
+					"0 2 : 6 + 5",
+					0.59375
+				],
+				[
+					"3 6 : 2 + 1",
+					0.59375
+				]
+			],
+			"by_bits": [
+				[
+					"0 2 : 6 + 3",
+					12.584962501
+				],
+				[
+					"0 2 : 6 + 5",
+					12.584962501
+				],
+				[
+					"3 6 : 2 + 1",
+					15.584962501
+				],
+				[
+					"3 6 : 2 + 0",
+					15.584962501
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -2307,6 +5865,7 @@
 			"overlap": false,
 			"num_instances": 0,
 			"num_covered": 0,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "1 2 : 0 1",
@@ -2339,6 +5898,7 @@
 			"overlap": true,
 			"num_instances": 0,
 			"num_covered": 0,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "1 2 4 : 7 0",
@@ -2408,9 +5968,49 @@
 			"overlap": false,
 			"num_instances": 5,
 			"num_covered": 7,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 2,
+			"anomalies": [
+				{
+					"place": "2 4 : 2 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "11110100110"
+				},
+				{
+					"place": "3 5 : 6 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "11100100010001"
+				}
+			],
+			"weighed": [
+				[
+					"2 4 : 2 + 3",
+					1.1875
+				],
+				[
+					"3 5 : 6 + 1",
+					1.1875
+				]
+			],
+			"by_bits": [
+				[
+					"2 4 : 2 + 3",
+					10.584962501
+				],
+				[
+					"3 5 : 6 + 1",
+					13.584962501
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -2420,6 +6020,7 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -2432,9 +6033,47 @@
 			"overlap": false,
 			"num_instances": 4,
 			"num_covered": 4,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 2,
+			"anomalies": [
+				{
+					"place": "1 2 : 0 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 4"
+					],
+					"frequency": 2,
+					"code": "11001001"
+				},
+				{
+					"place": "1 2 : 0 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 5"
+					],
+					"frequency": 2,
+					"code": "11001001"
+				}
+			],
+			"weighed": [
+				[
+					"1 2 : 0 + 4",
+					4.0
+				],
+				[
+					"1 2 : 0 + 5",
+					4.0
+				]
+			],
+			"by_bits": [
+				[
+					"1 2 : 0 + 4",
+					16.0
+				],
+				[
+					"1 2 : 0 + 5",
+					16.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -2444,6 +6083,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 2,
+			"num_extras": 6,
 			"anomalies": [
 				{
 					"place": "0 : 6",
@@ -2453,18 +6093,124 @@
 					],
 					"frequency": 1,
 					"code": "10100"
+				},
+				{
+					"place": "2 : 0 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 2"
+					],
+					"frequency": 2,
+					"code": "11111"
+				},
+				{
+					"place": "2 : 2 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 0"
+					],
+					"frequency": 2,
+					"code": "11111"
+				},
+				{
+					"place": "2 : 0 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 4"
+					],
+					"frequency": 4,
+					"code": "11101000"
+				},
+				{
+					"place": "2 : 0 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 5"
+					],
+					"frequency": 4,
+					"code": "11101000"
+				},
+				{
+					"place": "2 : 0 + 7",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 7"
+					],
+					"frequency": 4,
+					"code": "11101000"
+				},
+				{
+					"place": "3 : 3 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 1"
+					],
+					"frequency": 4,
+					"code": "11101000"
 				}
 			],
 			"weighed": [
 				[
 					"0 : 6",
 					2.0
+				],
+				[
+					"2 : 0 + 2",
+					1.333333333
+				],
+				[
+					"2 : 2 + 0",
+					1.333333333
+				],
+				[
+					"2 : 0 + 4",
+					1.583333333
+				],
+				[
+					"2 : 0 + 5",
+					1.583333333
+				],
+				[
+					"2 : 0 + 7",
+					1.583333333
+				],
+				[
+					"3 : 3 + 1",
+					1.583333333
 				]
 			],
 			"by_bits": [
 				[
 					"0 : 6",
 					5.0
+				],
+				[
+					"2 : 0 + 2",
+					10.0
+				],
+				[
+					"2 : 2 + 0",
+					10.0
+				],
+				[
+					"2 : 0 + 4",
+					32.0
+				],
+				[
+					"2 : 0 + 5",
+					32.0
+				],
+				[
+					"2 : 0 + 7",
+					32.0
+				],
+				[
+					"3 : 3 + 1",
+					32.0
 				]
 			],
 			"limit_error": null
@@ -2476,6 +6222,7 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 4,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "2 0 : - 0",
@@ -2485,18 +6232,36 @@
 					],
 					"frequency": 1,
 					"code": "010001"
+				},
+				{
+					"place": "3 4 : 1 5 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "111001000"
 				}
 			],
 			"weighed": [
 				[
 					"2 0 : - 0",
 					1.25
+				],
+				[
+					"3 4 : 1 5 + 4",
+					2.375
 				]
 			],
 			"by_bits": [
 				[
 					"2 0 : - 0",
 					6.0
+				],
+				[
+					"3 4 : 1 5 + 4",
+					9.0
 				]
 			],
 			"limit_error": null
@@ -2508,6 +6273,7 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 3,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -2520,6 +6286,7 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 1,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "1 : 1",
@@ -2552,6 +6319,7 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "0 2 : 4 3",
@@ -2579,6 +6347,16 @@
 					],
 					"frequency": 1,
 					"code": "010011"
+				},
+				{
+					"place": "4 6 : 1 5 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "11011010000101"
 				}
 			],
 			"weighed": [
@@ -2593,6 +6371,10 @@
 				[
 					"0 2 : 4 3",
 					2.0
+				],
+				[
+					"4 6 : 1 5 + 0",
+					2.375
 				]
 			],
 			"by_bits": [
@@ -2607,6 +6389,10 @@
 				[
 					"0 2 : 4 3",
 					7.584962501
+				],
+				[
+					"4 6 : 1 5 + 0",
+					14.0
 				]
 			],
 			"limit_error": null
@@ -2618,9 +6404,49 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 2,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 2,
+			"anomalies": [
+				{
+					"place": "1 3 : 1 2 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 0"
+					],
+					"frequency": 2,
+					"code": "1101000100"
+				},
+				{
+					"place": "1 3 : 1 2 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 3"
+					],
+					"frequency": 2,
+					"code": "1101000100"
+				}
+			],
+			"weighed": [
+				[
+					"1 3 : 1 2 + 0",
+					2.375
+				],
+				[
+					"1 3 : 1 2 + 3",
+					2.375
+				]
+			],
+			"by_bits": [
+				[
+					"1 3 : 1 2 + 0",
+					20.0
+				],
+				[
+					"1 3 : 1 2 + 3",
+					20.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -2630,6 +6456,7 @@
 			"overlap": true,
 			"num_instances": 4,
 			"num_covered": 12,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -2642,6 +6469,7 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "1 0 : - 7 4",
@@ -2691,6 +6519,7 @@
 			"overlap": true,
 			"num_instances": 0,
 			"num_covered": 0,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "4 8 : 0 5",
@@ -2740,6 +6569,7 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 4,
+			"num_extras": 4,
 			"anomalies": [
 				{
 					"place": "0 8 : 5 - 1",
@@ -2758,6 +6588,44 @@
 					],
 					"frequency": 1,
 					"code": "0100001"
+				},
+				{
+					"place": "5 7 : 14 7 13 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 6",
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "111100100010010"
+				},
+				{
+					"place": "5 7 : 14 7 13 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 8",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "11010010010"
+				},
+				{
+					"place": "5 7 : 14 7 13 + 10",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 10"
+					],
+					"frequency": 2,
+					"code": "110111"
+				},
+				{
+					"place": "5 7 : 14 7 13 + 11",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 11"
+					],
+					"frequency": 2,
+					"code": "110111"
 				}
 			],
 			"weighed": [
@@ -2768,6 +6636,22 @@
 				[
 					"3 6 : - 9 2",
 					1.25
+				],
+				[
+					"5 7 : 14 7 13 + 3",
+					0.59375
+				],
+				[
+					"5 7 : 14 7 13 + 4",
+					0.59375
+				],
+				[
+					"5 7 : 14 7 13 + 10",
+					2.0
+				],
+				[
+					"5 7 : 14 7 13 + 11",
+					2.0
 				]
 			],
 			"by_bits": [
@@ -2778,6 +6662,22 @@
 				[
 					"3 6 : - 9 2",
 					6.584962501
+				],
+				[
+					"5 7 : 14 7 13 + 4",
+					10.584962501
+				],
+				[
+					"5 7 : 14 7 13 + 10",
+					12.0
+				],
+				[
+					"5 7 : 14 7 13 + 11",
+					12.0
+				],
+				[
+					"5 7 : 14 7 13 + 3",
+					13.754887502
 				]
 			],
 			"limit_error": null
@@ -2789,6 +6689,7 @@
 			"overlap": true,
 			"num_instances": 3,
 			"num_covered": 6,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -2801,6 +6702,7 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 3,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "3 4 2 : - 1 2",
@@ -2833,6 +6735,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 4,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "0 - : - 0",
@@ -2866,9 +6769,104 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 6,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 5,
+			"anomalies": [
+				{
+					"place": "0 1 2 : 0 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 3"
+					],
+					"frequency": 2,
+					"code": "111010001110"
+				},
+				{
+					"place": "3 4 5 : 7 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 2"
+					],
+					"frequency": 2,
+					"code": "111010000110"
+				},
+				{
+					"place": "0 1 2 : 0 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-vertex 5",
+						"extra-edge 1"
+					],
+					"frequency": 3,
+					"code": "1111010101001"
+				},
+				{
+					"place": "0 1 2 : 0 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-vertex 5",
+						"extra-edge 6"
+					],
+					"frequency": 3,
+					"code": "1111010101001"
+				},
+				{
+					"place": "0 2 4 : 5 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-vertex 3",
+						"extra-edge 4"
+					],
+					"frequency": 3,
+					"code": "1111010101001"
+				}
+			],
+			"weighed": [
+				[
+					"0 1 2 : 0 + 1",
+					1.1
+				],
+				[
+					"0 1 2 : 0 + 6",
+					1.1
+				],
+				[
+					"0 2 4 : 5 + 4",
+					1.1
+				],
+				[
+					"0 1 2 : 0 + 3",
+					1.6
+				],
+				[
+					"3 4 5 : 7 + 2",
+					1.6
+				]
+			],
+			"by_bits": [
+				[
+					"0 1 2 : 0 + 3",
+					23.169925001
+				],
+				[
+					"3 4 5 : 7 + 2",
+					23.169925001
+				],
+				[
+					"0 1 2 : 0 + 1",
+					37.754887502
+				],
+				[
+					"0 1 2 : 0 + 6",
+					37.754887502
+				],
+				[
+					"0 2 4 : 5 + 4",
+					37.754887502
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -2878,6 +6876,7 @@
 			"overlap": true,
 			"num_instances": 4,
 			"num_covered": 12,
+			"num_extras": 4,
 			"anomalies": [
 				{
 					"place": "1 11 - : 10 -",
@@ -2898,6 +6897,44 @@
 					],
 					"frequency": 1,
 					"code": "010001"
+				},
+				{
+					"place": "0 5 6 : 4 7 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "111010001110"
+				},
+				{
+					"place": "0 5 6 : 4 7 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 6"
+					],
+					"frequency": 1,
+					"code": "111010010110"
+				},
+				{
+					"place": "2 3 1 : 5 2 + 10",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 11",
+						"extra-edge 10"
+					],
+					"frequency": 1,
+					"code": "11011001001"
+				},
+				{
+					"place": "12 9 8 : 9 1 + 11",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-edge 11"
+					],
+					"frequency": 1,
+					"code": "111101010010"
 				}
 			],
 			"weighed": [
@@ -2908,6 +6945,22 @@
 				[
 					"4 - 9 : - 11",
 					4.25
+				],
+				[
+					"2 3 1 : 5 2 + 10",
+					0.59375
+				],
+				[
+					"12 9 8 : 9 1 + 11",
+					0.59375
+				],
+				[
+					"0 5 6 : 4 7 + 0",
+					1.0
+				],
+				[
+					"0 5 6 : 4 7 + 6",
+					1.0
 				]
 			],
 			"by_bits": [
@@ -2918,6 +6971,22 @@
 				[
 					"4 - 9 : - 11",
 					6.0
+				],
+				[
+					"2 3 1 : 5 2 + 10",
+					10.584962501
+				],
+				[
+					"0 5 6 : 4 7 + 0",
+					11.584962501
+				],
+				[
+					"0 5 6 : 4 7 + 6",
+					11.584962501
+				],
+				[
+					"12 9 8 : 9 1 + 11",
+					11.584962501
 				]
 			],
 			"limit_error": null
@@ -2929,9 +6998,31 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 6,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 1,
+			"anomalies": [
+				{
+					"place": "4 7 : 3 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "111101000110"
+				}
+			],
+			"weighed": [
+				[
+					"4 7 : 3 + 4",
+					2.375
+				]
+			],
+			"by_bits": [
+				[
+					"4 7 : 3 + 4",
+					11.584962501
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -2941,9 +7032,30 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 2,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 1,
+			"anomalies": [
+				{
+					"place": "0 1 : 1 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "11010011"
+				}
+			],
+			"weighed": [
+				[
+					"0 1 : 1 + 0",
+					4.0
+				]
+			],
+			"by_bits": [
+				[
+					"0 1 : 1 + 0",
+					8.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -2953,6 +7065,7 @@
 			"overlap": false,
 			"num_instances": 6,
 			"num_covered": 9,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -2965,6 +7078,7 @@
 			"overlap": true,
 			"num_instances": 0,
 			"num_covered": 0,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "0 : 3 6 7",
@@ -2997,9 +7111,101 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 4,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 5,
+			"anomalies": [
+				{
+					"place": "0 4 : 8 1 9 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "1100100101"
+				},
+				{
+					"place": "0 4 : 8 1 9 + 11",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 11"
+					],
+					"frequency": 1,
+					"code": "11011100"
+				},
+				{
+					"place": "1 3 : 6 5 7 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "11110010001000100"
+				},
+				{
+					"place": "1 3 : 6 5 7 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "11010010000"
+				},
+				{
+					"place": "1 3 : 6 5 7 + 10",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 10"
+					],
+					"frequency": 1,
+					"code": "11011010010"
+				}
+			],
+			"weighed": [
+				[
+					"1 3 : 6 5 7 + 3",
+					0.475
+				],
+				[
+					"1 3 : 6 5 7 + 4",
+					0.475
+				],
+				[
+					"1 3 : 6 5 7 + 10",
+					0.475
+				],
+				[
+					"0 4 : 8 1 9 + 2",
+					0.8
+				],
+				[
+					"0 4 : 8 1 9 + 11",
+					0.8
+				]
+			],
+			"by_bits": [
+				[
+					"0 4 : 8 1 9 + 11",
+					7.584962501
+				],
+				[
+					"0 4 : 8 1 9 + 2",
+					9.584962501
+				],
+				[
+					"1 3 : 6 5 7 + 4",
+					10.584962501
+				],
+				[
+					"1 3 : 6 5 7 + 10",
+					10.584962501
+				],
+				[
+					"1 3 : 6 5 7 + 3",
+					16.169925001
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -3009,6 +7215,7 @@
 			"overlap": true,
 			"num_instances": 3,
 			"num_covered": 3,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "3 : 1 4 6",
@@ -3041,6 +7248,7 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 2,
+			"num_extras": 3,
 			"anomalies": [
 				{
 					"place": "5 : - 10 4",
@@ -3050,18 +7258,75 @@
 					],
 					"frequency": 1,
 					"code": "0100001"
+				},
+				{
+					"place": "2 : 1 3 7 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-vertex 5",
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "1110101000001100"
+				},
+				{
+					"place": "2 : 1 3 7 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-vertex 4",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "1110101000001010000"
+				},
+				{
+					"place": "2 : 1 3 7 + 8",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-vertex 3",
+						"extra-edge 8"
+					],
+					"frequency": 1,
+					"code": "1110101010001010010"
 				}
 			],
 			"weighed": [
 				[
 					"5 : - 10 4",
 					1.25
+				],
+				[
+					"2 : 1 3 7 + 0",
+					0.611111111
+				],
+				[
+					"2 : 1 3 7 + 2",
+					0.611111111
+				],
+				[
+					"2 : 1 3 7 + 8",
+					0.611111111
 				]
 			],
 			"by_bits": [
 				[
 					"5 : - 10 4",
 					6.584962501
+				],
+				[
+					"2 : 1 3 7 + 0",
+					14.339850003
+				],
+				[
+					"2 : 1 3 7 + 2",
+					17.339850003
+				],
+				[
+					"2 : 1 3 7 + 8",
+					17.339850003
 				]
 			],
 			"limit_error": null
@@ -3073,9 +7338,155 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 1,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 8,
+			"anomalies": [
+				{
+					"place": "0 : 1 2 4 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 3"
+					],
+					"frequency": 2,
+					"code": "1110100"
+				},
+				{
+					"place": "0 : 1 2 4 + 7",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 7"
+					],
+					"frequency": 2,
+					"code": "1110100"
+				},
+				{
+					"place": "0 : 1 2 4 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-vertex 2",
+						"extra-edge 0"
+					],
+					"frequency": 2,
+					"code": "1110101"
+				},
+				{
+					"place": "0 : 1 2 4 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-vertex 2",
+						"extra-edge 6"
+					],
+					"frequency": 2,
+					"code": "1110101"
+				},
+				{
+					"place": "0 : 1 2 4 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 5"
+					],
+					"frequency": 4,
+					"code": "1111"
+				},
+				{
+					"place": "0 : 1 2 5 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 4"
+					],
+					"frequency": 4,
+					"code": "1111"
+				},
+				{
+					"place": "0 : 1 4 5 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 2"
+					],
+					"frequency": 4,
+					"code": "1111"
+				},
+				{
+					"place": "0 : 2 4 5 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 1"
+					],
+					"frequency": 4,
+					"code": "1111"
+				}
+			],
+			"weighed": [
+				[
+					"0 : 1 2 4 + 0",
+					0.458333333
+				],
+				[
+					"0 : 1 2 4 + 6",
+					0.458333333
+				],
+				[
+					"0 : 1 2 4 + 3",
+					0.59375
+				],
+				[
+					"0 : 1 2 4 + 7",
+					0.59375
+				],
+				[
+					"0 : 1 2 4 + 5",
+					2.0
+				],
+				[
+					"0 : 1 2 5 + 4",
+					2.0
+				],
+				[
+					"0 : 1 4 5 + 2",
+					2.0
+				],
+				[
+					"0 : 2 4 5 + 1",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"0 : 1 2 4 + 3",
+					14.0
+				],
+				[
+					"0 : 1 2 4 + 7",
+					14.0
+				],
+				[
+					"0 : 1 2 4 + 0",
+					14.0
+				],
+				[
+					"0 : 1 2 4 + 6",
+					14.0
+				],
+				[
+					"0 : 1 2 4 + 5",
+					16.0
+				],
+				[
+					"0 : 1 2 5 + 4",
+					16.0
+				],
+				[
+					"0 : 1 4 5 + 2",
+					16.0
+				],
+				[
+					"0 : 2 4 5 + 1",
+					16.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -3085,6 +7496,7 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "3 0 : 1 6 3",
@@ -3095,15 +7507,32 @@
 					],
 					"frequency": 1,
 					"code": "1010100111"
+				},
+				{
+					"place": "2 4 : 2 0 4 + 7",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 7"
+					],
+					"frequency": 1,
+					"code": "11111"
 				}
 			],
 			"weighed": [
 				[
 					"3 0 : 1 6 3",
 					1.0
+				],
+				[
+					"2 4 : 2 0 4 + 7",
+					4.0
 				]
 			],
 			"by_bits": [
+				[
+					"2 4 : 2 0 4 + 7",
+					5.0
+				],
 				[
 					"3 0 : 1 6 3",
 					9.392317423
@@ -3118,6 +7547,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 2,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "2 : - 1",
@@ -3136,6 +7566,16 @@
 					],
 					"frequency": 2,
 					"code": "010001"
+				},
+				{
+					"place": "0 : 2 4 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "111010001000"
 				}
 			],
 			"weighed": [
@@ -3146,9 +7586,17 @@
 				[
 					"3 : - 5",
 					2.5
+				],
+				[
+					"0 : 2 4 + 0",
+					2.375
 				]
 			],
 			"by_bits": [
+				[
+					"0 : 2 4 + 0",
+					11.169925001
+				],
 				[
 					"2 : - 1",
 					12.0
@@ -3167,9 +7615,32 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 2,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 1,
+			"anomalies": [
+				{
+					"place": "3 1 : 0 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-vertex 2",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "11011010101"
+				}
+			],
+			"weighed": [
+				[
+					"3 1 : 0 + 1",
+					1.833333333
+				]
+			],
+			"by_bits": [
+				[
+					"3 1 : 0 + 1",
+					10.584962501
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -3179,6 +7650,7 @@
 			"overlap": true,
 			"num_instances": 3,
 			"num_covered": 9,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "4 3 8 : 7 1",
@@ -3211,6 +7683,7 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 4,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "- 2 : - 0",
@@ -3221,18 +7694,36 @@
 					],
 					"frequency": 1,
 					"code": "010001"
+				},
+				{
+					"place": "3 6 : 1 2 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "111001000001010010010000"
 				}
 			],
 			"weighed": [
 				[
 					"- 2 : - 0",
 					4.25
+				],
+				[
+					"3 6 : 1 2 + 5",
+					2.375
 				]
 			],
 			"by_bits": [
 				[
 					"- 2 : - 0",
 					6.0
+				],
+				[
+					"3 6 : 1 2 + 5",
+					22.339850003
 				]
 			],
 			"limit_error": null
@@ -3244,6 +7735,7 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 3,
+			"num_extras": 0,
 			"anomalies": [],
 			"weighed": [],
 			"by_bits": [],
@@ -3256,6 +7748,7 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "6 5 : 2 -",
@@ -3322,6 +7815,7 @@
 			"overlap": true,
 			"num_instances": 3,
 			"num_covered": 6,
+			"num_extras": 3,
 			"anomalies": [
 				{
 					"place": "1 3 : 1 - 10",
@@ -3331,18 +7825,71 @@
 					],
 					"frequency": 1,
 					"code": "0100011"
+				},
+				{
+					"place": "8 3 : 1 2 3 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "110101"
+				},
+				{
+					"place": "8 3 : 1 2 3 + 9",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-edge 9"
+					],
+					"frequency": 1,
+					"code": "1111101000100"
+				},
+				{
+					"place": "8 3 : 1 2 3 + 10",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 10"
+					],
+					"frequency": 1,
+					"code": "110110100"
 				}
 			],
 			"weighed": [
 				[
 					"1 3 : 1 - 10",
 					1.25
+				],
+				[
+					"8 3 : 1 2 3 + 9",
+					0.791666667
+				],
+				[
+					"8 3 : 1 2 3 + 10",
+					0.791666667
+				],
+				[
+					"8 3 : 1 2 3 + 0",
+					1.333333333
 				]
 			],
 			"by_bits": [
 				[
+					"8 3 : 1 2 3 + 0",
+					6.0
+				],
+				[
 					"1 3 : 1 - 10",
 					6.584962501
+				],
+				[
+					"8 3 : 1 2 3 + 10",
+					9.0
+				],
+				[
+					"8 3 : 1 2 3 + 9",
+					12.169925001
 				]
 			],
 			"limit_error": null
@@ -3354,9 +7901,47 @@
 			"overlap": false,
 			"num_instances": 4,
 			"num_covered": 4,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 2,
+			"anomalies": [
+				{
+					"place": "0 : 3 4 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "1111110"
+				},
+				{
+					"place": "1 : 9 0 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 6"
+					],
+					"frequency": 1,
+					"code": "11011100"
+				}
+			],
+			"weighed": [
+				[
+					"0 : 3 4 + 5",
+					2.0
+				],
+				[
+					"1 : 9 0 + 6",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"0 : 3 4 + 5",
+					6.584962501
+				],
+				[
+					"1 : 9 0 + 6",
+					7.584962501
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -3366,6 +7951,7 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "2 4 : - 3 5",
@@ -3398,6 +7984,7 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 6,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "3 4 : - 5",
@@ -3407,15 +7994,32 @@
 					],
 					"frequency": 1,
 					"code": "010001"
+				},
+				{
+					"place": "6 8 : 0 7 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "11101"
 				}
 			],
 			"weighed": [
 				[
 					"3 4 : - 5",
 					1.25
+				],
+				[
+					"6 8 : 0 7 + 2",
+					4.0
 				]
 			],
 			"by_bits": [
+				[
+					"6 8 : 0 7 + 2",
+					5.0
+				],
 				[
 					"3 4 : - 5",
 					6.0
@@ -3430,9 +8034,159 @@
 			"overlap": true,
 			"num_instances": 3,
 			"num_covered": 4,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 8,
+			"anomalies": [
+				{
+					"place": "2 0 : 0 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "11111010010010000"
+				},
+				{
+					"place": "2 0 : 0 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "111010001000100101"
+				},
+				{
+					"place": "4 3 : 3 + 7",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-edge 7"
+					],
+					"frequency": 1,
+					"code": "11111010001010000"
+				},
+				{
+					"place": "2 0 : 0 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-vertex 5",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "110100101010000010001"
+				},
+				{
+					"place": "2 0 : 0 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-vertex 5",
+						"extra-edge 6"
+					],
+					"frequency": 1,
+					"code": "1111001011010101010000"
+				},
+				{
+					"place": "4 0 : 4 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 0"
+					],
+					"frequency": 2,
+					"code": "110110100010010"
+				},
+				{
+					"place": "4 0 : 4 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 3"
+					],
+					"frequency": 2,
+					"code": "110100100010001"
+				},
+				{
+					"place": "4 3 : 3 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 4"
+					],
+					"frequency": 2,
+					"code": "110100100010001"
+				}
+			],
+			"weighed": [
+				[
+					"2 0 : 0 + 1",
+					0.229166667
+				],
+				[
+					"2 0 : 0 + 6",
+					0.229166667
+				],
+				[
+					"2 0 : 0 + 2",
+					0.296875
+				],
+				[
+					"2 0 : 0 + 5",
+					0.296875
+				],
+				[
+					"4 3 : 3 + 7",
+					0.296875
+				],
+				[
+					"4 0 : 4 + 0",
+					0.59375
+				],
+				[
+					"4 0 : 4 + 3",
+					0.59375
+				],
+				[
+					"4 3 : 3 + 4",
+					0.59375
+				]
+			],
+			"by_bits": [
+				[
+					"2 0 : 0 + 2",
+					16.584962501
+				],
+				[
+					"4 3 : 3 + 7",
+					16.584962501
+				],
+				[
+					"2 0 : 0 + 5",
+					18.0
+				],
+				[
+					"2 0 : 0 + 1",
+					20.169925001
+				],
+				[
+					"2 0 : 0 + 6",
+					21.584962501
+				],
+				[
+					"4 0 : 4 + 0",
+					29.169925001
+				],
+				[
+					"4 0 : 4 + 3",
+					29.169925001
+				],
+				[
+					"4 3 : 3 + 4",
+					29.169925001
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -3442,6 +8196,7 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 4,
+			"num_extras": 3,
 			"anomalies": [
 				{
 					"place": "6 5 : - 9 10",
@@ -3451,18 +8206,71 @@
 					],
 					"frequency": 1,
 					"code": "0100001"
+				},
+				{
+					"place": "1 3 : 2 7 8 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "1110110"
+				},
+				{
+					"place": "1 3 : 2 7 8 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-edge 3"
+					],
+					"frequency": 2,
+					"code": "1111010000011"
+				},
+				{
+					"place": "2 4 : 11 1 4 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 5",
+						"extra-edge 0"
+					],
+					"frequency": 2,
+					"code": "1111010000011"
 				}
 			],
 			"weighed": [
 				[
 					"6 5 : - 9 10",
 					1.25
+				],
+				[
+					"1 3 : 2 7 8 + 5",
+					1.333333333
+				],
+				[
+					"1 3 : 2 7 8 + 3",
+					1.583333333
+				],
+				[
+					"2 4 : 11 1 4 + 0",
+					1.583333333
 				]
 			],
 			"by_bits": [
 				[
 					"6 5 : - 9 10",
 					6.584962501
+				],
+				[
+					"1 3 : 2 7 8 + 5",
+					6.584962501
+				],
+				[
+					"1 3 : 2 7 8 + 3",
+					24.339850003
+				],
+				[
+					"2 4 : 11 1 4 + 0",
+					24.339850003
 				]
 			],
 			"limit_error": null
@@ -3474,9 +8282,49 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 2,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 2,
+			"anomalies": [
+				{
+					"place": "0 : 1 4 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 2"
+					],
+					"frequency": 2,
+					"code": "1111010001000100"
+				},
+				{
+					"place": "3 : 0 6 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 3"
+					],
+					"frequency": 2,
+					"code": "1111010001000100"
+				}
+			],
+			"weighed": [
+				[
+					"0 : 1 4 + 2",
+					2.375
+				],
+				[
+					"3 : 0 6 + 3",
+					2.375
+				]
+			],
+			"by_bits": [
+				[
+					"0 : 1 4 + 2",
+					30.339850003
+				],
+				[
+					"3 : 0 6 + 3",
+					30.339850003
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -3486,6 +8334,7 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 9,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "1 4 7 : 3 7",
@@ -3495,18 +8344,36 @@
 					],
 					"frequency": 1,
 					"code": "10100010"
+				},
+				{
+					"place": "0 6 11 : 8 4 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 6"
+					],
+					"frequency": 1,
+					"code": "11101010001010000"
 				}
 			],
 			"weighed": [
 				[
 					"1 4 7 : 3 7",
 					0.5
+				],
+				[
+					"0 6 11 : 8 4 + 6",
+					2.375
 				]
 			],
 			"by_bits": [
 				[
 					"1 4 7 : 3 7",
 					7.807354922
+				],
+				[
+					"0 6 11 : 8 4 + 6",
+					16.169925001
 				]
 			],
 			"limit_error": null
@@ -3518,6 +8385,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 2,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "0 : - 2",
@@ -3550,6 +8418,7 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 4,
+			"num_extras": 2,
 			"anomalies": [
 				{
 					"place": "3 7 : 7 - 5",
@@ -3559,18 +8428,54 @@
 					],
 					"frequency": 1,
 					"code": "0100011"
+				},
+				{
+					"place": "5 1 : 6 1 8 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "1111001000001"
+				},
+				{
+					"place": "5 1 : 6 1 8 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "1111101000001"
 				}
 			],
 			"weighed": [
 				[
 					"3 7 : 7 - 5",
 					1.25
+				],
+				[
+					"5 1 : 6 1 8 + 3",
+					1.1875
+				],
+				[
+					"5 1 : 6 1 8 + 4",
+					1.1875
 				]
 			],
 			"by_bits": [
 				[
 					"3 7 : 7 - 5",
 					6.584962501
+				],
+				[
+					"5 1 : 6 1 8 + 3",
+					12.169925001
+				],
+				[
+					"5 1 : 6 1 8 + 4",
+					12.169925001
 				]
 			],
 			"limit_error": null
@@ -3582,6 +8487,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 6,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "2 13 6 : 4 1",
@@ -3602,6 +8508,16 @@
 					],
 					"frequency": 1,
 					"code": "01001010010"
+				},
+				{
+					"place": "11 12 0 : 3 6 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "111000100010011"
 				}
 			],
 			"weighed": [
@@ -3612,6 +8528,10 @@
 				[
 					"10 4 - : 7 -",
 					4.75
+				],
+				[
+					"11 12 0 : 3 6 + 0",
+					2.375
 				]
 			],
 			"by_bits": [
@@ -3622,6 +8542,10 @@
 				[
 					"10 4 - : 7 -",
 					10.584962501
+				],
+				[
+					"11 12 0 : 3 6 + 0",
+					13.754887502
 				]
 			],
 			"limit_error": null
@@ -3633,9 +8557,106 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 9,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 5,
+			"anomalies": [
+				{
+					"place": "2 5 9 : 1 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 8",
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "11010000010010001"
+				},
+				{
+					"place": "2 5 9 : 1 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "11010010010010100"
+				},
+				{
+					"place": "4 0 6 : 0 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-vertex 8",
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "110100000101010110"
+				},
+				{
+					"place": "2 5 9 : 1 + 6",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-vertex 7",
+						"extra-edge 6"
+					],
+					"frequency": 2,
+					"code": "11100010100101"
+				},
+				{
+					"place": "4 0 6 : 0 + 7",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-vertex 9",
+						"extra-edge 7"
+					],
+					"frequency": 2,
+					"code": "11110010100101"
+				}
+			],
+			"weighed": [
+				[
+					"4 0 6 : 0 + 5",
+					0.366666667
+				],
+				[
+					"2 5 9 : 1 + 3",
+					0.475
+				],
+				[
+					"2 5 9 : 1 + 4",
+					0.475
+				],
+				[
+					"2 5 9 : 1 + 6",
+					0.733333333
+				],
+				[
+					"4 0 6 : 0 + 7",
+					0.733333333
+				]
+			],
+			"by_bits": [
+				[
+					"2 5 9 : 1 + 3",
+					16.169925001
+				],
+				[
+					"2 5 9 : 1 + 4",
+					16.169925001
+				],
+				[
+					"4 0 6 : 0 + 5",
+					17.169925001
+				],
+				[
+					"2 5 9 : 1 + 6",
+					26.339850003
+				],
+				[
+					"4 0 6 : 0 + 7",
+					26.339850003
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -3645,9 +8666,102 @@
 			"overlap": true,
 			"num_instances": 4,
 			"num_covered": 7,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 5,
+			"anomalies": [
+				{
+					"place": "3 2 : 6 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 2"
+					],
+					"frequency": 1,
+					"code": "1100100100"
+				},
+				{
+					"place": "1 0 : 4 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 4",
+						"extra-edge 3"
+					],
+					"frequency": 2,
+					"code": "111110100011"
+				},
+				{
+					"place": "4 0 : 3 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 0"
+					],
+					"frequency": 2,
+					"code": "111100100010"
+				},
+				{
+					"place": "4 0 : 3 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 4"
+					],
+					"frequency": 2,
+					"code": "111110100011"
+				},
+				{
+					"place": "4 0 : 3 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 5"
+					],
+					"frequency": 2,
+					"code": "111100100010"
+				}
+			],
+			"weighed": [
+				[
+					"3 2 : 6 + 2",
+					0.8
+				],
+				[
+					"1 0 : 4 + 3",
+					0.95
+				],
+				[
+					"4 0 : 3 + 0",
+					0.95
+				],
+				[
+					"4 0 : 3 + 4",
+					0.95
+				],
+				[
+					"4 0 : 3 + 5",
+					0.95
+				]
+			],
+			"by_bits": [
+				[
+					"3 2 : 6 + 2",
+					9.584962501
+				],
+				[
+					"1 0 : 4 + 3",
+					24.0
+				],
+				[
+					"4 0 : 3 + 0",
+					24.0
+				],
+				[
+					"4 0 : 3 + 4",
+					24.0
+				],
+				[
+					"4 0 : 3 + 5",
+					24.0
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -3657,9 +8771,48 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 3,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 2,
+			"anomalies": [
+				{
+					"place": "1 3 0 : 2 5 1 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 0"
+					],
+					"frequency": 1,
+					"code": "1101000111011"
+				},
+				{
+					"place": "1 3 0 : 2 5 1 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "11110010010010001"
+				}
+			],
+			"weighed": [
+				[
+					"1 3 0 : 2 5 1 + 3",
+					1.1875
+				],
+				[
+					"1 3 0 : 2 5 1 + 0",
+					2.0
+				]
+			],
+			"by_bits": [
+				[
+					"1 3 0 : 2 5 1 + 0",
+					12.584962501
+				],
+				[
+					"1 3 0 : 2 5 1 + 3",
+					16.169925001
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -3669,6 +8822,7 @@
 			"overlap": true,
 			"num_instances": 1,
 			"num_covered": 2,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "1 2 : 0 2",
@@ -3701,9 +8855,82 @@
 			"overlap": false,
 			"num_instances": 3,
 			"num_covered": 3,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 4,
+			"anomalies": [
+				{
+					"place": "0 : 11 5 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "111010000"
+				},
+				{
+					"place": "0 : 11 5 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 2"
+					],
+					"frequency": 3,
+					"code": "111110"
+				},
+				{
+					"place": "1 : 6 3 + 8",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 8"
+					],
+					"frequency": 3,
+					"code": "111110"
+				},
+				{
+					"place": "4 : 10 4 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 0"
+					],
+					"frequency": 3,
+					"code": "111110"
+				}
+			],
+			"weighed": [
+				[
+					"0 : 11 5 + 1",
+					0.59375
+				],
+				[
+					"0 : 11 5 + 2",
+					3.0
+				],
+				[
+					"1 : 6 3 + 8",
+					3.0
+				],
+				[
+					"4 : 10 4 + 0",
+					3.0
+				]
+			],
+			"by_bits": [
+				[
+					"0 : 11 5 + 1",
+					8.584962501
+				],
+				[
+					"0 : 11 5 + 2",
+					16.754887502
+				],
+				[
+					"1 : 6 3 + 8",
+					16.754887502
+				],
+				[
+					"4 : 10 4 + 0",
+					16.754887502
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -3713,9 +8940,120 @@
 			"overlap": true,
 			"num_instances": 3,
 			"num_covered": 4,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 6,
+			"anomalies": [
+				{
+					"place": "2 1 : 1 + 5",
+					"kind": "extra",
+					"changes": [
+						"extra-edge 5"
+					],
+					"frequency": 1,
+					"code": "1110110"
+				},
+				{
+					"place": "0 1 : 2 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 4"
+					],
+					"frequency": 5,
+					"code": "111101000001"
+				},
+				{
+					"place": "1 0 : 3 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 2",
+						"extra-edge 1"
+					],
+					"frequency": 5,
+					"code": "111001000100"
+				},
+				{
+					"place": "1 2 : 4 + 2",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 2"
+					],
+					"frequency": 5,
+					"code": "111001000100"
+				},
+				{
+					"place": "2 1 : 1 + 0",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 3",
+						"extra-edge 0"
+					],
+					"frequency": 5,
+					"code": "111001000100"
+				},
+				{
+					"place": "2 1 : 1 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-edge 3"
+					],
+					"frequency": 5,
+					"code": "111101000001"
+				}
+			],
+			"weighed": [
+				[
+					"2 1 : 1 + 5",
+					0.666666667
+				],
+				[
+					"0 1 : 2 + 4",
+					1.979166667
+				],
+				[
+					"1 0 : 3 + 1",
+					1.979166667
+				],
+				[
+					"1 2 : 4 + 2",
+					1.979166667
+				],
+				[
+					"2 1 : 1 + 0",
+					1.979166667
+				],
+				[
+					"2 1 : 1 + 3",
+					1.979166667
+				]
+			],
+			"by_bits": [
+				[
+					"2 1 : 1 + 5",
+					6.584962501
+				],
+				[
+					"0 1 : 2 + 4",
+					55.849625007
+				],
+				[
+					"1 0 : 3 + 1",
+					55.849625007
+				],
+				[
+					"1 2 : 4 + 2",
+					55.849625007
+				],
+				[
+					"2 1 : 1 + 0",
+					55.849625007
+				],
+				[
+					"2 1 : 1 + 3",
+					55.849625007
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -3725,9 +9063,50 @@
 			"overlap": false,
 			"num_instances": 2,
 			"num_covered": 2,
-			"anomalies": [],
-			"weighed": [],
-			"by_bits": [],
+			"num_extras": 2,
+			"anomalies": [
+				{
+					"place": "2 : 2 3 7 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "11101001010"
+				},
+				{
+					"place": "2 : 2 3 7 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 0",
+						"extra-vertex 1",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "1110101100001"
+				}
+			],
+			"weighed": [
+				[
+					"2 : 2 3 7 + 1",
+					0.916666667
+				],
+				[
+					"2 : 2 3 7 + 4",
+					1.1875
+				]
+			],
+			"by_bits": [
+				[
+					"2 : 2 3 7 + 4",
+					10.169925001
+				],
+				[
+					"2 : 2 3 7 + 1",
+					11.754887502
+				]
+			],
 			"limit_error": null
 		},
 		{
@@ -3737,6 +9116,7 @@
 			"overlap": true,
 			"num_instances": 0,
 			"num_covered": 0,
+			"num_extras": 0,
 			"anomalies": [
 				{
 					"place": "2 : - 0 1",
@@ -3769,6 +9149,7 @@
 			"overlap": false,
 			"num_instances": 1,
 			"num_covered": 1,
+			"num_extras": 2,
 			"anomalies": [
 				{
 					"place": "1 : 5 - 6",
@@ -3778,18 +9159,54 @@
 					],
 					"frequency": 1,
 					"code": "0100011"
+				},
+				{
+					"place": "0 : 0 3 2 + 1",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 1"
+					],
+					"frequency": 1,
+					"code": "1110100010000010000"
+				},
+				{
+					"place": "0 : 0 3 2 + 4",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 1",
+						"extra-edge 4"
+					],
+					"frequency": 1,
+					"code": "1110100110010000"
 				}
 			],
 			"weighed": [
 				[
 					"1 : 5 - 6",
 					1.25
+				],
+				[
+					"0 : 0 3 2 + 1",
+					1.1875
+				],
+				[
+					"0 : 0 3 2 + 4",
+					1.1875
 				]
 			],
 			"by_bits": [
 				[
 					"1 : 5 - 6",
 					6.584962501
+				],
+				[
+					"0 : 0 3 2 + 4",
+					15.169925001
+				],
+				[
+					"0 : 0 3 2 + 1",
+					18.169925001
 				]
 			],
 			"limit_error": null
@@ -3801,6 +9218,7 @@
 			"overlap": true,
 			"num_instances": 2,
 			"num_covered": 6,
+			"num_extras": 1,
 			"anomalies": [
 				{
 					"place": "7 9 10 : - 5 9",
@@ -3839,6 +9257,16 @@
 					],
 					"frequency": 1,
 					"code": "0101101"
+				},
+				{
+					"place": "13 0 1 : 2 8 6 + 3",
+					"kind": "extra",
+					"changes": [
+						"extra-vertex 14",
+						"extra-edge 3"
+					],
+					"frequency": 1,
+					"code": "1110001001"
 				}
 			],
 			"weighed": [
@@ -3857,12 +9285,20 @@
 				[
 					"- 2 4 : 1 - -",
 					5.5
+				],
+				[
+					"13 0 1 : 2 8 6 + 3",
+					2.375
 				]
 			],
 			"by_bits": [
 				[
 					"- 2 4 : 1 - -",
 					6.584962501
+				],
+				[
+					"13 0 1 : 2 8 6 + 3",
+					9.584962501
 				],
 				[
 					"7 9 10 : - 5 9",

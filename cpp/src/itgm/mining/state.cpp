@@ -143,11 +143,11 @@ parse_state(const Values& values, const Lines& lines,
 	state.starting = values.all().count("starting") != 0;
 
 	const auto parts_of = [&](const std::string& text, std::size_t least) {
-		auto parts = files::split_ws(text);
-		if (parts.size() < least) {
+		auto fields = files::split_ws(text);
+		if (fields.size() < least) {
 			throw values.damaged("a line ends too early");
 		}
-		return parts;
+		return fields;
 	};
 	const auto optional_int = [&](const std::string& text) {
 		return text == none ? std::nullopt : std::optional<int>(values.small(text));
@@ -173,14 +173,14 @@ parse_state(const Values& values, const Lines& lines,
 	std::map<int, std::vector<int>> children;
 	for (const auto& [key, value] : lines) {
 		if (key == "pattern") {
-			const auto parts = parts_of(value, 5);
+			const auto fields = parts_of(value, 5);
 			FoundPattern x;
-			x.size = values.small(parts[0]);
-			x.num_instances = static_cast<std::size_t>(values.number(parts[1]));
-			x.mdl = values.real(parts[2]);
-			x.importance = optional_real(parts[3]);
-			for (std::size_t i = 4; i < parts.size(); ++i) {
-				x.smallest.push_back(values.small(parts[i]));
+			x.size = values.small(fields[0]);
+			x.num_instances = static_cast<std::size_t>(values.number(fields[1]));
+			x.mdl = values.real(fields[2]);
+			x.importance = optional_real(fields[3]);
+			for (std::size_t i = 4; i < fields.size(); ++i) {
+				x.smallest.push_back(values.small(fields[i]));
 			}
 			state.found.push_back(std::move(x));
 		} else if (key == "automorphisms") {
@@ -244,19 +244,19 @@ parse_state(const Values& values, const Lines& lines,
 
 	const auto scored = [&](int id, const std::string& text) {
 		const auto rows = split_at(text, separator);
-		const auto parts = parts_of(rows[0], 5);
+		const auto fields = parts_of(rows[0], 5);
 		const FoundPattern& x = state.found[static_cast<std::size_t>(id)];
 		MinedPattern p;
 		p.id = id;
 		p.graph = by_id.at(id);
 		p.size = x.size;
-		p.pattern_length = values.real(parts[1]);
-		p.data_length = values.real(parts[2]);
+		p.pattern_length = values.real(fields[1]);
+		p.data_length = values.real(fields[2]);
 		p.uncompressed = state.uncompressed;
 		p.num_instances = x.num_instances;
 		p.num_graphs = x.num_graphs;
-		p.optimal = parts[3] == "1";
-		p.importance = optional_real(parts[4]);
+		p.optimal = fields[3] == "1";
+		p.importance = optional_real(fields[4]);
 		const int n = p.graph->num_vertices();
 		for (std::size_t i = 1; i < rows.size(); ++i) {
 			const std::vector<int> row = values.ints(rows[i]);
@@ -284,9 +284,9 @@ parse_state(const Values& values, const Lines& lines,
 	}
 
 	if (values.all().count("random") != 0) {
-		const auto parts = parts_of(values.text("random"), 3);
-		state.walks = Walks{values.number(parts[0]), optional_int(parts[1]),
-		                    optional_int(parts[2]), values.ints(values.text("start")),
+		const auto fields = parts_of(values.text("random"), 3);
+		state.walks = Walks{values.number(fields[0]), optional_int(fields[1]),
+		                    optional_int(fields[2]), values.ints(values.text("start")),
 		                    std::move(children)};
 	}
 	return out;

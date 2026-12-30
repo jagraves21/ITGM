@@ -78,7 +78,7 @@ Graph::Graph(int num_vertices, std::vector<Edge> edges,
 			throw GraphError(std::string(part_name(part)) +
 			                 " labels: some elements are labeled and others are not");
 		}
-		used[static_cast<int>(part)] = top;
+		used[index_of(part)] = top;
 		std::map<std::uint64_t, std::uint64_t> counts;
 		for (std::size_t size : sizes) {
 			++counts[size];
@@ -90,7 +90,7 @@ Graph::Graph(int num_vertices, std::vector<Edge> edges,
 		alphabets_ = Alphabets(used[0], used[1], used[2]);
 	} else {
 		for (Part part : parts) {
-			const int u = used[static_cast<int>(part)];
+			const int u = used[index_of(part)];
 			if (u > alphabets->size(part)) {
 				throw GraphError(std::string(part_name(part)) + " label " +
 				                 std::to_string(u - 1) +
@@ -253,9 +253,9 @@ Graph Graph::as_type(const GraphType& t) const {
 		    p == Part::vertex
 		        ? true
 		        : (p == Part::undirected ? !undirected_.empty() : !directed_.empty());
-		need[static_cast<int>(p)] = labeling(p) == Labeling::none &&
-		                            t.labeling(p) != Labeling::none && has_elements;
-		any = any || need[static_cast<int>(p)];
+		need[index_of(p)] = labeling(p) == Labeling::none &&
+		                    t.labeling(p) != Labeling::none && has_elements;
+		any = any || need[index_of(p)];
 	}
 	if (!any) {
 		return *this;
@@ -267,12 +267,12 @@ Graph Graph::as_type(const GraphType& t) const {
 	std::vector<Edge> edges;
 	edges.reserve(edges_.size());
 	for (const auto& e : edges_) {
-		edges.push_back(need[static_cast<int>(e.part())] ? e.with_labels({0}) : e);
+		edges.push_back(need[index_of(e.part())] ? e.with_labels({0}) : e);
 	}
 	std::array<int, 3> sizes{};
 	for (Part p : parts) {
 		const int s = alphabets_.size(p);
-		sizes[static_cast<int>(p)] = need[static_cast<int>(p)] ? std::max(1, s) : s;
+		sizes[index_of(p)] = need[index_of(p)] ? std::max(1, s) : s;
 	}
 	return Graph(n_, std::move(edges), std::move(vlabels),
 	             Alphabets(sizes[0], sizes[1], sizes[2]));

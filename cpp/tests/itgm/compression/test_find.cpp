@@ -65,22 +65,22 @@ TEST_CASE("instances match the shared vectors") {
 	const auto file = itgm_test::load_vectors("compression/instances.json");
 	REQUIRE_FALSE(file.at("cases").empty());
 	for (const auto& c : file.at("cases")) {
-		const auto [d, h, planted] = itgm_test::case_of(c, "planted");
+		const auto example = itgm_test::case_of(c, "planted");
+		const auto& d = example.data;
+		const auto& h = example.pattern;
+		const auto& planted = example.instances;
 		CAPTURE(c.at("data").get<std::string>());
 		CAPTURE(c.at("pattern").get<std::string>());
 		const auto found = find_instances(d, h);
 		CHECK(found == itgm_test::instances_from(c.at("found")));
 		CHECK(count_distinct(found) == c.at("distinct").get<std::size_t>());
-		CHECK(compression_error([&, &d = d, &h = h] {
-			      find_instances(d, h, found.size() - 1);
-		      }) == c.at("limit_error").get<std::string>());
+		CHECK(compression_error([&] { find_instances(d, h, found.size() - 1); }) ==
+		      c.at("limit_error").get<std::string>());
 		for (std::size_t i = 0; i < planted.size(); ++i) {
 			const std::string expected = c.at("completed").at(i);
 			Instance got;
-			const std::string error =
-			    compression_error([&, &d = d, &h = h, &planted = planted] {
-				    got = complete_instance(d, h, planted[i].vertices);
-			    });
+			const std::string error = compression_error(
+			    [&] { got = complete_instance(d, h, planted[i].vertices); });
 			if (contains_text(expected, ":")) {
 				CHECK(got == itgm_test::instance_from(expected));
 			} else {
@@ -93,7 +93,9 @@ TEST_CASE("instances match the shared vectors") {
 TEST_CASE("the finder agrees with trying every map") {
 	std::mt19937 rng(5);
 	for (int i = 0; i < 300; ++i) {
-		const auto [d, h, instances] = itgm_test::random_compression_case(rng, 6, 6);
+		const auto example = itgm_test::random_compression_case(rng, 6, 6);
+		const auto& d = example.data;
+		const auto& h = example.pattern;
 		if (h.num_vertices() <= 3) {
 			CHECK(find_instances(d, h) == brute_force(d, h));
 		}

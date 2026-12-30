@@ -14,7 +14,8 @@
 //    alphabet is there instead, in a fixed-length code. In a multi-labeled part a label
 //    can only be missing, so nothing is sent.
 //
-// The missing vertices are those that have lost every edge, so they are not sent.
+// The missing vertices are those that have lost every edge, so they are not sent. An
+// extra edge has a code of its own, see extra_code.hpp.
 #pragma once
 
 #include <cstdint>

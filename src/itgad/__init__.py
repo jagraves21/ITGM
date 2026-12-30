@@ -11,11 +11,12 @@ Holder:
 
 This is an independent implementation, not their software, which is called ``gbad``.
 What it adds to the method is marked as an addition where it is described: costs that
-can be set for each kind of change, the score in bits (:class:`.ChangeCode`), and
+can be set for each kind of change, the score in bits (:mod:`.code`), and
 graphs of every type that :mod:`itgm` has.
 
 It takes two steps. :mod:`itgm.mining` finds the pattern that compresses the data best,
-the **norm**, and :func:`find_anomalies` finds the places that differ from it a little::
+the **norm**, and :func:`find_anomalies` finds the places that differ from it a little,
+and the extra parts at the places that do not::
 
     from itgm.mining import mine
     import itgad
@@ -28,8 +29,9 @@ Module                 Contents
 =====================  ====================================================
 :mod:`.anomalies`      ``find_anomalies`` and its result, ``Findings``
 :mod:`.changes`        ``Change``, ``ChangeKind`` and ``Costs``
-:mod:`.code`           ``ChangeCode``: a code for changes, for the score in bits
+:mod:`.code`           ``ChangeCode`` and ``ExtraCode``, for the score in bits
 :mod:`.near`           finding the near matches of a pattern
+:mod:`.extra`          finding the extra edges at its instances
 :mod:`.errors`         ``AnomalyError``
 =====================  ====================================================
 
@@ -38,7 +40,7 @@ See docs/theory/anomalies.md for the definitions.
 
 from itgad.anomalies import Anomaly, Findings, Score, find_anomalies
 from itgad.changes import Change, ChangeKind, Costs
-from itgad.code import ChangeCode
+from itgad.code import ChangeCode, ExtraCode
 from itgad.errors import AnomalyError
 
 __all__ = [
@@ -48,6 +50,7 @@ __all__ = [
 	"ChangeCode",
 	"ChangeKind",
 	"Costs",
+	"ExtraCode",
 	"Findings",
 	"Score",
 	"find_anomalies",

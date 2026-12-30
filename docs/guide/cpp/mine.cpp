@@ -23,7 +23,7 @@ int main() {
 
 	Hooks hooks;
 	hooks.importance = [](const Candidate& c) {
-		return static_cast<double>(c.size() * c.instances().size());
+		return c.size() * static_cast<double>(c.instances().size());
 	};
 	hooks.filter = [](const Candidate& c) {
 		return c.graph()->num_vertices() <= 3 ? Verdict::keep : Verdict::prune;

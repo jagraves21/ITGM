@@ -33,7 +33,7 @@ Alphabets Alphabets::extend(Part part, int k) const {
 		                 " labels");
 	}
 	Alphabets out = *this;
-	out.sizes_[static_cast<int>(part)] += k;
+	out.sizes_[index_of(part)] += k;
 	return out;
 }
 
@@ -80,12 +80,12 @@ LabelMaps::LabelMaps(std::optional<LabelMap> vertex, std::optional<LabelMap> und
     : maps_{std::move(vertex), std::move(undirected), std::move(directed)} {}
 
 const LabelMap* LabelMaps::get(Part part) const {
-	const auto& m = maps_[static_cast<int>(part)];
+	const auto& m = maps_[index_of(part)];
 	return m ? &*m : nullptr;
 }
 
 void LabelMaps::set(Part part, std::optional<LabelMap> map) {
-	maps_[static_cast<int>(part)] = std::move(map);
+	maps_[index_of(part)] = std::move(map);
 }
 
 bool LabelMaps::any() const {

@@ -29,6 +29,15 @@ if(NOT TARGET nlohmann_json::nlohmann_json)
 	FetchContent_MakeAvailable(nlohmann_json)
 endif()
 
+# Not our code, so no warnings about its headers.
+foreach(library IN ITEMS doctest nlohmann_json)
+	if(TARGET ${library})
+		get_target_property(folders ${library} INTERFACE_INCLUDE_DIRECTORIES)
+		set_target_properties(${library} PROPERTIES
+			INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${folders}")
+	endif()
+endforeach()
+
 add_library(itgm_test_main STATIC main.cpp)
 target_link_libraries(itgm_test_main PUBLIC doctest::doctest)
 

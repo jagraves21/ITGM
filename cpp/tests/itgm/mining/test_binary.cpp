@@ -175,7 +175,7 @@ TEST_CASE("damaged files") {
 	CHECK(has(damaged(24, std::string(8, '\xff')), "ends before its last record"));
 	CHECK(has(damaged(32, "\x07"), "belongs to another run (0000000000000007, not "
 	                               "0000000000000005)"));
-	for (std::size_t length : {0, 20, 39}) {
+	for (std::size_t length : {0U, 20U, 39U}) {
 		write_file(path, whole.substr(0, length));
 		CHECK(has(error_of([&] { InstanceFile f(path); }), "ends inside its header"));
 	}

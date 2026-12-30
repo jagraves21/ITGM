@@ -1,8 +1,9 @@
-"""The changes that turn the norm into a near match, and what they cost.
+"""The changes that turn the norm into what is in the data, and what they cost.
 
 A near match lays a part of the norm over the data (see :mod:`itgad.near`). Its changes
-are what it takes to get from the norm to that part of the data. GBAD counts each one
-as 1; :class:`Costs` can weigh the kinds differently.
+are what it takes to get from the norm to that part of the data. An
+extra part is an edge that is attached to an instance (see :mod:`itgad.extra`). GBAD
+counts each change as 1; :class:`Costs` can weigh the kinds differently.
 """
 
 from __future__ import annotations
@@ -26,6 +27,8 @@ class ChangeKind(enum.Enum):
 	EDGE_LABEL = "edge-label"
 	MISSING_VERTEX = "missing-vertex"
 	MISSING_EDGE = "missing-edge"
+	EXTRA_VERTEX = "extra-vertex"
+	EXTRA_EDGE = "extra-edge"
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,7 +37,7 @@ class Change:
 
 	kind: ChangeKind
 	where: int
-	"""The norm's vertex or edge."""
+	"""The norm's vertex or edge, or the data's if it is extra."""
 	label: int | None = None
 	"""The label of the norm that is not there, if a label changed."""
 	found: int | None = None
@@ -46,8 +49,9 @@ class Change:
 class Costs:
 	"""The cost of each kind of change, a number above 0.
 
-	GBAD's costs are all 1, the default. The score is the cost times the frequency, and
-	the lowest is the most anomalous, so a **lower** cost makes a kind of change count
+	GBAD's costs are all 1, the default. The score is the cost times the frequency
+	(for an extra part, the average cost times its share of the extra parts), and the
+	lowest is the most anomalous, so a **lower** cost makes a kind of change count
 	as **more** anomalous.
 	"""
 
@@ -55,6 +59,8 @@ class Costs:
 	edge_label: float = 1
 	missing_vertex: float = 1
 	missing_edge: float = 1
+	extra_vertex: float = 1
+	extra_edge: float = 1
 
 	def __post_init__(self) -> None:
 		for field in fields(self):
@@ -73,6 +79,8 @@ class Costs:
 			+ self.edge_label * kinds.count(ChangeKind.EDGE_LABEL)
 			+ self.missing_vertex * kinds.count(ChangeKind.MISSING_VERTEX)
 			+ self.missing_edge * kinds.count(ChangeKind.MISSING_EDGE)
+			+ self.extra_vertex * kinds.count(ChangeKind.EXTRA_VERTEX)
+			+ self.extra_edge * kinds.count(ChangeKind.EXTRA_EDGE)
 		)
 
 

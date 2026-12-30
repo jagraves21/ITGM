@@ -11,10 +11,12 @@
 #include <utility>
 #include <vector>
 
+#include "itgm/compression/find.hpp"
 #include "itgm/graphs/graph.hpp"
 
 #include "../module.hpp"
 #include "itgad/errors.hpp"
+#include "itgad/extra.hpp"
 #include "itgad/near.hpp"
 
 using namespace itgm_bindings;
@@ -42,25 +44,37 @@ PYBIND11_MODULE(_core, m) {
 	py::module_::import("itgm._core");
 
 	m.def(
-	    "near_matches",
+	    "search",
 	    [](const itgm::Graph& data, const itgm::Graph& norm, int max_changes,
-		   bool overlap, std::optional<std::uint64_t> limit) {
-		    itgad::NearMatches found;
+		   bool extra, bool overlap, std::optional<std::uint64_t> limit) {
+		    using Ints = std::vector<int>;
+		    itgad::Coverage coverage;
+		    std::vector<std::tuple<Ints, Ints, int>> matches;
+		    std::vector<std::tuple<Ints, Ints, int, std::size_t>> extras;
 		    {
 			    py::gil_scoped_release release;
-			    found = itgad::near_matches(data, norm, max_changes, overlap, limit);
+			    const auto found = itgm::compression::find_instances(data, norm, limit);
+			    coverage = itgad::coverage_of(found);
+			    if (max_changes > 0) {
+				    for (auto& x : itgad::near_matches(data, norm, found, max_changes,
+					                                   overlap, limit)) {
+					    matches.emplace_back(std::move(x.vertices), std::move(x.edges),
+						                     x.group);
+				    }
+			    }
+			    if (extra) {
+				    for (auto& x : itgad::extra_edges(data, norm, found, overlap)) {
+					    extras.emplace_back(std::move(x.vertices), std::move(x.edges),
+						                    x.extra, x.frequency);
+				    }
+			    }
 		    }
-		    std::vector<std::tuple<std::vector<int>, std::vector<int>, int>> matches;
-		    matches.reserve(found.matches.size());
-		    for (auto& x : found.matches) {
-			    matches.emplace_back(std::move(x.vertices), std::move(x.edges),
-				                     x.group);
-		    }
-		    return std::make_tuple(found.num_instances, found.num_covered,
-			                       std::move(matches));
+		    return std::make_tuple(coverage.places, coverage.vertices,
+			                       std::move(matches), std::move(extras));
 	    },
-	    py::arg("data"), py::arg("norm"), py::arg("max_changes"), py::arg("overlap"),
-	    py::arg("limit"),
-	    "How many places have the norm, how many vertices they cover, and the near "
-	    "matches as (vertices, edges, group).");
+	    py::arg("data"), py::arg("norm"), py::arg("max_changes"), py::arg("extra"),
+	    py::arg("overlap"), py::arg("limit"),
+	    "How many places have the norm, how many vertices they cover, the near matches "
+	    "as (vertices, edges, group), and the extra edges as (vertices, edges, edge, "
+	    "frequency).");
 }

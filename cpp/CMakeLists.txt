@@ -28,7 +28,20 @@ endif()
 option(ITGM_BUILD_TESTS "Build the itgm C++ test suite" ${PROJECT_IS_TOP_LEVEL})
 option(ITGM_BUILD_TOOLS "Build the itgm command-line tools" ON)
 option(ITGM_BUILD_BENCHMARKS "Build the itgm benchmark runner" ${PROJECT_IS_TOP_LEVEL})
-option(ITGM_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+option(ITGM_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ${PROJECT_IS_TOP_LEVEL})
+
+# Every warning that points at a mistake, for strictly standard C++ (compiler extensions
+# are off above, which is what -ansi does for older standards). setup.py has the same
+# lists for the Python extensions. -Wuseless-cast is left out: it complains about casts
+# that other systems need, where the types differ. So is -Wnull-dereference: with
+# optimization, GCC reports it inside the standard library where nothing is null.
+set(ITGM_WARNINGS
+	-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wdouble-promotion
+	-Wformat=2 -Wcast-align -Wcast-qual -Wold-style-cast -Wnon-virtual-dtor
+	-Woverloaded-virtual -Wundef -Wextra-semi -Wimplicit-fallthrough
+	-Wzero-as-null-pointer-constant -Wredundant-decls
+)
+set(ITGM_GCC_WARNINGS -Wduplicated-cond -Wduplicated-branches -Wlogical-op)
 
 function(itgm_warnings target)
 	if(MSVC)
@@ -37,7 +50,10 @@ function(itgm_warnings target)
 			target_compile_options(${target} PRIVATE /WX)
 		endif()
 	else()
-		target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+		target_compile_options(${target} PRIVATE ${ITGM_WARNINGS})
+		if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+			target_compile_options(${target} PRIVATE ${ITGM_GCC_WARNINGS})
+		endif()
 		if(ITGM_WARNINGS_AS_ERRORS)
 			target_compile_options(${target} PRIVATE -Werror)
 		endif()

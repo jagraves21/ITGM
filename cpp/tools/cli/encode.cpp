@@ -12,9 +12,9 @@ namespace {
 void configure(Parser& p) {
 	add_input_options(p);
 	add_graph_option(p);
-	Option parts = opt({"--parts"}, "parts", true);
-	parts.help = "print each part of the codeword on its own line, with its name";
-	p.add(parts);
+	Option by_part = opt({"--parts"}, "parts", true);
+	by_part.help = "print each part of the codeword on its own line, with its name";
+	p.add(by_part);
 	add_type_options(p, "the input's minimal type");
 	add_alphabet_option(p, false);
 	add_code_options(p, true);
@@ -32,12 +32,12 @@ int run(const Args& args, Streams& s) {
 		if (graphs.size() > 1) {
 			s.out << (n ? "\n" : "") << "graph " << i << "\n";
 		}
-		const auto parts = code.parts(g);
+		const auto pieces = code.parts(g);
 		std::size_t width = 0;
-		for (const auto& [name, bits] : parts) {
+		for (const auto& [name, bits] : pieces) {
 			width = std::max(width, name.size());
 		}
-		for (const auto& [name, bits] : parts) {
+		for (const auto& [name, bits] : pieces) {
 			s.out << rstrip(pad(name, width) + "  " + bits.str()) << "\n";
 		}
 	}

@@ -31,7 +31,7 @@ This builds the library `itgm`, the tools `itgm` and `itgm-convert`, `-info`,
 | `ITGM_BUILD_TOOLS` | `ON` | the command-line tools |
 | `ITGM_BUILD_TESTS` | `ON` at the top level | the tests (they download doctest and nlohmann/json if they are not installed) |
 | `ITGM_BUILD_BENCHMARKS` | `ON` at the top level | the benchmark runners |
-| `ITGM_WARNINGS_AS_ERRORS` | `OFF` | with compiler warnings as errors |
+| `ITGM_WARNINGS_AS_ERRORS` | `ON` at the top level | with compiler warnings as errors; turn it off if a compiler we have not tried stops on a warning |
 
 ## Using the Library from CMake
 
@@ -380,7 +380,7 @@ int main() {
 
 	Hooks hooks;
 	hooks.importance = [](const Candidate& c) {
-		return static_cast<double>(c.size() * c.instances().size());
+		return c.size() * static_cast<double>(c.instances().size());
 	};
 	hooks.filter = [](const Candidate& c) {
 		return c.graph()->num_vertices() <= 3 ? Verdict::keep : Verdict::prune;

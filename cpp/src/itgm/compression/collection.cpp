@@ -311,8 +311,8 @@ std::vector<double> list_lengths(std::uint64_t n, bool theoretical) {
 std::vector<int> choose_graphs(double plain, const std::vector<double>& lists,
                                const std::vector<Listable>& candidates) {
 	std::size_t forced = 0;
-	using Key = std::tuple<bool, double, double, int>;
-	std::vector<Key> order; // not forced, -saved, -instances, graph
+	using Rank = std::tuple<bool, double, double, int>;
+	std::vector<Rank> order; // not forced, -saved, -instances, graph
 	order.reserve(candidates.size());
 	for (const Listable& x : candidates) {
 		forced += x.forced ? 1 : 0;

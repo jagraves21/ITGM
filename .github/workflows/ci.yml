@@ -184,8 +184,7 @@ jobs:
           CL: ${{ runner.os == 'Windows' && '-MP' || '' }}
         run: |
           cmake -S cpp -B build-cpp -DCMAKE_BUILD_TYPE=Release \
-            -DITGM_BUILD_BENCHMARKS=OFF \
-            -DITGM_WARNINGS_AS_ERRORS=${{ runner.os == 'Windows' && 'OFF' || 'ON' }}
+            -DITGM_BUILD_BENCHMARKS=OFF
           if [ "$CPP" = docs ]; then
             cmake --build build-cpp --config Release --target doc_examples
             only=(--tests-regex '^docs__')
@@ -231,7 +230,7 @@ jobs:
       - name: C++ runner
         run: |
           cmake -S cpp -B build-cpp -DCMAKE_BUILD_TYPE=Release \
-            -DITGM_BUILD_TESTS=OFF -DITGM_BUILD_TOOLS=OFF -DITGM_WARNINGS_AS_ERRORS=ON
+            -DITGM_BUILD_TESTS=OFF -DITGM_BUILD_TOOLS=OFF
           cmake --build build-cpp --parallel 4
           build-cpp/benchmarks/itgm-bench-codes tests/itgm/cli/examples --repeat 1 \
             | tee bench-cpp.csv

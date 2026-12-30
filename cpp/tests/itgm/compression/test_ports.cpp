@@ -23,7 +23,9 @@ const Graph edge = undirected(2, {{0, 1}});
 } // namespace
 
 TEST_CASE("the thesis's labels") {
-	const auto [d, h, instances] = itgm_test::thesis_case();
+	const auto example = itgm_test::thesis_case();
+	const auto& d = example.data;
+	const auto& h = example.pattern;
 	const Scheme s(h, d.minimal_type(), d.alphabets(), Mode::lossless_ports);
 	// Vertices: alpha, beta, gamma, Lambda, bridge. Undirected: omega, then 4 ports.
 	// Directed: sigma, tau, omega, 4 tail ports, then 4 head ports.
@@ -53,10 +55,12 @@ TEST_CASE("an edge between different ports uses a bridge") {
 }
 
 TEST_CASE("compressed graphs that no data gives") {
-	const auto [d, h, instances] = itgm_test::thesis_case();
+	const auto example = itgm_test::thesis_case();
+	const auto& d = example.data;
+	const auto& h = example.pattern;
+	const auto& instances = example.instances;
 	const Compressed c = compress(d, h, instances, with_ports());
-	const auto fails = [&, &d = d, &h = h](std::vector<Edge> edges,
-	                                       std::vector<IntSet> labels) {
+	const auto fails = [&](std::vector<Edge> edges, std::vector<IntSet> labels) {
 		const Graph g(c.graph.num_vertices(), std::move(edges), std::move(labels),
 		              c.graph.alphabets());
 		return itgm_test::compression_error(

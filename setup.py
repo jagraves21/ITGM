@@ -11,6 +11,9 @@ Environment variables (read at build time):
 
 * ``ITGM_FORCE_PURE=1``  -- do not try to build the extensions at all.
 * ``ITGM_REQUIRE_CPP=1`` -- make a failed extension build an installation error.
+* ``ITGM_WARNINGS_AS_ERRORS=1`` -- make a compiler warning fail the build. It is off by
+  default, so that a warning of a compiler we have not tried does not cost a user the
+  C++ backend.
 
 On macOS the extensions target macOS 10.15 or later (``std::filesystem`` needs
 it), unless ``MACOSX_DEPLOYMENT_TARGET`` already names a later version.
@@ -36,6 +39,18 @@ REQUIRE_CPP = _env_flag("ITGM_REQUIRE_CPP")
 
 if FORCE_PURE and REQUIRE_CPP:
 	sys.exit("ITGM_FORCE_PURE and ITGM_REQUIRE_CPP cannot both be set.")
+
+WARNINGS_AS_ERRORS = _env_flag("ITGM_WARNINGS_AS_ERRORS")
+
+# The same lists as in cpp/CMakeLists.txt.
+WARNINGS = """
+	-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wdouble-promotion
+	-Wformat=2 -Wcast-align -Wcast-qual -Wold-style-cast -Wnon-virtual-dtor
+	-Woverloaded-virtual -Wundef -Wextra-semi -Wimplicit-fallthrough
+	-Wzero-as-null-pointer-constant -Wredundant-decls
+""".split()
+
+INCLUDE = "cpp/include"
 
 MACOS_MIN = (10, 15)
 
@@ -80,6 +95,16 @@ def _compile_in_parallel(compiler) -> None:
 	compiler.compile = compile_parallel
 
 
+def _warning_flags(compiler, headers: list[str]) -> list[str]:
+	"""The compiler's flags for warnings about our code, but not about the ``headers``
+	of Python and pybind11 (folders)."""
+	if compiler.compiler_type == "msvc":
+		flags = ["/W4", "/permissive-", "/external:anglebrackets", "/external:W0"]
+		return flags + ["/WX"] * WARNINGS_AS_ERRORS
+	system = [flag for folder in headers for flag in ("-isystem", folder)]
+	return [*WARNINGS, *["-Werror"] * WARNINGS_AS_ERRORS, *system]
+
+
 class OptionalBuildExt(build_ext):
 	"""``build_ext`` that compiles in parallel and makes the extensions optional.
 
@@ -88,6 +113,9 @@ class OptionalBuildExt(build_ext):
 
 	def build_extensions(self):
 		_compile_in_parallel(self.compiler)
+		for ext in self.extensions:
+			headers = [d for d in ext.include_dirs if d != INCLUDE] + self.include_dirs
+			ext.extra_compile_args += _warning_flags(self.compiler, headers)
 		super().build_extensions()
 
 	def run(self):
@@ -144,7 +172,7 @@ def _extensions():
 		Pybind11Extension(
 			name,
 			sources=files,
-			include_dirs=["cpp/include"],
+			include_dirs=[INCLUDE],
 			# The same for all, since they share the compiled files of itgm.
 			define_macros=[("ITGM_VERSION_RAW", version)],
 			cxx_std=17,

@@ -28,7 +28,7 @@ std::vector<Settings> ways_to_save() {
 	std::vector<Settings> out(5);
 	out[0].save_instances = SaveInstances::none;
 	out[1].extension_graph = true;
-	for (std::size_t i : {2, 3, 4}) {
+	for (std::size_t i : {2U, 3U, 4U}) {
 		out[i].save_instances = SaveInstances::all;
 	}
 	out[3].combine = out[3].extension_graph = out[4].extension_graph = true;

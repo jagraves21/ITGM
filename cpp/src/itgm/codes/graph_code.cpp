@@ -5,6 +5,7 @@
 #include <map>
 
 #include "itgm/codes/subsets.hpp"
+#include "itgm/detail/sets.hpp"
 #include "itgm/errors.hpp"
 
 namespace itgm::codes {
@@ -95,7 +96,7 @@ GraphCode::GraphCode(GraphType graph_type, Alphabets alphabets, CodeConfig confi
 	}
 	const std::array<bool, 3> present = {true, has_u, has_d};
 	for (Part part : itgm::parts) {
-		if (!present[static_cast<int>(part)]) {
+		if (!present[index_of(part)]) {
 			continue;
 		}
 		const Labeling l = type_.labeling(part);
@@ -281,7 +282,7 @@ Graph GraphCode::decode_from(BitReader& reader) const {
 				}
 				sets.push_back({static_cast<int>(label)});
 			}
-			labels[static_cast<int>(c.part)] = std::move(sets);
+			labels[index_of(c.part)] = std::move(sets);
 			break;
 		}
 		case K::multi_labels: {
@@ -298,9 +299,9 @@ Graph GraphCode::decode_from(BitReader& reader) const {
 				}
 				const auto subset =
 				    subset_decode(reader, static_cast<std::uint64_t>(size), k);
-				sets.emplace_back(subset.begin(), subset.end());
+				sets.push_back(itgm::detail::to_int_set(subset));
 			}
-			labels[static_cast<int>(c.part)] = std::move(sets);
+			labels[index_of(c.part)] = std::move(sets);
 			break;
 		}
 		}
@@ -316,7 +317,7 @@ Graph GraphCode::decode_from(BitReader& reader) const {
 		minus_cols[p % nd].push_back(static_cast<int>(p / nd));
 	}
 	auto edge_labels = [&](Part p, std::uint64_t j) {
-		const auto& sets = labels[static_cast<int>(p)];
+		const auto& sets = labels[index_of(p)];
 		return sets ? (*sets)[j] : IntSet{};
 	};
 	std::vector<Edge> edges;
@@ -418,7 +419,7 @@ std::uint64_t GraphCode::component_length(const Component& c,
 	}
 	case K::multi_labels: {
 		const int size = alphabets_.size(c.part);
-		const auto& pairs = s.label_sizes[static_cast<int>(c.part)];
+		const auto& pairs = s.label_sizes[index_of(c.part)];
 		const std::uint64_t m = multi_label_bits(pairs, size, c.part);
 		std::uint64_t total = integer_length(ic, m + 1);
 		for (auto [k, count] : pairs) {
@@ -464,7 +465,7 @@ double GraphCode::component_theoretical_length(const Component& c,
 	}
 	case K::multi_labels: {
 		const int size = alphabets_.size(c.part);
-		const auto& pairs = s.label_sizes[static_cast<int>(c.part)];
+		const auto& pairs = s.label_sizes[index_of(c.part)];
 		const std::uint64_t m = multi_label_bits(pairs, size, c.part);
 		double total = static_cast<double>(integer_length(ic, m + 1));
 		for (auto [k, count] : pairs) {
@@ -538,7 +539,7 @@ int view_offset(const GraphType& t1, const GraphType& t2) {
 	const std::array<std::pair<bool, bool>, 3> present = {
 	    std::pair{true, true}, std::pair{u1, u2}, std::pair{d1, d2}};
 	for (Part part : itgm::parts) {
-		const auto [p1, p2] = present[static_cast<int>(part)];
+		const auto [p1, p2] = present[index_of(part)];
 		const bool multi1 = p1 && t1.labeling(part) == Labeling::multi;
 		const bool multi2 = p2 && t2.labeling(part) == Labeling::multi;
 		offset += int(multi2) - int(multi1);

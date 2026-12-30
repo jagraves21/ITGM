@@ -1,7 +1,9 @@
-"""A code for the changes that turn the norm into a near match.
+"""Codes for the changes that turn the norm into what is in the data.
 
-This is an addition to GBAD, which counts changes instead. Sender and receiver know the
-norm and the data's type and alphabets. The codeword has:
+They are an addition to GBAD, which counts changes instead. Sender and receiver know the
+norm and the data's type and alphabets.
+
+The codeword of a near match (:class:`ChangeCode`) has:
 
 1. the number of missing edges, plus 1, in Elias delta, and which edges they are, as a
    subset of the norm's edges;
@@ -13,6 +15,18 @@ norm and the data's type and alphabets. The codeword has:
    can only be missing, so nothing is sent.
 
 The missing vertices are those that have lost every edge, so they are not sent.
+
+A near match has at least one change, so none of these codewords starts with ``11``, for
+no missing edge and no changed label. The codeword of an extra edge (:class:`ExtraCode`)
+starts with it, and then has:
+
+1. in a mixed graph, one bit for whether the edge is directed;
+2. how many of its vertices are the norm's, in Elias delta, and which, as a subset;
+3. the number of new vertices, plus 1, in Elias delta;
+4. for a directed edge, the role of each of its vertices, the norm's first: tail, head
+   or, in a type with loops, both, in a fixed-length code;
+5. the edge's labels, and then those of each new vertex: one label in a fixed-length
+   code, or how many there are in Elias delta and then which, as a subset.
 """
 
 from __future__ import annotations
@@ -21,6 +35,7 @@ from collections.abc import Sequence
 
 from itgad.changes import Change, ChangeKind
 from itgad.errors import AnomalyError
+from itgad.extra import Attachment
 from itgm.codes.bits import BitReader, Bits, BitWriter
 from itgm.codes.integers import (
 	delta_decode,
@@ -32,8 +47,9 @@ from itgm.codes.integers import (
 )
 from itgm.codes.subsets import subset_decode, subset_encode, subset_length
 from itgm.errors import DecodeError
+from itgm.graphs.edges import MEMBER, TAIL
 from itgm.graphs.graph import Graph
-from itgm.graphs.graph_type import GraphType, Labeling
+from itgm.graphs.graph_type import Directedness, GraphType, Labeling
 from itgm.graphs.labels import Alphabets, Part
 
 
@@ -153,3 +169,106 @@ class ChangeCode:
 		return tuple(
 			sorted(out, key=lambda c: (c.kind not in on_vertices, c.where, c.label))
 		)
+
+
+class ExtraCode:
+	"""The code for an extra edge at one norm, in data of one type with these
+	alphabets."""
+
+	def __init__(
+		self, norm: Graph, graph_type: GraphType, alphabets: Alphabets
+	) -> None:
+		self.norm, self.graph_type, self.alphabets = norm, graph_type, alphabets
+		self.roles = 3 if graph_type.loops else 2
+		self.mixed = graph_type.directedness is Directedness.MIXED
+
+	def _labels(self, a: Attachment) -> list[tuple[Part, tuple[int, ...]]]:
+		"""The label sets that are sent, each with its part."""
+		edge = Part.DIRECTED if a.directed else Part.UNDIRECTED
+		sets = [(edge, a.labels), *((Part.VERTEX, labels) for _, labels in a.outside)]
+		return [
+			(part, labels)
+			for part, labels in sets
+			if self.graph_type.labeling(part) is not Labeling.NONE
+		]
+
+	def length(self, a: Attachment, theoretical: bool = False) -> int | float:
+		"""The length of the codeword of an extra edge, in bits."""
+		inside, outside = len(a.inside), len(a.outside)
+		bits = (
+			2
+			+ self.mixed
+			+ delta_length(inside)
+			+ subset_length(self.norm.num_vertices, inside, theoretical)
+			+ delta_length(outside + 1)
+		)
+		if a.directed:
+			bits += (inside + outside) * uniform_length(self.roles, theoretical)
+		for part, labels in self._labels(a):
+			size = self.alphabets.size(part)
+			if self.graph_type.labeling(part) is Labeling.SINGLE:
+				bits += uniform_length(size, theoretical)
+			else:
+				bits += delta_length(len(labels))
+				bits += subset_length(size, len(labels), theoretical)
+		return bits
+
+	def encode(self, a: Attachment) -> Bits:
+		"""The codeword of an extra edge."""
+		w = BitWriter()
+		w.write(0b11, 2)
+		if self.mixed:
+			w.write_bit(a.directed)
+		delta_encode(w, len(a.inside))
+		subset_encode(w, [x for x, _ in a.inside], self.norm.num_vertices)
+		delta_encode(w, len(a.outside) + 1)
+		if a.directed:
+			roles = [role for _, role in a.inside] + [role for role, _ in a.outside]
+			for role in roles:
+				uniform_encode(w, role - TAIL, self.roles)
+		for part, labels in self._labels(a):
+			size = self.alphabets.size(part)
+			if self.graph_type.labeling(part) is Labeling.SINGLE:
+				uniform_encode(w, labels[0], size)
+			else:
+				delta_encode(w, len(labels))
+				subset_encode(w, labels, size)
+		return w.bits()
+
+	def decode(self, bits: Bits | str) -> Attachment:
+		"""The extra edge of a codeword."""
+		r = BitReader(bits)
+		t = self.graph_type
+		if r.read(2) != 0b11:
+			raise DecodeError("this is not the codeword of an extra edge")
+		if self.mixed:
+			directed = r.read_bit() == 1
+		else:
+			directed = t.directedness is Directedness.DIRECTED
+
+		def subset(n: int) -> tuple[int, ...]:
+			k = delta_decode(r)
+			if k > n:
+				raise DecodeError(f"a set of {k}, but there are only {n}")
+			return subset_decode(r, n, k)
+
+		def label_set(part: Part) -> tuple[int, ...]:
+			labeling, size = t.labeling(part), self.alphabets.size(part)
+			if labeling is Labeling.NONE:
+				return ()
+			if labeling is Labeling.SINGLE:
+				return (uniform_decode(r, size),)
+			return subset(size)
+
+		xs = subset(self.norm.num_vertices)
+		new = delta_decode(r) - 1
+		roles = [
+			TAIL + uniform_decode(r, self.roles) if directed else MEMBER
+			for _ in range(len(xs) + new)
+		]
+		labels = label_set(Part.DIRECTED if directed else Part.UNDIRECTED)
+		outside = [(role, label_set(Part.VERTEX)) for role in roles[len(xs) :]]
+		if not r.at_end():
+			raise DecodeError(f"{r.remaining} bits are left over")
+		inside = tuple(zip(xs, roles, strict=False))
+		return Attachment(directed, inside, tuple(outside), labels)

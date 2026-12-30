@@ -1,9 +1,10 @@
-// itgad/changes.hpp -- the changes that turn the norm into a near match, and what they
-// cost.
+// itgad/changes.hpp -- the changes that turn the norm into what is in the data, and
+// what they cost.
 //
 // A near match lays a part of the norm over the data (see near.hpp). Its changes are
-// what it takes to get from the norm to that part of the data. GBAD counts each one as
-// 1; Costs can weigh the kinds differently.
+// what it takes to get from the norm to that part of the data. An extra part is an edge
+// that is attached to an instance (see extra.hpp). GBAD counts each change as 1; Costs
+// can weigh the kinds differently.
 #pragma once
 
 #include <optional>
@@ -16,15 +17,23 @@
 namespace itgad {
 
 // What is different.
-enum class ChangeKind { vertex_label, edge_label, missing_vertex, missing_edge };
+enum class ChangeKind {
+	vertex_label,
+	edge_label,
+	missing_vertex,
+	missing_edge,
+	extra_vertex,
+	extra_edge
+};
 
-// "vertex-label", "edge-label", "missing-vertex" or "missing-edge".
+// "vertex-label", "edge-label", "missing-vertex", "missing-edge", "extra-vertex" or
+// "extra-edge".
 const char* change_kind_name(ChangeKind kind);
 
 // One difference from the norm.
 struct Change {
 	ChangeKind kind;
-	// The norm's vertex or edge.
+	// The norm's vertex or edge, or the data's if it is extra.
 	int where;
 	// The label of the norm that is not there, if a label changed.
 	std::optional<int> label = std::nullopt;
@@ -52,14 +61,17 @@ private:
 
 // The cost of each kind of change, a number above 0.
 //
-// GBAD's costs are all 1, the default. The score is the cost times the frequency, and
-// the lowest is the most anomalous, so a lower cost makes a kind of change count as
-// more anomalous.
+// GBAD's costs are all 1, the default. The score is the cost times the frequency (for
+// an extra part, the average cost times its share of the extra parts), and the lowest
+// is the most anomalous, so a lower cost makes a kind of change count as more
+// anomalous.
 struct Costs {
 	double vertex_label = 1;
 	double edge_label = 1;
 	double missing_vertex = 1;
 	double missing_edge = 1;
+	double extra_vertex = 1;
+	double extra_edge = 1;
 
 	// Throws AnomalyError unless every cost is a number above 0.
 	void check() const;

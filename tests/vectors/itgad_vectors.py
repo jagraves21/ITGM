@@ -1,27 +1,48 @@
 """The shared test vectors of itgad (``itgad/anomalies.json``), for ``make_vectors``.
 
 Graphs are written as ``.itgm`` text, an anomaly's place as ``"vertices : edges"`` with
-``-`` for a missing one, and a change as ``"kind where label found"``.
+``-`` for a missing one and ``" + edge"`` after it for an extra edge, and a change as
+``"kind where label found"``.
 """
 
 from __future__ import annotations
 
 import random
 
-from itgad import Anomaly, AnomalyError, ChangeCode, Costs, find_anomalies
+from itgad import (
+	Anomaly,
+	AnomalyError,
+	ChangeCode,
+	Costs,
+	ExtraCode,
+	find_anomalies,
+)
+from itgad.extra import attachment_of
 from itgad.near import is_connected
 from itgm import DirectedEdge, Graph, UndirectedEdge
 from tests.vectors.compression_vectors import random_case, text
 from tests.vectors.forms import real
 
-COSTS = Costs(vertex_label=0.5, edge_label=2, missing_vertex=3, missing_edge=1.25)
+COSTS = Costs(
+	vertex_label=0.5,
+	edge_label=2,
+	missing_vertex=3,
+	missing_edge=1.25,
+	extra_vertex=0.75,
+	extra_edge=4,
+)
 
 
 def place(a: Anomaly) -> str:
 	def numbers(values) -> str:
 		return " ".join("-" if v is None else str(v) for v in values)
 
-	return numbers(a.vertices) + " : " + numbers(a.edges)
+	out = numbers(a.vertices) + " : " + numbers(a.edges)
+	return out if a.extra_edge is None else f"{out} + {a.extra_edge}"
+
+
+def scores(found) -> list[list]:
+	return [[place(a), real(a.score)] for a in found]
 
 
 def altered(rng: random.Random, data: Graph) -> Graph:
@@ -72,8 +93,9 @@ def anomalies() -> dict:
 		weighed = find_anomalies(data, norm, costs=COSTS, **options)
 		bits = find_anomalies(data, norm, score="bits", theoretical=True, **options)
 		code = ChangeCode(norm, data.minimal_type(), data.alphabets)
+		extra_code = ExtraCode(norm, data.minimal_type(), data.alphabets)
 		rows = []
-		for a in found.anomalies:
+		for a in (*found.anomalies, *found.extras):
 			changes = [
 				" ".join(
 					str(x)
@@ -82,17 +104,21 @@ def anomalies() -> dict:
 				)
 				for c in a.changes
 			]
+			if a.extra_edge is None:
+				word = code.encode(a.changes)
+			else:
+				word = extra_code.encode(attachment_of(data, a.vertices, a.extra_edge))
 			rows.append(
 				{
 					"place": place(a),
 					"kind": a.kind,
 					"changes": changes,
 					"frequency": a.frequency,
-					"code": str(code.encode(a.changes)),
+					"code": str(word),
 				}
 			)
 		error = None
-		if rows:
+		if found.anomalies:
 			try:
 				find_anomalies(data, norm, limit=0, **options)
 			except ValueError as exc:
@@ -104,9 +130,10 @@ def anomalies() -> dict:
 				**options,
 				"num_instances": found.num_instances,
 				"num_covered": found.num_covered,
+				"num_extras": len(found.extras),
 				"anomalies": rows,
-				"weighed": [[place(a), real(a.score)] for a in weighed.anomalies],
-				"by_bits": [[place(a), real(a.score)] for a in bits.anomalies],
+				"weighed": scores([*weighed.anomalies, *weighed.extras]),
+				"by_bits": scores(bits.by_bits()),
 				"limit_error": error,
 			}
 		)

@@ -19,14 +19,27 @@ namespace itgm::mining {
 
 namespace {
 
-// A number as the printf format writes it. Lengths and importances are rounded so that
-// theoretical lengths, and what is worked out from them, can tie. Writing the number
-// rounds it exactly as Python does.
-double rounded(const char* format, double value) {
-	const int length = std::snprintf(nullptr, 0, format, value);
+// The number that print writes with snprintf. Lengths and importances are rounded so
+// that theoretical lengths, and what is worked out from them, can tie. Writing the
+// number rounds it exactly as Python does.
+template <typename Print>
+double rounded(Print print) {
+	const int length = print(nullptr, std::size_t{0});
 	std::string text(static_cast<std::size_t>(length) + 1, '\0');
-	std::snprintf(text.data(), text.size(), format, value);
+	print(text.data(), text.size());
 	return std::strtod(text.c_str(), nullptr);
+}
+
+double rounded_length(double value) {
+	return rounded([&](char* out, std::size_t size) {
+		return std::snprintf(out, size, "%.6f", value);
+	});
+}
+
+double rounded_importance(double value) {
+	return rounded([&](char* out, std::size_t size) {
+		return std::snprintf(out, size, "%.9g", value);
+	});
 }
 
 } // namespace
@@ -35,8 +48,8 @@ namespace detail {
 
 Rank::Rank(std::optional<double> importance, double mdl_, int size_,
            std::vector<int> smallest_)
-    : unimportance(importance ? -rounded("%.9g", *importance) : 0.0),
-      mdl(rounded("%.6f", mdl_)), size(size_), smallest(std::move(smallest_)) {}
+    : unimportance(importance ? -rounded_importance(*importance) : 0.0),
+      mdl(rounded_length(mdl_)), size(size_), smallest(std::move(smallest_)) {}
 
 bool operator<(const Rank& a, const Rank& b) {
 	return std::tie(a.unimportance, a.mdl, a.size, a.smallest) <

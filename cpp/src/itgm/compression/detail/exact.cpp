@@ -47,7 +47,7 @@ public:
 			for (int u : frontier_) {
 				std::size_t added = 0;
 				for (int w : near_[static_cast<std::size_t>(u)]) {
-					added += state(w) == State::waiting ? 1 : 0;
+					added += state(w) == State::waiting ? 1U : 0U;
 				}
 				if (v < 0 || added < fewest) {
 					fewest = added;
