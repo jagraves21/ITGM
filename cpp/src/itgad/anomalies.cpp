@@ -2,11 +2,15 @@
 
 #include <algorithm>
 #include <map>
+#include <memory>
+#include <set>
 #include <string>
 #include <tuple>
 #include <utility>
 
+#include "itgm/compression/collection.hpp"
 #include "itgm/compression/find.hpp"
+#include "itgm/mining/joined.hpp"
 
 #include "itgad/change_code.hpp"
 #include "itgad/extra.hpp"
@@ -93,6 +97,37 @@ std::vector<Anomaly> scored(const itgm::Graph& data, const itgm::Graph& norm,
 	return out;
 }
 
+std::size_t graph_of(const itgm::mining::Joined& joined, int vertex) {
+	const auto& starts = joined.vertex_starts();
+	const auto next = std::upper_bound(starts.begin(), starts.end(), vertex);
+	return static_cast<std::size_t>(next - starts.begin()) - 1;
+}
+
+// Gives an anomaly in the joined graph the numbers of the graph that it is in.
+void to_its_graph(Anomaly& a, const itgm::mining::Joined& joined) {
+	const int first = *std::find_if(a.vertices.begin(), a.vertices.end(),
+	                                [](int v) { return v >= 0; });
+	a.graph = graph_of(joined, first);
+	const int v = joined.vertex_starts()[a.graph];
+	const int e = joined.edge_starts()[a.graph];
+	for (int& x : a.vertices) {
+		x = x < 0 ? x : x - v;
+	}
+	for (int& x : a.edges) {
+		x = x < 0 ? x : x - e;
+	}
+	for (Change& c : a.changes) {
+		if (c.kind == ChangeKind::extra_vertex) {
+			c.where -= v;
+		} else if (c.kind == ChangeKind::extra_edge) {
+			c.where -= e;
+		}
+	}
+	if (a.extra_edge) {
+		*a.extra_edge -= e;
+	}
+}
+
 } // namespace
 
 const char* Anomaly::kind() const {
@@ -123,15 +158,23 @@ std::vector<Anomaly> Findings::by_bits() const {
 	return out;
 }
 
-Findings find_anomalies(const itgm::Graph& data, const itgm::Graph& norm,
+Findings find_anomalies(const itgm::Dataset& collection, const itgm::Graph& norm,
                         const Options& options) {
 	options.costs.check();
+	itgm::compression::check_labels(collection);
+	const itgm::mining::Joined joined(std::make_shared<itgm::Dataset>(collection));
+	const itgm::Graph& data = *joined.graph();
 	check_norm(data, norm, options.max_changes);
 	const auto instances = itgm::compression::find_instances(data, norm, options.limit);
 	const Coverage coverage = coverage_of(instances);
 	Findings out;
 	out.num_instances = coverage.places;
-	out.num_covered = coverage.vertices;
+	out.num_covered = coverage.vertices.size();
+	std::set<std::size_t> graphs;
+	for (int v : coverage.vertices) {
+		graphs.insert(graph_of(joined, v));
+	}
+	out.num_graphs = graphs.size();
 	if (options.changed || options.missing) {
 		out.anomalies = scored(data, norm,
 		                       near_matches(data, norm, instances, options.max_changes,
@@ -144,6 +187,13 @@ Findings find_anomalies(const itgm::Graph& data, const itgm::Graph& norm,
 	}
 	sort_by_score(out.anomalies);
 	sort_by_score(out.extras);
+	if (joined.size() > 1) {
+		for (auto* list : {&out.anomalies, &out.extras}) {
+			for (Anomaly& a : *list) {
+				to_its_graph(a, joined);
+			}
+		}
+	}
 	return out;
 }
 

@@ -23,8 +23,8 @@ class Found(NamedTuple):
 
 	num_instances: int
 	"""How many sets of vertices have an exact instance of the norm."""
-	num_covered: int
-	"""How many data vertices are in one."""
+	covered: list[int]
+	"""The data vertices that are in one, sorted."""
 	matches: list[NearMatch]
 	extras: list[ExtraEdge]
 
@@ -57,7 +57,7 @@ def search_in_python(
 		matches = near_matches(data, norm, found, max_changes, overlap, limit)
 	return Found(
 		len({frozenset(x.vertices) for x in found}),
-		len({v for x in found for v in x.vertices}),
+		sorted({v for x in found for v in x.vertices}),
 		matches,
 		extra_edges(data, norm, found, overlap) if extra else [],
 	)

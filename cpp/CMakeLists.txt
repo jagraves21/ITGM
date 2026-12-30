@@ -33,8 +33,9 @@ option(ITGM_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ${PROJECT_IS_
 # Every warning that points at a mistake, for strictly standard C++ (compiler extensions
 # are off above, which is what -ansi does for older standards). setup.py has the same
 # lists for the Python extensions. -Wuseless-cast is left out: it complains about casts
-# that other systems need, where the types differ. So is -Wnull-dereference: with
-# optimization, GCC reports it inside the standard library where nothing is null.
+# that other systems need, where the types differ. So is -Wnull-dereference: GCC's
+# optimizer reports pointers that cannot be null, in the standard library and in our
+# code, because it does not see what rules it out.
 set(ITGM_WARNINGS
 	-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wdouble-promotion
 	-Wformat=2 -Wcast-align -Wcast-qual -Wold-style-cast -Wnon-virtual-dtor

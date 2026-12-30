@@ -4,8 +4,11 @@
 		"orders.itgm": "itgm graph 1\nalphabets 7 0 0\ngraph 30\nv 0 0\nv 1 1\nv 2 2\nv 3 3\nv 4 0\nv 5 1\nv 6 2\nv 7 3\nv 8 4\nv 9 0\nv 10 1\nv 11 2\nv 12 3\nv 13 0\nv 14 1\nv 15 2\nv 16 6\nv 17 0\nv 18 1\nv 19 2\nv 20 3\nv 21 5\nv 22 0\nv 23 1\nv 24 2\nv 25 0\nv 26 1\nv 27 2\nv 28 3\nv 29 4\nd 1 -> 0\nd 0 -> 2\nd 0 -> 3\nd 5 -> 4\nd 4 -> 6\nd 4 -> 7\nd 4 -> 8\nd 10 -> 9\nd 9 -> 11\nd 9 -> 12\nd 14 -> 13\nd 13 -> 15\nd 13 -> 16\nd 18 -> 17\nd 17 -> 19\nd 17 -> 20\nd 17 -> 21\nd 23 -> 22\nd 22 -> 24\nd 26 -> 25\nd 25 -> 27\nd 25 -> 28\nd 25 -> 29\n",
 		"orders.labels": "itgm labels 1\n[vertex]\n0 Order\n1 Customer\n2 Item\n3 Payment\n4 Coupon\n5 Refund\n6 Voucher\n",
 		"multigraph-labeling.itgm": "itgm graph 1\nalphabets 3 5 0\ngraph 4\nv 0 0\nv 1 1\nv 2 2\nv 3 0\nu 0 1 : 0\nu 0 1 : 2\nu 0 2 : 1\nu 1 2 : 4\nu 1 3 : 3\nu 1 3 : 1\nu 2 3 : 0\n",
+		"molecules.itgm": "itgm dataset 1\nalphabets 4 2 0\n# glycine\ngraph 5\nv 0 2\nv 1 0\nv 2 0\nv 3 1\nv 4 1\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 1\nu 2 4 : 0\n# alanine\ngraph 6\nv 0 2\nv 1 0\nv 2 0\nv 3 1\nv 4 1\nv 5 0\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 1\nu 2 4 : 0\nu 1 5 : 0\n# serine\ngraph 7\nv 0 2\nv 1 0\nv 2 0\nv 3 1\nv 4 1\nv 5 0\nv 6 1\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 1\nu 2 4 : 0\nu 1 5 : 0\nu 5 6 : 0\n# cysteine\ngraph 7\nv 0 2\nv 1 0\nv 2 0\nv 3 1\nv 4 1\nv 5 0\nv 6 3\nu 0 1 : 0\nu 1 2 : 0\nu 2 3 : 1\nu 2 4 : 0\nu 1 5 : 0\nu 5 6 : 0\n# ethanol\ngraph 3\nv 0 0\nv 1 0\nv 2 1\nu 0 1 : 0\nu 1 2 : 0\n# urea\ngraph 4\nv 0 2\nv 1 0\nv 2 1\nv 3 2\nu 0 1 : 0\nu 1 2 : 1\nu 1 3 : 0\n",
+		"molecules.labels": "itgm labels 1\n[vertex]\n0 C\n1 O\n2 N\n3 S\n[undirected]\n0 single\n1 double\n",
 		"norm.itgm": "itgm graph 1\ngraph 3\nv 0 0\nv 1 2\nv 2 3\nd 0 -> 1\nd 0 -> 2\n",
 		"two.itgm": "itgm dataset 1\nalphabets 1 0 0\ngraph 2\nv 0 0\nv 1 0\nu 0 1\ngraph 2\nv 0 0\nv 1 0\nu 0 1\n",
+		"mixed.itgm": "itgm dataset 1\nalphabets 1 0 0\ngraph 2\nv 0 0\nv 1 0\nu 0 1\ngraph 2\nu 0 1\n",
 		"multi.itgm": "itgm graph 1\nalphabets 3 1 0\ngraph 6\nv 0 0 1\nv 1 1\nv 2 0\nv 3 1 2\nv 4 0 1\nv 5 0\nu 0 1 : 0\nu 2 3 : 0\nu 4 5 : 0\n",
 		"multi-norm.itgm": "itgm graph 1\nalphabets 3 1 0\ngraph 2\nv 0 0\nv 1 1 2\nu 0 1 : 0\n"
 	},
@@ -323,7 +326,7 @@
 			"stdin": "",
 			"status": 1,
 			"stdout": "",
-			"stderr": "itgad: error: the data has 2 graphs; pick one with --graph\n"
+			"stderr": "itgad: error: the pattern file has 2 graphs; pick one with --pattern-graph\n"
 		},
 		{
 			"tool": "itgad",
@@ -339,6 +342,19 @@
 			"status": 0,
 			"stdout": "norm      two.itgm\nfound in  1 place\ncovers    2 of 2 vertices\n\nv 0 0\nv 1 0\nu 0 1\n\nchanged and missing parts (0 of 0)\n\nextra parts (0 of 0)\n",
 			"stderr": ""
+		},
+		{
+			"tool": "itgad",
+			"args": [
+				"mixed.itgm",
+				"two.itgm",
+				"--pattern-graph",
+				"1"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgad: error: the vertices of graph 0 are labeled, but those of graph 1 are not, so no graph type fits both\n"
 		},
 		{
 			"tool": "itgad",
@@ -380,9 +396,61 @@
 				"two"
 			],
 			"stdin": "",
+			"status": 0,
+			"stdout": "norm      pattern 1\nfound in  2 places in 2 of 2 graphs\ncovers    4 of 4 vertices\n\nv 0 0\nv 1 0\nu 0 1\n\nchanged and missing parts (0 of 0)\n\nextra parts (0 of 0)\n",
+			"stderr": ""
+		},
+		{
+			"tool": "itgm",
+			"args": [
+				"mine",
+				"molecules.itgm",
+				"--output",
+				"shared"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "L(D) = 301\nrank  pattern  size  instances  graphs  L(H)  L(D|H)  total  saved\n1     21       4     4          4       46    154     200    101\n2     22       5     3          3       57    163     220    81\n3     15       3     5          4       36    205     241    60\n4     17       3     4          4       36    207     243    58\n5     16       3     4          4       36    207     243    58\n6     19       4     3          3       46    202     248    53\n7     18       4     4          3       46    202     248    53\n8     20       4     3          3       46    202     248    53\n9     8        2     6          5       24    236     260    41\n10    11       2     4          4       24    244     268    33\nsearched up to size 6: no larger pattern has enough instances\n",
+			"stderr": ""
+		},
+		{
+			"tool": "itgad",
+			"args": [
+				"shared",
+				"--max-changes",
+				"2"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "norm      pattern 21\nfound in  4 places in 4 of 6 graphs\ncovers    20 of 32 vertices\n\nv 0 C\nv 1 C\nv 2 O\nv 3 N\nv 4 O\nu 0 1 : single\nu 0 2 : single\nu 1 3 : single\nu 0 4 : double\n\nchanged and missing parts (1 of 1)\nscore  kind     frequency  cost  bits  graph  vertices   changes\n4      missing  1          4     8     4      1 0 2 - -  missing vertex 3 : N; missing vertex 4 : O; missing edge 2 (1 3 : single); missing edge 3 (0 4 : double)\n\nextra parts (3 of 3)\nscore  kind   frequency  cost  bits  graph  vertices   changes\n1      extra  3          2     13    1      2 1 4 0 3  extra vertex 5 : C; extra edge 4 (1 5 : single)\n1      extra  3          2     13    2      2 1 4 0 3  extra vertex 5 : C; extra edge 4 (1 5 : single)\n1      extra  3          2     13    3      2 1 4 0 3  extra vertex 5 : C; extra edge 4 (1 5 : single)\n",
+			"stderr": ""
+		},
+		{
+			"tool": "itgad",
+			"args": [
+				"shared",
+				"--score",
+				"bits",
+				"--max-changes",
+				"2"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "norm      pattern 21\nfound in  4 places in 4 of 6 graphs\ncovers    20 of 32 vertices\n\nv 0 C\nv 1 C\nv 2 O\nv 3 N\nv 4 O\nu 0 1 : single\nu 0 2 : single\nu 1 3 : single\nu 0 4 : double\n\nanomalies (4 of 4)\nscore  kind     frequency  cost  bits  graph  vertices   changes\n8      missing  1          4     8     4      1 0 2 - -  missing vertex 3 : N; missing vertex 4 : O; missing edge 2 (1 3 : single); missing edge 3 (0 4 : double)\n39     extra    3          2     13    1      2 1 4 0 3  extra vertex 5 : C; extra edge 4 (1 5 : single)\n39     extra    3          2     13    2      2 1 4 0 3  extra vertex 5 : C; extra edge 4 (1 5 : single)\n39     extra    3          2     13    3      2 1 4 0 3  extra vertex 5 : C; extra edge 4 (1 5 : single)\n",
+			"stderr": ""
+		},
+		{
+			"tool": "itgad",
+			"args": [
+				"molecules.itgm",
+				"norm.itgm",
+				"--graph",
+				"6"
+			],
+			"stdin": "",
 			"status": 1,
 			"stdout": "",
-			"stderr": "itgad: error: the data must be one graph, but the folder has 2\n"
+			"stderr": "itgad: error: --graph 6 is out of range: the input has 6 graphs\n"
 		},
 		{
 			"tool": "itgad",

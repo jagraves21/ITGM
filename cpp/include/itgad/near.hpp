@@ -47,8 +47,8 @@ void check_norm(const itgm::Graph& data, const itgm::Graph& norm, int max_change
 struct Coverage {
 	// How many sets of vertices have an instance.
 	std::size_t places = 0;
-	// How many data vertices are in one.
-	std::size_t vertices = 0;
+	// The data vertices that are in one, sorted.
+	std::vector<int> vertices;
 };
 Coverage coverage_of(const std::vector<itgm::compression::Instance>& instances);
 
