@@ -22,6 +22,7 @@
 #include <optional>
 #include <vector>
 
+#include "itgm/graphs/dataset.hpp"
 #include "itgm/graphs/graph.hpp"
 
 #include "itgad/changes.hpp"
@@ -54,6 +55,9 @@ struct Anomaly {
 	std::optional<int> extra_edge = std::nullopt;
 	// For an extra edge, the frequency divided by the number of extra edges.
 	double share = 0;
+	// Which graph of a collection it is in. The vertices and edges have that graph's
+	// own numbers.
+	std::size_t graph = 0;
 
 	// "changed" if only labels differ, "missing" if parts are only missing, "mixed" if
 	// both, and "extra" for an extra edge.
@@ -66,6 +70,8 @@ struct Findings {
 	// How many data vertices are in one. If it is few, the norm says little about what
 	// is normal in the data.
 	std::size_t num_covered = 0;
+	// How many graphs of a collection have an instance.
+	std::size_t num_graphs = 0;
 	// The changed and missing parts, the most anomalous first.
 	std::vector<Anomaly> anomalies;
 	// The extra edges, the most anomalous first. They are a list of their own because a
@@ -103,7 +109,10 @@ struct Options {
 // The places in data that differ from the norm a little, and the extra edges at the
 // places that do not. Throws as near_matches does, AnomalyError for a bad cost, and
 // itgm::CompressionError if the norm has more than limit instances.
-Findings find_anomalies(const itgm::Graph& data, const itgm::Graph& norm,
+//
+// The data is one graph or a collection. In a collection, the frequencies count all
+// graphs together.
+Findings find_anomalies(const itgm::Dataset& data, const itgm::Graph& norm,
                         const Options& options = {});
 
 } // namespace itgad

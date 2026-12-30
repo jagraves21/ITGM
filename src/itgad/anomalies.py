@@ -4,9 +4,10 @@ the rarest and closest first."""
 from __future__ import annotations
 
 import enum
+from bisect import bisect_right
 from collections import Counter
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from itgad import _backend
 from itgad.changes import Change, ChangeKind, Costs, changes_of
@@ -14,9 +15,11 @@ from itgad.code import ChangeCode, ExtraCode
 from itgad.errors import AnomalyError
 from itgad.extra import ExtraEdge, attachment_of
 from itgad.near import NearMatch, is_connected
+from itgm.compression.collection import check_labels
 from itgm.compression.instances import check_pattern
 from itgm.graphs.dataset import Dataset
 from itgm.graphs.graph import Graph
+from itgm.mining.joined import Joined
 from itgm.mining.result import MinedPattern
 
 NEAR_LIMIT = 1_000_000
@@ -62,6 +65,9 @@ class Anomaly:
 	the instance that it is attached to."""
 	share: float | None = None
 	"""For an extra edge, the frequency divided by the number of extra edges."""
+	graph: int = 0
+	"""Which graph of a collection it is in. The vertices and edges have that graph's
+	own numbers."""
 
 	@property
 	def kind(self) -> str:
@@ -84,6 +90,8 @@ class Findings:
 	num_covered: int
 	"""How many data vertices are in one. If it is few, the norm says little about what
 	is normal in the data."""
+	num_graphs: int
+	"""How many graphs of a collection have an instance."""
 	anomalies: tuple[Anomaly, ...]
 	"""The changed and missing parts, the most anomalous first."""
 	extras: tuple[Anomaly, ...]
@@ -99,19 +107,19 @@ class Findings:
 		)
 
 
-def _check(data, norm, max_changes, costs, limit) -> tuple[Graph, Graph]:
-	"""The data and the norm as graphs, once everything is known to be valid."""
-	if isinstance(data, Dataset):
-		if len(data) != 1:
-			raise AnomalyError(f"the data must be one graph, got {len(data)}")
-		data = data[0]
-	if not isinstance(data, Graph):
+def _check(data, norm, max_changes, costs, limit) -> tuple[Joined, Graph]:
+	"""The data as one graph, and the norm, once everything is known to be valid."""
+	if isinstance(data, Graph):
+		data = Dataset(data)
+	if not isinstance(data, Dataset):
 		raise AnomalyError(f"the data must be a Graph or a Dataset, got {data!r}")
 	if isinstance(norm, MinedPattern):
 		norm = norm.graph
 	if not isinstance(norm, Graph):
 		raise AnomalyError(f"the norm must be a Graph or a MinedPattern, got {norm!r}")
-	check_pattern(norm, data, data.minimal_type())
+	check_labels(data)
+	joined = Joined(data)
+	check_pattern(norm, joined.graph, joined.graph.minimal_type())
 	if not norm.num_edges():
 		raise AnomalyError("the norm must have an edge")
 	if not is_connected(norm.num_vertices, [e.all_vertices() for e in norm.edges]):
@@ -127,7 +135,7 @@ def _check(data, norm, max_changes, costs, limit) -> tuple[Graph, Graph]:
 		raise AnomalyError(f"limit must be an int >= 0 or None, got {limit!r}")
 	if not isinstance(costs, Costs):
 		raise AnomalyError(f"costs must be a Costs, got {costs!r}")
-	return data, norm
+	return joined, norm
 
 
 def _kinds(kinds: Iterable[str]) -> set[str]:
@@ -212,6 +220,32 @@ def _extras(
 	return out
 
 
+def _graph_of(joined: Joined, vertex: int) -> int:
+	return bisect_right(joined.vertex_starts, vertex) - 1
+
+
+def _in_its_graph(a: Anomaly, joined: Joined) -> Anomaly:
+	"""An anomaly in the joined graph, with the numbers of the graph that it is in."""
+	i = _graph_of(joined, next(v for v in a.vertices if v is not None))
+	v, e = joined.vertex_starts[i], joined.edge_starts[i]
+
+	def moved(c: Change) -> Change:
+		if c.kind is ChangeKind.EXTRA_VERTEX:
+			return replace(c, where=c.where - v)
+		if c.kind is ChangeKind.EXTRA_EDGE:
+			return replace(c, where=c.where - e)
+		return c
+
+	return replace(
+		a,
+		graph=i,
+		vertices=tuple([None if x is None else x - v for x in a.vertices]),
+		edges=tuple([None if x is None else x - e for x in a.edges]),
+		changes=tuple(map(moved, a.changes)),
+		extra_edge=None if a.extra_edge is None else a.extra_edge - e,
+	)
+
+
 def find_anomalies(
 	data: Graph | Dataset,
 	norm: Graph | MinedPattern,
@@ -232,6 +266,9 @@ def find_anomalies(
 	missing, or a label that is another one. A vertex that has lost its last edge is
 	missing too, which does not count for the maximum, but does for the cost. An extra
 	part is always one edge, with the new vertices that it brings.
+
+	The data can be a collection of graphs. Then the frequencies count all graphs
+	together, and each anomaly says which :attr:`~Anomaly.graph` it is in.
 
 	The score is the cost of the changes times the frequency, as in GBAD. For an extra
 	part it is its share of the extra parts, as in GBAD, times the average cost of its
@@ -254,7 +291,8 @@ def find_anomalies(
 	than ``limit`` instances.
 	"""
 	costs = Costs() if costs is None else costs
-	data, norm = _check(data, norm, max_changes, costs, limit)
+	joined, norm = _check(data, norm, max_changes, costs, limit)
+	data = joined.graph
 	try:
 		score = Score(score)
 	except ValueError:
@@ -272,6 +310,14 @@ def find_anomalies(
 	# They come sorted by vertices and edges, which settles ties.
 	for each in (anomalies, extras):
 		each.sort(key=lambda a: (a.score, len(a.changes)))
+	if len(joined) > 1:
+		anomalies = [_in_its_graph(a, joined) for a in anomalies]
+		extras = [_in_its_graph(a, joined) for a in extras]
 	return Findings(
-		norm, found.num_instances, found.num_covered, tuple(anomalies), tuple(extras)
+		norm,
+		found.num_instances,
+		len(found.covered),
+		len({_graph_of(joined, v) for v in found.covered}),
+		tuple(anomalies),
+		tuple(extras),
 	)

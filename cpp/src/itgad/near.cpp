@@ -675,7 +675,7 @@ Coverage coverage_of(const std::vector<itgm::compression::Instance>& instances) 
 		vertices.insert(place.begin(), place.end());
 		places.insert(std::move(place));
 	}
-	return {places.size(), vertices.size()};
+	return {places.size(), {vertices.begin(), vertices.end()}};
 }
 
 std::vector<NearMatch>

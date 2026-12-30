@@ -38,7 +38,7 @@ TEST_CASE("how much of the data the norm covers") {
 	const auto coverage =
 	    itgad::coverage_of(itgm::compression::find_instances(triangle, path));
 	CHECK(coverage.places == 1);
-	CHECK(coverage.vertices == 3);
+	CHECK(coverage.vertices == std::vector<int>{0, 1, 2});
 }
 
 TEST_CASE("a norm that cannot be used is an error") {

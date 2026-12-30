@@ -1,8 +1,9 @@
 # Benchmarks
 
 Timing scripts for the graph codes, in Python and in C++, on the same seeded
-graphs, and for compression, finding and selecting instances, and mining. They are **not**
-run by pytest; CI only checks that they run on the smallest graphs.
+graphs, and for compression, finding and selecting instances, mining, and finding
+anomalies. They are **not** run by pytest; CI only checks that they run on the smallest
+graphs.
 
 ## The Graphs
 
@@ -450,3 +451,29 @@ about as fast as the number of instances. Most of it goes to choosing instances,
 quick because each graph is small. The same 1,000 graphs put side by side in one graph have
 the same patterns and instances, but took 97 seconds in C++ instead of 1.6, because the
 instances are then chosen in one graph with 20,320 vertices.
+
+## Anomalies
+
+`bench_anomalies.py` times `itgad`, next to the mining that comes before it. The graph
+`orders` consists of small separate parts that are mostly alike, and `network` is a random
+graph with 4 vertex labels:
+
+```bash
+ITGM_FORCE_PURE=1 python benchmarks/bench_anomalies.py --sizes 100 1000
+python benchmarks/bench_anomalies.py  # the C++ backend
+```
+
+From a run in December 2026 on one Linux machine with the C++ backend, in seconds:
+
+| Graph | Vertices | Places with the Norm | Mining | Finding the Instances Again | 1 Change | 2 Changes | Extra Parts |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `orders` | 409 | 99 | 0.058 | 0.00034 | 0.00099 | 0.00083 | 0.00062 |
+| `orders` | 4,124 | 954 | 1.4 | 0.0031 | 0.0052 | 0.0055 | 0.0064 |
+| `orders` | 20,748 | 4,789 | 10 | 0.019 | 0.031 | 0.034 | 0.037 |
+| `network` | 100 | 79 | 0.11 | 0.00018 | 0.00062 | 0.0011 | 0.0023 |
+| `network` | 1,000 | 289 | 1.9 | 0.0011 | 0.0067 | 0.038 | 0.016 |
+| `network` | 5,000 | 1,354 | 6.6 | 0.0068 | 0.037 | 0.22 | 0.14 |
+
+The times for changes and extra parts include finding the instances of the norm, which mining
+has done before. That is the only work that is repeated, and here it takes less than 1% of the
+mining time.

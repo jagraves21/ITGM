@@ -15,7 +15,8 @@ NORM, any graph can be the norm.
 It prints the places where a label is another one or a part of the norm is missing,
 and the extra edges at the places that have the norm, the most anomalous first. The
 lowest score is the most anomalous: the cost of the changes times how often they
-occur. Vertices and edges are numbered from 0, in file order. The vertices of a
+occur. If the data has several graphs, graph says which one a place is in, counting
+from 0. Vertices and edges are numbered from 0, in file order. The vertices of a
 missing part are the norm's, and all others are the data's.
 
 The method is GBAD, graph-based anomaly detection, by William Eberle and Lawrence
@@ -49,7 +50,7 @@ from itgm.cli.patterns import (
 	read_patterns,
 )
 from itgm.errors import CompressionError, GraphError
-from itgm.graphs import Edge, Graph, LabelMaps, Part, UndirectedEdge
+from itgm.graphs import Dataset, Edge, Graph, LabelMaps, Part, UndirectedEdge
 from itgm.mining import open_run
 
 COSTS = {f.name.replace("_", "-"): f.name for f in fields(Costs)}
@@ -151,7 +152,7 @@ def parser() -> argparse.ArgumentParser:
 # -- reading ------------------------------------------------------------------------
 
 
-def _from_folder(args: argparse.Namespace) -> tuple[str, Graph, Graph, LabelMaps]:
+def _from_folder(args: argparse.Namespace) -> tuple[str, Dataset, Graph, LabelMaps]:
 	"""What the norm is, the data, the norm and the label names of a results folder."""
 	path = Path(args.input)
 	if args.input == STDIO or (path.exists() and not path.is_dir()):
@@ -159,10 +160,6 @@ def _from_folder(args: argparse.Namespace) -> tuple[str, Graph, Graph, LabelMaps
 			"give a results folder of itgm mine, or a data graph and a norm"
 		)
 	with open_run(args.input) as run:
-		if run.collection:
-			raise AnomalyError(
-				f"the data must be one graph, but the folder has {len(run.dataset)}"
-			)
 		if args.pattern_id is not None:
 			best = run.pattern(args.pattern_id)
 		else:
@@ -170,17 +167,17 @@ def _from_folder(args: argparse.Namespace) -> tuple[str, Graph, Graph, LabelMaps
 			if not with_edge:
 				raise AnomalyError("the folder has no pattern with an edge")
 			best = with_edge[0]
-		return f"pattern {best.id}", run.data, best.graph, run.label_maps
+		return f"pattern {best.id}", run.dataset, best.graph, run.label_maps
 
 
-def _from_files(args: argparse.Namespace) -> tuple[str, Graph, Graph, LabelMaps]:
+def _from_files(args: argparse.Namespace) -> tuple[str, Dataset, Graph, LabelMaps]:
 	"""The same for a data graph file and the norm's."""
 	if args.pattern_id is not None:
 		raise AnomalyError("--pattern needs a results folder, not two files")
 	if args.input == STDIO and args.pattern == STDIO:
 		raise GraphError("only one of DATA and NORM can be - (standard input)")
 	source = read_input(args)
-	data = one_graph(source, args.graph)
+	data = source if args.graph is None else Dataset(one_graph(source, args.graph))
 	norm = one_pattern(read_patterns(args, source.alphabets, source.label_maps))
 	return args.pattern, data, norm, source.label_maps
 
@@ -199,7 +196,7 @@ def _numbers(values: Sequence[int | None]) -> str:
 class _Printer:
 	"""Prints graphs and changes with the names of the labels, where they have any."""
 
-	def __init__(self, data: Graph, norm: Graph, maps: LabelMaps) -> None:
+	def __init__(self, data: Dataset, norm: Graph, maps: LabelMaps) -> None:
 		self.data = data
 		self.norm = norm
 		self.maps = maps
@@ -239,9 +236,11 @@ class _Printer:
 		if c.kind is ChangeKind.MISSING_EDGE:
 			return f"missing edge {c.where} ({self.edge(self.norm.edges[c.where])})"
 		if c.kind is ChangeKind.EXTRA_VERTEX:
-			return "extra " + self.vertex(self.data, c.where)
+			return "extra " + self.vertex(self.data[a.graph], c.where)
 		if c.kind is ChangeKind.EXTRA_EDGE:
-			return f"extra edge {c.where} ({self.edge(self.data.edges[c.where])})"
+			return (
+				f"extra edge {c.where} ({self.edge(self.data[a.graph].edges[c.where])})"
+			)
 		if c.kind is ChangeKind.VERTEX_LABEL:
 			what, part = f"vertex {a.vertices[c.where]}", Part.VERTEX
 		else:
@@ -254,7 +253,10 @@ class _Printer:
 		self, title: str, anomalies: Sequence[Anomaly], top: int
 	) -> list[str]:
 		"""A list of anomalies as a table."""
-		header = ("score", "kind", "frequency", "cost", "bits", "vertices", "changes")
+		several = len(self.data) > 1
+		graph = ("graph",) if several else ()
+		header = ("score", "kind", "frequency", "cost", "bits", *graph)
+		header = (*header, "vertices", "changes")
 		rows = [
 			(
 				_number(a.score),
@@ -262,6 +264,7 @@ class _Printer:
 				str(a.frequency),
 				_number(a.cost),
 				_number(a.bits),
+				*([str(a.graph)] if several else []),
 				_numbers(a.vertices),
 				"; ".join(self.change(a, c) for c in a.changes),
 			)
@@ -275,10 +278,13 @@ def _report(
 	args: argparse.Namespace, what: str, found: Findings, p: _Printer
 ) -> list[str]:
 	places = f"{found.num_instances} place{'s' * (found.num_instances != 1)}"
+	if len(p.data) > 1:
+		places += f" in {found.num_graphs} of {len(p.data)} graphs"
+	vertices = sum(g.num_vertices for g in p.data)
 	rows = [
 		("norm", what),
 		("found in", places),
-		("covers", f"{found.num_covered} of {p.data.num_vertices} vertices"),
+		("covers", f"{found.num_covered} of {vertices} vertices"),
 	]
 	lines = [*table(rows), "", *p.graph(p.norm)]
 	if args.score == Score.BITS.value:

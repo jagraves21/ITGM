@@ -58,7 +58,9 @@ const char* const description =
     "and the extra edges at the places that have the norm, the most anomalous first. "
     "The\n"
     "lowest score is the most anomalous: the cost of the changes times how often they\n"
-    "occur. Vertices and edges are numbered from 0, in file order. The vertices of a\n"
+    "occur. If the data has several graphs, graph says which one a place is in, "
+    "counting\n"
+    "from 0. Vertices and edges are numbered from 0, in file order. The vertices of a\n"
     "missing part are the norm's, and all others are the data's.\n"
     "\n"
     "The method is GBAD, graph-based anomaly detection, by William Eberle and "
@@ -216,7 +218,7 @@ Options options_from(const Args& args) {
 
 struct Input {
 	std::string what; // what the norm is
-	Graph data;
+	itgm::Dataset data;
 	Graph norm;
 	LabelMaps maps;
 };
@@ -230,10 +232,6 @@ Input from_folder(const Args& args) {
 		    "give a results folder of itgm mine, or a data graph and a norm");
 	}
 	itgm::mining::Run run(path);
-	if (run.collection()) {
-		throw AnomalyError("the data must be one graph, but the folder has " +
-		                   std::to_string(run.dataset()->size()));
-	}
 	std::optional<itgm::mining::MinedPattern> best;
 	if (const auto id = args.get("pattern_id")) {
 		best = run.pattern(static_cast<int>(std::min<std::uint64_t>(
@@ -249,7 +247,7 @@ Input from_folder(const Args& args) {
 			throw AnomalyError("the folder has no pattern with an edge");
 		}
 	}
-	return {"pattern " + std::to_string(best->id), run.data(), *best->graph,
+	return {"pattern " + std::to_string(best->id), *run.dataset(), *best->graph,
 	        run.dataset()->label_maps()};
 }
 
@@ -263,7 +261,8 @@ Input from_files(const Args& args, Streams& s) {
 		throw itgm::GraphError("only one of DATA and NORM can be - (standard input)");
 	}
 	const itgm::Dataset source = read_input(args, s);
-	const Graph data = one_graph(source, args.get("graph"));
+	const auto index = args.get("graph");
+	const itgm::Dataset data = index ? itgm::Dataset(one_graph(source, index)) : source;
 	const IndexedGraphs norms =
 	    read_patterns(path, args, s, source.alphabets(), source.label_maps());
 	return {path, data, one_pattern(norms), source.label_maps()};
@@ -313,8 +312,13 @@ public:
 		if (shown == 0) {
 			return;
 		}
+		const bool several = input_.data.size() > 1;
 		std::vector<std::vector<std::string>> rows = {
-		    {"score", "kind", "frequency", "cost", "bits", "vertices", "changes"}};
+		    {"score", "kind", "frequency", "cost", "bits"}};
+		if (several) {
+			rows[0].emplace_back("graph");
+		}
+		rows[0].insert(rows[0].end(), {"vertices", "changes"});
 		for (std::size_t i = 0; i < shown; ++i) {
 			const Anomaly& a = all[i];
 			std::vector<std::string> vertices, changes;
@@ -324,9 +328,15 @@ public:
 			for (const Change& c : a.changes) {
 				changes.push_back(change(a, c));
 			}
-			rows.push_back({number(a.score), a.kind(), std::to_string(a.frequency),
-			                number(a.cost), number(a.bits), text::join(vertices, " "),
-			                text::join(changes, "; ")});
+			std::vector<std::string> row = {number(a.score), a.kind(),
+			                                std::to_string(a.frequency), number(a.cost),
+			                                number(a.bits)};
+			if (several) {
+				row.push_back(std::to_string(a.graph));
+			}
+			row.push_back(text::join(vertices, " "));
+			row.push_back(text::join(changes, "; "));
+			rows.push_back(std::move(row));
 		}
 		for (const std::string& line : table(rows)) {
 			out << line << "\n";
@@ -379,9 +389,9 @@ private:
 		case ChangeKind::missing_edge:
 			return "missing " + numbered_edge(input_.norm, c.where);
 		case ChangeKind::extra_vertex:
-			return "extra " + vertex(input_.data, c.where);
+			return "extra " + vertex(input_.data[a.graph], c.where);
 		case ChangeKind::extra_edge:
-			return "extra " + numbered_edge(input_.data, c.where);
+			return "extra " + numbered_edge(input_.data[a.graph], c.where);
 		case ChangeKind::vertex_label:
 			what = "vertex " + std::to_string(a.vertices[at(c.where)]);
 			break;
@@ -416,13 +426,21 @@ int run(const Args& args, Streams& s) {
 		throw AnomalyError(message + "; raise --max-instances");
 	}
 	const Printer printer(input);
-	const std::string places = found.num_instances == 1 ? " place" : " places";
+	std::string places = std::to_string(found.num_instances) +
+	                     (found.num_instances == 1 ? " place" : " places");
+	if (input.data.size() > 1) {
+		places += " in " + std::to_string(found.num_graphs) + " of " +
+		          std::to_string(input.data.size()) + " graphs";
+	}
+	int vertices = 0;
+	for (const Graph& g : input.data) {
+		vertices += g.num_vertices();
+	}
 	for (const std::string& line :
 	     table({{"norm", input.what},
-	            {"found in", std::to_string(found.num_instances) + places},
+	            {"found in", places},
 	            {"covers", std::to_string(found.num_covered) + " of " +
-	                           std::to_string(input.data.num_vertices()) +
-	                           " vertices"}})) {
+	                           std::to_string(vertices) + " vertices"}})) {
 		s.out << line << "\n";
 	}
 	s.out << "\n" << printer.norm();

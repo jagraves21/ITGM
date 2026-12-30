@@ -196,7 +196,53 @@ has edges to all sorts of neighbors, the list is long and says little.
 **`--max-instances N`** stops the search with an error if there are more places than this, a
 million by default.
 
-The data must be one graph. If its file has several, `--graph I` picks one.
+## Collections of Graphs
+
+The data can be a [collection of graphs](mining.md#collections-of-graphs), such as the six
+[`molecules`](../examples/molecules/). Both commands then work on all graphs together:
+
+```console
+$ itgm mine docs/examples/molecules/molecules.itgm --top 1 --output shared
+L(D) = 301
+rank  pattern  size  instances  graphs  L(H)  L(D|H)  total  saved
+1     21       4     4          4       46    154     200    101
+searched up to size 6: no larger pattern has enough instances
+$ itgad shared --max-changes 2
+norm      pattern 21
+found in  4 places in 4 of 6 graphs
+covers    20 of 32 vertices
+
+v 0 C
+v 1 C
+v 2 O
+v 3 N
+v 4 O
+u 0 1 : single
+u 0 2 : single
+u 1 3 : single
+u 0 4 : double
+
+changed and missing parts (1 of 1)
+score  kind     frequency  cost  bits  graph  vertices   changes
+4      missing  1          4     8     4      1 0 2 - -  missing vertex 3 : N; missing vertex 4 : O; missing edge 2 (1 3 : single); missing edge 3 (0 4 : double)
+
+extra parts (3 of 3)
+score  kind   frequency  cost  bits  graph  vertices   changes
+1      extra  3          2     13    1      2 1 4 0 3  extra vertex 5 : C; extra edge 4 (1 5 : single)
+1      extra  3          2     13    2      2 1 4 0 3  extra vertex 5 : C; extra edge 4 (1 5 : single)
+1      extra  3          2     13    3      2 1 4 0 3  extra vertex 5 : C; extra edge 4 (1 5 : single)
+```
+
+The norm is the backbone that the four amino acids share. The new column `graph` says which
+graph a place is in, counting from 0, and its vertices and edges are numbered within that
+graph. Graph 4 is ethanol: it has the carbons and one oxygen of the backbone, but not the
+nitrogen and the other oxygen. That is two missing edges, so it is only found with
+`--max-changes 2`. Graph 5, urea, is too different to be a near match, and so it is not listed.
+The line `found in` shows that some graphs do not have the norm.
+
+Frequencies count the places in all graphs. The extra carbon that alanine, serine and cysteine
+have is therefore the least anomalous kind of extra part here: all three are the same. With
+`--graph I`, only graph `I` is searched.
 
 ## Both Steps in One Script
 
@@ -262,6 +308,9 @@ The options have the names of the command's:
 
 ```
 
+The data can also be a dataset with several graphs. Then `graph` of an anomaly says which one
+it is in, and `num_graphs` of the findings how many have the norm.
+
 A search that was saved in a folder works as well: `itgm.mining.open_run(folder)` has the
-`data`, and its patterns in `top`. [Using ITGM in C++](cpp.md#finding-anomalies) shows the C++
+data in `dataset`, and the best patterns in `top`. [Using ITGM in C++](cpp.md#finding-anomalies) shows the C++
 library.

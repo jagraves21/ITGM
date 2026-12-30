@@ -27,7 +27,7 @@ from itgm import (
 )
 from itgm.codes import Bits
 from itgm.codes.canonical import is_isomorphic, relabel
-from itgm.errors import CompressionError
+from itgm.errors import CompressionError, GraphError
 from itgm.mining import mine
 from tests.itgad.helpers import brute_force, cases, readings, there
 
@@ -287,6 +287,32 @@ def test_kinds():
 	]
 
 
+def test_a_collection():
+	"""The graphs count together, and each place has its own graph's numbers."""
+	odd = ([0, 3, 2], NORMAL[1])
+	more = ([0, 1, 2, 3], {**NORMAL[1], (2, 3): 1})
+	parts = [(NORMAL, NORMAL), (NORMAL, odd), (odd,), (more,)]
+	graphs = [copies(*p, alphabets=NORM.alphabets) for p in parts]
+	found = find_anomalies(Dataset(graphs), NORM)
+	assert (found.num_instances, found.num_covered, found.num_graphs) == (4, 12, 3)
+	places = [(a.graph, a.vertices, a.edges, a.frequency) for a in found.anomalies]
+	assert places == [(1, (3, 4, 5), (3, 4, 5), 2), (2, (0, 1, 2), (0, 1, 2), 2)]
+	(a,) = found.extras
+	assert (a.graph, a.vertices, a.extra_edge) == (3, (0, 1, 2), 3)
+	assert [c.where for c in a.changes] == [3, 3]
+
+
+def test_a_collection_is_searched_as_one_graph_with_its_parts():
+	data = copies(NORMAL, ([0, 3, 2], NORMAL[1]), alphabets=NORM.alphabets)
+	one = find_anomalies(data, NORM)
+	assert one.num_graphs == 1
+	assert find_anomalies(Dataset(data), NORM) == one
+	twice = find_anomalies(Dataset([data, data]), NORM)
+	assert [(a.graph, a.vertices) for a in twice.anomalies] == [
+		(i, a.vertices) for i in range(2) for a in one.anomalies
+	]
+
+
 def test_errors():
 	data = copies(NORMAL, ([0, 3, 2], NORMAL[1]), alphabets=NORM.alphabets)
 	for norm, message in [
@@ -300,8 +326,8 @@ def test_errors():
 		find_anomalies(data, Graph(2, [DirectedEdge(0, 1, 0)], [0, 1]))
 	with pytest.raises(AnomalyError, match="data must be a Graph"):
 		find_anomalies("x", NORM)
-	with pytest.raises(AnomalyError, match="must be one graph, got 2"):
-		find_anomalies(Dataset([data, data]), NORM)
+	with pytest.raises(GraphError, match="vertices of graph 0 are labeled"):
+		find_anomalies(Dataset([data, Graph(1, alphabets=NORM.alphabets)]), NORM)
 	for options, message in [
 		({"max_changes": 0}, "max_changes must be an int >= 1"),
 		({"max_changes": True}, "max_changes must be an int >= 1"),

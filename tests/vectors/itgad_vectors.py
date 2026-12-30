@@ -24,7 +24,8 @@ from itgad import (
 from itgad.cli import main
 from itgad.extra import attachment_of
 from itgad.near import is_connected
-from itgm import DirectedEdge, Graph, UndirectedEdge
+from itgm import Dataset, DirectedEdge, Graph, UndirectedEdge
+from itgm.io.native import format_dataset
 from tests.itgm.cli.run import DOC_EXAMPLES, run
 from tests.vectors.compression_vectors import random_case, text
 from tests.vectors.forms import real
@@ -89,11 +90,25 @@ def random_anomaly_case(rng: random.Random) -> tuple[Graph, Graph]:
 		return data, norm
 
 
+def random_collection(rng: random.Random) -> tuple[Dataset, Graph]:
+	"""The same with two to four altered copies of a data graph."""
+	while True:
+		data, norm = random_anomaly_case(rng)
+		graphs = [altered(rng, data) for _ in range(rng.randint(2, 4))]
+		try:
+			find_anomalies(Dataset(graphs), norm)
+		except ValueError:  # they are of another type now, or do not fit together
+			continue
+		return Dataset(graphs), norm
+
+
 def anomalies() -> dict:
 	rng = random.Random(20)
 	cases = []
-	for i in range(150):
-		data, norm = random_anomaly_case(rng)
+	for i in range(200):
+		one = i < 150
+		data, norm = random_anomaly_case(rng) if one else random_collection(rng)
+		data = Dataset(data) if one else data
 		options = {"max_changes": 1 + i % 3, "overlap": i % 2 == 1}
 		found = find_anomalies(data, norm, **options)
 		weighed = find_anomalies(data, norm, costs=COSTS, **options)
@@ -113,10 +128,12 @@ def anomalies() -> dict:
 			if a.extra_edge is None:
 				word = code.encode(a.changes)
 			else:
-				word = extra_code.encode(attachment_of(data, a.vertices, a.extra_edge))
+				g = data[a.graph]
+				word = extra_code.encode(attachment_of(g, a.vertices, a.extra_edge))
 			rows.append(
 				{
 					"place": place(a),
+					"graph": a.graph,
 					"kind": a.kind,
 					"changes": changes,
 					"frequency": a.frequency,
@@ -131,11 +148,12 @@ def anomalies() -> dict:
 				error = str(exc) if isinstance(exc, AnomalyError) else None
 		cases.append(
 			{
-				"data": text(data),
+				"data": format_dataset(data),
 				"norm": text(norm),
 				**options,
 				"num_instances": found.num_instances,
 				"num_covered": found.num_covered,
+				"num_graphs": found.num_graphs,
 				"num_extras": len(found.extras),
 				"anomalies": rows,
 				"weighed": scores([*weighed.anomalies, *weighed.extras]),
@@ -178,6 +196,16 @@ v 1 0
 u 0 1
 """
 
+DIFFERENT = """itgm dataset 1
+alphabets 1 0 0
+graph 2
+v 0 0
+v 1 0
+u 0 1
+graph 2
+u 0 1
+"""
+
 COMMANDS = """
 itgm mine orders.itgm --output run
 itgad run
@@ -205,10 +233,15 @@ itgad orders.itgm
 itgad orders.itgm norm.itgm --pattern 1
 itgad two.itgm two.itgm
 itgad two.itgm two.itgm --graph 0 --pattern-graph 1
+itgad mixed.itgm two.itgm --pattern-graph 1
 itgad missing.itgm norm.itgm
 itgad missing
 itgm mine two.itgm --output two
 itgad two
+itgm mine molecules.itgm --output shared
+itgad shared --max-changes 2
+itgad shared --score bits --max-changes 2
+itgad molecules.itgm norm.itgm --graph 6
 itgad
 itgad run --cost edge=1
 itgad run --cost missing-edge=0
@@ -221,10 +254,17 @@ def cli() -> dict:
 	"""Command lines of ``itgad``, after those of ``itgm`` that write its input."""
 	files = {
 		name: (DOC_EXAMPLES / name.split(".")[0] / name).read_text(encoding="utf-8")
-		for name in ("orders.itgm", "orders.labels", "multigraph-labeling.itgm")
+		for name in (
+			"orders.itgm",
+			"orders.labels",
+			"multigraph-labeling.itgm",
+			"molecules.itgm",
+			"molecules.labels",
+		)
 	}
 	norm = "itgm graph 1\ngraph 3\nv 0 0\nv 1 2\nv 2 3\nd 0 -> 1\nd 0 -> 2\n"
 	files |= {"norm.itgm": norm, "two.itgm": TWO_GRAPHS}
+	files |= {"mixed.itgm": DIFFERENT}
 	files |= {"multi.itgm": MULTI, "multi-norm.itgm": MULTI_NORM}
 	old = Path.cwd()
 	steps = []

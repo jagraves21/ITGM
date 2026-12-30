@@ -65,7 +65,7 @@ TEST_CASE("anomalies match the shared vectors") {
 	for (const json& c : file.at("cases")) {
 		CAPTURE(c.at("data").get<std::string>());
 		CAPTURE(c.at("norm").get<std::string>());
-		const Graph data = itgm_test::graph_from(c.at("data"));
+		const itgm::Dataset data = itgm_test::dataset_from(c.at("data"));
 		const Graph norm = itgm_test::graph_from(c.at("norm"));
 		Options options;
 		options.max_changes = c.at("max_changes");
@@ -73,6 +73,7 @@ TEST_CASE("anomalies match the shared vectors") {
 		const Findings found = find_anomalies(data, norm, options);
 		CHECK(found.num_instances == c.at("num_instances").get<std::size_t>());
 		CHECK(found.num_covered == c.at("num_covered").get<std::size_t>());
+		CHECK(found.num_graphs == c.at("num_graphs").get<std::size_t>());
 		const json& rows = c.at("anomalies");
 		const std::vector<Anomaly> all = all_of(found);
 		REQUIRE(all.size() == rows.size());
@@ -82,6 +83,7 @@ TEST_CASE("anomalies match the shared vectors") {
 		for (std::size_t i = 0; i < rows.size(); ++i) {
 			const Anomaly& a = all[i];
 			CHECK(place(a) == rows[i].at("place").get<std::string>());
+			CHECK(a.graph == rows[i].at("graph").get<std::size_t>());
 			CHECK(a.kind() == rows[i].at("kind").get<std::string>());
 			CHECK(a.frequency == rows[i].at("frequency").get<std::size_t>());
 			CHECK(a.cost == static_cast<double>(a.changes.size()));
@@ -95,7 +97,8 @@ TEST_CASE("anomalies match the shared vectors") {
 			if (a.extra_edge) {
 				CHECK(a.share == frequency / static_cast<double>(found.extras.size()));
 				CHECK(a.score == a.share);
-				const Attachment how = attachment_of(data, a.vertices, *a.extra_edge);
+				const Attachment how =
+				    attachment_of(data[a.graph], a.vertices, *a.extra_edge);
 				word = extra_code.encode(how);
 				CHECK(extra_code.decode(word) == how);
 			} else {

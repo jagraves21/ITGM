@@ -204,6 +204,16 @@ labeled 0. The data has four vertex labels and two edge labels.
 If the data has each of the first two once, both have a cost score of 1, and bits rank the
 missing edge first. With a cost of 0.5 for `vertex-label`, the wrong label comes first.
 
+## Collections of Graphs
+
+In a [collection](compression.md#collections-of-graphs), the norm is the pattern that
+compresses all graphs together best. The graphs are then searched as if they were one graph:
+the norm is connected, so each place lies in one of them, and so does each extra edge. The
+frequencies and the shares count all graphs together.
+
+A graph without the norm is not an anomaly by itself. It is reported only if it has a near
+match.
+
 ## The Search
 
 The search takes away every set of at most `max_changes` edges that leaves $H$ connected,

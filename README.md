@@ -241,7 +241,7 @@ Layout and conventions:
 | 17 | More Search Algorithms: DFS, Beam, Best-First, Random Sampling | Done |
 | 18 | Seeded Mining and Faster Instance Finding | Done |
 | 19 | Transaction Setting (Collections of Graphs) | Done |
-| 20 | Graph-Based Anomaly Detection (GBAD) with the New Codes | In Progress |
+| 20 | Graph-Based Anomaly Detection (GBAD) with the New Codes | Done |
 | 21 | Branch and Bound, If a [Better Bound](docs/theory/mining.md#branch-and-bound) Is Found | Future Work |
 | 22 | SUBDUE Codes and Errata C | To Be Planned |
 
