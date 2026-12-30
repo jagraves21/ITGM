@@ -90,10 +90,9 @@ TEST_CASE("lengths from counts alone match the shared vectors") {
 		s.num_directed = j.at("num_directed");
 		s.ones_plus = j.at("ones_plus");
 		s.ones_minus = j.at("ones_minus");
-		const Part parts[] = {Part::vertex, Part::undirected, Part::directed};
-		for (Part p : parts) {
+		for (Part p : itgm::parts) {
 			for (const auto& pair : j.at("label_sizes").at(part_name(p))) {
-				s.label_sizes[static_cast<int>(p)].emplace_back(pair.at(0), pair.at(1));
+				s.label_sizes[index_of(p)].emplace_back(pair.at(0), pair.at(1));
 			}
 		}
 		GraphCode code(itgm_test::type_of(c.at("type")),

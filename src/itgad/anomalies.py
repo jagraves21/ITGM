@@ -1,16 +1,19 @@
-"""Finding anomalies: the near matches of the norm, the rarest and closest first."""
+"""Finding anomalies: the near matches of the norm and the extra parts at its instances,
+the rarest and closest first."""
 
 from __future__ import annotations
 
 import enum
 from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from itgad import _backend
 from itgad.changes import Change, ChangeKind, Costs, changes_of
-from itgad.code import ChangeCode
+from itgad.code import ChangeCode, ExtraCode
 from itgad.errors import AnomalyError
-from itgad.near import is_connected
+from itgad.extra import ExtraEdge, attachment_of
+from itgad.near import NearMatch, is_connected
 from itgm.compression.instances import check_pattern
 from itgm.graphs.dataset import Dataset
 from itgm.graphs.graph import Graph
@@ -18,6 +21,9 @@ from itgm.mining.result import MinedPattern
 
 NEAR_LIMIT = 1_000_000
 """The default ``limit`` of :func:`find_anomalies`, in near matches."""
+
+KINDS = ("changed", "missing", "extra")
+"""The kinds of anomalies: GBAD's modifications, deletions and insertions."""
 
 
 class Score(enum.Enum):
@@ -31,7 +37,8 @@ class Score(enum.Enum):
 
 @dataclass(frozen=True, slots=True)
 class Anomaly:
-	"""A place in the data that almost matches the norm."""
+	"""A place in the data that almost matches the norm, or an extra edge at one that
+	does."""
 
 	vertices: tuple[int | None, ...]
 	"""The data vertex for each vertex of the norm, ``None`` for a missing one."""
@@ -40,18 +47,28 @@ class Anomaly:
 	changes: tuple[Change, ...]
 	"""How it differs from the norm."""
 	frequency: int
-	"""How many of the places found look like this one, itself included."""
+	"""How many of the places found look like this one, itself included. For an extra
+	edge, how many of the extra edges do."""
 	cost: float
 	"""What the changes cost."""
 	bits: float
 	"""How many bits it takes to describe them."""
 	score: float
-	"""The frequency times the cost or the bits. The lowest is the most anomalous."""
+	"""The lowest is the most anomalous. It is the frequency times the cost or the bits,
+	or for an extra edge and its cost, the :attr:`share` times the average cost of its
+	changes."""
+	extra_edge: int | None = None
+	"""The extra data edge, if there is one. Then :attr:`vertices` and :attr:`edges` are
+	the instance that it is attached to."""
+	share: float | None = None
+	"""For an extra edge, the frequency divided by the number of extra edges."""
 
 	@property
 	def kind(self) -> str:
 		"""``"changed"`` if only labels differ, ``"missing"`` if parts are only missing,
-		and ``"mixed"`` if both."""
+		``"mixed"`` if both, and ``"extra"`` for an extra edge."""
+		if self.extra_edge is not None:
+			return "extra"
 		gone = (ChangeKind.MISSING_VERTEX, ChangeKind.MISSING_EDGE)
 		missing = [c.kind in gone for c in self.changes]
 		return "missing" if all(missing) else "mixed" if any(missing) else "changed"
@@ -68,7 +85,18 @@ class Findings:
 	"""How many data vertices are in one. If it is few, the norm says little about what
 	is normal in the data."""
 	anomalies: tuple[Anomaly, ...]
-	"""The most anomalous first."""
+	"""The changed and missing parts, the most anomalous first."""
+	extras: tuple[Anomaly, ...]
+	"""The extra edges, the most anomalous first. They are a list of their own because a
+	share cannot be compared with a cost."""
+
+	def by_bits(self) -> list[Anomaly]:
+		"""All anomalies in one list, by their bits times their frequency, whichever
+		score they were found with."""
+		return sorted(
+			[*self.anomalies, *self.extras],
+			key=lambda a: (a.frequency * a.bits, len(a.changes)),
+		)
 
 
 def _check(data, norm, max_changes, costs, limit) -> tuple[Graph, Graph]:
@@ -102,6 +130,88 @@ def _check(data, norm, max_changes, costs, limit) -> tuple[Graph, Graph]:
 	return data, norm
 
 
+def _kinds(kinds: Iterable[str]) -> set[str]:
+	out = {kinds} if isinstance(kinds, str) else set(kinds)
+	for kind in out:
+		if kind not in KINDS:
+			raise AnomalyError(f"a kind is one of {', '.join(KINDS)}, got {kind!r}")
+	return out
+
+
+def _near(
+	data: Graph,
+	norm: Graph,
+	matches: list[NearMatch],
+	costs: Costs,
+	by_cost: bool,
+	theoretical: bool,
+) -> list[Anomaly]:
+	"""The near matches with their scores."""
+	t = data.minimal_type()
+	code = ChangeCode(norm, t, data.alphabets)
+	frequencies = Counter(m.group for m in matches)
+	known: dict[tuple[Change, ...], tuple[float, float]] = {}
+	out = []
+	for m in matches:
+		changes = changes_of(data, norm, t, m.vertices, m.edges)
+		if changes not in known:
+			known[changes] = costs.of(changes), code.length(changes, theoretical)
+		cost, bits = known[changes]
+		frequency = frequencies[m.group]
+		out.append(
+			Anomaly(
+				tuple([None if v < 0 else v for v in m.vertices]),
+				tuple([None if e < 0 else e for e in m.edges]),
+				changes,
+				frequency,
+				cost,
+				bits,
+				frequency * (cost if by_cost else bits),
+			)
+		)
+	return out
+
+
+def _extras(
+	data: Graph,
+	norm: Graph,
+	extras: list[ExtraEdge],
+	costs: Costs,
+	by_cost: bool,
+	theoretical: bool,
+) -> list[Anomaly]:
+	"""The extra edges with their scores."""
+	code = ExtraCode(norm, data.minimal_type(), data.alphabets)
+	out = []
+	for x in extras:
+		new = sorted(data.edges[x.extra].all_vertices() - set(x.vertices))
+		changes = (
+			*[Change(ChangeKind.EXTRA_VERTEX, v) for v in new],
+			Change(ChangeKind.EXTRA_EDGE, x.extra),
+		)
+		cost = costs.of(changes)
+		bits = code.length(attachment_of(data, x.vertices, x.extra), theoretical)
+		share = x.frequency / len(extras)
+		if by_cost:
+			score = share * (cost / len(changes))
+		else:
+			score = x.frequency * bits
+		out.append(
+			Anomaly(
+				x.vertices,
+				x.edges,
+				changes,
+				x.frequency,
+				cost,
+				bits,
+				score,
+				x.extra,
+				share,
+			)
+		)
+	return out
+
+
 def find_anomalies(
 	data: Graph | Dataset,
 	norm: Graph | MinedPattern,
@@ -112,6 +222,7 @@ def find_anomalies(
 	overlap: bool = False,
 	theoretical: bool = False,
 	limit: int | None = NEAR_LIMIT,
+	kinds: Iterable[str] = KINDS,
 ) -> Findings:
 	"""The places in ``data`` that differ from the ``norm`` a little, the most anomalous
 	first.
@@ -119,16 +230,23 @@ def find_anomalies(
 	The norm is a pattern that :func:`itgm.mining.mine` found, or any connected graph
 	with an edge. A place may differ in at most ``max_changes`` ways: an edge that is
 	missing, or a label that is another one. A vertex that has lost its last edge is
-	missing too, which does not count for the maximum, but does for the cost.
+	missing too, which does not count for the maximum, but does for the cost. An extra
+	part is always one edge, with the new vertices that it brings.
 
-	The score is the cost of the changes times the frequency, as in GBAD. ``costs`` sets
-	what each kind of change costs, 1 by default. It changes the scores, but not which
-	places are found. With ``score="bits"``, the length of the changes in bits (see
-	:class:`~itgad.code.ChangeCode`) takes the place of the cost; with ``theoretical``,
-	that length is not rounded up to whole bits.
+	The score is the cost of the changes times the frequency, as in GBAD. For an extra
+	part it is its share of the extra parts, as in GBAD, times the average cost of its
+	changes. ``costs`` sets what each kind of change costs, 1 by default. It changes the
+	scores, but not which places are found. With ``score="bits"``, the length of the
+	changes in bits (see :mod:`itgad.code`) times the frequency is the score of every
+	kind; with ``theoretical``, that length is not rounded up to whole bits.
 
 	A place that shares a vertex with an exact instance of the norm is left out unless
-	``overlap``, because it is usually a part of the instance and a random neighbor.
+	``overlap``, because it is usually a part of the instance and a random neighbor. In
+	the same way, an edge that is in an instance is not extra to another one unless
+	``overlap``.
+
+	``kinds`` are those to look for: ``"changed"``, ``"missing"`` and ``"extra"``, all
+	by default. Places that are both changed and missing need both.
 
 	Raises :class:`~itgad.errors.AnomalyError` if an argument is not valid or if there
 	are more than ``limit`` near matches (``None`` for no limit), and
@@ -141,29 +259,19 @@ def find_anomalies(
 		score = Score(score)
 	except ValueError:
 		raise AnomalyError(f"score must be 'cost' or 'bits', got {score!r}") from None
-	found = _backend.near_matches(data, norm, max_changes, bool(overlap), limit)
-	t = data.minimal_type()
-	code = ChangeCode(norm, t, data.alphabets)
-	frequencies = Counter(m.group for m in found.matches)
-	known: dict[tuple[Change, ...], tuple[float, float]] = {}
-	anomalies = []
-	for m in found.matches:
-		changes = changes_of(data, norm, t, m.vertices, m.edges)
-		if changes not in known:
-			known[changes] = costs.of(changes), code.length(changes, theoretical)
-		cost, bits = known[changes]
-		frequency = frequencies[m.group]
-		anomalies.append(
-			Anomaly(
-				tuple([None if v < 0 else v for v in m.vertices]),
-				tuple([None if e < 0 else e for e in m.edges]),
-				changes,
-				frequency,
-				cost,
-				bits,
-				frequency * (cost if score is Score.COST else bits),
-			)
-		)
-	# The near matches come sorted by vertices and edges, which settles ties.
-	anomalies.sort(key=lambda a: (a.score, len(a.changes)))
-	return Findings(norm, found.num_instances, found.num_covered, tuple(anomalies))
+	kinds = _kinds(kinds)
+	near = "changed" in kinds or "missing" in kinds
+	found = _backend.search(
+		data, norm, max_changes if near else 0, "extra" in kinds, bool(overlap), limit
+	)
+	by_cost = score is Score.COST
+	anomalies = _near(data, norm, found.matches, costs, by_cost, theoretical)
+	if near and not {"changed", "missing"} <= kinds:
+		anomalies = [a for a in anomalies if a.kind in kinds]
+	extras = _extras(data, norm, found.extras, costs, by_cost, theoretical)
+	# They come sorted by vertices and edges, which settles ties.
+	for each in (anomalies, extras):
+		each.sort(key=lambda a: (a.score, len(a.changes)))
+	return Findings(
+		norm, found.num_instances, found.num_covered, tuple(anomalies), tuple(extras)
+	)

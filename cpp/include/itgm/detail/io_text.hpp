@@ -62,7 +62,7 @@ private:
 class Assembler {
 public:
 	int label(Part part, const std::string& name) {
-		return names_[static_cast<int>(part)](name);
+		return names_[index_of(part)](name);
 	}
 	// Adds a graph; where names it in error messages.
 	void add(int n, std::vector<IntSet> vertex_labels, std::vector<Edge> edges,

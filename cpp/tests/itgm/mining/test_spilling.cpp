@@ -95,14 +95,14 @@ TEST_CASE("a search that is stopped and resumed gives the same files") {
 			check_same(mine(folder_data(), s, {}, folder / (name + "d")), memory);
 			CHECK(contents(folder / (name + "m")) == contents(folder / (name + "d")));
 
-			const fs::path parts = folder / (name + "p");
+			const fs::path in_parts = folder / (name + "p");
 			s.max_patterns = 1;
-			auto part = mine(folder_data(), s, {}, parts);
+			auto part = mine(folder_data(), s, {}, in_parts);
 			for (const int most : {3, 8, 20}) {
 				CHECK_FALSE(part.complete);
-				CHECK(check_run(parts).empty());
+				CHECK(check_run(in_parts).empty());
 				{
-					Run saved(parts);
+					Run saved(in_parts);
 					CHECK(saved.unfinished());
 					CHECK_FALSE(saved.checkpoint());
 					check_same(saved.result(), part);
@@ -112,11 +112,11 @@ TEST_CASE("a search that is stopped and resumed gives the same files") {
 						}
 					}
 				}
-				part = resume(parts, {}, {}, {}, most);
+				part = resume(in_parts, {}, {}, {}, most);
 			}
-			check_same(resume(parts, {}, {}, {}, all_patterns), memory);
-			CHECK(results(parts) == results(folder / (name + "d")));
-			CHECK(check_run(parts).empty());
+			check_same(resume(in_parts, {}, {}, {}, all_patterns), memory);
+			CHECK(results(in_parts) == results(folder / (name + "d")));
+			CHECK(check_run(in_parts).empty());
 		}
 	}
 }

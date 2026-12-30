@@ -391,7 +391,7 @@ TEST_CASE("steps") {
 	Miner m(cycle(6), s, {}, store);
 	CHECK(m.size() == -1);
 	int size = 0;
-	for (std::uint64_t bound : {6, 6, 12, 12, 12, 12, 6}) {
+	for (std::uint64_t bound : {6U, 6U, 12U, 12U, 12U, 12U, 6U}) {
 		CHECK_FALSE(m.finished());
 		CHECK(m.count_next() == bound);
 		m.step();

@@ -419,12 +419,12 @@ Progress parse_progress(const Values& values, const Lines& lines) {
 	out.uncompressed = values.real(values.text("uncompressed"));
 	for (const auto& [key, value] : lines) {
 		if (key == "size") {
-			const auto parts = files::split_ws(value);
-			if (parts.size() != 3) {
+			const auto fields = files::split_ws(value);
+			if (fields.size() != 3) {
 				throw values.damaged("a size has no counts");
 			}
-			out.sizes.push_back({static_cast<std::size_t>(values.number(parts[1])),
-			                     values.number(parts[2])});
+			out.sizes.push_back({static_cast<std::size_t>(values.number(fields[1])),
+			                     values.number(fields[2])});
 		}
 	}
 	out.top = values.ints(values.text("top"));
@@ -451,11 +451,11 @@ SavedCheckpoint SavedCheckpoint::read(const fs::path& path) {
 	out.next_id = values.small(values.text("next"));
 	for (const auto& [key, value] : lines) {
 		if (key == "length") {
-			const auto parts = files::split_ws(value);
-			if (parts.size() != 2) {
+			const auto fields = files::split_ws(value);
+			if (fields.size() != 2) {
 				throw values.damaged("a file has no length");
 			}
-			out.lengths[parts[0]] = values.number(parts[1]);
+			out.lengths[fields[0]] = values.number(fields[1]);
 		} else if (key == "beam") {
 			const std::vector<int> ids = values.ints(value);
 			out.beam.emplace(ids.begin(), ids.end());
@@ -468,10 +468,10 @@ SavedCheckpoint SavedCheckpoint::read(const fs::path& path) {
 			numbers.erase(numbers.begin());
 			out.smallest[id] = std::move(numbers);
 		} else if (key == "automorphisms") {
-			const auto parts = split_at(value, " / ");
-			auto& found = out.generators[values.small(parts[0])];
-			for (std::size_t i = 1; i < parts.size(); ++i) {
-				found.push_back(values.ints(parts[i]));
+			const auto fields = split_at(value, " / ");
+			auto& found = out.generators[values.small(fields[0])];
+			for (std::size_t i = 1; i < fields.size(); ++i) {
+				found.push_back(values.ints(fields[i]));
 			}
 		}
 	}

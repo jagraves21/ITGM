@@ -25,7 +25,8 @@ from typing import NamedTuple
 from itgad.changes import changes_of
 from itgad.errors import AnomalyError
 from itgm.codes.canonical import canonical_graph
-from itgm.compression.find import _find_instances, _shape
+from itgm.compression.find import _shape
+from itgm.compression.instances import Instance
 from itgm.compression.symmetry import first_way
 from itgm.graphs.edges import DirectedEdge, UndirectedEdge, edge_ends
 from itgm.graphs.graph import Graph
@@ -41,17 +42,6 @@ class NearMatch(NamedTuple):
 	group: int
 	"""Near matches are in the same group if what is there of the norm, with the labels
 	that are there, is isomorphic."""
-
-
-class NearMatches(NamedTuple):
-	"""What :func:`near_matches` finds."""
-
-	num_instances: int
-	"""How many sets of vertices have an exact instance of the norm."""
-	num_covered: int
-	"""How many data vertices are in one."""
-	matches: list[NearMatch]
-	"""Sorted by vertices and edges. Groups are numbered as they come."""
 
 
 def is_connected(n: int, edges: Sequence[frozenset[int]]) -> bool:
@@ -75,7 +65,7 @@ def is_connected(n: int, edges: Sequence[frozenset[int]]) -> bool:
 	return pieces == 1
 
 
-def _sorted_labels(g: Graph) -> tuple:
+def graph_key(g: Graph) -> tuple:
 	"""A graph as nested tuples, to compare canonical graphs by."""
 	return (
 		tuple([tuple(sorted(s)) for s in g.vertex_labels]),
@@ -343,7 +333,7 @@ class _Reader:
 			changed[h.part] += len(h.labels - edge_labels(k))
 		missing = norm.num_vertices - len(xs)
 		kinds = (*[changed[p] for p in Part], missing, labels)
-		return kinds, _sorted_labels(canonical_graph(part))
+		return kinds, graph_key(canonical_graph(part))
 
 
 def _candidates(
@@ -368,7 +358,7 @@ def _candidates(
 			ends = [e.all_vertices() for e in pattern.edges]
 			if not is_connected(pattern.num_vertices, ends):
 				continue
-			key = _sorted_labels(canonical_graph(pattern))
+			key = graph_key(canonical_graph(pattern))
 			if key in seen:
 				continue
 			seen.add(key)
@@ -423,27 +413,27 @@ def choose(
 
 
 def near_matches(
-	data: Graph, norm: Graph, max_changes: int, overlap: bool, limit: int | None
-) -> NearMatches:
+	data: Graph,
+	norm: Graph,
+	found: Sequence[Instance],
+	max_changes: int,
+	overlap: bool,
+	limit: int | None,
+) -> list[NearMatch]:
 	"""The near matches of ``norm`` (already checked) with at most ``max_changes``
-	missing edges and changed labels, one for each place.
+	missing edges and changed labels, one for each place. ``found`` has every exact
+	instance. They are sorted by vertices and edges, and groups are numbered as they
+	come.
 
 	Unless ``overlap``, they share no vertex with an exact instance.
 	"""
-	instances = sorted(
-		{frozenset(x.vertices) for x in _find_instances(data, norm, limit)}, key=sorted
-	)
-	covered = set().union(*instances)
-	banned = set() if overlap else covered
+	instances = sorted({frozenset(x.vertices) for x in found}, key=sorted)
+	banned = set() if overlap else set().union(*instances)
 	best = _candidates(data, norm, max_changes, banned, limit)
 	chosen = choose(instances if overlap else [], best)
 	chosen.sort(key=lambda r: (r.vertices, r.edges))
 	groups: dict[tuple, int] = {}
-	return NearMatches(
-		len(instances),
-		len(covered),
-		[
-			NearMatch(r.vertices, r.edges, groups.setdefault(r.key, len(groups)))
-			for r in chosen
-		],
-	)
+	return [
+		NearMatch(r.vertices, r.edges, groups.setdefault(r.key, len(groups)))
+		for r in chosen
+	]

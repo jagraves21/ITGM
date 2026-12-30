@@ -38,11 +38,11 @@ bool MiningResult::exhaustive() const {
 }
 
 compression::InstanceLists
-MiningResult::by_graph(const std::vector<compression::Instance>& instances) const {
+MiningResult::by_graph(const std::vector<compression::Instance>& list) const {
 	if (!origin) {
 		throw MiningError("the result does not come from a search");
 	}
-	return origin->data->split(instances);
+	return origin->data->split(list);
 }
 
 } // namespace itgm::mining

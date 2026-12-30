@@ -12,7 +12,10 @@ using itgm_test::contains_text;
 
 TEST_CASE("codewords match the shared vectors, and the receiver rebuilds the data") {
 	for (const auto& c : itgm_test::compression_cases()) {
-		const auto [d, h, instances] = itgm_test::case_of(c);
+		const auto example = itgm_test::case_of(c);
+		const auto& d = example.data;
+		const auto& h = example.pattern;
+		const auto& instances = example.instances;
 		const GraphType t = itgm_test::type_of(c.at("graph_type"));
 		const codes::CodeConfig config = itgm_test::config_of(c.at("config"));
 		CAPTURE(c.at("data").get<std::string>());
@@ -35,9 +38,12 @@ TEST_CASE("codewords match the shared vectors, and the receiver rebuilds the dat
 }
 
 TEST_CASE("bad codewords") {
-	const auto [d, h, instances] = itgm_test::thesis_case();
+	const auto example = itgm_test::thesis_case();
+	const auto& d = example.data;
+	const auto& h = example.pattern;
+	const auto& instances = example.instances;
 	const std::string bits = encode_compressed(compress(d, h, instances)).str();
-	const auto decode = [&, &d = d, &h = h](const std::string& word, Mode mode) {
+	const auto decode = [&](const std::string& word, Mode mode) {
 		decode_compressed(codes::Bits(word), h, d.minimal_type(), d.alphabets(), {},
 		                  mode);
 	};
@@ -55,7 +61,10 @@ TEST_CASE("bad codewords") {
 TEST_CASE("damaged attachments give an error or a graph") {
 	std::mt19937 rng(9);
 	for (int i = 0; i < 40; ++i) {
-		const auto [d, h, instances] = itgm_test::random_compression_case(rng, 6, 8);
+		const auto example = itgm_test::random_compression_case(rng, 6, 8);
+		const auto& d = example.data;
+		const auto& h = example.pattern;
+		const auto& instances = example.instances;
 		const GraphType t = d.minimal_type();
 		const Compressed c = compress(d, h, instances);
 		const std::string bits = encode_compressed(c).str();

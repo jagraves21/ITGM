@@ -132,7 +132,7 @@ void Rewriter::with_ports(Rewrite& out, const Instance* instances,
 
 	for (int e : out.touched) {
 		const Edge& edge = data_.edges()[static_cast<std::size_t>(e)];
-		const auto [i, j] = edge_[static_cast<std::size_t>(e)];
+		const auto [i, j] = edge_[e];
 		if (i >= 0) {
 			IntSet more = set_difference(
 			    edge.labels(), pattern.edges()[static_cast<std::size_t>(j)].labels());

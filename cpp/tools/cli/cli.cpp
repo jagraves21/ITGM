@@ -82,7 +82,8 @@ int bad_usage(Streams& s, const std::string& usage, const std::string& prog,
 	return 2;
 }
 
-// Runs a command. Errors in the input are told under the name shown.
+} // namespace
+
 int execute(const Command& c, const std::string& prog, const std::string& shown,
             const std::vector<std::string>& args, Streams& s) {
 	if (!c.actions.empty()) {
@@ -119,8 +120,6 @@ int execute(const Command& c, const std::string& prog, const std::string& shown,
 	}
 	return 1;
 }
-
-} // namespace
 
 const std::vector<std::string>& command_names() {
 	static const std::vector<std::string> names = [] {

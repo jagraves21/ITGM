@@ -34,12 +34,15 @@ def execute(
 	parser: argparse.ArgumentParser,
 	run: Callable[[argparse.Namespace], int],
 	argv: Sequence[str] | None,
+	*errors: type[Exception],
 ) -> int:
-	"""Parse ``argv`` and run; turn input errors into a message and status 1."""
+	"""Parse ``argv`` and run; turn input errors, and any other ``errors`` given, into a
+	message and status 1."""
 	args = parser.parse_args(argv)
+	expected = (GraphError, CodeError, CompressionError, MiningError, OSError)
 	try:
 		return run(args)
-	except (GraphError, CodeError, CompressionError, MiningError, OSError) as exc:
+	except (*expected, *errors) as exc:
 		message = exc.strerror if isinstance(exc, OSError) and exc.strerror else exc
 		where = f"{exc.filename}: " if getattr(exc, "filename", None) else ""
 		prog = getattr(args, "prog", parser.prog)

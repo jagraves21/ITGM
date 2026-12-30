@@ -179,7 +179,7 @@ Alphabets code_alphabets(const Dataset& data, const GraphType& t) {
 		if (t.labeling(part) != Labeling::none) {
 			size = std::max(size, 1);
 		}
-		sizes[static_cast<int>(part)] = size;
+		sizes[index_of(part)] = size;
 	}
 	return Alphabets(sizes[0], sizes[1], sizes[2]);
 }

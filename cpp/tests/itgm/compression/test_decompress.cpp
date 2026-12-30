@@ -33,7 +33,10 @@ TEST_CASE("decompressing gives the data back") {
 }
 
 TEST_CASE("lossy results cannot be decompressed") {
-	const auto [d, h, instances] = itgm_test::thesis_case();
+	const auto example = itgm_test::thesis_case();
+	const auto& d = example.data;
+	const auto& h = example.pattern;
+	const auto& instances = example.instances;
 	CompressOptions options;
 	options.mode = Mode::collapsing;
 	const Compressed c = compress(d, h, instances, options);
@@ -41,9 +44,12 @@ TEST_CASE("lossy results cannot be decompressed") {
 }
 
 TEST_CASE("malformed attachments") {
-	const auto [d, h, instances] = itgm_test::thesis_case();
+	const auto example = itgm_test::thesis_case();
+	const auto& d = example.data;
+	const auto& h = example.pattern;
+	const auto& instances = example.instances;
 	const Compressed c = compress(d, h, instances);
-	const auto error = [&, &d = d, &h = h](const Attachments& attachments) {
+	const auto error = [&](const Attachments& attachments) {
 		return compression_error([&] {
 			decompress(c.graph, attachments, h, d.minimal_type(), d.alphabets());
 		});

@@ -19,6 +19,10 @@ versions of a small example, on the command line and in Python, and then turns t
 graphs: saving and resuming a search, searches that do not try everything, and ranking
 or filtering patterns with your own functions.
 
+[**Finding Anomalies**](anomalies.md) is a second step after that. The separate command
+`itgad` takes the best pattern of a search as what is normal, and looks for the places that
+almost follow it.
+
 By then you will have met several kinds of files. [**File Formats**](file-formats.md)
 describes each of them: graphs, label names, instances, and the folders that a search
 saves. It is mostly for looking things up, when you write your own graphs or read ITGM's

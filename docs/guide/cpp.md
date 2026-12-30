@@ -23,7 +23,7 @@ cmake --install build --prefix ~/.local     # the library, headers and tools
 
 This builds the library `itgm`, the tools `itgm` and `itgm-convert`, `-info`,
 `-encode`, `-length`, `-decode`, `-score`, `-compress`, `-decompress` and
-`-instances`, the tests, and the benchmark runners `itgm-bench-codes` and
+`-instances`, `-mine` and `-results`, the library and tool `itgad`, the tests, and the benchmark runners `itgm-bench-codes` and
 `itgm-bench-compression` (see [benchmarks/README.md](../../benchmarks/README.md)).
 
 | CMake Option | Default | Builds |
@@ -31,7 +31,7 @@ This builds the library `itgm`, the tools `itgm` and `itgm-convert`, `-info`,
 | `ITGM_BUILD_TOOLS` | `ON` | the command-line tools |
 | `ITGM_BUILD_TESTS` | `ON` at the top level | the tests (they download doctest and nlohmann/json if they are not installed) |
 | `ITGM_BUILD_BENCHMARKS` | `ON` at the top level | the benchmark runners |
-| `ITGM_WARNINGS_AS_ERRORS` | `OFF` | with compiler warnings as errors |
+| `ITGM_WARNINGS_AS_ERRORS` | `ON` at the top level | with compiler warnings as errors; turn it off if a compiler we have not tried stops on a warning |
 
 ## Using the Library from CMake
 
@@ -47,8 +47,8 @@ target_link_libraries(my_program PRIVATE itgm::itgm)
 Without installing, `add_subdirectory(path/to/ITGM/cpp)` gives the same
 `itgm::itgm` target, without the tests and benchmarks.
 
-Both also give `itgm::itgad`, the separate library for
-[anomalies](../theory/anomalies.md), in the namespace `itgad`.
+Both also give `itgm::itgad`, the separate library for [anomalies](#finding-anomalies), in the
+namespace `itgad`.
 
 ## Headers and Names
 
@@ -84,6 +84,8 @@ file formats in `itgm::io`. The headers mirror the Python modules:
 | `itgm/errors.hpp` | `itgm.errors` | `GraphError`, `GraphTypeError`, `FormatError`, `CodeError`, `DecodeError`, `CompressionError`, `MiningError`, `DiskError`, and `FileError` for files that cannot be opened |
 | `itgm/bigint.hpp` | Python's `int` | `BigUint`, the unsigned big integer behind subset ranks |
 | `itgm/interrupt.hpp` | | `set_interrupt_check`, a hook that long computations call now and then |
+| `itgad/anomalies.hpp`, `changes.hpp` | `itgad` | `find_anomalies`, `Options`, `Findings`, `Anomaly`; `Change`, `ChangeKind`, `Costs` |
+| `itgad/change_code.hpp`, `extra_code.hpp`, `near.hpp`, `extra.hpp`, `errors.hpp` | `itgad.code`, and the same modules | the codes behind the score in bits, and the parts of the search |
 
 The differences from Python come from the language:
 
@@ -380,7 +382,7 @@ int main() {
 
 	Hooks hooks;
 	hooks.importance = [](const Candidate& c) {
-		return static_cast<double>(c.size() * c.instances().size());
+		return c.size() * static_cast<double>(c.instances().size());
 	};
 	hooks.filter = [](const Candidate& c) {
 		return c.graph()->num_vertices() <= 3 ? Verdict::keep : Verdict::prune;
@@ -474,4 +476,63 @@ it reached max_size 3
 pattern 48 saves 99 bits, extends 3 patterns and has 4 chosen instances
 pattern 71 saves 92 bits, extends 3 patterns and has 3 chosen instances
 pattern 24 saves 73 bits, extends 2 patterns and has 4 chosen instances
+```
+
+## Finding Anomalies
+
+`itgad::find_anomalies` takes the data and a norm, such as the best pattern of `mine`, and
+gives what [Finding Anomalies](anomalies.md) describes. The keyword arguments of Python are
+the fields of `itgad::Options`, with `changed`, `missing` and `extra` for the kinds. The program
+must link with `itgm::itgad`.
+
+[`anomalies.cpp`](cpp/anomalies.cpp):
+
+```cpp
+// Finds the best pattern of a graph, then the places that almost follow it.
+#include "itgad/anomalies.hpp"
+
+#include <iostream>
+
+#include "itgm/io/native.hpp"
+#include "itgm/mining/miner.hpp"
+
+namespace {
+
+void print(const itgad::Anomaly& a) {
+	std::cout << a.kind() << ", score " << a.score << ":";
+	for (const itgad::Change& c : a.changes) {
+		std::cout << " " << itgad::change_kind_name(c.kind) << " " << c.where;
+	}
+	std::cout << "\n";
+}
+
+} // namespace
+
+int main() {
+	const itgm::Graph data = itgm::io::read_graph("docs/examples/orders/orders.itgm");
+	const itgm::mining::MinedPattern best = itgm::mining::mine(data).patterns.at(0);
+
+	itgad::Options options;
+	options.costs.missing_vertex = 0.25;
+	options.costs.missing_edge = 0.25;
+	const itgad::Findings found = itgad::find_anomalies(data, *best.graph, options);
+	std::cout << found.num_instances << " places have the norm\n";
+	for (const itgad::Anomaly& a : found.anomalies) {
+		print(a);
+	}
+	for (const itgad::Anomaly& a : found.extras) {
+		print(a);
+	}
+}
+```
+
+prints
+
+```text
+5 places have the norm
+missing, score 0.5: missing-vertex 2 missing-edge 1
+changed, score 1: vertex-label 2
+extra, score 0.333333: extra-vertex 21 extra-edge 16
+extra, score 0.666667: extra-vertex 8 extra-edge 6
+extra, score 0.666667: extra-vertex 29 extra-edge 22
 ```

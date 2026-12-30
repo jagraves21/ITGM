@@ -286,7 +286,9 @@ def test_a_search_is_freed():
 
 def test_other_threads_run_during_a_step():
 	"""A step lets go of Python, and results can be read meanwhile."""
-	miner = on(cpp, Miner, complete(8), save_instances="all", selection="greedy")
+	# Large enough that the last step takes a few tenths of a second: a busy machine can
+	# leave this thread waiting for longer than a short step takes.
+	miner = on(cpp, Miner, complete(10), save_instances="all", selection="greedy")
 	for _ in range(4):
 		miner.step()
 	before = miner.result()
@@ -297,7 +299,7 @@ def test_other_threads_run_during_a_step():
 		result = miner.result()
 		if result.largest_size == 3:
 			assert result == before
-			assert len(result.instances(1)) == 28
+			assert len(result.instances(1)) == 45
 			reads += 1
 	thread.join()
 	assert reads > 0

@@ -18,16 +18,20 @@ const char* change_kind_name(ChangeKind kind) {
 		return "edge-label";
 	case ChangeKind::missing_vertex:
 		return "missing-vertex";
-	default:
+	case ChangeKind::missing_edge:
 		return "missing-edge";
+	case ChangeKind::extra_vertex:
+		return "extra-vertex";
+	default:
+		return "extra-edge";
 	}
 }
 
 void Costs::check() const {
-	const std::pair<const char*, double> all[] = {{"vertex_label", vertex_label},
-	                                              {"edge_label", edge_label},
-	                                              {"missing_vertex", missing_vertex},
-	                                              {"missing_edge", missing_edge}};
+	const std::pair<const char*, double> all[] = {
+	    {"vertex_label", vertex_label},     {"edge_label", edge_label},
+	    {"missing_vertex", missing_vertex}, {"missing_edge", missing_edge},
+	    {"extra_vertex", extra_vertex},     {"extra_edge", extra_edge}};
 	for (const auto& [name, value] : all) {
 		if (!(value > 0) || !std::isfinite(value)) {
 			std::ostringstream message;
@@ -47,7 +51,9 @@ double Costs::of(const std::vector<Change>& changes) const {
 	return vertex_label * count(ChangeKind::vertex_label) +
 	       edge_label * count(ChangeKind::edge_label) +
 	       missing_vertex * count(ChangeKind::missing_vertex) +
-	       missing_edge * count(ChangeKind::missing_edge);
+	       missing_edge * count(ChangeKind::missing_edge) +
+	       extra_vertex * count(ChangeKind::extra_vertex) +
+	       extra_edge * count(ChangeKind::extra_edge);
 }
 
 std::vector<Change> changes_of(const itgm::Graph& data, const itgm::Graph& norm,

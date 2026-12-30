@@ -12,13 +12,12 @@
 #include <unordered_map>
 #include <utility>
 
-#include "itgm/codes/canonical.hpp"
 #include "itgm/compression/detail/symmetry.hpp"
-#include "itgm/compression/find.hpp"
 #include "itgm/compression/instances.hpp"
 #include "itgm/interrupt.hpp"
 
 #include "itgad/changes.hpp"
+#include "itgad/detail/key.hpp"
 #include "itgad/errors.hpp"
 
 namespace itgad {
@@ -63,19 +62,8 @@ bool is_connected(const Graph& g) {
 	return pieces == 1;
 }
 
-// A canonical graph, to compare graphs by: the labels of its vertices, and for each
-// edge whether it is directed, its tail, its head or vertices, and its labels.
-using Key = std::pair<std::vector<IntSet>,
-                      std::vector<std::tuple<bool, IntSet, IntSet, IntSet>>>;
-
-Key key_of(const Graph& g) {
-	const Graph c = itgm::codes::canonical_graph(g);
-	Key out{c.vertex_labels(), {}};
-	for (const Edge& e : c.edges()) {
-		out.second.emplace_back(e.is_directed(), e.minus(), e.plus(), e.labels());
-	}
-	return out;
-}
+using detail::graph_key;
+using detail::Key;
 
 struct PartOfNorm {
 	Graph graph;
@@ -482,7 +470,7 @@ private:
 		}
 		const PartOfNorm part =
 		    part_of(norm_, kept, vertex_labels, edge_labels, alphabets_);
-		Description out{{}, key_of(part.graph)};
+		Description out{{}, graph_key(part.graph)};
 		for (int x : part.vertices) {
 			const IntSet& want = norm_.vertex_labels()[at(x)];
 			out.kinds[4] += static_cast<int>(want.size());
@@ -560,7 +548,8 @@ Best candidates(const Graph& data, const Graph& norm, int max_changes,
 			    norm, kept, [&](int x) { return norm.vertex_labels()[at(x)]; },
 			    [&](int k) { return norm.edges()[at(k)].labels(); }, data.alphabets());
 			// Sets of edges that leave isomorphic graphs give the same near matches.
-			if (!is_connected(part.graph) || !seen.insert(key_of(part.graph)).second) {
+			if (!is_connected(part.graph) ||
+			    !seen.insert(graph_key(part.graph)).second) {
 				return;
 			}
 			search.ways(
@@ -663,8 +652,7 @@ std::vector<Reading> choose(const std::vector<IntSet>& instances, Best best) {
 
 } // namespace
 
-NearMatches near_matches(const Graph& data, const Graph& norm, int max_changes,
-                         bool overlap, std::optional<std::uint64_t> limit) {
+void check_norm(const Graph& data, const Graph& norm, int max_changes) {
 	itgm::compression::check_pattern(norm, data, data.minimal_type());
 	if (norm.num_edges() == 0) {
 		throw AnomalyError("the norm must have an edge");
@@ -676,35 +664,51 @@ NearMatches near_matches(const Graph& data, const Graph& norm, int max_changes,
 		throw AnomalyError("max_changes must be an int >= 1, got " +
 		                   std::to_string(max_changes));
 	}
+}
+
+Coverage coverage_of(const std::vector<itgm::compression::Instance>& instances) {
 	std::set<IntSet> places;
-	std::vector<bool> covered(at(data.num_vertices()));
-	for (auto& x : itgm::compression::find_instances(data, norm, limit)) {
-		std::sort(x.vertices.begin(), x.vertices.end());
-		for (int v : x.vertices) {
-			covered[at(v)] = true;
-		}
-		places.insert(std::move(x.vertices));
+	std::set<int> vertices;
+	for (const auto& x : instances) {
+		IntSet place = x.vertices;
+		std::sort(place.begin(), place.end());
+		vertices.insert(place.begin(), place.end());
+		places.insert(std::move(place));
 	}
-	NearMatches out;
-	out.num_instances = places.size();
-	out.num_covered =
-	    static_cast<std::size_t>(std::count(covered.begin(), covered.end(), true));
-	std::vector<IntSet> instances;
-	if (overlap) {
-		instances.assign(places.begin(), places.end());
-		covered.assign(covered.size(), false);
+	return {places.size(), vertices.size()};
+}
+
+std::vector<NearMatch>
+near_matches(const Graph& data, const Graph& norm,
+             const std::vector<itgm::compression::Instance>& instances, int max_changes,
+             bool overlap, std::optional<std::uint64_t> limit) {
+	check_norm(data, norm, max_changes);
+	std::set<IntSet> places;
+	std::vector<bool> banned(at(data.num_vertices()));
+	for (const auto& x : instances) {
+		if (overlap) {
+			IntSet place = x.vertices;
+			std::sort(place.begin(), place.end());
+			places.insert(std::move(place));
+		} else {
+			for (int v : x.vertices) {
+				banned[at(v)] = true;
+			}
+		}
 	}
 	Reader reader(data, norm);
 	std::vector<Reading> chosen =
-	    choose(instances, candidates(data, norm, max_changes, covered, reader, limit));
+	    choose({places.begin(), places.end()},
+		       candidates(data, norm, max_changes, banned, reader, limit));
 	std::sort(chosen.begin(), chosen.end(), [](const Reading& a, const Reading& b) {
 		return std::tie(a.vertices, a.edges) < std::tie(b.vertices, b.edges);
 	});
+	std::vector<NearMatch> out;
 	std::map<Key, int> groups;
 	for (Reading& r : chosen) {
 		const int next = static_cast<int>(groups.size());
 		const int group = groups.emplace(r.what->key, next).first->second;
-		out.matches.push_back({std::move(r.vertices), std::move(r.edges), group});
+		out.push_back({std::move(r.vertices), std::move(r.edges), group});
 	}
 	return out;
 }

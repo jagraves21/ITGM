@@ -36,7 +36,7 @@ use them.
 - [How graphs are encoded](docs/theory/encoding.md): the integer, subset and matrix codes, the graph code, codeword lengths, views and canonical forms, with the example graphs' codewords.
 - [Graph compression](docs/theory/compression.md): collapsing, non-collapsing and lossless compression by a pattern's instances, attachments versus port labels, $L(D \mid H)$, the weaknesses and biases of the lossy modes, finding every instance of a pattern once, choosing which non-overlapping instances to use, and compressing a collection of graphs, of which only some have the pattern.
 - [Mining](docs/theory/mining.md): how the miner builds every pattern, five ways to recognize a pattern built before, with proofs, and how they compare.
-- [Anomalies](docs/theory/anomalies.md): places that almost have the best pattern, their costs and scores, after the GBAD method of Eberle and Holder.
+- [Anomalies](docs/theory/anomalies.md): places that almost have the best pattern, and extra parts at those that do, with their costs and scores, after the GBAD method of Eberle and Holder.
 
 ## Features (Planned)
 
@@ -110,9 +110,18 @@ rank  pattern  size  instances  L(H)  L(D|H)  total  saved
 searched up to size 3: it reached max_size 3
 ```
 
+A separate command, `itgad`, takes the best pattern of a saved search as what is normal, and
+finds the places that almost follow it:
+
+```bash
+itgm mine docs/examples/orders/orders.itgm --output results
+itgad results
+```
+
 See [Using ITGM in Python](docs/guide/python.md),
 [Command-line tools](docs/guide/command-line.md),
-[Finding patterns](docs/guide/mining.md) and
+[Finding patterns](docs/guide/mining.md),
+[Finding anomalies](docs/guide/anomalies.md) and
 [File formats](docs/guide/file-formats.md) for more.
 
 ## Installation
@@ -140,6 +149,7 @@ print(itgm.backend)  # "cpp" or "python"
 | --- | --- |
 | `ITGM_FORCE_PURE=1` | Skip the C++ extension and use the pure-Python backend (no warning). |
 | `ITGM_REQUIRE_CPP=1` | Fail instead of falling back if the C++ extension cannot be built or loaded. |
+| `ITGM_WARNINGS_AS_ERRORS=1` | Fail on compiler warnings when building the C++ extension. The CMake build does by default. |
 
 Requires Python 3.11 or later.
 
@@ -164,7 +174,7 @@ pytest -m slow           # only the expensive tests
 The C++ library can also be built and tested on its own with CMake:
 
 ```bash
-cmake -S cpp -B build -DITGM_WARNINGS_AS_ERRORS=ON
+cmake -S cpp -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```
@@ -184,10 +194,10 @@ Layout and conventions:
 | `src/itgm/mining/` | the pattern miner: extending patterns with all their instances, automorphisms, recognizing duplicates, scoring, the user's own functions, and saving and resuming a search |
 | `src/itgm/cli/` | command-line tools: `itgm` and one module per subcommand |
 | `src/itgm/_pure/`, `src/itgm/_cpp/` | the two backends behind the API: pure Python, and the C++ extension `itgm._core` |
-| `src/itgad/` | a separate Python package that looks for anomalies with `itgm`'s patterns: near matches, their changes, costs and scores |
+| `src/itgad/` | a separate Python package that looks for anomalies with `itgm`'s patterns: near matches, extra parts, their changes, costs and scores, and the command `itgad` |
 | `cpp/include/itgm/`, `cpp/src/itgm/` | C++ library (headers and sources), with the same areas as `src/itgm/` |
 | `cpp/include/itgad/`, `cpp/src/itgad/` | C++ library of `itgad`, with its own namespace |
-| `cpp/tools/` | C++ command-line tools: `itgm` and `itgm-<command>` |
+| `cpp/tools/` | C++ command-line tools: `itgm`, `itgm-<command>` and `itgad` |
 | `cpp/benchmarks/` | C++ benchmark runners (see `benchmarks/`) |
 | `bindings/` | pybind11 modules `itgm._core` and `itgad._core` exposing the C++ libraries to Python |
 | `tests/` | pytest tests, mirroring `src/` (`foo.py` is tested by `test_foo.py`); `tests/docs/` checks the documents and runs the guide's examples |
@@ -231,7 +241,7 @@ Layout and conventions:
 | 17 | More Search Algorithms: DFS, Beam, Best-First, Random Sampling | Done |
 | 18 | Seeded Mining and Faster Instance Finding | Done |
 | 19 | Transaction Setting (Collections of Graphs) | Done |
-| 20 | Graph-Based Anomaly Detection (GBAD) with the New Codes | To Be Planned |
+| 20 | Graph-Based Anomaly Detection (GBAD) with the New Codes | In Progress |
 | 21 | Branch and Bound, If a [Better Bound](docs/theory/mining.md#branch-and-bound) Is Found | Future Work |
 | 22 | SUBDUE Codes and Errata C | To Be Planned |
 

@@ -35,6 +35,7 @@ struct Option {
 	// Checks and normalizes a value; throws UsageError with the message argparse
 	// would give after "argument --name: ".
 	std::function<std::string(const std::string&)> check;
+	bool repeat = false; // can be given more than once: its values go into a list
 };
 
 struct Positional {
@@ -51,6 +52,8 @@ class Args {
 public:
 	bool flag(const std::string& dest) const;
 	std::optional<std::string> get(const std::string& dest) const;
+	// The values of a positional with many or of an option that repeats. Empty if there
+	// are none.
 	const std::vector<std::string>& list(const std::string& dest) const;
 
 	std::map<std::string, bool> flags;

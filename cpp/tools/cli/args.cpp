@@ -179,7 +179,11 @@ Args Parser::parse(const std::vector<std::string>& args, std::ostream& out) cons
 				throw UsageError("argument " + shown + ": " + exc.what());
 			}
 		}
-		result.values[o->dest] = value;
+		if (o->repeat) {
+			result.lists[o->dest].push_back(value);
+		} else {
+			result.values[o->dest] = value;
+		}
 	}
 
 	std::size_t p = 0;

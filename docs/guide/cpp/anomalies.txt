@@ -1,0 +1,6 @@
+5 places have the norm
+missing, score 0.5: missing-vertex 2 missing-edge 1
+changed, score 1: vertex-label 2
+extra, score 0.333333: extra-vertex 21 extra-edge 16
+extra, score 0.666667: extra-vertex 8 extra-edge 6
+extra, score 0.666667: extra-vertex 29 extra-edge 22

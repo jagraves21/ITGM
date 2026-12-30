@@ -531,13 +531,13 @@ std::vector<Component> search_components(int n, const Elements& x) {
 	const std::size_t num_edges = columns.size();
 	std::vector<int> parent(static_cast<std::size_t>(n));
 	std::iota(parent.begin(), parent.end(), 0);
-	auto find = [&](int x) {
-		while (parent[static_cast<std::size_t>(x)] != x) {
-			auto& q = parent[static_cast<std::size_t>(x)];
+	auto find = [&](int v) {
+		while (parent[static_cast<std::size_t>(v)] != v) {
+			auto& q = parent[static_cast<std::size_t>(v)];
 			q = parent[static_cast<std::size_t>(q)];
-			x = q;
+			v = q;
 		}
-		return x;
+		return v;
 	};
 	for (const auto& col : columns) {
 		const int a = find(col.front().first);

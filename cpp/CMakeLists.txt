@@ -28,7 +28,20 @@ endif()
 option(ITGM_BUILD_TESTS "Build the itgm C++ test suite" ${PROJECT_IS_TOP_LEVEL})
 option(ITGM_BUILD_TOOLS "Build the itgm command-line tools" ON)
 option(ITGM_BUILD_BENCHMARKS "Build the itgm benchmark runner" ${PROJECT_IS_TOP_LEVEL})
-option(ITGM_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+option(ITGM_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ${PROJECT_IS_TOP_LEVEL})
+
+# Every warning that points at a mistake, for strictly standard C++ (compiler extensions
+# are off above, which is what -ansi does for older standards). setup.py has the same
+# lists for the Python extensions. -Wuseless-cast is left out: it complains about casts
+# that other systems need, where the types differ. So is -Wnull-dereference: with
+# optimization, GCC reports it inside the standard library where nothing is null.
+set(ITGM_WARNINGS
+	-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wdouble-promotion
+	-Wformat=2 -Wcast-align -Wcast-qual -Wold-style-cast -Wnon-virtual-dtor
+	-Woverloaded-virtual -Wundef -Wextra-semi -Wimplicit-fallthrough
+	-Wzero-as-null-pointer-constant -Wredundant-decls
+)
+set(ITGM_GCC_WARNINGS -Wduplicated-cond -Wduplicated-branches -Wlogical-op)
 
 function(itgm_warnings target)
 	if(MSVC)
@@ -37,7 +50,10 @@ function(itgm_warnings target)
 			target_compile_options(${target} PRIVATE /WX)
 		endif()
 	else()
-		target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+		target_compile_options(${target} PRIVATE ${ITGM_WARNINGS})
+		if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+			target_compile_options(${target} PRIVATE ${ITGM_GCC_WARNINGS})
+		endif()
 		if(ITGM_WARNINGS_AS_ERRORS)
 			target_compile_options(${target} PRIVATE -Werror)
 		endif()
@@ -74,7 +90,7 @@ install(EXPORT itgmTargets NAMESPACE itgm:: FILE itgmConfig.cmake
 )
 
 # -- the command-line tools ---------------------------------------------------------
-# "itgm" and one "itgm-<command>" per command, as the Python package installs.
+# "itgm", one "itgm-<command>" per command, and "itgad", as the Python package installs.
 set(ITGM_COMMANDS
 	convert info encode length decode score compress decompress instances mine results
 )
@@ -85,6 +101,11 @@ if(ITGM_BUILD_TOOLS OR ITGM_BUILD_TESTS)
 	target_include_directories(itgm_cli PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/tools")
 	target_link_libraries(itgm_cli PUBLIC itgm::itgm)
 	itgm_warnings(itgm_cli)
+
+	add_library(itgad_cli STATIC tools/itgad/cli.cpp)
+	add_library(itgad::cli ALIAS itgad_cli)
+	target_link_libraries(itgad_cli PUBLIC itgm::cli itgm::itgad)
+	itgm_warnings(itgad_cli)
 endif()
 if(ITGM_BUILD_TOOLS)
 	add_executable(itgm_tool tools/main.cpp)
@@ -99,6 +120,11 @@ if(ITGM_BUILD_TOOLS)
 		itgm_warnings(itgm-${command})
 		list(APPEND ITGM_TOOL_TARGETS itgm-${command})
 	endforeach()
+	add_executable(itgad_tool tools/itgad/main.cpp)
+	set_target_properties(itgad_tool PROPERTIES OUTPUT_NAME itgad)
+	target_link_libraries(itgad_tool PRIVATE itgad::cli)
+	itgm_warnings(itgad_tool)
+	list(APPEND ITGM_TOOL_TARGETS itgad_tool)
 	install(TARGETS ${ITGM_TOOL_TARGETS} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 

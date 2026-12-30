@@ -1,17 +1,32 @@
-"""The search for near matches in the backend that :mod:`itgm` uses.
+"""The searches of itgad in the backend that :mod:`itgm` uses.
 
-It runs in C++ (``itgad._core``) when itgm's C++ backend is active and the extension was
-built, and otherwise in Python, with the same results.
+They run in C++ (``itgad._core``) when itgm's C++ backend is active and the extension
+was built, and otherwise in Python, with the same results.
 """
 
 from __future__ import annotations
 
-from itgad import near
+from typing import NamedTuple
+
+from itgad.extra import ExtraEdge, extra_edges
+from itgad.near import NearMatch, near_matches
 from itgm import _backend
+from itgm.compression.find import _find_instances
 from itgm.graphs.graph import Graph
 
 _MAX_INT = 2**31 - 1
 _MAX_LIMIT = 2**64 - 1
+
+
+class Found(NamedTuple):
+	"""What :func:`search` finds."""
+
+	num_instances: int
+	"""How many sets of vertices have an exact instance of the norm."""
+	num_covered: int
+	"""How many data vertices are in one."""
+	matches: list[NearMatch]
+	extras: list[ExtraEdge]
 
 
 def core():
@@ -27,24 +42,53 @@ def core():
 	return _core
 
 
-def near_matches(
-	data: Graph, norm: Graph, max_changes: int, overlap: bool, limit: int | None
-) -> near.NearMatches:
-	"""See :func:`itgad.near.near_matches`."""
+def search_in_python(
+	data: Graph,
+	norm: Graph,
+	max_changes: int,
+	extra: bool,
+	overlap: bool,
+	limit: int | None,
+) -> Found:
+	"""See :func:`search`."""
+	found = _find_instances(data, norm, limit)
+	matches: list[NearMatch] = []
+	if max_changes:
+		matches = near_matches(data, norm, found, max_changes, overlap, limit)
+	return Found(
+		len({frozenset(x.vertices) for x in found}),
+		len({v for x in found for v in x.vertices}),
+		matches,
+		extra_edges(data, norm, found, overlap) if extra else [],
+	)
+
+
+def search(
+	data: Graph,
+	norm: Graph,
+	max_changes: int,
+	extra: bool,
+	overlap: bool,
+	limit: int | None,
+) -> Found:
+	"""The near matches of a norm that was already checked, unless ``max_changes`` is 0,
+	and the extra edges at its instances, if ``extra``."""
 	c = core()
 	if c is None:
-		return near.near_matches(data, norm, max_changes, overlap, limit)
+		return search_in_python(data, norm, max_changes, extra, overlap, limit)
 	from itgm._cpp import _graph
 
-	instances, covered, matches = c.near_matches(
+	instances, covered, matches, extras = c.search(
 		_graph(data),
 		_graph(norm),
 		min(max_changes, _MAX_INT),
+		extra,
 		overlap,
 		None if limit is None else min(limit, _MAX_LIMIT),
 	)
-	return near.NearMatches(
+	return Found(
 		instances,
 		covered,
-		[near.NearMatch(tuple(f), tuple(g), group) for f, g, group in matches],
+		[NearMatch(tuple(f), tuple(g), group) for f, g, group in matches],
+		[ExtraEdge(tuple(f), tuple(g), e, n) for f, g, e, n in extras],
 	)

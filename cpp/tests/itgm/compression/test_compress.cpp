@@ -12,7 +12,10 @@ using itgm_test::contains_text;
 
 TEST_CASE("compressed graphs match the shared vectors") {
 	for (const auto& c : itgm_test::compression_cases()) {
-		const auto [d, h, instances] = itgm_test::case_of(c);
+		const auto example = itgm_test::case_of(c);
+		const auto& d = example.data;
+		const auto& h = example.pattern;
+		const auto& instances = example.instances;
 		CAPTURE(c.at("data").get<std::string>());
 		CAPTURE(c.at("pattern").get<std::string>());
 		for (Mode mode : modes) {
@@ -35,20 +38,23 @@ TEST_CASE("compressed graphs match the shared vectors") {
 }
 
 TEST_CASE("without instances only the labels change") {
-	const auto [d, h, instances] = itgm_test::thesis_case();
+	const auto example = itgm_test::thesis_case();
+	const auto& d = example.data;
+	const auto& h = example.pattern;
 	const Compressed c = compress(d, h, {});
 	CHECK(c.graph.num_vertices() == d.num_vertices());
 	CHECK(c.decompress() == d);
 }
 
 TEST_CASE("bad arguments") {
-	const auto [d, h, instances] = itgm_test::thesis_case();
+	const auto example = itgm_test::thesis_case();
+	const auto& d = example.data;
+	const auto& h = example.pattern;
 	CompressOptions options;
 	options.graph_type = GraphType();
-	CHECK(contains_text(
-	    compression_error([&, &d = d, &h = h] { compress(d, h, {}, options); }),
-	    "does not fit graph_type"));
-	CHECK(contains_text(compression_error([&, &d = d, &h = h] {
+	CHECK(contains_text(compression_error([&] { compress(d, h, {}, options); }),
+	                    "does not fit graph_type"));
+	CHECK(contains_text(compression_error([&] {
 		                    compress(d, h, {Instance({0, 1, 2, 3}, {1, 2, 3, 5})});
 	                    }),
 	                    "instance 0: "));
@@ -57,7 +63,10 @@ TEST_CASE("bad arguments") {
 TEST_CASE("random compressed graphs fit their types") {
 	std::mt19937 rng(2);
 	for (int i = 0; i < 200; ++i) {
-		const auto [d, h, instances] = itgm_test::random_compression_case(rng, 10, 10);
+		const auto example = itgm_test::random_compression_case(rng, 10, 10);
+		const auto& d = example.data;
+		const auto& h = example.pattern;
+		const auto& instances = example.instances;
 		for (Mode mode : modes) {
 			CompressOptions options;
 			options.mode = mode;

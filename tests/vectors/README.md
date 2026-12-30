@@ -20,6 +20,7 @@ codewords) shared by the Python tests (`tests/`) and the C++ tests
 | `mining/symmetries.json` | Generators of the automorphisms of symmetric and random graphs. |
 | `mining/folders.json` | Command lines of `itgm mine` and `itgm results`, their output, and every byte of the results folders they write. |
 | `itgad/anomalies.json` | The anomalies that `itgad` finds in seeded random graphs with altered copies of a norm: their places, changes, codewords and scores. |
+| `itgad/cli.json` | Command lines of `itgad`, with the files and results folders that they read, their exit status and output. |
 | `io/cases.json` | Files in each format, the dataset each holds, what each writer writes for it, and the errors bad input raises; and `.instances` files. |
 | `cli/cases.json` | Command lines of the `itgm` tool, with their exit status and output. |
 

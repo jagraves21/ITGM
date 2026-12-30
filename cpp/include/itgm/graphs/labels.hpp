@@ -22,6 +22,11 @@ enum class Part { vertex = 0, undirected = 1, directed = 2 };
 inline constexpr std::array<Part, 3> parts = {Part::vertex, Part::undirected,
                                               Part::directed};
 
+// The index of a part in an array with an entry for each.
+constexpr std::size_t index_of(Part part) {
+	return static_cast<std::size_t>(part);
+}
+
 // "vertex", "undirected" or "directed".
 const char* part_name(Part part);
 
@@ -41,7 +46,7 @@ public:
 		return sizes_[2];
 	}
 	int size(Part part) const {
-		return sizes_[static_cast<int>(part)];
+		return sizes_[index_of(part)];
 	}
 	// A copy with k new labels n, n+1, ..., n+k-1 appended to part's alphabet.
 	Alphabets extend(Part part, int k) const;

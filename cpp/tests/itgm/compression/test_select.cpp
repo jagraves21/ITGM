@@ -48,7 +48,10 @@ TEST_CASE("selections match the shared vectors, step for step") {
 	const auto file = itgm_test::load_vectors("compression/selection.json");
 	REQUIRE_FALSE(file.at("cases").empty());
 	for (const auto& c : file.at("cases")) {
-		const auto [d, h, candidates] = itgm_test::case_of(c, "candidates");
+		const auto example = itgm_test::case_of(c, "candidates");
+		const auto& d = example.data;
+		const auto& h = example.pattern;
+		const auto& candidates = example.instances;
 		CAPTURE(c.at("data").get<std::string>());
 		CAPTURE(c.at("pattern").get<std::string>());
 		for (const auto& run : c.at("runs")) {
@@ -58,8 +61,7 @@ TEST_CASE("selections match the shared vectors, step for step") {
 			options.theoretical = c.at("theoretical");
 			CAPTURE(mode_name(options.mode));
 			CAPTURE(objective_name(options.objective));
-			const auto check = [&, &d = d, &h = h, &candidates = candidates](
-			                       Method method, std::optional<std::uint64_t> limit) {
+			const auto check = [&](Method method, std::optional<std::uint64_t> limit) {
 				options.method = method;
 				options.limit = limit;
 				const Selection got = select_instances(d, h, candidates, options);
@@ -78,7 +80,7 @@ TEST_CASE("selections match the shared vectors, step for step") {
 			CHECK(check(Method::auto_, steps) == Method::exact);
 			CHECK(check(Method::auto_, steps - 1) == Method::swaps);
 			options.method = Method::exact;
-			CHECK(compression_error([&, &d = d, &h = h, &candidates = candidates] {
+			CHECK(compression_error([&] {
 				      select_instances(d, h, candidates, options);
 			      }) == run.at("error").get<std::string>());
 		}
@@ -89,7 +91,9 @@ TEST_CASE("the exact search finds the best of every set") {
 	std::mt19937 rng(6);
 	int checked = 0;
 	while (checked < 60) {
-		const auto [d, h, planted] = itgm_test::random_compression_case(rng, 8, 9);
+		const auto example = itgm_test::random_compression_case(rng, 8, 9);
+		const auto& d = example.data;
+		const auto& h = example.pattern;
 		std::vector<Instance> found = find_instances(d, h);
 		if (found.size() < 2 || found.size() > 9) {
 			continue;
@@ -104,8 +108,7 @@ TEST_CASE("the exact search finds the best of every set") {
 				options.method = Method::exact;
 				std::optional<compression::detail::SetScore> best;
 				compression::detail::enumerate_sets(
-				    found, d.num_vertices(), 100000,
-				    [&, &d = d, &h = h](const std::vector<int>& set) {
+				    found, d.num_vertices(), 100000, [&](const std::vector<int>& set) {
 					    std::vector<Instance> chosen;
 					    for (int i : set) {
 						    chosen.push_back(found[static_cast<std::size_t>(i)]);

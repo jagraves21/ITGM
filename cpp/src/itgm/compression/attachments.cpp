@@ -81,7 +81,7 @@ struct EndSets {
 				const auto set =
 				    codes::unrank_subset(index, static_cast<std::uint64_t>(p),
 					                     static_cast<std::uint64_t>(s));
-				return IntSet(set.begin(), set.end());
+				return itgm::detail::to_int_set(set);
 			}
 			index -= c;
 		}
@@ -174,7 +174,7 @@ detail::AttachmentLengths::AttachmentLengths(const Scheme& scheme, bool theoreti
 	bits_[2] = all.plain.bits(theoretical);
 	for (const IntSet& labels : missing_labels(scheme)) {
 		missing_.push_back(labels.size());
-		flags_ += labels.empty() ? 0 : 1;
+		flags_ += labels.empty() ? 0U : 1U;
 	}
 }
 

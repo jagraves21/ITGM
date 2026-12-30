@@ -21,8 +21,11 @@ TEST_CASE("an instance") {
 }
 
 TEST_CASE("bad instances") {
-	const auto [d, h, good] = itgm_test::thesis_case();
-	const auto error = [&, &d = d, &h = h](std::vector<Instance> instances) {
+	const auto example = itgm_test::thesis_case();
+	const auto& d = example.data;
+	const auto& h = example.pattern;
+	const auto& good = example.instances;
+	const auto error = [&](std::vector<Instance> instances) {
 		return compression_error(
 		    [&] { check_instances(d, h, instances, d.minimal_type()); });
 	};
@@ -97,8 +100,10 @@ TEST_CASE("multi-labeled elements may have more labels than the pattern's") {
 }
 
 TEST_CASE("bad patterns") {
-	const auto [d, h, instances] = itgm_test::thesis_case();
-	const auto error = [&, &d = d](const Graph& pattern, const GraphType& t) {
+	const auto example = itgm_test::thesis_case();
+	const auto& d = example.data;
+	const auto& h = example.pattern;
+	const auto error = [&](const Graph& pattern, const GraphType& t) {
 		return compression_error([&] { check_pattern(pattern, d, t); });
 	};
 	CHECK(error(h, d.minimal_type()) == "no error");
