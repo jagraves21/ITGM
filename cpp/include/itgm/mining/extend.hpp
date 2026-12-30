@@ -233,6 +233,9 @@ public:
 	// How many steps give an instance, which is what collect goes through. There are at
 	// least as many as instances.
 	std::size_t num_found() const;
+	// The data vertices of the instances, one instance after another, without
+	// collecting them. Some of the instances can be there more than once.
+	std::vector<int> vertices() const;
 	// The key of one instance, without collecting them.
 	Key one_key() const;
 	// All the instances of the pattern.

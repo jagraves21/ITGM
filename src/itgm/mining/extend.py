@@ -510,6 +510,11 @@ class Extension:
 					vertices, edges = (*vertices, *ends), (*edges, e)
 				yield vertices, edges
 
+	def vertices(self) -> list[tuple[int, ...]]:
+		"""The data vertices of the instances, without collecting them. Some of the
+		instances can be there more than once."""
+		return [vertices for vertices, _ in self._rows()]
+
 	def one_key(self) -> Key:
 		"""The key of one instance, without collecting them."""
 		return self.parent.extender.key(self.graph, *next(self._rows()))

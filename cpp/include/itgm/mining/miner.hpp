@@ -26,6 +26,7 @@
 
 #include "itgm/graphs/dataset.hpp"
 #include "itgm/graphs/graph.hpp"
+#include "itgm/mining/bound.hpp"
 #include "itgm/mining/extend.hpp"
 #include "itgm/mining/hooks.hpp"
 #include "itgm/mining/initial.hpp"
@@ -243,6 +244,9 @@ private:
 	bool worthy(const Ranked& x) const;
 	std::vector<bool> to_extend(const NewLevel& level) const;
 	NextCount next_count(const Known& known) const;
+	// For a branch and bound search. begin_bound finds the first threshold.
+	void begin_bound();
+	void lower_threshold(double score);
 
 	// For the searches that extend one pattern at a time, in ordered.cpp.
 	void go_on(SearchState state);
@@ -276,6 +280,8 @@ private:
 	std::shared_ptr<SpillingStore> spilling_; // if one pattern is extended at a time
 	Checkpoint at_;
 	std::shared_ptr<Ordered> ordered_; // if one pattern is extended at a time
+	std::unique_ptr<Bound> bound_;     // of a branch and bound search that has begun
+	std::vector<double> found_scores_; // the best ones of its patterns, sorted
 	std::string stopped_;
 	std::atomic<bool> busy_{false};
 	std::chrono::steady_clock::time_point started_ = std::chrono::steady_clock::now();

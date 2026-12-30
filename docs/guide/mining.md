@@ -589,6 +589,25 @@ With an `output`, `resume(folder, max_patterns=N)` goes on until there are `N`. 
 `Miner`, each `step` after the first extends one pattern, and `skip` leaves the next one
 out.
 
+`search="branch-and-bound"` is only in the libraries, not in the command-line tools. It
+finds the same best patterns as a full search with a `max_size`, but does not score those
+that provably cannot be among the best or lead to one that is:
+
+```pycon
+>>> few = mine(data, top_k=1, max_size=7, search="branch-and-bound")
+>>> every = mine(data, top_k=1, max_size=7)
+>>> [p.bits_saved for p in few.patterns], [p.bits_saved for p in every.patterns]
+([141], [141])
+>>> sum(x.patterns for x in few.sizes), sum(x.patterns for x in every.sizes)
+(167, 1384)
+```
+
+It needs an undirected graph without hyperedges, loops, parallel edges or several labels
+on one vertex or edge, and has no results folder, extension graph, `importance` or
+`filter`. It is worth it for a small graph with many different patterns and a `max_size`
+of about 5 to 7, and slower than the full search in most other cases.
+[Mining](../theory/mining.md#branch-and-bound) has the proof and some times.
+
 `initial_patterns` takes one graph or several to [start
 from](#starting-from-your-own-patterns). Here, one is a man with a high income:
 

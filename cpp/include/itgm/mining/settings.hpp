@@ -58,13 +58,18 @@ enum class SearchBy {
 	// Extend one pattern at a time: the first one to extend on a random walk from a
 	// single vertex or edge to larger and larger patterns.
 	random,
+	// Extend every pattern of a size, but leave out those that cannot lead to one of
+	// the
+	// best (see bound.hpp). It finds the same best patterns as breadth_first.
+	branch_and_bound,
 };
 
+// Those that the command-line tools offer: all but branch_and_bound.
 inline constexpr SearchBy searches[] = {SearchBy::breadth_first, SearchBy::beam,
                                         SearchBy::depth_first, SearchBy::best_first,
                                         SearchBy::random};
 
-// "breadth-first", "beam", "depth-first", "best-first" or "random".
+// "breadth-first", "beam", "depth-first", "best-first", "random" or "branch-and-bound".
 const char* search_name(SearchBy search);
 // Throws MiningError for an unknown name.
 SearchBy search_from_name(const std::string& name);
@@ -138,6 +143,13 @@ struct Settings {
 	// faster and can miss the best patterns; see MiningResult::exhaustive. Only a beam
 	// search may have a beam_width, which a Miner sets to default_beam_width if it is
 	// missing.
+	//
+	// A branch and bound search needs a max_size and the lossless mode, and cannot have
+	// an extension_graph, an importance function, a filter or a results folder. Its
+	// data is a single undirected graph without hyperedges, loops or parallel edges,
+	// whose vertices and edges have at most one label each. Two-stage selection scores
+	// all its patterns with auto. The sizes in the result only count the patterns that
+	// it scored.
 	SearchBy search = SearchBy::breadth_first;
 	std::optional<int> beam_width;
 	// A search that extends one pattern at a time reaches large patterns early, and

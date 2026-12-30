@@ -26,6 +26,7 @@ from itgm.errors import DiskError, MiningError
 from itgm.graphs import Dataset
 from itgm.graphs.graph import Graph
 from itgm.graphs.graph_type import GraphType
+from itgm.mining.bound import check_data
 from itgm.mining.disk import DiskStore, open_stopped
 from itgm.mining.hooks import Filter, Hooks, Importance, Status, Watch
 from itgm.mining.initial import check_sizes, fit_initial
@@ -41,6 +42,7 @@ from itgm.mining.saved import Run
 from itgm.mining.scoring import TWO_STAGE
 from itgm.mining.search import Known, Ranked, Start
 from itgm.mining.settings import (
+	BRANCH_AND_BOUND,
 	BREADTH_FIRST,
 	FUNCTIONS,
 	ONE_AT_A_TIME,
@@ -147,6 +149,12 @@ class Miner:
 			has = "1 graph" if len(data) == 1 else f"{len(data)} graphs"
 			raise MiningError(f"min_graphs is {min_graphs}, but the data has {has}")
 		check_sizes(initial, max_size)
+		if search == BRANCH_AND_BOUND:
+			check_data(data)
+			if max_size is None:
+				raise MiningError(f"a {search} search needs a max_size")
+			if output is not None:
+				raise MiningError(f"a {search} search cannot have an output folder")
 		hooks = Hooks(importance, filter, watch)
 		# A type that cannot be coded is found before there is a folder.
 		GraphCode(graph_type, data.alphabets, settings.config)
@@ -508,6 +516,17 @@ def mine(
 	starts again when it cannot go on. The same ``seed``, 0 by default, gives the same
 	walks.
 
+	``"branch-and-bound"`` finds the best patterns of a breadth-first search without
+	scoring all of them: it leaves out those that cannot be among the best, nor lead to
+	one that is (see :mod:`~itgm.mining.bound`). It first runs a beam search, for scores
+	to compare with. It pays off with a small ``max_size``, a small ``top_k`` and many
+	different patterns, and otherwise takes longer than ``"breadth-first"``. It needs a
+	``max_size``, the lossless mode and a single undirected graph without hyperedges,
+	loops, parallel edges or several labels on one vertex or edge. It cannot have an
+	``output``, ``extension_graph``, ``importance`` or ``filter``. With ``"two-stage"``
+	selection, it scores every pattern with ``auto``. The command-line tools do not have
+	it.
+
 	``initial_patterns`` are one or more patterns to start from instead of every single
 	vertex and edge: a graph, several, or a dataset, whose labels are matched to the
 	data's by name if both have names. The search then finds only patterns that contain
@@ -759,6 +778,8 @@ def _finish(miner: Miner) -> MiningResult:
 			why = "no initial pattern has enough instances"
 		elif not miner.result(True).exhaustive:
 			why = "no pattern grown from the beam has enough instances"
+		elif miner.settings.search == BRANCH_AND_BOUND:
+			why = "no larger pattern can be among the best"
 		if miner.settings.filter:
 			why += " and passes the filter"
 		return miner.finish(True, why)

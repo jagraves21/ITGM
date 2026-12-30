@@ -123,6 +123,10 @@ Miner::Prepared::Prepared(Dataset given, const Settings& wanted, const Hooks& ho
 	settings.graph_type = t;
 	settings.importance = static_cast<bool>(hooks.importance);
 	settings.filter = static_cast<bool>(hooks.filter);
+	if (settings.search == SearchBy::branch_and_bound) {
+		settings.check();
+		check_bounded(*data->dataset());
+	}
 	if (settings.search == SearchBy::beam && !settings.beam_width) {
 		settings.beam_width = default_beam_width;
 	}
@@ -140,6 +144,19 @@ Miner::Miner(Dataset data, const Settings& settings, Hooks hooks,
              std::shared_ptr<Store> store)
     : Miner(Prepared(std::move(data), settings, hooks), hooks, std::move(store)) {}
 
+namespace {
+
+// How a search scores its patterns. Branch and bound only scores patterns that may be
+// among the best or lead to one that is, so it does not need two stages.
+SelectBy selection_of(const Settings& settings) {
+	return settings.search == SearchBy::branch_and_bound &&
+	               settings.selection == SelectBy::two_stage
+	           ? SelectBy::auto_
+			   : settings.selection;
+}
+
+} // namespace
+
 Miner::Miner(Prepared given, Hooks hooks, std::shared_ptr<Store> store)
     : joined_(std::move(given.data)), data_(joined_->graph()),
       settings_(std::move(given.settings)), hooks_(std::move(hooks)),
@@ -147,7 +164,7 @@ Miner::Miner(Prepared given, Hooks hooks, std::shared_ptr<Store> store)
       initial_(settings_.initial_patterns),
       scorer_(std::make_shared<Scorer>(joined_, settings_.mode, settings_.graph_type,
 	                                   settings_.config, settings_.theoretical,
-	                                   settings_.selection)),
+	                                   selection_of(settings_))),
       store_(std::move(store)) {
 	at_.uncompressed = scorer_->uncompressed();
 	if (!store_) {
@@ -195,6 +212,9 @@ Miner::Miner(Dataset data, const Settings& settings, Hooks hooks,
 Miner::Miner(Dataset data, const Settings& settings, Hooks hooks,
              const std::filesystem::path& folder)
     : Miner(std::move(data), settings, std::move(hooks)) {
+	if (settings_.search == SearchBy::branch_and_bound) {
+		throw MiningError("a branch-and-bound search cannot have an output folder");
+	}
 	if (ordered_) {
 		spilling_ = SpillingStore::create(folder, joined_, settings_);
 		store_ = spilling_;
@@ -341,6 +361,9 @@ void Miner::stop(const std::string& reason) {
 }
 
 void Miner::search_next() {
+	if (settings_.search == SearchBy::branch_and_bound && !bound_) {
+		begin_bound();
+	}
 	const int size = this->size() + 1;
 	NewLevel level;
 	Built built{make_check(settings_.duplicates), {}, {}};
@@ -446,6 +469,18 @@ void Miner::extend_one(NewLevel& level, int size, Known& known, Built& built) {
 	const bool links =
 	    settings_.extension_graph || (ordered_ && ordered_->waiting->needs_children());
 	const InstanceListPtr instances = store_->load(known.id, known.graph);
+	const int p = known.graph->num_vertices();
+	const auto q = static_cast<int>(known.graph->num_edges());
+	if (bound_ && q != 0) {
+		std::vector<int> rows;
+		for (std::size_t i = 0; i < instances->size(); ++i) {
+			const int* vertices = instances->vertices(i);
+			rows.insert(rows.end(), vertices, vertices + p);
+		}
+		if (!bound_->allows(p, q, rows, true)) {
+			return;
+		}
+	}
 	if (!known.generators) {
 		known.generators = canonical_generators(*known.graph);
 	}
@@ -453,6 +488,12 @@ void Miner::extend_one(NewLevel& level, int size, Known& known, Built& built) {
 	check->start(parent);
 	extender_.extensions(parent, [&](const Extension& extension) {
 		itgm::detail::poll_interrupt();
+		if (bound_) {
+			const auto added = static_cast<int>(extension.place().num_new());
+			if (!bound_->allows(p + added, q + 1, extension.vertices())) {
+				return;
+			}
+		}
 		std::optional<int> i = check->find(extension);
 		if (!i) {
 			const InstanceListPtr found = extension.collect();
@@ -518,8 +559,47 @@ std::optional<int> Miner::add(NewLevel& level, int size,
 	level.ranked.push_back(
 	    {std::move(pattern),
 		 extender_.key(*graph, instances->vertices(0), instances->edges(0))});
+	if (bound_) {
+		lower_threshold(level.ranked.back().pattern.mdl());
+	}
 	report_within(level, Event::pattern, size, &level.ranked.back().pattern);
 	return id;
+}
+
+void Miner::begin_bound() {
+	Settings with_beam = settings_;
+	with_beam.search = SearchBy::beam;
+	// Exact selection can take too long for patterns that the beam search meets.
+	with_beam.selection = selection_of(settings_);
+	if (with_beam.selection == SelectBy::exact) {
+		with_beam.selection = SelectBy::auto_;
+	}
+	Miner beam(*joined_->dataset(), with_beam);
+	while (beam.size() < *settings_.max_size && !beam.finished()) {
+		beam.step();
+	}
+	auto bound =
+	    std::make_unique<Bound>(*data_, *settings_.max_size, settings_.graph_type,
+		                        settings_.config, settings_.theoretical);
+	const std::vector<Ranked>& best = beam.at_.best;
+	// Only patterns that save bits are among the best.
+	bound->set_threshold(best.size() == static_cast<std::size_t>(settings_.top_k)
+	                         ? best.back().pattern.mdl()
+							 : at_.uncompressed);
+	bound_ = std::move(bound);
+}
+
+// Lowers the threshold if a new score is among the best so far.
+void Miner::lower_threshold(double score) {
+	const auto top_k = static_cast<std::size_t>(settings_.top_k);
+	found_scores_.insert(
+	    std::upper_bound(found_scores_.begin(), found_scores_.end(), score), score);
+	if (found_scores_.size() > top_k) {
+		found_scores_.pop_back();
+	}
+	if (found_scores_.size() == top_k) {
+		bound_->set_threshold(std::min(bound_->threshold(), found_scores_.back()));
+	}
 }
 
 std::optional<double> Miner::importance(const Candidate& candidate) const {
@@ -854,6 +934,8 @@ MiningResult Miner::finish_complete() {
 			which = "no initial pattern";
 		} else if (!result(true).exhaustive()) {
 			which = "no pattern grown from the beam";
+		} else if (settings_.search == SearchBy::branch_and_bound) {
+			return finish(true, "no larger pattern can be among the best");
 		}
 		return finish(true, which + " has enough instances" +
 		                        (settings_.filter ? " and passes the filter" : ""));

@@ -304,51 +304,93 @@ patterns, because it looks at the best of those that were found.
 
 ### Branch and Bound
 
-Branch and bound would skip a pattern $P$ when no pattern built from it can beat the best
-one found so far. That needs a number that $L(Q) + L(D \mid Q)$ cannot go below for any
-$Q$ that extends $P$. ITGM does not search this way yet, because the bounds that were
-tried cut off too little.
+Branch and bound skips a pattern $P$ when no pattern built from it can be among the best.
+That needs a number that $L(Q) + L(D \mid Q)$ cannot go below for any $Q$ that contains
+$P$ and is not larger than the size limit. It is in the libraries only, as
+`search="branch-and-bound"`, and not in the command-line tools, because it helps in few
+cases.
 
-Take data with single labels and no hyperedges or loops, in lossless mode. Two facts limit
-what $Q$ can do:
+**What it can search.** The mode is lossless, and the data $D$ is a single undirected
+graph with $n$ vertices and $m$ edges, without hyperedges, loops or parallel edges, and
+with at most one label on each vertex and edge. Nothing else has been tried.
 
-- Disjoint instances of $Q$ contain disjoint instances of $P$ ([Theorem
-  4](#building-patterns)), so $Q$ has at most as many. A set of data vertices that meets
-  every instance of $P$ is at least as large as that number.
-- The lengths of $Q$ and of the graph compressed by $k$ instances of it depend only on
-  $k$, on the numbers of vertices and edges of $Q$, and on the edges that stay inside or
-  leave the instances. Each of those edges also needs an attachment. Their number is at
-  least the sum of the $k$ smallest degree sums of instances of $P$, plus the smallest
-  degree for each further vertex, less what the edges of $Q$ take up.
+**What does not depend on the instances.** Say $Q$ has $p$ vertices and $q$ edges, and $k$
+disjoint instances compress $D$. With single labels, $L(Q)$ depends only on $p$ and $q$.
+The compressed graph has $n - kp + k$ vertices and $m - kq$ edges, and all its lengths
+follow from these, except for the number and the places of the 1s in its incidence matrix:
+an edge that has become a loop has one 1 instead of two.
 
-The smallest total over every $k$ and every size of $Q$ that these allow is a bound. In
-the table, a search that knows the best score from the start extends only the patterns
-whose bound is below it. *Counts* leaves out the attachments, and *perfect* knows the
-best score that each pattern leads to. The numbers are the share of all instances that
-are still extended:
+**What does.** Say an instance $I$ has the degree sum $d$, over its vertices in $D$, and
+$e$ edges of $D$ run between two of its vertices, $q$ of them those of $Q$. Then $e - q$
+edges become loops at the vertex that replaces $I$, and $d - 2e$ ends of edges leave
+$I$. Each of those ends costs $\lceil \lg p \rceil$ bits to say where it was attached,
+and each loop costs $\lceil \lg \binom{p}{2} \rceil$ bits. A loop also saves bits in the
+incidence matrix. The bits for the places of the 1s are concave in the number of 1s, so
+with at most $\ell$ loops, each saves no more than the average when there are $\ell$.
+Let $s$ be the largest such saving for any $k$, and let $B_k$ be the rest of the length,
+with as few bits for the number of 1s as any number of loops allows. Then
 
-| Graph | Largest Size | Counts | With Attachments | Perfect | With Attachments, Top 10 |
-| --- | --- | --- | --- | --- | --- |
-| toy example | 5 | 98% | 26% | 11% | 98% |
-|  | 7 | 100% | 7% | 3% | 100% |
-|  | 9 | 100% | 100% | 12% | 100% |
-| `small-labeled` | 3 | 95% | 84% | 24% | 95% |
-|  | 4 | 89% | 78% | 6% | 89% |
-|  | 5 | 92% | 70% | 2% | 70% |
-| `large-labeled` | 3 | 98% | 95% | 21% | 100% |
+$$L(Q) + L(D \mid Q) \ge B_k + \sum_{I} w(I), \qquad
+w(I) = \lceil \lg p \rceil (d - 2e) + \left(\left\lceil \lg \tbinom{p}{2} \right\rceil - s\right)(e - q).$$
 
-The bound was never above the best score that a pattern really led to. It works well only
-in one case, the toy example up to size 7, and stops working there two steps later. A
-larger size limit makes it weaker, because two instances that could grow alike for a few
-more steps might save a lot. Without a limit it cuts off nothing: in the toy example and
-in `small-labeled`, every one of the 1,148 patterns tried could, as far as these numbers can
-tell, grow into one that beats the best. To rule that out, one has to look at how the
-surroundings of the instances differ, which is what extending them does.
+**From $P$ to $Q$.** Each instance of $Q$ contains an instance of $P$, and disjoint
+instances contain disjoint ones ([Theorem 4](#building-patterns)). The instance of $P$ has
+part of the degree sum $d$. The new vertices of all $k$ instances are different, so they
+have at least the smallest degrees in $D$. If $Q$ has no new vertices, $e$ is known.
+Otherwise $e$ is at least $q$, and at most the largest number of edges between the
+vertices of any connected set of $p$ vertices that contains a given vertex of the
+instance. These numbers are found once, before the search. The sets are listed while there
+are few of them. For larger sets $S$, every edge inside $S$ is also inside all but two of
+the $p$ sets $S \setminus \{v\}$, which limits their number by those for $p - 1$. As $w$
+is linear in $e$, one of the two ends of its range gives the smallest value. An instance
+of $P$ that cannot get $q$ edges inside is dropped.
 
-A better bound is left as future work. The *perfect* column shows how much one could still
-gain: up to size 5 in `small-labeled`, it extends 2% of the instances instead of 70%. It
-would have to compare the surroundings of the instances for less than it costs to extend
-them. Graphs with several labels, hyperedges or loops have not been tried.
+**Which instances.** It is not known which $k$ instances $Q$ keeps, but they are disjoint.
+Sort the instances of $P$ into groups by one of their own vertices, such as the one that a
+certain vertex of $P$ maps to. Disjoint instances are in different groups. So the sum of
+the $k$ smallest numbers, taking the smallest $w$ of each group, is a lower bound, and
+there is none for more than the number of groups. This holds for every vertex of $P$, and
+also for groups by a **hub**, a vertex that many instances share. A pattern is skipped
+only if for each $p$ and $q$ that $Q$ can have, and each $k$, one of these ways to sort
+gives more bits than the threshold.
+
+**The search.** A [beam search](#beam-search) of width 50 comes first. The threshold is
+the score of the last of its `top_k` best patterns, or $L(D)$ if it has fewer, and it goes
+down when better patterns turn up. Then patterns are extended size by size, and each new
+one is tested *before* its instances are collected. Those that fail are neither scored nor
+extended. The bound is the same for every way to build $Q$, and every pattern on the way
+to one of the best passes the test, so by [Theorem 3](#building-patterns) all of the best
+patterns are found. Their scores are at least the true ones for any method of choosing
+instances, so the result is that of a full search with the same method. The exception is
+the default two-stage [scoring](#scoring), in place of which all remaining patterns get
+the better method at once.
+
+This is what is left of some searches for the best pattern. *Full* is the breadth-first
+search with its default settings, and the times are in seconds, in C++:
+
+| Graph | Largest size | Patterns scored | Of | Time (s) | Full (s) | Bits saved | Full |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `toy-labeled` | 5 | 79 | 457 | 0.1 | 0.1 | 141 | 141 |
+|  | 7 | 167 | 1,384 | 0.2 | 0.3 | 141 | 141 |
+|  | 9 | 1,748 | 1,924 | 1.0 | 0.6 | 142 | 142 |
+| `small-labeled` | 4 | 87 | 1,341 | 0.5 | 0.3 | 267 | 267 |
+|  | 5 | 267 | 7,514 | 1.8 | 2.0 | 318 | 318 |
+|  | 6 | 1,007 | 40,988 | 4.4 | 15.7 | 350 | 350 |
+|  | 7 | 3,895 | 212,466 | 12.6 | 112.0 | 397 | 350 |
+| `large-labeled` | 3 | 62 | 272 | 26.9 | 5.7 | 19,602 | 19,602 |
+
+- It helps when a graph has many different patterns with few instances each, up to a size
+  limit of about 7. In `small-labeled` with size 7, it takes a ninth of the time and finds
+  a better pattern, which the first stage of the scoring in the full search passes over.
+- It costs more than it saves when the full search is fast anyway, or when the time goes
+  to instances and not to patterns, as in `large-labeled`.
+- The bound gets weaker with a larger limit, because a few instances that could still grow
+  alike might save a lot. Size 9 in the toy example is already too much. Without a limit it
+  would cut off nothing, so `max_size` is required.
+- A `top_k` of 10 costs a little: 1,748 patterns instead of 1,007 with size 6.
+
+To look for a good pattern without a proof that it is the best, a beam search is faster and
+goes further.
 
 ### Recognizing Duplicates
 
