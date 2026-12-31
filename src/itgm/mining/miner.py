@@ -103,6 +103,7 @@ class Miner:
 		seed: int | None = None,
 		initial_patterns: Graph | Dataset | Iterable[Graph] | None = None,
 		min_graphs: int = 1,
+		rescore: int | None = None,
 	) -> None:
 		if isinstance(data, Graph):
 			data = Dataset(data)
@@ -144,6 +145,7 @@ class Miner:
 			draws=draws,
 			seed=seed,
 			min_graphs=min_graphs,
+			rescore=rescore,
 		)
 		if min_graphs > len(data):
 			has = "1 graph" if len(data) == 1 else f"{len(data)} graphs"
@@ -476,6 +478,7 @@ def mine(
 	seed: int | None = None,
 	initial_patterns: Graph | Dataset | Iterable[Graph] | None = None,
 	min_graphs: int = 1,
+	rescore: int | None = None,
 ) -> MiningResult:
 	"""The ``top_k`` patterns with the smallest :math:`L(H) + L(D \\mid H)`.
 
@@ -543,10 +546,13 @@ def mine(
 
 	``selection`` is how the disjoint instances behind a score are chosen: a
 	:class:`~itgm.compression.select.Method`, or ``"two-stage"``, which scores every
-	pattern with ``greedy`` and the best 10 of each size (or ``top_k``, if larger)
-	again with ``auto``. Only ``"exact"`` guarantees the true best patterns; it
-	raises :class:`~itgm.errors.CompressionError` if a choice takes too many steps.
-	Choosing instances takes most of the time; ``greedy`` is the fastest.
+	pattern with ``greedy`` and the best ``rescore`` of each size again with ``auto``:
+	:data:`~itgm.mining.settings.RESCORE` by default, in a beam search twice the
+	``beam_width`` if that is more, and at least ``top_k``. A larger
+	number takes longer and can find better patterns, which ``greedy`` underrates. Only
+	``"exact"`` guarantees the true best patterns; it raises
+	:class:`~itgm.errors.CompressionError` if a choice takes too many steps. Choosing
+	instances takes most of the time; ``greedy`` is the fastest.
 	``mode``, ``graph_type``, ``config`` and ``theoretical`` say how lengths are
 	measured, as in :func:`~itgm.compression.length.mdl_score`.
 
@@ -609,6 +615,7 @@ def mine(
 		seed=seed,
 		initial_patterns=initial_patterns,
 		min_graphs=min_graphs,
+		rescore=rescore,
 	)
 	return _run(miner)
 

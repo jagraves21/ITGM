@@ -41,10 +41,6 @@ SELECTIONS = (TWO_STAGE, *(method.value for method in Method))
 ``greedy`` for every pattern and then ``auto`` for the best of each size; the
 others use one :class:`~itgm.compression.select.Method` for all."""
 
-RESCORED = 10
-"""How many patterns of each size ``"two-stage"`` scores again, unless the search
-returns more patterns than this."""
-
 MINIMUM_LIMIT = 200_000
 """The steps the exact search for a minimum of 3 or more disjoint instances may
 take before the pattern is kept without an answer."""

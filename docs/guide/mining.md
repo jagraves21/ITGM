@@ -182,7 +182,7 @@ pattern  size  instances  L(H)  L(D|H)  total  saved
 ```console
 $ itgm results info people
 state              finished: it reached max_size 3
-run number         731a95cd5eab02ab
+run number         8cd2cca30183062d
 L(D)               583
 patterns saved     3
 directedness       undirected
@@ -207,6 +207,7 @@ extension graph    no
 max size           3
 max disk           none
 combine            no
+rescore            50
 
 size  patterns  instances
 0     8         32
@@ -252,6 +253,7 @@ with each edge. These options keep a search within bounds:
 | `--min-graphs N` | in a [collection](#collections-of-graphs), skips patterns that are in fewer than `N` graphs, and everything larger that contains them (1 by default) |
 | `--output FOLDER` | keeps the instances on the disk instead of in memory |
 | `--max-disk SIZE` | the most that the folder may take up, such as `20GB` (by default 10 GB, or less if the disk has little space) |
+| `--rescore N` | how many patterns of each size are scored a second time with the better method (50 by default, or twice the beam width if that is more); fewer is faster, more can find better patterns |
 | `--selection greedy` | scores every pattern with the fastest method only, see [Choosing the Instances](../theory/compression.md#choosing-the-instances) |
 
 Without `--max-size`, the search stops by itself before a size that may not fit: more

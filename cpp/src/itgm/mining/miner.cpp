@@ -130,6 +130,9 @@ Miner::Prepared::Prepared(Dataset given, const Settings& wanted, const Hooks& ho
 	if (settings.search == SearchBy::beam && !settings.beam_width) {
 		settings.beam_width = default_beam_width;
 	}
+	if (settings.has_second_stage() && !settings.rescore) {
+		settings.rescore = settings.usual_rescore();
+	}
 	if (one_at_a_time(settings.search) && !settings.max_size &&
 	    !settings.max_patterns) {
 		settings.max_patterns = default_max_patterns;
@@ -616,11 +619,11 @@ std::optional<double> Miner::importance(const Candidate& candidate) const {
 // The top k with the patterns of a new size, whose instances are still in the store.
 // The best of them are scored again if the selection has two stages.
 std::vector<Ranked> Miner::rank(NewLevel& level) {
-	const auto top_k = static_cast<std::size_t>(settings_.top_k);
 	if (scorer_->two_stage()) {
+		const int most = std::max(settings_.rescore.value(), settings_.top_k);
 		std::vector<std::size_t> order =
 		    ranking(level.ranked, [](const MinedPattern& p) { return !p.hidden; });
-		order.resize(std::min(order.size(), std::max(rescored, top_k)));
+		order.resize(std::min(order.size(), static_cast<std::size_t>(most)));
 		for (std::size_t i : order) {
 			level.ranked[i] = again(level.ranked[i]);
 		}
@@ -631,7 +634,7 @@ std::vector<Ranked> Miner::rank(NewLevel& level) {
 			running.push_back(x);
 		}
 	}
-	return detail::best_of(running, top_k);
+	return detail::best_of(running, static_cast<std::size_t>(settings_.top_k));
 }
 
 // A pattern scored in the second stage. Its instances must be in the store.

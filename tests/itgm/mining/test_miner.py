@@ -1,12 +1,14 @@
 """Tests for src/itgm/mining/miner.py and result.py."""
 
+import random
+from itertools import combinations
 from pathlib import Path
 
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from itgm import Directedness, Graph, Labeling, Part, UndirectedEdge
+from itgm import Alphabets, Directedness, Graph, Labeling, Part, UndirectedEdge
 from itgm.codes import canonical_graph, canonical_order, length
 from itgm.compression import (
 	Instance,
@@ -644,6 +646,42 @@ def test_two_stage_scores_the_best_again():
 	)
 	assert scores(two) == scores(auto)
 	assert all(not p.optimal for p in greedy.patterns)
+
+
+@pytest.mark.parametrize("search", ["breadth-first", "best-first"])
+def test_how_many_are_scored_again(search):
+	"""Those that are have the better score, and the others the first one."""
+	data = random_labeled(3)
+	how = {"max_size": 3, "extension_graph": True, "search": search}
+	greedy = mine(data, selection="greedy", **how).extension_graph.patterns
+	auto = mine(data, selection="auto", **how).extension_graph.patterns
+	better = []
+	for number in (1, 4, 1000):
+		result = mine(data, top_k=1, rescore=number, **how)
+		found = result.extension_graph.patterns
+		mdl = [
+			{canonical_graph(p.graph): p.mdl for p in x} for x in (found, greedy, auto)
+		]
+		for size in range(4):
+			first = sorted((p.mdl, p.id) for p in greedy if p.size == size)
+			again = {number for _, number in first[:number]}
+			for p in greedy:
+				if p.size == size:
+					g = canonical_graph(p.graph)
+					assert mdl[0][g] == mdl[2 if p.id in again else 1][g]
+		better.append(result.patterns[0].mdl)
+	assert better == sorted(better, reverse=True)
+	# As many as the search returns are always scored again.
+	top = mine(data, top_k=7, rescore=1, **how)
+	assert top == mine(data, top_k=7, rescore=7, **how)
+
+
+def random_labeled(seed):
+	rng = random.Random(seed)
+	pairs = rng.sample(list(combinations(range(24), 2)), 44)
+	labels = [[rng.randrange(2)] for _ in range(24)]
+	edges = [UndirectedEdge(p) for p in pairs]
+	return Graph(24, edges, labels, Alphabets(2, 0, 0))
 
 
 def test_bad_arguments():

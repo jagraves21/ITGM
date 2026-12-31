@@ -312,12 +312,12 @@ python benchmarks/bench_mining.py --backends --repeat 1
 
 | Graph | Largest size | C++ (s) | Python (s) | C++ is faster by |
 | --- | --- | --- | --- | --- |
-| `karate` | 5 | 16.0 | 176.2 | 11 times |
-| `small-labeled` | 5 | 2.0 | 27.0 | 14 times |
-| `toy-labeled` | 13 | 0.6 | 6.1 | 9 times |
-| `toy-multi-labeled` | 9 | 0.2 | 2.4 | 10 times |
-| `large` | 4 | 5.5 | 74.8 | 14 times |
-| `general` | 2 | 0.2 | 1.4 | 10 times |
+| `karate` | 5 | 13.3 | 155.5 | 12 times |
+| `small-labeled` | 5 | 2.2 | 29.0 | 13 times |
+| `toy-labeled` | 13 | 0.6 | 5.8 | 10 times |
+| `toy-multi-labeled` | 9 | 0.3 | 2.9 | 11 times |
+| `large` | 4 | 4.9 | 87.6 | 18 times |
+| `general` | 2 | 0.1 | 1.2 | 10 times |
 
 These are single runs in December 2026, on the same kind of machine with 4 cores. In C++,
 almost all of the time goes to choosing instances: `karate` takes 5 to 6 seconds with
@@ -336,40 +336,39 @@ python benchmarks/bench_mining.py --beams --repeat 1 --graphs small-labeled toy-
 
 | Graph | Largest size | Beam width | Time (s) | Patterns scored | Most bits saved | Of the best 10 |
 | --- | --- | --- | --- | --- | --- | --- |
-| `small-labeled` | 5 | all | 3.23 | 7,514 | 318 | 10 of 10 |
-| `small-labeled` | 5 | 1 | 0.11 | 71 | 228 | 0 of 10 |
-| `small-labeled` | 5 | 4 | 0.33 | 223 | 297 | 6 of 10 |
-| `small-labeled` | 5 | 10 | 0.32 | 490 | 318 | 10 of 10 |
-| `small-labeled` | 5 | 50 | 0.97 | 1,659 | 318 | 10 of 10 |
-| `small-labeled` | 5 | 200 | 1.65 | 4,075 | 318 | 10 of 10 |
-| `toy-labeled` | 13 | all | 1.04 | 1,993 | 183 | 10 of 10 |
-| `toy-labeled` | 13 | 1 | 0.02 | 54 | 150 | 0 of 10 |
-| `toy-labeled` | 13 | 4 | 0.04 | 126 | 150 | 0 of 10 |
-| `toy-labeled` | 13 | 10 | 0.06 | 261 | 150 | 0 of 10 |
-| `toy-labeled` | 13 | 50 | 0.21 | 842 | 183 | 10 of 10 |
-| `toy-labeled` | 13 | 200 | 0.56 | 1,551 | 183 | 10 of 10 |
-| `toy-multi-labeled` | 9 | all | 0.38 | 643 | 7 | 9 of 9 |
+| `small-labeled` | 5 | all | 1.56 | 7,514 | 318 | 10 of 10 |
+| `small-labeled` | 5 | 1 | 0.07 | 71 | 228 | 0 of 10 |
+| `small-labeled` | 5 | 4 | 0.20 | 223 | 297 | 6 of 10 |
+| `small-labeled` | 5 | 10 | 0.26 | 487 | 318 | 9 of 10 |
+| `small-labeled` | 5 | 50 | 0.69 | 1,673 | 318 | 10 of 10 |
+| `small-labeled` | 5 | 200 | 1.54 | 4,059 | 318 | 10 of 10 |
+| `toy-labeled` | 13 | all | 0.61 | 1,993 | 183 | 10 of 10 |
+| `toy-labeled` | 13 | 1 | 0.01 | 54 | 150 | 0 of 10 |
+| `toy-labeled` | 13 | 4 | 0.02 | 126 | 150 | 0 of 10 |
+| `toy-labeled` | 13 | 10 | 0.04 | 261 | 150 | 0 of 10 |
+| `toy-labeled` | 13 | 50 | 0.14 | 842 | 183 | 10 of 10 |
+| `toy-labeled` | 13 | 200 | 0.41 | 1,551 | 183 | 10 of 10 |
+| `toy-multi-labeled` | 9 | all | 0.17 | 643 | 7 | 9 of 9 |
 | `toy-multi-labeled` | 9 | 1 | 0.00 | 28 | 0 | 0 of 9 |
 | `toy-multi-labeled` | 9 | 4 | 0.00 | 31 | 0 | 0 of 9 |
-| `toy-multi-labeled` | 9 | 10 | 0.04 | 158 | 7 | 9 of 9 |
-| `toy-multi-labeled` | 9 | 50 | 0.16 | 473 | 7 | 9 of 9 |
-| `toy-multi-labeled` | 9 | 200 | 0.33 | 643 | 7 | 9 of 9 |
-| `large-labeled` | 3 | all | 10.91 | 272 | 19,602 | 10 of 10 |
-| `large-labeled` | 3 | 1 | 5.72 | 34 | 19,602 | 3 of 10 |
-| `large-labeled` | 3 | 4 | 6.93 | 87 | 19,602 | 8 of 10 |
-| `large-labeled` | 3 | 10 | 9.10 | 152 | 19,602 | 10 of 10 |
-| `large-labeled` | 3 | 50 | 11.14 | 272 | 19,602 | 10 of 10 |
-| `large-labeled` | 3 | 200 | 9.84 | 272 | 19,602 | 10 of 10 |
-| `large-multi-labeled` | 3 | all | 12.76 | 2,375 | 3,596 | 10 of 10 |
-| `large-multi-labeled` | 3 | 1 | 11.58 | 87 | 3,537 | 3 of 10 |
-| `large-multi-labeled` | 3 | 4 | 9.03 | 246 | 3,596 | 7 of 10 |
-| `large-multi-labeled` | 3 | 10 | 8.92 | 497 | 3,596 | 8 of 10 |
-| `large-multi-labeled` | 3 | 50 | 13.72 | 1,452 | 3,596 | 10 of 10 |
-| `large-multi-labeled` | 3 | 200 | 13.28 | 2,371 | 3,596 | 10 of 10 |
+| `toy-multi-labeled` | 9 | 10 | 0.02 | 158 | 7 | 9 of 9 |
+| `toy-multi-labeled` | 9 | 50 | 0.10 | 473 | 7 | 9 of 9 |
+| `toy-multi-labeled` | 9 | 200 | 0.18 | 643 | 7 | 9 of 9 |
+| `large-labeled` | 3 | all | 8.79 | 272 | 19,602 | 10 of 10 |
+| `large-labeled` | 3 | 1 | 2.12 | 34 | 19,602 | 3 of 10 |
+| `large-labeled` | 3 | 4 | 6.37 | 87 | 19,602 | 8 of 10 |
+| `large-labeled` | 3 | 10 | 7.97 | 152 | 19,602 | 10 of 10 |
+| `large-labeled` | 3 | 50 | 13.49 | 272 | 19,602 | 10 of 10 |
+| `large-labeled` | 3 | 200 | 26.11 | 272 | 19,602 | 10 of 10 |
+| `large-multi-labeled` | 3 | all | 12.68 | 2,375 | 3,596 | 10 of 10 |
+| `large-multi-labeled` | 3 | 1 | 9.13 | 87 | 3,537 | 3 of 10 |
+| `large-multi-labeled` | 3 | 4 | 11.79 | 246 | 3,596 | 7 of 10 |
+| `large-multi-labeled` | 3 | 10 | 10.33 | 492 | 3,596 | 8 of 10 |
+| `large-multi-labeled` | 3 | 50 | 21.63 | 1,449 | 3,596 | 10 of 10 |
+| `large-multi-labeled` | 3 | 200 | 49.19 | 2,372 | 3,596 | 10 of 10 |
 
-These are the C++ backend's times in December 2026, on a machine with 4 cores: medians of
-3 runs for the first three graphs, and single runs for the others, whose times vary by a
-second or more.
+These are the C++ backend's times in December 2026, on a machine with 4 cores. They are
+single runs, and those of the last two graphs vary by several seconds.
 
 ## Ways to Search
 
@@ -426,7 +425,8 @@ A longer search of `small-labeled` found these:
 
 These are single runs of the C++ backend in December 2026, on a machine with 4 cores,
 with three searches at a time for `karate`, the `large` graphs and the second table. What
-was found by a given second varies between runs.
+was found by a given second varies between runs. At the time, the second stage of the
+scoring was for the best 10 patterns of each size, not 50.
 
 ## Collections
 

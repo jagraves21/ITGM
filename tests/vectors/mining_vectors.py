@@ -20,7 +20,7 @@ from itgm.io.native import format_dataset
 from itgm.mining import MiningResult, mine
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.places import AUTOMORPHISMS, canonical_generators
-from itgm.mining.scoring import SELECTIONS
+from itgm.mining.scoring import SELECTIONS, TWO_STAGE
 from tests.itgm.cli.run import DOC_EXAMPLES, run
 from tests.itgm.mining.helpers import bipartite, complete, cycle, star, undirected
 from tests.vectors.compression_vectors import lines, parts, text
@@ -229,6 +229,8 @@ def random_searches(
 			"mode": rng.choice(list(Mode)).value,
 			"theoretical": rng.random() < 0.2,
 		}
+		if how["selection"] == TWO_STAGE and len(cases) % 3:
+			how["rescore"] = len(cases) % 3
 		functions: dict[str, Callable] = {}
 		if rng.random() < 0.3:
 			functions["importance"] = importance

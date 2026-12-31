@@ -14,7 +14,7 @@ from itgm.graphs.graph_type import Directedness, GraphType, Labeling
 from itgm.graphs.labels import Part
 from itgm.mining.duplicates import CHECKS
 from itgm.mining.places import AUTOMORPHISMS
-from itgm.mining.scoring import SELECTIONS
+from itgm.mining.scoring import SELECTIONS, TWO_STAGE
 
 SAVE_INSTANCES = ("none", "chosen", "all")
 """Which instances of the saved patterns are kept after the search."""
@@ -61,6 +61,15 @@ that nor a ``max_size``. Without a limit, it could go on forever."""
 
 DRAWS, MAX_DRAWS = 8, 1000
 """The ``draws`` of a random search that is not given any, and the most it can have."""
+
+RESCORE = 50
+"""The ``rescore`` of a search with two-stage selection that is not given one. A beam
+search gets twice its ``beam_width`` if that is more: scoring no more patterns again
+than the beam extends cannot change which ones those are, as no score gets worse."""
+
+FIRST_RESCORE = 10
+"""What that number was before it was a setting. It is only written down when it is
+another one, so a folder without it is from a search with this number."""
 
 _SEARCH = {
 	"search": (*SEARCHES[1:], BRANCH_AND_BOUND),
@@ -122,6 +131,10 @@ class Settings:
 	"""Only for a random search, which gets 0 without one."""
 	min_graphs: int = 1
 	"""How many graphs of a collection must have an instance."""
+	rescore: int | None = None
+	"""How many patterns of each size two-stage selection scores again, or ``top_k`` if
+	that is larger. Only for that selection, which gets :data:`RESCORE` without one. A
+	branch and bound search has no second stage and so no such number."""
 
 	def __post_init__(self) -> None:
 		check_int("top_k", self.top_k, 1)
@@ -169,6 +182,15 @@ class Settings:
 			raise MiningError('draws is only for search="random"')
 		elif self.seed is not None:
 			raise MiningError('seed is only for search="random"')
+		if self.selection == TWO_STAGE and self.search != BRANCH_AND_BOUND:
+			if self.rescore is None:
+				usual = max(RESCORE, 2 * (self.beam_width or 0))
+				object.__setattr__(self, "rescore", usual)
+			check_int("rescore", self.rescore, 1)
+		elif self.rescore is not None:
+			if self.search == BRANCH_AND_BOUND:
+				raise MiningError(f"a {self.search} search cannot have rescore")
+			raise MiningError('rescore is only for selection="two-stage"')
 
 	def _check_bounded(self) -> None:
 		"""What a branch and bound search cannot do."""
@@ -186,6 +208,8 @@ class Settings:
 			if f.name in _WHEN_TRUE and not value:
 				continue
 			if f.name in _WHEN_SET and value == f.default:
+				continue
+			if f.name == "rescore" and value in (None, FIRST_RESCORE):
 				continue
 			if f.name in _SEARCH and self.search not in _SEARCH[f.name]:
 				continue
@@ -234,7 +258,7 @@ class Settings:
 				if f.name in ("graph_type", "config", "mode"):
 					continue
 				key = f.name.replace("_", "-")
-				optional = (*_WHEN_TRUE, *_WHEN_SET, *_SEARCH)
+				optional = (*_WHEN_TRUE, *_WHEN_SET, *_SEARCH, "rescore")
 				if f.name in optional and key not in values:
 					continue
 				text = values[key]
@@ -244,6 +268,11 @@ class Settings:
 					rest[f.name] = text
 				else:
 					rest[f.name] = None if text == "none" else int(text)
+			if (
+				rest["selection"] == TWO_STAGE
+				and rest.get("search") != BRANCH_AND_BOUND
+			):
+				rest.setdefault("rescore", FIRST_RESCORE)
 			return cls(
 				graph_type=graph_type,
 				config=CodeConfig(canonical_form=values["canonical-form"], **codes),

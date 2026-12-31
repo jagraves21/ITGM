@@ -34,13 +34,13 @@ using namespace itgm::mining;
 
 // (top_k, min_instances, duplicates, automorphisms, selection, mode, graph type,
 // config, theoretical, extension graph, importance, filter, search, beam width, largest
-// size, most patterns, instances to save, draws, seed, min_graphs); importance and
-// filter say whether there is such a function.
+// size, most patterns, instances to save, draws, seed, min_graphs, rescore); importance
+// and filter say whether there is such a function.
 using SettingsData =
     std::tuple<int, int, std::string, std::string, std::string, std::string, TypeData,
 	           ConfigData, bool, bool, bool, bool, std::string, std::optional<int>,
 	           std::optional<int>, std::optional<int>, std::string, std::optional<int>,
-	           std::optional<std::uint64_t>, int>;
+	           std::optional<std::uint64_t>, int, std::optional<int>>;
 // See pattern_data.
 using PatternData = std::tuple<int, std::shared_ptr<Graph>, int, double, double, double,
                                std::size_t, bool, std::vector<InstanceData>,
@@ -218,7 +218,7 @@ public:
 		const auto& [top_k, min_instances, duplicates, automorphisms, selection, mode,
 		             type, config, theoretical, extension_graph, importance, filter,
 		             search, beam_width, max_size, max_patterns, save_instances, draws,
-		             seed, min_graphs] = how;
+		             seed, min_graphs, rescore] = how;
 		Settings s;
 		s.top_k = top_k;
 		s.min_instances = min_instances;
@@ -233,6 +233,7 @@ public:
 		s.extension_graph = extension_graph;
 		s.search = search_from_name(search);
 		s.beam_width = beam_width;
+		s.rescore = rescore;
 		s.max_size = max_size;
 		s.max_patterns = max_patterns;
 		s.draws = draws;

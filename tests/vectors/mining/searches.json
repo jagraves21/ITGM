@@ -2125,7 +2125,8 @@
 				"automorphisms": "canonical",
 				"selection": "two-stage",
 				"mode": "lossless-ports",
-				"theoretical": false
+				"theoretical": false,
+				"rescore": 2
 			},
 			"functions": [],
 			"uncompressed": 25,
@@ -2250,7 +2251,7 @@
 					"size": 1,
 					"pattern_length": 15,
 					"data_length": 34,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -2295,7 +2296,7 @@
 					"size": 2,
 					"pattern_length": 19,
 					"data_length": 27,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -3693,7 +3694,8 @@
 				"automorphisms": "canonical",
 				"selection": "two-stage",
 				"mode": "lossless-ports",
-				"theoretical": false
+				"theoretical": false,
+				"rescore": 1
 			},
 			"functions": [
 				"filter"
@@ -3948,7 +3950,7 @@
 					"size": 2,
 					"pattern_length": 22,
 					"data_length": 77,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -3979,7 +3981,7 @@
 					"size": 2,
 					"pattern_length": 22,
 					"data_length": 77,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -4057,7 +4059,7 @@
 					"size": 3,
 					"pattern_length": 32,
 					"data_length": 68,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -4071,12 +4073,12 @@
 					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 4\nu 0 1 : 0\nd 0 -> 2 : 0\nd 3 -> 0 : 1\n",
 					"size": 3,
 					"pattern_length": 36,
-					"data_length": 49,
-					"optimal": true,
+					"data_length": 58,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
-						"3 0 1 2 : 1 4 3"
+						"1 2 0 3 : 0 2 4"
 					],
 					"instances": [
 						"1 2 0 3 : 0 2 4",
@@ -4103,7 +4105,7 @@
 					"size": 3,
 					"pattern_length": 32,
 					"data_length": 68,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -4179,12 +4181,12 @@
 					"graph": "itgm graph 1\nalphabets 0 2 2\ngraph 4\nu 0 1 : 0\nd 0 -> 2 : 1\nd 3 -> 0 : 1\n",
 					"size": 3,
 					"pattern_length": 36,
-					"data_length": 49,
-					"optimal": true,
+					"data_length": 58,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
-						"3 0 1 2 : 1 4 3"
+						"1 2 0 3 : 0 2 4"
 					],
 					"instances": [
 						"1 2 0 3 : 0 2 4",
@@ -4288,7 +4290,7 @@
 					"size": 3,
 					"pattern_length": 26,
 					"data_length": 65,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6389,7 +6391,7 @@
 					"size": 3,
 					"pattern_length": 18,
 					"data_length": 62,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6405,7 +6407,7 @@
 					"size": 3,
 					"pattern_length": 25,
 					"data_length": 52,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6420,7 +6422,7 @@
 					"size": 3,
 					"pattern_length": 25,
 					"data_length": 52,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6438,7 +6440,7 @@
 					"size": 3,
 					"pattern_length": 25,
 					"data_length": 52,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6454,7 +6456,7 @@
 					"size": 3,
 					"pattern_length": 25,
 					"data_length": 52,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6519,7 +6521,7 @@
 					"size": 3,
 					"pattern_length": 25,
 					"data_length": 52,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6536,7 +6538,7 @@
 					"size": 3,
 					"pattern_length": 25,
 					"data_length": 52,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6553,7 +6555,7 @@
 					"size": 3,
 					"pattern_length": 25,
 					"data_length": 52,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6680,7 +6682,7 @@
 					"size": 4,
 					"pattern_length": 24,
 					"data_length": 52,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6696,7 +6698,7 @@
 					"size": 4,
 					"pattern_length": 24,
 					"data_length": 52,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6714,7 +6716,7 @@
 					"size": 4,
 					"pattern_length": 36,
 					"data_length": 40,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6729,7 +6731,7 @@
 					"size": 4,
 					"pattern_length": 36,
 					"data_length": 40,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6745,7 +6747,7 @@
 					"size": 4,
 					"pattern_length": 36,
 					"data_length": 40,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6761,7 +6763,7 @@
 					"size": 4,
 					"pattern_length": 24,
 					"data_length": 52,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6808,7 +6810,7 @@
 					"size": 4,
 					"pattern_length": 36,
 					"data_length": 40,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6855,7 +6857,7 @@
 					"size": 4,
 					"pattern_length": 36,
 					"data_length": 40,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6870,7 +6872,7 @@
 					"size": 4,
 					"pattern_length": 36,
 					"data_length": 40,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6886,7 +6888,7 @@
 					"size": 4,
 					"pattern_length": 24,
 					"data_length": 52,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -6933,7 +6935,7 @@
 					"size": 4,
 					"pattern_length": 36,
 					"data_length": 40,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -8911,7 +8913,8 @@
 				"automorphisms": "canonical",
 				"selection": "two-stage",
 				"mode": "collapsing",
-				"theoretical": true
+				"theoretical": true,
+				"rescore": 2
 			},
 			"functions": [],
 			"uncompressed": 57.644058702,
@@ -9028,7 +9031,7 @@
 					"size": 1,
 					"pattern_length": 7.0,
 					"data_length": 56.153833707,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -9094,7 +9097,7 @@
 					"size": 1,
 					"pattern_length": 24.0,
 					"data_length": 34.983706193,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -9109,7 +9112,7 @@
 					"size": 1,
 					"pattern_length": 16.0,
 					"data_length": 49.738593695,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -9124,7 +9127,7 @@
 					"size": 1,
 					"pattern_length": 18.0,
 					"data_length": 46.130911118,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -9139,7 +9142,7 @@
 					"size": 1,
 					"pattern_length": 18.0,
 					"data_length": 46.130911118,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -9154,7 +9157,7 @@
 					"size": 1,
 					"pattern_length": 18.0,
 					"data_length": 46.130911118,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -9169,7 +9172,7 @@
 					"size": 1,
 					"pattern_length": 18.0,
 					"data_length": 46.130911118,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -9229,7 +9232,7 @@
 					"size": 2,
 					"pattern_length": 39.621136113,
 					"data_length": 22.169925001,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -9244,7 +9247,7 @@
 					"size": 2,
 					"pattern_length": 39.621136113,
 					"data_length": 22.169925001,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -9289,7 +9292,7 @@
 					"size": 2,
 					"pattern_length": 39.621136113,
 					"data_length": 22.169925001,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -9304,7 +9307,7 @@
 					"size": 2,
 					"pattern_length": 39.621136113,
 					"data_length": 22.169925001,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -9349,7 +9352,7 @@
 					"size": 2,
 					"pattern_length": 39.621136113,
 					"data_length": 22.169925001,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -9364,7 +9367,7 @@
 					"size": 2,
 					"pattern_length": 39.621136113,
 					"data_length": 22.169925001,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -9379,7 +9382,7 @@
 					"size": 2,
 					"pattern_length": 31.936637939,
 					"data_length": 28.924812504,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -11047,7 +11050,8 @@
 				"automorphisms": "lookup",
 				"selection": "two-stage",
 				"mode": "collapsing",
-				"theoretical": false
+				"theoretical": false,
+				"rescore": 1
 			},
 			"functions": [
 				"importance"
@@ -13307,7 +13311,7 @@
 					"size": 2,
 					"pattern_length": 20.0,
 					"data_length": 57.998083935,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -13394,7 +13398,7 @@
 					"size": 2,
 					"pattern_length": 20.0,
 					"data_length": 57.998083935,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -13545,7 +13549,7 @@
 					"size": 2,
 					"pattern_length": 21.906890596,
 					"data_length": 47.213966857,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -13560,7 +13564,7 @@
 					"size": 2,
 					"pattern_length": 21.906890596,
 					"data_length": 47.213966857,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -13592,7 +13596,7 @@
 					"size": 2,
 					"pattern_length": 20.0,
 					"data_length": 57.998083935,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -13608,7 +13612,7 @@
 					"size": 2,
 					"pattern_length": 21.906890596,
 					"data_length": 47.213966857,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -13623,7 +13627,7 @@
 					"size": 2,
 					"pattern_length": 21.906890596,
 					"data_length": 47.213966857,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -13638,7 +13642,7 @@
 					"size": 2,
 					"pattern_length": 21.906890596,
 					"data_length": 47.213966857,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -13653,7 +13657,7 @@
 					"size": 2,
 					"pattern_length": 21.906890596,
 					"data_length": 47.213966857,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -16717,6 +16721,7 @@
 				"selection": "two-stage",
 				"mode": "non-collapsing",
 				"theoretical": true,
+				"rescore": 2,
 				"search": "beam",
 				"beam_width": 1
 			},
@@ -19307,6 +19312,7 @@
 				"selection": "two-stage",
 				"mode": "lossless-ports",
 				"theoretical": false,
+				"rescore": 1,
 				"search": "beam",
 				"beam_width": 1
 			},
@@ -21946,6 +21952,7 @@
 				"selection": "two-stage",
 				"mode": "collapsing",
 				"theoretical": false,
+				"rescore": 2,
 				"search": "best-first",
 				"max_patterns": 20
 			},
@@ -22059,7 +22066,7 @@
 					"size": 1,
 					"pattern_length": 17,
 					"data_length": 47,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -22120,7 +22127,7 @@
 					"size": 2,
 					"pattern_length": 25,
 					"data_length": 37,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -22165,7 +22172,7 @@
 					"size": 3,
 					"pattern_length": 33,
 					"data_length": 19,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -22195,7 +22202,7 @@
 					"size": 3,
 					"pattern_length": 33,
 					"data_length": 19,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -22300,7 +22307,7 @@
 					"size": 3,
 					"pattern_length": 33,
 					"data_length": 19,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -22315,7 +22322,7 @@
 					"size": 3,
 					"pattern_length": 33,
 					"data_length": 19,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -25692,6 +25699,7 @@
 				"selection": "two-stage",
 				"mode": "lossless",
 				"theoretical": false,
+				"rescore": 1,
 				"search": "depth-first",
 				"max_patterns": 20
 			},
@@ -26801,7 +26809,7 @@
 					"size": 4,
 					"pattern_length": 37,
 					"data_length": 36,
-					"optimal": false,
+					"optimal": true,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -29021,6 +29029,7 @@
 				"selection": "two-stage",
 				"mode": "non-collapsing",
 				"theoretical": false,
+				"rescore": 2,
 				"search": "random",
 				"max_patterns": null,
 				"draws": 1,
@@ -29150,7 +29159,7 @@
 					"size": 1,
 					"pattern_length": 16,
 					"data_length": 25,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -29165,7 +29174,7 @@
 					"size": 1,
 					"pattern_length": 16,
 					"data_length": 25,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -29180,7 +29189,7 @@
 					"size": 1,
 					"pattern_length": 7,
 					"data_length": 37,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -29195,7 +29204,7 @@
 					"size": 2,
 					"pattern_length": 20,
 					"data_length": 25,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -29211,7 +29220,7 @@
 					"size": 2,
 					"pattern_length": 22,
 					"data_length": 18,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -29242,7 +29251,7 @@
 					"size": 3,
 					"pattern_length": 27,
 					"data_length": 18,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -29272,7 +29281,7 @@
 					"size": 3,
 					"pattern_length": 27,
 					"data_length": 18,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -29288,7 +29297,7 @@
 					"size": 2,
 					"pattern_length": 22,
 					"data_length": 18,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -29334,7 +29343,7 @@
 					"size": 2,
 					"pattern_length": 20,
 					"data_length": 25,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -30692,6 +30701,7 @@
 				"selection": "two-stage",
 				"mode": "lossless",
 				"theoretical": false,
+				"rescore": 1,
 				"search": "random",
 				"max_patterns": 20,
 				"draws": 2,
@@ -30742,7 +30752,7 @@
 					"size": 0,
 					"pattern_length": 4,
 					"data_length": 57,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -30793,7 +30803,7 @@
 					"size": 1,
 					"pattern_length": 17,
 					"data_length": 47,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -30808,7 +30818,7 @@
 					"size": 1,
 					"pattern_length": 16,
 					"data_length": 49,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -30823,7 +30833,7 @@
 					"size": 1,
 					"pattern_length": 20,
 					"data_length": 42,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -30838,7 +30848,7 @@
 					"size": 1,
 					"pattern_length": 17,
 					"data_length": 47,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -30853,7 +30863,7 @@
 					"size": 1,
 					"pattern_length": 17,
 					"data_length": 46,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -30868,7 +30878,7 @@
 					"size": 2,
 					"pattern_length": 22,
 					"data_length": 38,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -30883,7 +30893,7 @@
 					"size": 2,
 					"pattern_length": 26,
 					"data_length": 37,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -30898,7 +30908,7 @@
 					"size": 2,
 					"pattern_length": 29,
 					"data_length": 29,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -30913,7 +30923,7 @@
 					"size": 2,
 					"pattern_length": 26,
 					"data_length": 37,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -30928,7 +30938,7 @@
 					"size": 2,
 					"pattern_length": 29,
 					"data_length": 29,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -30943,7 +30953,7 @@
 					"size": 3,
 					"pattern_length": 30,
 					"data_length": 36,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -30958,7 +30968,7 @@
 					"size": 3,
 					"pattern_length": 32,
 					"data_length": 30,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -30988,7 +30998,7 @@
 					"size": 3,
 					"pattern_length": 39,
 					"data_length": 20,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -31003,7 +31013,7 @@
 					"size": 2,
 					"pattern_length": 23,
 					"data_length": 41,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -31033,7 +31043,7 @@
 					"size": 2,
 					"pattern_length": 30,
 					"data_length": 29,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -31048,7 +31058,7 @@
 					"size": 2,
 					"pattern_length": 29,
 					"data_length": 25,
-					"optimal": true,
+					"optimal": false,
 					"importance": null,
 					"hidden": false,
 					"chosen": [
@@ -31696,7 +31706,7 @@
 					"size": 3,
 					"pattern_length": 32,
 					"data_length": 13,
-					"optimal": false,
+					"optimal": true,
 					"importance": 0.25,
 					"hidden": false,
 					"chosen": [
@@ -32827,6 +32837,7 @@
 				"selection": "two-stage",
 				"mode": "collapsing",
 				"theoretical": false,
+				"rescore": 2,
 				"search": "beam",
 				"beam_width": 4
 			},
@@ -34525,6 +34536,7 @@
 				"selection": "two-stage",
 				"mode": "lossless-ports",
 				"theoretical": false,
+				"rescore": 1,
 				"search": "random",
 				"max_patterns": 20,
 				"draws": 8,

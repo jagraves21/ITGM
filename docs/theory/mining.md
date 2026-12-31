@@ -144,26 +144,27 @@ many of the full search's best patterns were found:
 
 | Graph | Largest size | Beam width | Time (s) | Patterns scored | Most bits saved | Of the best 10 |
 | --- | --- | --- | --- | --- | --- | --- |
-| `small-labeled` | 5 | all | 3.23 | 7,514 | 318 | 10 of 10 |
-| | | 4 | 0.33 | 223 | 297 | 6 of 10 |
-| | | 10 | 0.32 | 490 | 318 | 10 of 10 |
-| | | 50 | 0.97 | 1,659 | 318 | 10 of 10 |
-| `toy-labeled` | 13 | all | 1.04 | 1,993 | 183 | 10 of 10 |
-| | | 4 | 0.04 | 126 | 150 | 0 of 10 |
-| | | 10 | 0.06 | 261 | 150 | 0 of 10 |
-| | | 50 | 0.21 | 842 | 183 | 10 of 10 |
-| `toy-multi-labeled` | 9 | all | 0.38 | 643 | 7 | 9 of 9 |
+| `small-labeled` | 5 | all | 1.56 | 7,514 | 318 | 10 of 10 |
+| | | 4 | 0.20 | 223 | 297 | 6 of 10 |
+| | | 10 | 0.26 | 487 | 318 | 9 of 10 |
+| | | 50 | 0.69 | 1,673 | 318 | 10 of 10 |
+| `toy-labeled` | 13 | all | 0.61 | 1,993 | 183 | 10 of 10 |
+| | | 4 | 0.02 | 126 | 150 | 0 of 10 |
+| | | 10 | 0.04 | 261 | 150 | 0 of 10 |
+| | | 50 | 0.14 | 842 | 183 | 10 of 10 |
+| `toy-multi-labeled` | 9 | all | 0.17 | 643 | 7 | 9 of 9 |
 | | | 4 | 0.00 | 31 | 0 | 0 of 9 |
-| | | 10 | 0.04 | 158 | 7 | 9 of 9 |
-| | | 50 | 0.16 | 473 | 7 | 9 of 9 |
-| `large-multi-labeled` | 3 | all | 12.8 | 2,375 | 3,596 | 10 of 10 |
-| | | 4 | 9.0 | 246 | 3,596 | 7 of 10 |
-| | | 10 | 8.9 | 497 | 3,596 | 8 of 10 |
-| | | 50 | 13.7 | 1,452 | 3,596 | 10 of 10 |
+| | | 10 | 0.02 | 158 | 7 | 9 of 9 |
+| | | 50 | 0.10 | 473 | 7 | 9 of 9 |
+| `large-multi-labeled` | 3 | all | 12.7 | 2,375 | 3,596 | 10 of 10 |
+| | | 4 | 11.8 | 246 | 3,596 | 7 of 10 |
+| | | 10 | 10.3 | 492 | 3,596 | 8 of 10 |
+| | | 50 | 21.6 | 1,449 | 3,596 | 10 of 10 |
 
-A width of 50, the default, lost nothing here and was 2 to 5 times faster on the first
-three graphs. On `large-multi-labeled` it was no faster: a few small patterns with many
-instances take almost all of the time, and every search scores them. The widths were
+A width of 50, the default, lost nothing here and was 2 to 4 times faster on the first
+three graphs. On `large-multi-labeled` it was slower than the full search: a few small
+patterns with many instances take almost all of the time, every search scores them, and a
+beam search scores [more of them twice](#scoring). The widths were
 compared on small patterns, since the full search has to finish too. For larger ones,
 nothing shows how much a beam misses. [The
 benchmarks](../../benchmarks/README.md#beam-widths) have more widths and graphs.
@@ -207,7 +208,8 @@ end. A pattern is therefore scored again as soon as it is among the best of its 
 far, and goes back to its first score if better ones push it out.
 
 They are meant to be stopped early. This table gives each search the same time, without a
-largest size. It shows the bits that the best pattern found so far saves:
+largest size. It shows the bits that the best pattern found so far saves. The numbers in
+this section were measured when the second stage was for 10 patterns, not 50:
 
 | Graph | Search | 1 s | 10 s | 60 s | Largest size |
 | --- | --- | --- | --- | --- | --- |
@@ -372,15 +374,15 @@ search with its default settings, and the times are in seconds, in C++:
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `toy-labeled` | 5 | 79 | 457 | 0.1 | 0.1 | 141 | 141 |
 |  | 7 | 167 | 1,384 | 0.2 | 0.3 | 141 | 141 |
-|  | 9 | 1,748 | 1,924 | 1.0 | 0.6 | 142 | 142 |
-| `small-labeled` | 4 | 87 | 1,341 | 0.5 | 0.3 | 267 | 267 |
-|  | 5 | 267 | 7,514 | 1.8 | 2.0 | 318 | 318 |
-|  | 6 | 1,007 | 40,988 | 4.4 | 15.7 | 350 | 350 |
-|  | 7 | 3,895 | 212,466 | 12.6 | 112.0 | 397 | 350 |
-| `large-labeled` | 3 | 62 | 272 | 26.9 | 5.7 | 19,602 | 19,602 |
+|  | 9 | 1,748 | 1,924 | 0.7 | 0.5 | 142 | 142 |
+| `small-labeled` | 4 | 87 | 1,341 | 0.6 | 0.5 | 267 | 267 |
+|  | 5 | 267 | 7,514 | 1.4 | 2.8 | 318 | 318 |
+|  | 6 | 1,007 | 40,988 | 4.7 | 16.8 | 350 | 350 |
+|  | 7 | 3,895 | 212,466 | 14.4 | 107.6 | 397 | 366 |
+| `large-labeled` | 3 | 62 | 272 | 22.3 | 11.0 | 19,602 | 19,602 |
 
 - It helps when a graph has many different patterns with few instances each, up to a size
-  limit of about 7. In `small-labeled` with size 7, it takes a ninth of the time and finds
+  limit of about 7. In `small-labeled` with size 7, it takes a seventh of the time and finds
   a better pattern, which the first stage of the scoring in the full search passes over.
 - It costs more than it saves when the full search is fast anyway, or when the time goes
   to instances and not to patterns, as in `large-labeled`.
@@ -488,9 +490,47 @@ label.
 
 A pattern's score depends on which disjoint instances compress the data, and
 [choosing them](compression.md#choosing-the-instances) well is hard. By default the miner
-scores every pattern with the `greedy` method, then scores the best 10 of each size, or
-the best $k$ if more are asked for, again with `auto`. A pattern that `greedy` rates far
-too low can be missed. Only `selection="exact"` guarantees the true best patterns.
+scores every pattern with the `greedy` method, then scores the best 50 of each size again
+with `auto`. In a [beam search](#beam-search), it is twice the beam width if that is more.
+The setting `rescore` changes that number, and if more than that many patterns
+are asked for, it is as many. A pattern that `greedy` rates far too low can be missed. Only
+`selection="exact"` guarantees the true best patterns.
+
+This is what the number costs and gains, in C++. The times are means of two runs, which
+differ by up to a third:
+
+| Graph | Largest size | Search | Bits saved: 10 | 50 | 100 | Time (s): 10 | 50 | 100 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `small-labeled` | 5 | full | 318 | 318 | 318 | 1.6 | 1.9 | 2.4 |
+| | 6 | full | 350 | 350 | 350 | 11.7 | 18.3 | 17.3 |
+| | 10 | beam | 350 | 382 | 382 | 5.8 | 6.1 | 8.0 |
+| `large-labeled` | 3 | full | 19,602 | 19,602 | 19,602 | 6.0 | 12.7 | 18.3 |
+| `large-multi-labeled` | 3 | full | 3,596 | 3,596 | 3,596 | 6.6 | 14.5 | 22.8 |
+
+Scoring more patterns again helps where a size has many patterns and `greedy` does not
+order them well, which is usual for larger patterns. On the large graphs, the best small
+patterns are clear anyway, and choosing among their many instances takes twice as long
+for nothing. There, `rescore=10` or `selection="greedy"` saves time.
+
+`auto` never gives a worse score than `greedy`, so the patterns that are scored again only
+move up. If they are no more than a beam extends, the beam extends the same patterns as
+without a second stage, and only the final ranking gains. So a beam search scores more of
+them again. These are the best patterns if the second stage is for as many patterns as the beam
+extends, twice as many and four times as many. The first graph is searched up to size 10
+and the random ones, called by their numbers of vertices, edges and labels, up to size 9:
+
+| Graph | Beam width | Bits saved: same | Twice | 4 times | Time (s): same | Twice | 4 times |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `small-labeled` | 10 | 350 | 382 | 350 | 1.2 | 1.8 | 1.7 |
+| | 50 | 382 | 382 | 382 | 6.2 | 7.4 | 11.9 |
+| 150, 300, 4 | 10 | 487 | 487 | 487 | 2.5 | 3.2 | 4.3 |
+| | 50 | 487 | 489 | 506 | 11.2 | 15.2 | 18.3 |
+| 100, 180, 2 | 10 | 769 | 868 | 868 | 42.3 | 56.5 | 67.4 |
+| 100, 200, 3 | 50 | 612 | 612 | 612 | 47.3 | 70.4 | 80.2 |
+
+In 12 other comparisons of this kind, all three found equally good patterns.
+A better second stage does not always lead to a better end, because the beam also loses
+patterns that it would have extended otherwise.
 
 Whether a pattern has 2 disjoint instances is decided exactly. For a larger minimum, the
 miner accepts a pattern as soon as it finds enough instances greedily and otherwise

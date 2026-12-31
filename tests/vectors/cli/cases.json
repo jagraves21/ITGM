@@ -6703,6 +6703,46 @@
 			"args": [
 				"mine",
 				"docs/examples/compression-data/compression-data.itgm",
+				"--rescore",
+				"1",
+				"--top",
+				"2"
+			],
+			"stdin": "",
+			"status": 0,
+			"stdout": "L(D) = 201\nrank  pattern  size  instances  L(H)  L(D|H)  total  saved\n1     15       4     3          51    83      134    67\n2     11       3     3          43    112     155    46\nsearched up to size 5: no larger pattern has enough instances\n",
+			"stderr": ""
+		},
+		{
+			"args": [
+				"mine",
+				"docs/examples/compression-data/compression-data.itgm",
+				"--rescore",
+				"0"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm mine: error: rescore must be an int >= 1, got 0\n"
+		},
+		{
+			"args": [
+				"mine",
+				"docs/examples/compression-data/compression-data.itgm",
+				"--rescore",
+				"3",
+				"--selection",
+				"auto"
+			],
+			"stdin": "",
+			"status": 1,
+			"stdout": "",
+			"stderr": "itgm mine: error: --rescore needs --selection two-stage\n"
+		},
+		{
+			"args": [
+				"mine",
+				"docs/examples/compression-data/compression-data.itgm",
 				"--search",
 				"best-first",
 				"--max-patterns",
